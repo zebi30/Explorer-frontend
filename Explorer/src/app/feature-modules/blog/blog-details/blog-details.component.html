@@ -7,6 +7,14 @@
       <h2>{{ blog.title }}</h2>
       <p>{{ blog.description }}</p>
       <p class="blog-date">Created at: {{ blog.createdAt | date:'medium' }}</p>
+      <div class="buttons">
+        <button color="accent" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
+          <mat-icon>delete</mat-icon>
+        </button>
+        <button color="primary" (click)="onEditClicked(blog)" mat-icon-button>
+          <mat-icon>edit</mat-icon>
+        </button>
+      </div>
     </div>
 
   <div class="blog-images" *ngIf="blog?.images?.length">
@@ -17,7 +25,9 @@
   </div>
   </div>
 </div>
-
+<div>
+  <xp-blog-form *ngIf="shouldRenderBlogForm" [shouldEdit]="shouldEdit" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
+</div>
 <div *ngIf="!blog">
   <p>Loading blog details...</p>
 </div>

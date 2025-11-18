@@ -10,6 +10,9 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class BlogDetailsComponent implements OnInit {
   blog: Blog;
+  selectedBlog: Blog;
+  shouldRenderBlogForm: boolean = false;
+  shouldEdit: boolean = false;
 
   constructor(private route: ActivatedRoute, private service: BlogService) { }
 
@@ -27,5 +30,19 @@ export class BlogDetailsComponent implements OnInit {
         console.error('Blog not found');
       }
     });
+  }
+
+  deleteBlog(id: number): void {
+    this.service.deleteBlog(id).subscribe({
+      next: () => {
+        this.getBlog();
+      },
+    })
+  }
+
+  onEditClicked(blog: Blog): void {
+    this.selectedBlog = blog;
+    this.shouldRenderBlogForm = true;
+    this.shouldEdit = true;
   }
 }

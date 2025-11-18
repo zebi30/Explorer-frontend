@@ -27,4 +27,8 @@ export class BlogService {
     return this.http.get<Blog>(environment.apiHost + `blogs/${id}`);
   }
 
+  deleteBlog(id: number): Observable<Blog> {
+    return this.http.delete<Blog>(environment.apiHost + `blogs/${id}`);
+  }
+
 }
