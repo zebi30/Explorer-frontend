@@ -1,0 +1,30 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Blog } from './model/blog.model';
+import { environment } from 'src/env/environment';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class BlogService {
+
+  constructor(private http: HttpClient) { }
+
+  getUserBlogs(): Observable<Blog[]> {
+    return this.http.get<Blog[]>(environment.apiHost + 'blogs/my-blogs');
+  }
+
+  addBlog(blog: Blog): Observable<Blog> {
+    return this.http.post<Blog>(environment.apiHost + 'blogs', blog);
+  }
+
+  updateBlog(blog: Blog): Observable<Blog> {
+    return this.http.put<Blog>(environment.apiHost + `blogs/${blog.id}`, blog);
+  }
+
+  getBlogById(id: number): Observable<Blog> {
+    return this.http.get<Blog>(environment.apiHost + `blogs/${id}`);
+  }
+
+}

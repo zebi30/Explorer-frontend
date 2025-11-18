@@ -1,0 +1,23 @@
+<div class="blog-details-container" *ngIf="blog">
+  <p>Blog Details</p>
+  <hr>
+  
+  <div class="blog-details">
+    <div class="blog-text">
+      <h2>{{ blog.title }}</h2>
+      <p>{{ blog.description }}</p>
+      <p class="blog-date">Created at: {{ blog.createdAt | date:'medium' }}</p>
+    </div>
+
+  <div class="blog-images" *ngIf="blog?.images?.length">
+    <h3>Images</h3>
+    <div class="images-grid">
+      <img *ngFor="let img of blog.images" [src]="img" alt="Blog image">
+    </div>
+  </div>
+  </div>
+</div>
+
+<div *ngIf="!blog">
+  <p>Loading blog details...</p>
+</div>

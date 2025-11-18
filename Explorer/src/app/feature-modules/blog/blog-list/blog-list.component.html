@@ -1,0 +1,27 @@
+<div class="blog">
+    <p>Blog</p>
+    <hr>
+    <div class="blog-details">
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Create at</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let b of blog" (click)="onBlogClicked(b)" style="cursor: pointer;">
+                    <td>{{b.title}}</td>
+                    <td>{{b.description}}</td>
+                    <td>{{ b.createdAt | date: 'medium' }}</td>
+                </tr>
+                <tr><button color="primary" (click)="onAddClicked()" mat-icon-button>
+                    <mat-icon>add</mat-icon>
+                </button></tr>
+            </tbody>
+        </table>
+    </div>
+    </div>
+</div>
