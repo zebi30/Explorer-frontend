@@ -2,6 +2,7 @@ import { Component, EventEmitter, Inject, Input, OnChanges, OnInit, Output } fro
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Blog } from '../model/blog.model';
 import { BlogService } from '../blog.service';
+import { BlogCreate } from '../model/blog-create.model';
 
 @Component({
   selector: 'xp-blog-form',
@@ -28,6 +29,23 @@ export class BlogFormComponent implements OnChanges {
     title: new FormControl('', [Validators.required]),
     description: new FormControl('', [Validators.required]),
   });
+
+  addBlog(): void {
+    const blog: BlogCreate = {
+      title: this.blogForm.value.title || "",
+      description: this.blogForm.value.description || "",
+    };
+
+    this.service.addBlog(blog).subscribe({
+      next: () => {
+        this.blogUpdated.emit();
+        this.blogForm.reset();
+      },
+      error: (err) => {
+        console.error('Error while adding blog:', err);
+      }
+    });
+  }
 
   updateBlog(): void {
     const updatedBlog: Blog = {

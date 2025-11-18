@@ -23,5 +23,8 @@
             </tbody>
         </table>
     </div>
+    <div>
+    <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
+    </div>
     </div>
 </div>

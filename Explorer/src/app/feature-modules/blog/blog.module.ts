@@ -21,7 +21,8 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
   ],
   exports: [
     BlogListComponent,
-    BlogDetailsComponent
+    BlogDetailsComponent,
+    BlogFormComponent
   ]
 })
 export class BlogModule { }

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { Observable } from 'rxjs';
+import { BlogCreate } from './model/blog-create.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class BlogService {
     return this.http.get<Blog[]>(environment.apiHost + 'blogs/my-blogs');
   }
 
-  addBlog(blog: Blog): Observable<Blog> {
+  addBlog(blog: BlogCreate): Observable<Blog> {
     return this.http.post<Blog>(environment.apiHost + 'blogs', blog);
   }
 
