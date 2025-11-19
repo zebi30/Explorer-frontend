@@ -12,6 +12,7 @@ declare var ol: any;
 export class MonumentDetailsComponent implements OnInit {
 
   monument: Monument | null = null;
+  editing: boolean = false;
   private map: any;
   private markerLayer: any;
 
@@ -122,11 +123,53 @@ export class MonumentDetailsComponent implements OnInit {
   }
 
   deleteMonument(): void {
-    alert('Delete monument');
+    if (!this.monument) return;
+
+    const confirmDelete = confirm(`Are you sure you want to delete the monument "${this.monument.name}"?`);
+    if (!confirmDelete) return;
+
+    this.monumentService.deleteMonument(this.monument.id || 0).subscribe({
+      next: () => {
+        alert('Monument deleted successfully.');
+        this.router.navigate(['/monuments']);
+      },
+      error: (err) => {
+        console.error('Error deleting monument:', err);
+        alert('Failed to delete monument. Please try again.');
+      }
+    });
   }
 
   editMonument(): void {
-    alert('Edit monument');
+    if (this.map) {
+      this.map.setTarget(null);
+      this.map = null;
+    }
+
+    this.editing = true;
+  }
+
+  onMonumentUpdated(updated: Monument) {
+    this.monument = updated;
+    this.editing = false;
+    if (this.map) {
+      this.map.setTarget(null);
+      this.map = null;
+    }
+    if (this.monument) {
+      setTimeout(() => this.initMap(), 0);
+    }
+  }
+
+  cancelEdit() {
+    this.editing = false;
+    if (this.map) {
+      this.map.setTarget(null);
+      this.map = null;
+    }
+    if (this.monument) {
+      setTimeout(() => this.initMap(), 0);
+    }
   }
 
   goBack(): void {
