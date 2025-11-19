@@ -14,7 +14,7 @@
             <tbody>
                 <tr *ngFor="let b of blog" (click)="onBlogClicked(b)" style="cursor: pointer;">
                     <td>{{b.title}}</td>
-                    <td>{{b.description}}</td>
+                    <td>{{removeMarkdown(b.description)}}</td>
                     <td>{{ b.createdAt | date: 'medium' }}</td>
                 </tr>
                 <tr><button color="primary" (click)="onAddClicked()" mat-icon-button>

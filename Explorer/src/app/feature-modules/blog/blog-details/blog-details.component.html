@@ -1,11 +1,10 @@
 <div class="blog-details-container" *ngIf="blog">
-  <p>Blog Details</p>
   <hr>
   
   <div class="blog-details">
     <div class="blog-text">
       <h2>{{ blog.title }}</h2>
-      <p>{{ blog.description }}</p>
+      <div markdown [data]="blog.description"></div>
       <p class="blog-date">Created at: {{ blog.createdAt | date:'medium' }}</p>
       <div class="buttons">
         <button color="accent" (click)="deleteBlog(blog.id || 0)" mat-icon-button>

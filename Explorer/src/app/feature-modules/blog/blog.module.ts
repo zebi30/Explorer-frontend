@@ -6,6 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { BlogFormComponent } from './blog-form/blog-form.component';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
+import { MarkdownModule } from 'ngx-markdown';
 
 @NgModule({
   declarations: [
@@ -17,7 +18,8 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
     CommonModule,
     ReactiveFormsModule,
     RouterModule,    
-    MaterialModule
+    MaterialModule,
+    MarkdownModule.forChild()
   ],
   exports: [
     BlogListComponent,

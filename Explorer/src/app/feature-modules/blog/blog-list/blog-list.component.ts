@@ -37,4 +37,12 @@ export class BlogListComponent implements OnInit {
   onAddClicked(): void {
     this.shouldRenderBlogForm = true;
   }
+
+  removeMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')  
+    .replace(/\*(.*?)\*/g, '$1')     
+    .replace(/`(.*?)`/g, '$1')       
+    .replace(/\[(.*?)\]\(.*?\)/g, '$1'); 
+}
 }
