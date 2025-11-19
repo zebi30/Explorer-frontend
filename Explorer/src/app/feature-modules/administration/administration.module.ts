@@ -5,19 +5,30 @@ import { EquipmentComponent } from './equipment/equipment.component';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AnnualAwardsComponent } from './annual-awards/annual-awards.component';
-
-
+import { AnnualAwardsFormComponent } from './annual-awards-form/annual-awards-form.component';
+import { MatSelectModule } from '@angular/material/select';
+import { MatNativeDateModule, MatOptionModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @NgModule({
   declarations: [
     EquipmentFormComponent,
     EquipmentComponent,
-    AnnualAwardsComponent
+    AnnualAwardsComponent,
+    AnnualAwardsFormComponent
   ],
   imports: [
     CommonModule,
     MaterialModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatDatepickerModule,
+    MatNativeDateModule
   ],
   exports: [
     EquipmentComponent,

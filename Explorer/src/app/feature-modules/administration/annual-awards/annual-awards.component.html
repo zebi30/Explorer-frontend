@@ -4,7 +4,6 @@
 
   <div id="annual-awards-details">
 
-    <!-- LEFT SIDE – TABLE -->
     <div>
       <table>
         <thead>
@@ -29,9 +28,45 @@
             <td>{{ award.votingEndDate   | date:'dd.MM.yyyy' }}</td>
 
             <td>{{ getStatusLabel(award.status) }}</td>
+            
+            <td>
+              <button
+                color="accent"
+                (click)="deleteAward(award.id || 0)"
+                mat-icon-button>
+                <mat-icon>delete</mat-icon>
+              </button>
+
+              <button
+                color="primary"
+                (click)="onEditClicked(award)"
+                mat-icon-button>
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </tr>
+
+          <tr>
+            <td colspan="7">
+              <button
+                color="primary"
+                (click)="onAddClicked()"
+                mat-icon-button>
+                <mat-icon>add</mat-icon>
+              </button>
+            </td>
+
           </tr>  
         </tbody>
       </table>
+    </div>
+    <div>
+      <xp-annual-awards-form
+        *ngIf="shouldRenderAwardForm"
+        [shouldEdit]="shouldEdit"
+        [award]="selectedAward!"
+        (awardUpdated)="loadAwards()">
+      </xp-annual-awards-form>
     </div>
   </div>
 </div>

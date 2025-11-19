@@ -16,6 +16,10 @@ export class AnnualAwardsComponent implements OnInit{
   page = 0;
   pageSize = 10;
 
+  shouldRenderAwardForm = false;
+  shouldEdit = false;
+  selectedAward: AnnualAward | null = null;
+
   constructor(private annualAwardsService: AnnualAwardsService) {}
 
   ngOnInit(): void {
@@ -41,5 +45,28 @@ export class AnnualAwardsComponent implements OnInit{
       case 2: return 'Closed';
       default: return status?.toString() ?? '';
     }
+  }
+
+  onAddClicked(): void {
+    this.selectedAward = null;
+    this.shouldEdit = false;
+    this.shouldRenderAwardForm = true;
+  }
+
+  onEditClicked(award: AnnualAward): void {
+    this.selectedAward = { ...award };
+    this.shouldEdit = true;
+    this.shouldRenderAwardForm = true;
+  }
+
+  deleteAward(id: number): void {
+    this.annualAwardsService.deleteAward(id).subscribe({
+      next: () => {
+        this.loadAwards();
+      },
+      error: (err) => {
+        console.error('Error while deleting annual award', err);
+      }
+    });
   }
 }
