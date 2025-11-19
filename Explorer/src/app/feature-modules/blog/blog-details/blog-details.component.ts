@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-blog-details',
@@ -13,6 +14,7 @@ export class BlogDetailsComponent implements OnInit {
   selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   shouldEdit: boolean = false;
+  apiRoot = environment.apiRoot;
 
   constructor(private route: ActivatedRoute, private service: BlogService) { }
 

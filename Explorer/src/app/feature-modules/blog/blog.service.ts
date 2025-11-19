@@ -16,8 +16,8 @@ export class BlogService {
     return this.http.get<Blog[]>(environment.apiHost + 'blogs/my-blogs');
   }
 
-  addBlog(blog: BlogCreate): Observable<Blog> {
-    return this.http.post<Blog>(environment.apiHost + 'blogs', blog);
+  addBlog(blogFormData: FormData): Observable<Blog> {
+    return this.http.post<Blog>(environment.apiHost + 'blogs', blogFormData);
   }
 
   updateBlog(blog: Blog): Observable<Blog> {

@@ -20,7 +20,7 @@
   <div class="blog-images" *ngIf="blog?.images?.length">
     <h3>Images</h3>
     <div class="images-grid">
-      <img *ngFor="let img of blog.images" [src]="img" alt="Blog image">
+      <img *ngFor="let img of blog.images" [src]="apiRoot + img" alt="Blog image">
     </div>
   </div>
   </div>

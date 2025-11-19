@@ -14,6 +14,7 @@ export class BlogFormComponent implements OnChanges {
   @Output() blogUpdated = new EventEmitter<null>();
   @Input() blog: Blog;
   @Input() shouldEdit: boolean = false;
+  selectedImages: File[] = [];
 
   constructor(private service: BlogService) {
   }
@@ -31,15 +32,19 @@ export class BlogFormComponent implements OnChanges {
   });
 
   addBlog(): void {
-    const blog: BlogCreate = {
-      title: this.blogForm.value.title || "",
-      description: this.blogForm.value.description || "",
-    };
+    const formData = new FormData();
+    formData.append("title", this.blogForm.value.title || "");
+    formData.append("description", this.blogForm.value.description || "");
 
-    this.service.addBlog(blog).subscribe({
+    this.selectedImages.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    this.service.addBlog(formData).subscribe({
       next: () => {
         this.blogUpdated.emit();
         this.blogForm.reset();
+        this.selectedImages = [];
       },
       error: (err) => {
         console.error('Error while adding blog:', err);
@@ -62,5 +67,9 @@ export class BlogFormComponent implements OnChanges {
         console.error('Error while updating blog:', err);
       }
     });
-  }  
+  }
+  
+  onImagesSelected(event: any): void {
+    this.selectedImages = Array.from(event.target.files);
+  }
 }
