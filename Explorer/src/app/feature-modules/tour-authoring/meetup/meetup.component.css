@@ -1,25 +1,46 @@
 .container {
+    max-width: 900px;
+    margin: 20px auto;
     padding: 20px;
-  }
-  
-  .header {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-  }
-  
-  table {
+}
+
+table {
     width: 100%;
     border-collapse: collapse;
-  }
-  
-  th, td {
+    margin-top: 20px;
+}
+
+th, td {
     border: 1px solid #ddd;
-    padding: 8px;
-  }
-  
-  th {
-    background-color: #f2f2f2;
+    padding: 12px;
     text-align: left;
-  }
+}
+
+th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.meetup-name {
+    cursor: pointer;
+    color: #3f51b5; 
+    text-decoration: underline;
+}
+
+.meetup-name:hover {
+    color: #303f9f; 
+}

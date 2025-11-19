@@ -22,7 +22,7 @@
     </thead>
     <tbody>
       <tr *ngFor="let meetup of meetups">
-        <td>{{ meetup.name }}</td>
+        <td class="meetup-name" (click)="onShowDetails(meetup)">{{ meetup.name }}</td>
         <td>{{ meetup.description | slice:0:50 }}...</td>
         <td>{{ meetup.eventDate | date:'short' }}</td>
         <td>

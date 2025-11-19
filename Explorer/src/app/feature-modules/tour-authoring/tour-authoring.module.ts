@@ -10,6 +10,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatNativeDateModule } from '@angular/material/core';
 import { RouterModule, Routes } from '@angular/router';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MeetupInfoComponent } from './meetup-info/meetup-info.component';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
+
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
@@ -18,7 +23,8 @@ const routes: Routes = [
 @NgModule({
   declarations: [
     MeetupComponent,
-    MeetupFormComponent
+    MeetupFormComponent,
+    MeetupInfoComponent
   ],
   imports: [
     CommonModule,
@@ -29,6 +35,9 @@ const routes: Routes = [
     MatNativeDateModule,
     MatFormFieldModule,
     MatSnackBarModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatToolbarModule,
     RouterModule.forChild(routes)
   ],
   exports: [

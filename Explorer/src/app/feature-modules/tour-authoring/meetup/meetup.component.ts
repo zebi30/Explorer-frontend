@@ -4,6 +4,8 @@ import { Meetup } from '../model/meetup.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { MatDialog } from '@angular/material/dialog';
+import { MeetupInfoComponent } from '../meetup-info/meetup-info.component';
 
 @Component({
   selector: 'xp-meetup',
@@ -19,7 +21,8 @@ export class MeetupComponent implements OnInit {
   constructor(
     private meetupService: MeetupService,
     private authService: AuthService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    public dialog: MatDialog 
   ) { }
 
   ngOnInit(): void {
@@ -68,5 +71,12 @@ export class MeetupComponent implements OnInit {
   handleFormClose(): void {
     this.showForm = false;
     this.getMeetups();
+  }
+
+  onShowDetails(meetup: Meetup): void {
+    this.dialog.open(MeetupInfoComponent, {
+      data: meetup,
+      width: '600px', 
+    });
   }
 }

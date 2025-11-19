@@ -1,0 +1,25 @@
+.mat-dialog-content {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.mat-dialog-title {
+    padding: 20px;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.mat-dialog-actions {
+    padding: 10px 20px;
+    border-top: 1px solid #eee;
+}
+
+markdown {
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+    display: block;
+    margin-bottom: 15px;
+}
