@@ -1,0 +1,24 @@
+<div>
+  <h2>Meetups</h2>
+  <table *ngIf="meetups.length > 0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Event Date</th>
+        <th>Creator ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let meetup of meetups">
+        <td>{{ meetup.id }}</td>
+        <td>{{ meetup.name }}</td>
+        <td>{{ meetup.description }}</td>
+        <td>{{ meetup.eventDate | date:'short' }}</td>
+        <td>{{ meetup.creatorId }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p *ngIf="meetups.length === 0">No meetups available.</p>
+</div>
