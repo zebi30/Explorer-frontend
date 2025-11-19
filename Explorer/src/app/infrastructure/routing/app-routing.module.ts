@@ -10,7 +10,13 @@ const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
-  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],}
+  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
+  {
+    path: 'tour-authoring',
+    loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
+    canActivate: [AuthGuard],
+    data: { roles: ['author', 'tourist'] }
+  }
 ];
 
 @NgModule({

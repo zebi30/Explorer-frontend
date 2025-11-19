@@ -16,4 +16,16 @@ export class MeetupService {
   getMeetups(): Observable<PagedResult<Meetup>> {
     return this.http.get<PagedResult<Meetup>>(this.apiHost + 'tours/meetup');
   }
+
+  createMeetup(meetup: Meetup): Observable<Meetup> {
+    return this.http.post<Meetup>(this.apiHost + 'tours/meetup', meetup);
+  }
+
+  updateMeetup(meetup: Meetup): Observable<Meetup> {
+    return this.http.put<Meetup>(`${this.apiHost}tours/meetup/${meetup.id}`, meetup);
+  }
+
+  deleteMeetup(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiHost}tours/meetup/${id}`);
+  }
 }
