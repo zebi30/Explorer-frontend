@@ -1,0 +1,100 @@
+<div class="monuments-container">
+  <div class="header">
+    <h2>Historical Monuments</h2>
+    <button color="primary" (click)="onAddClicked()" mat-raised-button>
+      <mat-icon>add</mat-icon>
+      Add Monument
+    </button>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Tables Section -->
+    <div class="tables-section">
+      <!-- Active Monuments -->
+      <div class="table-card">
+        <div class="card-header">
+          <h3>Active Monuments</h3>
+        </div>
+        <div class="table-container">
+          <table *ngIf="activeMonuments.length > 0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Year</th>
+                <th>Coordinates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of activeMonuments">
+                <td class="name-cell" (click)="onMonumentClick(m)">{{ m.name }}</td>
+                <td>{{ m.description || '-' }}</td>
+                <td>{{ m.yearOfOrigin || '-' }}</td>
+                <td class="coordinates-cell" (click)="onCoordinatesClick(m)">
+                  {{ m.locationLatitude }}, {{ m.locationLongitude }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="activeMonuments.length === 0" class="empty-state">
+            <mat-icon>info</mat-icon>
+            <p>No active monuments found</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inactive Monuments -->
+      <div class="table-card">
+        <div class="card-header">
+          <h3>Inactive Monuments</h3>
+        </div>
+        <div class="table-container">
+          <table *ngIf="inactiveMonuments.length > 0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Year</th>
+                <th>Coordinates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of inactiveMonuments">
+                <td class="name-cell" (click)="onMonumentClick(m)">{{ m.name }}</td>
+                <td>{{ m.description || '-' }}</td>
+                <td>{{ m.yearOfOrigin || '-' }}</td>
+                <td class="coordinates-cell" (click)="onCoordinatesClick(m)">
+                  {{ m.locationLatitude }}, {{ m.locationLongitude }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="inactiveMonuments.length === 0" class="empty-state">
+            <mat-icon>info</mat-icon>
+            <p>No inactive monuments found</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-section" *ngIf="selectedMonument">
+      <div class="map-card">
+        <div class="card-header">
+          <h3>Location</h3>
+          <button mat-icon-button (click)="closeMap()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="map-info">
+          <h4>{{ selectedMonument.name }}</h4>
+          <p class="coordinates">
+            <mat-icon>location_on</mat-icon>
+            {{ selectedMonument.locationLatitude }}, {{ selectedMonument.locationLongitude }}
+          </p>
+          <div class="map-placeholder" id="map"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

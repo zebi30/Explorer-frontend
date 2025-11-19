@@ -92,13 +92,18 @@
               "src/assets"
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/indigo-pink.css",
+              "node_modules/ol/ol.css",
               "src/styles.css"
             ],
-            "scripts": []
+            "scripts": [
+              "node_modules/ol/dist/ol.js"
+            ]
           }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "4528f979-ecfc-441a-a854-87773511cf02"
   }
 }
