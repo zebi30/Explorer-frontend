@@ -1,0 +1,61 @@
+<div id="problems">
+    <div class="header-section">
+        <h2>Moji prijavljeni problemi ({{ problems.length }})</h2>
+        <button class="create-button" (click)="onAddClicked()">
+            Prijavi problem
+        </button>
+    </div>
+
+    <div class="search-section">
+        <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Pretraži po opisu ili kategoriji..."
+        />
+    </div>
+
+    <div class="table-container" *ngIf="problems.length > 0">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tour ID</th>
+                    <th>Kategorija</th>
+                    <th>Prioritet</th>
+                    <th>Opis</th>
+                    <th>Vreme prijave</th>
+                    <th>Akcije</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let problem of problems">
+                    <td>{{ problem.tourId }}</td>
+                    <td>{{ getCategoryName(problem.category) }}</td>
+                    <td>
+                        <span class="priority-badge" [ngClass]="getPriorityClass(problem.priority)">
+                            {{ getPriorityName(problem.priority) }}
+                        </span>
+                    </td>
+                    <td>{{ problem.description }}</td>
+                    <td>{{ problem.reportedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-edit" (click)="onEditClicked(problem)">
+                                EDIT
+                            </button>
+                            <button class="btn btn-delete" (click)="deleteProblem(problem.id || 0)">
+                                DELETE
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="no-data" *ngIf="problems.length === 0">
+        <p>Nemate prijavljenih problema.</p>
+        <button class="create-button" (click)="onAddClicked()">
+            Prijavi prvi problem
+        </button>
+    </div>
+</div>
