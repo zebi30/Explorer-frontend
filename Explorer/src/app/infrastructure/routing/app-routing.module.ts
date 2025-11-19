@@ -6,13 +6,22 @@ import { EquipmentComponent } from 'src/app/feature-modules/administration/equip
 import { AuthGuard } from '../auth/auth.guard';
 import { RegistrationComponent } from '../auth/registration/registration.component';
 import { ClubComponent } from 'src/app/feature-modules/stakeholders/club/club.component';
+import { BlogListComponent } from 'src/app/feature-modules/blog/blog-list/blog-list.component';
+import { BlogDetailsComponent } from 'src/app/feature-modules/blog/blog-details/blog-details.component';
+import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/tours/tour.component';
+import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
   {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
-  {path: 'clubs', component: ClubComponent, canActivate: [AuthGuard]}
+  {path: 'clubs', component: ClubComponent, canActivate: [AuthGuard]},
+  {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
+  { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
+  { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
+    { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
 ];
 
 @NgModule({

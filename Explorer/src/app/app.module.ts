@@ -17,6 +17,7 @@ import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { ClubComponent } from './feature-modules/stakeholders/club/club.component';
 import { ClubFormComponent } from './feature-modules/stakeholders/club-form/club-form.component';
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
+import { MarkdownModule } from 'ngx-markdown';
 
 @NgModule({
   declarations: [
@@ -35,7 +36,8 @@ import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-
     TourExecutionModule,
     AuthModule,
     HttpClientModule,
-    StakeholdersModule
+    StakeholdersModule,
+    MarkdownModule.forRoot()
   ],
   providers: [
     {
