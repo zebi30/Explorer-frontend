@@ -1,0 +1,75 @@
+import { Component, EventEmitter, Inject, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Blog } from '../model/blog.model';
+import { BlogService } from '../blog.service';
+import { BlogCreate } from '../model/blog-create.model';
+
+@Component({
+  selector: 'xp-blog-form',
+  templateUrl: './blog-form.component.html',
+  styleUrls: ['./blog-form.component.css']
+})
+export class BlogFormComponent implements OnChanges {
+
+  @Output() blogUpdated = new EventEmitter<null>();
+  @Input() blog: Blog;
+  @Input() shouldEdit: boolean = false;
+  selectedImages: File[] = [];
+
+  constructor(private service: BlogService) {
+  }
+
+  ngOnChanges(): void {
+    this.blogForm.reset();
+    if(this.shouldEdit) {
+      this.blogForm.patchValue(this.blog);
+    }
+  }
+
+  blogForm = new FormGroup({
+    title: new FormControl('', [Validators.required]),
+    description: new FormControl('', [Validators.required]),
+  });
+
+  addBlog(): void {
+    const formData = new FormData();
+    formData.append("title", this.blogForm.value.title || "");
+    formData.append("description", this.blogForm.value.description || "");
+
+    this.selectedImages.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    this.service.addBlog(formData).subscribe({
+      next: () => {
+        this.blogUpdated.emit();
+        this.blogForm.reset();
+        this.selectedImages = [];
+      },
+      error: (err) => {
+        console.error('Error while adding blog:', err);
+      }
+    });
+  }
+
+  updateBlog(): void {
+    const updatedBlog: Blog = {
+      ...this.blog,
+      title: this.blogForm.value.title || this.blog.title,
+      description: this.blogForm.value.description || this.blog.description
+    };
+
+    this.service.updateBlog(updatedBlog).subscribe({
+      next: () => {
+        this.blogUpdated.emit(); 
+      },
+      error: (err) => {
+        console.error('Error while updating blog:', err);
+      }
+    });
+  }
+  
+  onImagesSelected(event: any): void {
+    this.selectedImages = Array.from(event.target.files);
+  }
+}
