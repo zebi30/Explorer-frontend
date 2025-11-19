@@ -21,7 +21,6 @@ export class TourComponent implements OnInit {
   }
 
   formatDifficulty(d: TourDifficulty | number): string {
-    // numeric enum reverse mapping gives the key name (Easy, Medium, Hard)
     return (TourDifficulty as any)[d] ?? String(d);
   }
 
@@ -48,7 +47,6 @@ export class TourComponent implements OnInit {
   }
 
   onEditClicked(t: Tour): void {
-    // navigate to the dedicated form page for editing
     this.router.navigate(['/author-tours', 'form', t.id]);
   }
 
