@@ -11,6 +11,7 @@ import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/
 import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
 import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
+import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
@@ -23,7 +24,8 @@ const routes: Routes = [
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
-  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] }
+  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-accounts', component: UsersListComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({
