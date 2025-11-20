@@ -7,14 +7,28 @@ import { AuthGuard } from '../auth/auth.guard';
 import { RegistrationComponent } from '../auth/registration/registration.component';
 import { ReviewAppComponent } from 'src/app/feature-modules/stakeholders/review-app/review-app.component';
 import { ReviewAppAdminComponent } from 'src/app/feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+import { BlogListComponent } from 'src/app/feature-modules/blog/blog-list/blog-list.component';
+import { BlogDetailsComponent } from 'src/app/feature-modules/blog/blog-details/blog-details.component';
+import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/tours/tour.component';
+import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
+import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
+import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
 
 const routes: Routes = [
-  { path: 'home', component: HomeComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegistrationComponent },
-  { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
+  {path: 'home', component: HomeComponent},
+  {path: 'login', component: LoginComponent},
+  {path: 'register', component: RegistrationComponent},
+  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
+  {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
+  { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
+  { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
+  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] }
+
 ];
 
 @NgModule({
