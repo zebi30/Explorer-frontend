@@ -28,7 +28,7 @@
       <mat-label>Voting start date</mat-label>
       <input matInput
              [matDatepicker]="pickerStart"
-             formControlName="votingStart">
+             formControlName="votingStartDate">
       <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
       <mat-datepicker #pickerStart></mat-datepicker>
     </mat-form-field>
@@ -37,7 +37,7 @@
       <mat-label>Voting end date</mat-label>
       <input matInput
              [matDatepicker]="pickerEnd"
-             formControlName="votingEnd">
+             formControlName="votingEndDate">
       <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
       <mat-datepicker #pickerEnd></mat-datepicker>
     </mat-form-field>

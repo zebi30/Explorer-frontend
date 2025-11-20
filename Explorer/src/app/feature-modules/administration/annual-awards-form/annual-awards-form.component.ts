@@ -11,13 +11,13 @@ import { FormControl, FormGroup, Validators} from '@angular/forms'
 export class AnnualAwardsFormComponent {
 
   annualAwardForm = new FormGroup({
-  id: new FormControl<number | null>(null),
+  id: new FormControl,
   name: new FormControl('', Validators.required),
   description: new FormControl(''),
   year: new FormControl(new Date().getFullYear()),
   status: new FormControl(0),
-  votingStart: new FormControl(null),
-  votingEnd: new FormControl(null)
+  votingStartDate: new FormControl<string | null>(null),
+  votingEndDate: new FormControl<string | null>(null)
 });
 
   @Input() shouldEdit = false;
@@ -36,16 +36,17 @@ export class AnnualAwardsFormComponent {
   }
 
   onSubmit() {
-  if (this.annualAwardForm.invalid) return;
+    if (this.annualAwardForm.invalid) return;
+    
+    const raw = this.annualAwardForm.getRawValue(); 
+    const { id, ...rest } = raw;
 
-  const dto = this.annualAwardForm.value;
-
-  if (this.shouldEdit) {
-    this.updateAward(dto);
-  } else {
-    this.addAward(dto);
+    if (this.shouldEdit) {
+      this.updateAward({...rest, id});
+    } else {
+      this.addAward(rest);
+    }
   }
-}
 
   addAward(dto: any): void {
   console.log('Add DTO:', dto);
@@ -53,13 +54,12 @@ export class AnnualAwardsFormComponent {
   this.annualAwardsService.createAnnualAward(dto).subscribe({
     next: () => {
       this.annualAwardForm.reset({
-        id: null,
         name: '',
         description: '',
         year: new Date().getFullYear(),
         status: 0,
-        votingStart: null,
-        votingEnd: null
+        votingStartDate: null,
+        votingEndDate: null
       });
 
       this.shouldEdit = false;
@@ -87,8 +87,8 @@ updateAward(dto: any): void {
         description: '',
         year: new Date().getFullYear(),
         status: 0,
-        votingStart: null,
-        votingEnd: null
+        votingStartDate: null,
+        votingEndDate: null
       });
 
       this.shouldEdit = false;
