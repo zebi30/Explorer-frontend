@@ -11,19 +11,25 @@ import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/
 import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
 import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
+import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
+
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
   {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
+
   {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
-  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] }
+  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
+
+  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
+
 ];
 
 @NgModule({
