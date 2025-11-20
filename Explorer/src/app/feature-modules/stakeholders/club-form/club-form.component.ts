@@ -28,7 +28,7 @@ export class ClubFormComponent implements OnChanges {
       const clubToPatch = {
         name: this.club.name,
         description: this.club.description,
-        imageUris: this.club.imageUris.join(',') 
+        imageUris: this.club.imageUris.join(', ') 
       };
       this.clubForm.patchValue(clubToPatch);
     }
@@ -38,7 +38,7 @@ export class ClubFormComponent implements OnChanges {
     const club: Club = {
       name: this.clubForm.value.name || "",
       description: this.clubForm.value.description || "",
-      imageUris: (this.clubForm.value.imageUris || "").split(','),
+      imageUris: (this.clubForm.value.imageUris || "").split(',').map((uri: string) => uri.trim()),
       ownerId: 0 
     };
     
@@ -55,7 +55,7 @@ export class ClubFormComponent implements OnChanges {
       id: this.club.id,
       name: this.clubForm.value.name || "",
       description: this.clubForm.value.description || "",
-      imageUris: (this.clubForm.value.imageUris || "").split(','),
+      imageUris: (this.clubForm.value.imageUris || "").split(',').map((uri: string) => uri.trim()),
       ownerId: this.club.ownerId
     };
     

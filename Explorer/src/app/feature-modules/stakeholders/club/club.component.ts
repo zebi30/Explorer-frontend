@@ -49,7 +49,7 @@ export class ClubComponent implements OnInit {
   });
 }
 isOwner(ownerId: number): boolean {
-  return this.user.id === ownerId;
+  return this.user?.id === ownerId;
 }
 onEditClicked(club: Club): void {
   this.selectedClub = club;
