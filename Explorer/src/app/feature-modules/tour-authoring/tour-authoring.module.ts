@@ -14,6 +14,9 @@ import { MeetupInfoComponent } from './meetup-info/meetup-info.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatSelectModule } from '@angular/material/select';
+import { TourComponent } from './authoring/tours/tour.component';
+import { TourFormComponent } from './authoring/tour-form/tour-form.component';
 
 
 const routes: Routes = [
@@ -24,7 +27,9 @@ const routes: Routes = [
   declarations: [
     MeetupComponent,
     MeetupFormComponent,
-    MeetupInfoComponent
+    MeetupInfoComponent,
+    TourComponent,
+    TourFormComponent
   ],
   imports: [
     CommonModule,
@@ -38,9 +43,12 @@ const routes: Routes = [
     MatDialogModule,
     MatButtonModule,
     MatToolbarModule,
+    MatSelectModule,
     RouterModule.forChild(routes)
   ],
   exports: [
+    TourComponent,
+    TourFormComponent,
     MeetupComponent
   ]
 })

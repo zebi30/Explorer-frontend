@@ -1,0 +1,32 @@
+<div class="blog-details-container" *ngIf="blog">
+  <hr>
+  
+  <div class="blog-details">
+    <div class="blog-text">
+      <h2>{{ blog.title }}</h2>
+      <div markdown [data]="blog.description"></div>
+      <p class="blog-date">Created at: {{ blog.createdAt | date:'medium' }}</p>
+      <div class="buttons">
+        <button color="accent" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
+          <mat-icon>delete</mat-icon>
+        </button>
+        <button color="primary" (click)="onEditClicked(blog)" mat-icon-button>
+          <mat-icon>edit</mat-icon>
+        </button>
+      </div>
+    </div>
+
+  <div class="blog-images" *ngIf="blog?.images?.length">
+    <h3>Images</h3>
+    <div class="images-grid">
+      <img *ngFor="let img of blog.images" [src]="apiRoot + img" alt="Blog image">
+    </div>
+  </div>
+  </div>
+</div>
+<div>
+  <xp-blog-form *ngIf="shouldRenderBlogForm" [shouldEdit]="shouldEdit" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
+</div>
+<div *ngIf="!blog">
+  <p>Loading blog details...</p>
+</div>
