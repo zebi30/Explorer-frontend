@@ -1,0 +1,25 @@
+<div id="tourist-equipment">
+  <h2>My Equipment</h2>
+  
+  <div *ngIf="loading">Loading...</div>
+
+  <div *ngIf="!loading">
+    <div *ngIf="myEquipment.length === 0" class="empty">
+      You currently have no registered equipment.
+    </div>
+    <table *ngIf="myEquipment.length > 0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let eq of myEquipment">
+          <td>{{ eq.name }}</td>
+          <td>{{ eq.description }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

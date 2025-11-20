@@ -1,0 +1,12 @@
+#tourist-equipment { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+h2 { color: #3f51b5; margin-bottom: 1.5rem; }
+h3 { color: #666; margin-bottom: 1rem; }
+.equipment-sections { display: flex; flex-direction: column; gap: 2rem; }
+.section { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+th, td { border: 1px solid #ddd; padding: 0.75rem; text-align: left; }
+th { background: #f5f5f5; font-weight: 600; }
+tr:hover { background: #f9f9f9; }
+tr.owned { background: #e8f5e9; }
+.empty { font-style: italic; color: #999; padding: 2rem; text-align: center; background: #f9f9f9; border-radius: 4px; }
+hr { border: none; border-top: 2px solid #eee; margin: 2rem 0; }
