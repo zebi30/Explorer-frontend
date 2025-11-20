@@ -15,8 +15,7 @@ const routes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
   {path: 'stakeholders', loadChildren: () => import('../../feature-modules/stakeholders/stakeholders-module').then(m => m.StakeholdersModule)},
-  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],}
-  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
+  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard]},
   {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
