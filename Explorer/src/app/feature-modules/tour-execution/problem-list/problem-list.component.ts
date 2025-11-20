@@ -31,7 +31,7 @@ export class ProblemListComponent implements OnInit {
   }
 
   deleteProblem(id: number): void {
-    if (confirm('Da li ste sigurni da želite da obrišete ovaj problem?')) {
+    if (confirm('Are you sure you want to delete this problem?')) {
       this.service.deleteProblem(id).subscribe({
         next: () => {
           this.getProblems();
@@ -50,8 +50,14 @@ export class ProblemListComponent implements OnInit {
   }
 
   onAddClicked(): void {
+    this.selectedProblem = {} as Problem;
     this.shouldEdit = false;
     this.shouldRenderProblemForm = true;
+  }
+
+  onProblemUpdated(): void {
+    this.shouldRenderProblemForm = false;
+    this.getProblems();
   }
 
   getCategoryName(category: number): string {

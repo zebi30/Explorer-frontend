@@ -5,7 +5,7 @@ export interface Problem {
   category: ProblemCategory;
   priority: ProblemPriority;
   description: string;
-  reportedAt: Date;  // ✅ ISPRAVLJENO
+  reportedAt: Date;  
 }
 
 export enum ProblemCategory {
