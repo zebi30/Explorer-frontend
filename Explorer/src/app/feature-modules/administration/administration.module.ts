@@ -11,13 +11,24 @@ import { MatNativeDateModule, MatOptionModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { FormsModule} from '@angular/forms';
+import { MonumentsComponent } from './monuments/monuments.component';
+import { MonumentDetailsComponent } from './monuments/monument-details/monument-details.component';
+import { EditMonumentComponent } from './edit-monuments/edit-monument.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @NgModule({
   declarations: [
     EquipmentFormComponent,
     EquipmentComponent,
     AnnualAwardsComponent,
-    AnnualAwardsFormComponent
+    AnnualAwardsFormComponent,
+    MonumentsComponent,
+    MonumentDetailsComponent,
+    EditMonumentComponent
   ],
   imports: [
     CommonModule,
@@ -28,7 +39,17 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
     MatSelectModule,
     MatOptionModule,
     MatDatepickerModule,
-    MatNativeDateModule
+    MatNativeDateModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSnackBarModule,
+    MatSelectModule,
+    MatOptionModule
   ],
   exports: [
     EquipmentComponent,
