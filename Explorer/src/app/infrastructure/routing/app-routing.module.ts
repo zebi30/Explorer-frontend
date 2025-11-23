@@ -10,6 +10,8 @@ import { BlogDetailsComponent } from 'src/app/feature-modules/blog/blog-details/
 import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/tours/tour.component';
 import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
 import { TouristEquipmentComponent } from 'src/app/feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
+import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
+
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
@@ -22,6 +24,7 @@ const routes: Routes = [
     { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
+  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
 ];
 
 @NgModule({
