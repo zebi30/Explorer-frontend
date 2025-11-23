@@ -26,11 +26,11 @@ export class TourComponent implements OnInit {
 
   getTours(): void {
     this.service.getTours().subscribe({
-      next: (result: PagedResults<Tour>) => {
+      next: (result: Tour[]) => {
         console.log('GET /authoring/tours response', result);
         this.draftTours = [];
         this.confirmedTours = [];
-        (result.results || []).forEach(t => {
+        (result || []).forEach(t => {
           if (t.status === TourStatus.Draft) {
             this.draftTours.push(t);
           } else {
