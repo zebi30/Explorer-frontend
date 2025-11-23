@@ -5,6 +5,8 @@ import { LoginComponent } from '../auth/login/login.component';
 import { EquipmentComponent } from '../../feature-modules/administration/equipment/equipment.component';
 import { AuthGuard } from '../auth/auth.guard';
 import { RegistrationComponent } from '../auth/registration/registration.component';
+import { ReviewAppComponent } from 'src/app/feature-modules/stakeholders/review-app/review-app.component';
+import { ReviewAppAdminComponent } from 'src/app/feature-modules/stakeholders/review-app-admin/review-app-admin.component';
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
 import { ClubComponent } from 'src/app/feature-modules/stakeholders/club/club.component';
 import { BlogListComponent } from 'src/app/feature-modules/blog/blog-list/blog-list.component';
@@ -31,8 +33,9 @@ const routes: Routes = [
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
-
-  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
+  { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
+  { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
 
 ];
 

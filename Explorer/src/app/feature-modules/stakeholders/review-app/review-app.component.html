@@ -1,0 +1,35 @@
+<div class="review-app-container">
+  <h2>Rate the application</h2>
+
+  <div *ngIf="!review">
+    <p>You have not rated the application yet.</p>
+    <div class="form-row">
+      <label for="rating">Rating (1-5):</label>
+      <input id="rating" type="number" min="1" max="5" [(ngModel)]="rating">
+    </div>
+    <div class="form-row">
+      <label for="comment">Comment (optional):</label>
+      <textarea id="comment" rows="3" [(ngModel)]="comment"></textarea>
+    </div>
+    <button mat-raised-button color="primary" (click)="create()">Save rating</button>
+  </div>
+
+  <div *ngIf="review">
+    <p>Your current rating: <strong>{{ review.rating }}</strong></p>
+    <p *ngIf="review.comment">Comment: {{ review.comment }}</p>
+    <p>Created at: {{ review.createdAt | date:'short' }}</p>
+    <p *ngIf="review.updatedAt">Last updated: {{ review.updatedAt | date:'short' }}</p>
+
+    <div class="form-row">
+      <label for="rating-edit">Updated rating (1-5):</label>
+      <input id="rating-edit" type="number" min="1" max="5" [(ngModel)]="rating">
+    </div>
+    <div class="form-row">
+      <label for="comment-edit">Updated comment:</label>
+      <textarea id="comment-edit" rows="3" [(ngModel)]="comment"></textarea>
+    </div>
+
+    <button mat-raised-button color="primary" (click)="update()">Save changes</button>
+    <button mat-raised-button color="warn" (click)="delete()">Delete rating</button>
+  </div>
+</div>
