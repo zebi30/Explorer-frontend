@@ -25,9 +25,11 @@ export class MonumentsMapComponent implements OnInit {
     coords?: [number, number];
   };
   endPoint?: Monument;
+  private currentLabelMarker: L.Marker | null = null;
 
   @ViewChild('mapRef') mapComponent!: MapComponent;
 
+  private monumentMarkers: Map<number, L.Marker> = new Map();
   private searchSubject = new Subject<string>();
   suggestions: string[] = [];
 
@@ -68,39 +70,44 @@ export class MonumentsMapComponent implements OnInit {
 
     if (!this.mapComponent?.map) return;
 
+    const marker = mon.id !== undefined ? this.monumentMarkers.get(mon.id) : null;
+
     const lat = mon.locationLatitude;
     const lng = mon.locationLongitude;
 
-    this.mapComponent.search(`${lat}, ${lng}`);
+    this.mapComponent.map.setView([lat, lng], 17);
 
-    setTimeout(() => {
-      const labelIcon = L.divIcon({
-        className: 'monument-label',
-        html: `
-          <div style="
-            display:inline-block;
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%) translateY(-40px);
-            background: rgba(255,255,255,0.95);
-            padding:4px 10px;
-            border-radius:6px;
-            border:1px solid #aaa;
-            font-size:13px;
-            font-weight: 500;
-            white-space:nowrap;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-            pointer-events: none;
-          ">
-            ${mon.name}
-          </div>
-        `,
-        iconSize: [0, 0], 
-        iconAnchor: [0, 0]
-      });
+    if (this.currentLabelMarker) {
+      this.mapComponent.map.removeLayer(this.currentLabelMarker);
+      this.currentLabelMarker = null;
+    }
 
-      L.marker([lat, lng], { icon: labelIcon }).addTo(this.mapComponent.map!);
-    }, 300);
+    const labelIcon = L.divIcon({
+      className: 'monument-label',
+      html: `
+        <div style="
+          display:inline-block;
+          position: relative;
+          left: 50%;
+          transform: translateX(-50%) translateY(-40px);
+          background: rgba(255,255,255,0.95);
+          padding:4px 10px;
+          border-radius:6px;
+          border:1px solid #aaa;
+          font-size:13px;
+          font-weight: 500;
+          white-space:nowrap;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+          pointer-events: none;
+        ">
+          ${mon.name}
+        </div>
+      `,
+      iconSize: [0, 0], 
+      iconAnchor: [0, 0]
+    });
+
+    this.currentLabelMarker = L.marker([lat, lng], { icon: labelIcon }).addTo(this.mapComponent.map!);
   }
 
 
@@ -135,10 +142,14 @@ export class MonumentsMapComponent implements OnInit {
   }
 
   private displayAllMonuments() {
-    if (!this.mapComponent) return;
+    if (!this.mapComponent?.map) return;
+    const map = this.mapComponent.map;
+
     this.monuments.forEach(m => {
-      const query = `${m.name}, ${m.locationLatitude}, ${m.locationLongitude}`;
-      this.mapComponent.search(query);
+      const marker = L.marker([m.locationLatitude, m.locationLongitude]).addTo(map);
+      if (m.id !== undefined) {
+        this.monumentMarkers.set(m.id, marker);
+      }
     });
   }
 
