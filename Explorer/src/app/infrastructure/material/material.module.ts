@@ -7,10 +7,6 @@ import {MatInput, MatInputModule} from '@angular/material/input';
 import {MatTable, MatTableModule} from '@angular/material/table';
 import {MatIcon, MatIconModule} from '@angular/material/icon';
 
-import {MatCheckbox, MatCheckboxModule} from '@angular/material/checkbox';
-import {MatDialogModule} from '@angular/material/dialog';
-import {MatListModule} from '@angular/material/list';
-
 
 @NgModule({
   declarations: [],
@@ -21,10 +17,7 @@ import {MatListModule} from '@angular/material/list';
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
-    MatIconModule,
-  MatCheckboxModule,
-  MatDialogModule,
-  MatListModule
+    MatIconModule
   ],
   exports: [
     MatToolbar,
@@ -34,10 +27,7 @@ import {MatListModule} from '@angular/material/list';
     MatInput,
     MatTable,
     MatIconButton,
-    MatIcon,
-  MatCheckbox,
-  MatDialogModule,
-  MatListModule
+    MatIcon
   ]
 })
 export class MaterialModule { }
