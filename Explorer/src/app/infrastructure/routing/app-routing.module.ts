@@ -22,6 +22,12 @@ const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
+  {
+    path: 'tour-authoring',
+    loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
+    canActivate: [AuthGuard],
+    data: { roles: ['author', 'tourist'] }
+  },
   {path: 'stakeholders', loadChildren: () => import('../../feature-modules/stakeholders/stakeholders-module').then(m => m.StakeholdersModule)},
   {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard]},
   {path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
