@@ -24,6 +24,7 @@
     "@kolkov/angular-editor": "^3.0.0-beta.2",
     "marked": "^4.3.0",
     "ngx-markdown": "^16.0.0",
+    "ol": "^10.7.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.13.0"
