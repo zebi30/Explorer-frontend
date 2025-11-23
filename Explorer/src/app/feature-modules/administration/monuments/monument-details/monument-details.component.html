@@ -66,6 +66,7 @@
         <h3>Location Map</h3>
       </div>
       <div class="map-content">
+        <p class="address" *ngIf="currentAddress">{{ currentAddress }}</p>
         <div id="detail-map" class="map"></div>
       </div>
     </div>

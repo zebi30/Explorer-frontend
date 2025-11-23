@@ -14,6 +14,7 @@ import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/author
 import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
+import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
 
 
 const routes: Routes = [
@@ -30,7 +31,7 @@ const routes: Routes = [
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
-
+  { path: 'monuments-map', component: MonumentsMapComponent, canActivate: [AuthGuard] },
   {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
 
 ];

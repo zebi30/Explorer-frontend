@@ -19,6 +19,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.component';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -28,7 +30,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     AnnualAwardsFormComponent,
     MonumentsComponent,
     MonumentDetailsComponent,
-    EditMonumentComponent
+    EditMonumentComponent,
+    MonumentsMapComponent
   ],
   imports: [
     CommonModule,
@@ -49,7 +52,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     MatInputModule,
     MatSnackBarModule,
     MatSelectModule,
-    MatOptionModule
+    MatOptionModule,
+    SharedModule
   ],
   exports: [
     EquipmentComponent,
