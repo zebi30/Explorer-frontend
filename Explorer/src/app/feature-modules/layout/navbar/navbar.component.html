@@ -3,9 +3,28 @@
         <p>Explorer</p>
         <div id="buttons">
             <button *ngIf="user && user.username === ''" color="accent" mat-raised-button [routerLink]="['login']">Login</button>
+            <button *ngIf="user && user.username !== ''" mat-raised-button [routerLink]="['/stakeholders/profile']">Profile</button>
             <button *ngIf="user && user.username !== ''" color="accent" mat-raised-button (click)="onLogout()">Logout</button>
             <button color="primary" mat-raised-button [routerLink]="['home']">Home</button>
+            <button *ngIf="user && user.username !== ''" color="primary" mat-raised-button [routerLink]="['/tour-authoring/meetups']">Meetups</button>
 
+            <button
+              *ngIf="user && user.username !== '' && user.role !== 'administrator'"
+              color="primary"
+              mat-raised-button
+              [routerLink]="['app-review']"
+            >
+              Rate application
+            </button>
+            <button
+              *ngIf="user && user.role === 'administrator'"
+              color="primary"
+              mat-raised-button
+              [routerLink]="['app-review','admin']"
+            >
+              View application ratings
+            </button>
+     
             <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['equipment']">Manage equipment</button>
             
             <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['clubs']">
@@ -16,6 +35,7 @@
             <button *ngIf="user && user.role === 'author'"color="primary" mat-raised-button [routerLink]="['author-tours']">Manage tours</button>
             <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['monuments']">Manage monuments</button>
             <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['problems']">My Problems</button>
+
 
         </div>
     </div>
