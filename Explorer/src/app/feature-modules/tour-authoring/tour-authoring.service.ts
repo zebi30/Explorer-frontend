@@ -12,8 +12,8 @@ export class TourAuthoringService {
 
 	constructor(private http: HttpClient) { }
 
-	getTours(): Observable<PagedResults<Tour>> {
-		return this.getToursPaged(1, 100);
+	getTours(): Observable<Tour[]> {
+  return this.http.get<Tour[]>(`${environment.apiHost}authoring/tours/`);
 	}
 
 	getToursPaged(page: number, pageSize: number): Observable<PagedResults<Tour>> {
