@@ -4,6 +4,9 @@ import { EquipmentFormComponent } from './equipment-form/equipment-form.componen
 import { EquipmentComponent } from './equipment/equipment.component';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { ReactiveFormsModule } from '@angular/forms';
+import { FacilityComponent } from './facility/facility.component';
+import { FacilityFormComponent } from './facility-form/facility-form.component';
+import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 import { AnnualAwardsComponent } from './annual-awards/annual-awards.component';
 import { AnnualAwardsFormComponent } from './annual-awards-form/annual-awards-form.component';
 import { MatSelectModule } from '@angular/material/select';
@@ -26,6 +29,9 @@ import { SharedModule } from 'src/app/shared/shared.module';
   declarations: [
     EquipmentFormComponent,
     EquipmentComponent,
+    FacilityComponent,
+    FacilityFormComponent,
+    ConfirmDialogComponent,
     AnnualAwardsComponent,
     AnnualAwardsFormComponent,
     MonumentsComponent,

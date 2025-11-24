@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatSelectModule } from '@angular/material/select';
+import { MatDialogModule } from '@angular/material/dialog';
 import {MatToolbar, MatToolbarModule,} from '@angular/material/toolbar';
 import {MatButton, MatButtonModule, MatIconButton} from '@angular/material/button';
 import {MatFormField, MatFormFieldModule, MatLabel} from '@angular/material/form-field';
@@ -15,18 +17,28 @@ import {MatListModule} from '@angular/material/list';
 @NgModule({
   declarations: [],
   imports: [
-    MatToolbarModule,
     CommonModule,
+    MatToolbarModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
     MatIconModule,
-  MatCheckboxModule,
-  MatDialogModule,
-  MatListModule
+    MatSelectModule,
+    MatDialogModule
   ],
   exports: [
+    MatToolbarModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTableModule,
+    MatIconModule,
+    MatSelectModule,
+    MatDialogModule
+    MatCheckboxModule,
+    MatDialogModule,
+    MatListModule
     MatToolbar,
     MatButton,
     MatFormField,
@@ -35,9 +47,9 @@ import {MatListModule} from '@angular/material/list';
     MatTable,
     MatIconButton,
     MatIcon,
-  MatCheckbox,
-  MatDialogModule,
-  MatListModule
+    MatCheckbox,
+    MatDialogModule,
+    MatListModule
   ]
 })
 export class MaterialModule { }
