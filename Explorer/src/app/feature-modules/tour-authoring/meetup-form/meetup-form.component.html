@@ -1,0 +1,50 @@
+<div class="form-container">
+  <form [formGroup]="meetupForm" (ngSubmit)="saveMeetup()">
+    <h2>{{ meetup ? 'Edit Meetup' : 'Create Meetup' }}</h2>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" required>
+      <mat-error *ngIf="meetupForm.get('name')?.hasError('required')">Name is required.</mat-error>
+    </mat-form-field>
+
+    <div class="description-container">
+      <mat-form-field appearance="fill" class="description-input">
+        <mat-label>Description (Markdown supported)</mat-label>
+        <textarea matInput formControlName="description" required rows="10"></textarea>
+        <mat-error *ngIf="meetupForm.get('description')?.hasError('required')">Description is required.</mat-error>
+      </mat-form-field>
+      <div class="description-preview">
+        <h3>Preview</h3>
+        <markdown [data]="meetupForm.get('description')?.value"></markdown>
+      </div>
+    </div>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Event Date</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="eventDate" required>
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+      <mat-error *ngIf="meetupForm.get('eventDate')?.hasError('required')">Event date is required.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Latitude</mat-label>
+      <input matInput type="number" formControlName="latitude" required>
+      <mat-error *ngIf="meetupForm.get('latitude')?.hasError('required')">Latitude is required.</mat-error>
+      <mat-error *ngIf="meetupForm.get('latitude')?.hasError('min') || meetupForm.get('latitude')?.hasError('max')">Latitude must be between -90 and 90.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Longitude</mat-label>
+      <input matInput type="number" formControlName="longitude" required>
+      <mat-error *ngIf="meetupForm.get('longitude')?.hasError('required')">Longitude is required.</mat-error>
+      <mat-error *ngIf="meetupForm.get('longitude')?.hasError('min') || meetupForm.get('longitude')?.hasError('max')">Longitude must be between -180 and 180.</mat-error>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" type="submit" [disabled]="meetupForm.invalid">Save</button>
+      <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</div>

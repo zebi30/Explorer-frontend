@@ -1,18 +1,55 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from 'src/app/feature-modules/layout/home/home.component';
+import { HomeComponent } from '../../feature-modules/layout/home/home.component';
 import { LoginComponent } from '../auth/login/login.component';
-import { EquipmentComponent } from 'src/app/feature-modules/administration/equipment/equipment.component';
+import { EquipmentComponent } from '../../feature-modules/administration/equipment/equipment.component';
 import { AuthGuard } from '../auth/auth.guard';
 import { RegistrationComponent } from '../auth/registration/registration.component';
 import { FacilityComponent } from 'src/app/feature-modules/administration/facility/facility.component';
+import { ReviewAppComponent } from 'src/app/feature-modules/stakeholders/review-app/review-app.component';
+import { ReviewAppAdminComponent } from 'src/app/feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
+import { ClubComponent } from 'src/app/feature-modules/stakeholders/club/club.component';
+import { BlogListComponent } from 'src/app/feature-modules/blog/blog-list/blog-list.component';
+import { BlogDetailsComponent } from 'src/app/feature-modules/blog/blog-details/blog-details.component';
+import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/tours/tour.component';
+import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
+import { TouristEquipmentComponent } from 'src/app/feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
+import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
+import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
+import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
+import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
+
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
-  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard],},
   {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard],}
+  {
+    path: 'tour-authoring',
+    loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
+    canActivate: [AuthGuard],
+    data: { roles: ['author', 'tourist'] }
+  },
+  {path: 'stakeholders', loadChildren: () => import('../../feature-modules/stakeholders/stakeholders-module').then(m => m.StakeholdersModule)},
+  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard]},
+  {path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
+  {path: 'clubs', component: ClubComponent, canActivate: [AuthGuard]},
+  {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
+  { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
+  { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
+  { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
+  { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'monuments-map', component: MonumentsMapComponent, canActivate: [AuthGuard] },
+  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
+  { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
+  { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
+
 ];
 
 @NgModule({

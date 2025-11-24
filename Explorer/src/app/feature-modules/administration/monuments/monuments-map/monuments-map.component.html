@@ -1,0 +1,51 @@
+<div class="container" style="display:flex; height: 600px;">
+  <div style="flex: 3;">
+    <app-map
+      #mapRef
+      [center]="mapCenter"
+      [zoom]="mapZoom"
+      [mapboxKey]="mapboxKey"
+      (mapClick)="onMapClick($event)"
+      (addressFound)="onAddressFound($event)">
+    </app-map>
+  </div>
+
+  <div style="flex: 1; padding-left: 10px; overflow-y: auto;">
+    <h3>Monuments</h3>
+    <ul>
+      <li *ngFor="let monument of filteredMonuments"
+          style="cursor:pointer; padding:5px; border-bottom:1px solid #ddd;"
+          (click)="focusOnMonument(monument)">
+        {{ monument.name }}
+      </li>
+    </ul>
+
+    <div style="margin-top: 20px;">
+      <h4>Start Point</h4>
+      <input id="startInput" placeholder="Start address" (input)="onSearchInputEvent($event)" />
+      <ul *ngIf="suggestions.length > 0" style="list-style:none; padding:0; margin-top:5px;">
+        <li *ngFor="let sug of suggestions"
+            (click)="selectSuggestion(sug)"
+            style="cursor:pointer; padding:3px; border-bottom:1px solid #ccc;">
+          {{ sug }}
+        </li>
+      </ul>
+
+      <h4 style="margin-top:15px;">End Point (Monument)</h4>
+      <ul>
+        <li *ngFor="let monument of monuments"
+            style="cursor:pointer; padding:3px; border-bottom:1px solid #ddd;"
+            (click)="setEnd(monument)">
+          {{ monument.name }}
+          <span *ngIf="endPoint?.name === monument.name" style="color: green;">(selected)</span>
+        </li>
+      </ul>
+
+      <button mat-raised-button color="warn"
+              (click)="createRoute()"
+              style="margin-top:10px;">
+        Create Route
+      </button>
+    </div>
+  </div>
+</div>
