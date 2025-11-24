@@ -1,1 +1,47 @@
-<p>facility works!</p>
+<div id = "facility">
+    <p>Facility</p>
+    <hr>
+    <div id="facility-details">
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Longitude</th>
+                    <th>Latitude</th>
+                    <th>Type</th>
+                    <th>Comment</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let f of facility">
+                    <td>{{f.name}}</td>
+                    <td>{{f.longitude}}</td>
+                    <td>{{f.latitude}}</td>
+                    <td>{{ FacilityType[f.type] || 'Unknown' }}</td>
+                    <td>{{f.comment}}</td>
+                    <td>
+                        <button color="accent" (click)="deleteFacility(f.id || 0)" mat-icon-button>
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                        <button color="primary" (click)="onEditClicked(f)" mat-icon-button>
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                        <button color="primary" (click)="onAddClicked()" mat-icon-button>
+                            <mat-icon>add</mat-icon>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <xp-facility-form *ngIf="shouldRenderFacilityForm" [shouldEdit]="shouldEdit" [facility]="selectedFacility" (facilityUpdated)="getFacility()"></xp-facility-form>
+    </div>
+    </div>
+</div>
