@@ -2,10 +2,9 @@
 <mat-dialog-content>
   <div *ngIf="data.allEquipment.length === 0" class="empty">No equipment available.</div>
   <mat-selection-list *ngIf="data.allEquipment.length > 0">
-    <mat-list-option *ngFor="let eq of data.allEquipment" [disabled]="isDisabled(eq.id || 0)" (click)="toggleSelection(eq.id || 0)">
+    <mat-list-option *ngFor="let eq of data.allEquipment" (click)="toggleSelection(eq.id || 0)">
       <div>
         <b>{{ eq.name }}</b> <span style="color: #888">({{ eq.description }})</span>
-        <span *ngIf="isDisabled(eq.id || 0)" style="color: #aaa; font-size: 0.9em;">(already owned)</span>
       </div>
     </mat-list-option>
   </mat-selection-list>

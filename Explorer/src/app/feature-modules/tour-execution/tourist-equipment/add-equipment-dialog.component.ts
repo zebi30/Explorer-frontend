@@ -23,10 +23,6 @@ export class AddEquipmentDialogComponent {
     }
   }
 
-  isDisabled(id: number): boolean {
-    return this.data.myEquipmentIds.has(id);
-  }
-
   confirm(): void {
     this.dialogRef.close(Array.from(this.selectedIds));
   }

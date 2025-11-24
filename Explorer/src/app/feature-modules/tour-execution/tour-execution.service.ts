@@ -20,6 +20,12 @@ export class TourExecutionService {
     );
   }
 
+  getAvailableEquipment(): Observable<PagedResults<Equipment>> {
+    return this.http.get<PagedResults<Equipment>>(
+      environment.apiHost + 'tourist/tourist-equipment/available?page=0&pageSize=0'
+    );
+  }
+
   getTouristEquipment(): Observable<PagedResults<TouristEquipment>> {
     return this.http.get<PagedResults<TouristEquipment>>(
       environment.apiHost + 'tourist/tourist-equipment?page=0&pageSize=0'

@@ -39,7 +39,6 @@ const routes: Routes = [
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
-  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },

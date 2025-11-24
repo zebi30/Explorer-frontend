@@ -1,6 +1,6 @@
 export interface TouristEquipment {
   id?: number;
-  touristId: number;
+  personId: number;
   equipmentId: number;
   name?: string;
   description?: string;

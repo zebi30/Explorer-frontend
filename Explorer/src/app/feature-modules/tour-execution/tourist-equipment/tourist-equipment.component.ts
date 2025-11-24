@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TourExecutionService } from '../tour-execution.service';
 import { Equipment } from '../../administration/model/equipment.model';
+import { TouristEquipment } from '../model/tourist-equipment.model';
 import { MatDialog } from '@angular/material/dialog';
 import { AddEquipmentDialogComponent } from './add-equipment-dialog.component';
 
@@ -10,7 +11,9 @@ import { AddEquipmentDialogComponent } from './add-equipment-dialog.component';
   styleUrls: ['./tourist-equipment.component.css']
 })
 export class TouristEquipmentComponent implements OnInit {
+  myEquipment: TouristEquipment[] = [];
   allEquipment: Equipment[] = [];
+  availableEquipment: Equipment[] = [];
   myEquipmentIds: Set<number> = new Set();
   loading = false;
 
@@ -27,20 +30,28 @@ export class TouristEquipmentComponent implements OnInit {
     const dialogRef = this.dialog.open(AddEquipmentDialogComponent, {
       width: '400px',
       data: {
-        allEquipment: this.allEquipment,
+        allEquipment: this.availableEquipment,
         myEquipmentIds: this.myEquipmentIds
       }
     });
     dialogRef.afterClosed().subscribe((selectedIds: number[] | undefined) => {
       if (selectedIds && selectedIds.length > 0) {
+        let completed = 0;
         selectedIds.forEach(id => {
           this.service.addEquipment(id).subscribe({
             next: () => {
-              this.myEquipmentIds.add(id);
+              completed++;
+              if (completed === selectedIds.length) {
+                this.loadMyEquipment();
+              }
             },
             error: (err) => {
               console.error('Error adding equipment:', err);
               alert('Error adding equipment: ' + (err.message || 'Unknown error'));
+              completed++;
+              if (completed === selectedIds.length) {
+                this.loadMyEquipment();
+              }
             }
           });
         });
@@ -50,18 +61,17 @@ export class TouristEquipmentComponent implements OnInit {
 
   loadEquipment(): void {
     this.loading = true;
-    console.log('Loading all equipment...');
+    console.log('Loading all equipment and my equipment...');
     
+    // Load all equipment from catalog
     this.service.getAllEquipment().subscribe({
       next: (result) => {
         console.log('All equipment loaded:', result);
         this.allEquipment = result.results || [];
-        this.loading = false;
         this.loadMyEquipment();
       },
       error: (err) => {
         console.error('Error loading all equipment:', err);
-        alert('Error loading equipment: ' + (err.message || 'Unknown error'));
         this.allEquipment = [];
         this.loading = false;
       }
@@ -73,35 +83,47 @@ export class TouristEquipmentComponent implements OnInit {
     this.service.getTouristEquipment().subscribe({
       next: (result) => {
         console.log('Tourist equipment loaded:', result);
-        const myEquipment = result.results || [];
-        this.myEquipmentIds = new Set(myEquipment.map((e: any) => e.equipmentId));
+        this.myEquipment = result.results || [];
+        this.myEquipmentIds = new Set(this.myEquipment.map(e => e.equipmentId));
+        
+        // Load available equipment for dialog
+        this.loadAvailableEquipment();
       },
       error: (err) => {
         console.error('Error loading tourist equipment:', err);
+        this.myEquipment = [];
         this.myEquipmentIds = new Set();
+        this.loading = false;
       }
     });
   }
 
-  hasEquipment(equipmentId: number): boolean {
-    return this.myEquipmentIds.has(equipmentId);
+  loadAvailableEquipment(): void {
+    this.service.getAvailableEquipment().subscribe({
+      next: (result) => {
+        console.log('Available equipment loaded:', result);
+        this.availableEquipment = result.results || [];
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error loading available equipment:', err);
+        this.availableEquipment = [];
+        this.loading = false;
+      }
+    });
   }
 
-  removeEquipment(equipment: Equipment): void {
-    const equipmentId = equipment.id || 0;
+  removeEquipment(touristEquipment: TouristEquipment): void {
+    const equipmentId = touristEquipment.equipmentId;
     
     this.service.removeEquipment(equipmentId).subscribe({
       next: () => {
-        this.myEquipmentIds.delete(equipmentId);
+        this.loadMyEquipment();
       },
       error: (err) => {
         console.error('Error removing equipment:', err);
         alert('Error removing equipment: ' + (err.message || 'Unknown error'));
       }
     });
-  }
-
-  get myEquipment(): Equipment[] {
-    return this.allEquipment.filter(e => this.hasEquipment(e.id || 0));
   }
 }
