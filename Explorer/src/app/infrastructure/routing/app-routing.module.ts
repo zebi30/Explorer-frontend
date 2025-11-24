@@ -41,6 +41,7 @@ const routes: Routes = [
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  {path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule)},
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },

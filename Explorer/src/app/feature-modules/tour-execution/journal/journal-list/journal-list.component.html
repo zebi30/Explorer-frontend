@@ -1,0 +1,48 @@
+<div class="journal-list-container">
+  
+<div class="controls-section">
+    <button class="create-button" [routerLink]="['/tour-execution/my-journals/new']">
+      Create Journal
+    </button>
+    
+    
+    <input type="text" placeholder="Search by name or location..." class="search-input">
+  </div>
+
+  <h2>My Journals ({{ journals.length }})</h2>
+  
+  <table class="journals-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Travel Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr *ngFor="let journal of journals">
+        <td>{{ journal.name }}</td> 
+        <td>{{ journal.location || 'Location Not Specified' }}</td>
+        <td>{{ journal.travelDate | date:'dd.MM.yyyy.' }}</td>
+        <td>
+          <span class="status-badge status-{{ journal.status | lowercase }}">
+            {{ journal.status === 'Published' ? 'Published' : 'Draft' }} 
+            </span>
+        </td>
+        <td class="action-buttons">
+             <button class="edit-button" (click)="onEditJournal(journal.id)">EDIT</button>
+             <button class="delete-button" (click)="onDeleteJournal(journal.id)">DELETE</button>
+         </td>
+      </tr>
+      
+      <tr *ngIf="journals.length === 0">
+        <td colspan="5" class="no-data">No journals created yet. Click "Create Journal" to start.</td>
+      </tr>
+      
+    </tbody>
+  </table>
+
+</div>

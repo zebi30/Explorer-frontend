@@ -1,0 +1,40 @@
+<div class="journal-form-container">
+    
+    <h2>Create New Journal</h2>
+
+    <form class="journal-form" #journalForm="ngForm" (ngSubmit)="saveJournal()">
+
+        <mat-form-field appearance="outline" class="full-width-input">
+            <mat-label>Journal Name *</mat-label>
+            <input matInput placeholder="e.g., Summer Trip to Greece" 
+                   required 
+                   name="name" 
+                   [(ngModel)]="journal.name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width-input">
+            <mat-label>Location (City, State/Country)</mat-label>
+            <input matInput placeholder="e.g., Thessaloniki, Greece" 
+                   name="location" 
+                   [(ngModel)]="journal.location">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width-input">
+            <mat-label>Travel Date *</mat-label>
+            <input matInput type="date" required 
+                   name="travelDate" 
+                   [(ngModel)]="journal.travelDate">
+        </mat-form-field>
+
+        <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="!journalForm.valid">
+                Save Journal
+            </button>
+            
+            <button mat-button type="button" [routerLink]="['/tour-execution/my-journals']">
+                Cancel
+            </button>
+        </div>
+
+    </form>
+</div>

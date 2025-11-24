@@ -1,6 +1,13 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
+import { CommonModule } from '@angular/common'; 
+import { HttpClientModule } from '@angular/common/http'; 
+import { TourExecutionRoutingModule } from './tour-execution-routing.module'; 
+import { JournalListComponent } from './journal/journal-list/journal-list.component'; 
+import { JournalFormComponent } from './journal/journal-form/journal-form.component'; 
+import { FormsModule } from '@angular/forms'; 
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatButtonModule } from '@angular/material/button';
 import { AddEquipmentDialogComponent } from './tourist-equipment/add-equipment-dialog.component';
 import { ProblemListComponent } from './problem-list/problem-list.component';
 import { ProblemFormComponent } from './problem-form/problem-form.component';
@@ -9,6 +16,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
+    JournalListComponent,
+    JournalFormComponent,
     TouristEquipmentComponent,
     AddEquipmentDialogComponent,
     ProblemListComponent,
@@ -16,8 +25,15 @@ import { ReactiveFormsModule } from '@angular/forms';
   ],
   imports: [
     CommonModule,
+    TourExecutionRoutingModule,
+    HttpClientModule,
+    FormsModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatButtonModule,
     MaterialModule,
     ReactiveFormsModule
+    
   ],
   exports: [
     TouristEquipmentComponent,
