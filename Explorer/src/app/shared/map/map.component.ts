@@ -1,0 +1,130 @@
+import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { MapService } from './map.service';
+import * as L from 'leaflet';
+import 'leaflet-routing-machine';
+
+@Component({
+  selector: 'app-map',
+  templateUrl: './map.component.html',
+  styleUrls: ['./map.component.css'],
+})
+export class MapComponent implements AfterViewInit {
+  public map: L.Map | undefined;
+  private routeControl: any;
+
+  @Input() center: L.LatLngExpression = [45.2396, 19.8227];
+  @Input() zoom: number = 13;
+  @Input() routeStart?: [number, number];
+  @Input() routeEnd?: [number, number];
+  @Input() mapboxKey: string = '';
+
+  @Output() mapClick = new EventEmitter<{ lat: number; lng: number }>();
+  @Output() addressFound = new EventEmitter<string>();
+  @Output() searchResults = new EventEmitter<any[]>();
+
+  constructor(private mapService: MapService) {}
+
+  ngAfterViewInit(): void {
+    const DefaultIcon = L.icon({
+      iconUrl: 'https://unpkg.com/leaflet@1.6.0/dist/images/marker-icon.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+    });
+
+    L.Marker.prototype.options.icon = DefaultIcon;
+
+    this.initMap();
+  }
+
+  private initMap(): void {
+    this.map = L.map('map', {
+      center: this.center,
+      zoom: this.zoom,
+    });
+
+    const tiles = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        maxZoom: 18,
+        minZoom: 3,
+        attribution:
+          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }
+    );
+    tiles.addTo(this.map);
+    this.registerOnClick();
+
+    if (this.routeStart && this.routeEnd && this.mapboxKey) {
+      this.setRoute(this.routeStart, this.routeEnd);
+    }
+  }
+
+  registerOnClick(): void {
+    if (!this.map) return; 
+    this.map.on('click', (e: any) => {
+      const coord = e.latlng;
+      const lat = coord.lat;
+      const lng = coord.lng;
+      this.mapClick.emit({ lat, lng });
+
+      this.mapService.reverseSearch(lat, lng).subscribe((result) => {
+        if (result?.display_name) {
+          this.addressFound.emit(result.display_name);
+        }
+      });
+      new L.Marker([lat, lng]).addTo(this.map!);
+    });
+  }
+
+  search(query: string): void {
+    if (!this.map) return;
+
+    this.mapService.search(query).subscribe({
+      next: (result) => {
+        if (result.length === 0) {
+        this.searchResults.emit([]);
+        return;
+        }
+
+        this.searchResults.emit(result);
+
+        const lat = parseFloat(result[0].lat);
+        const lon = parseFloat(result[0].lon);
+
+        const marker = L.marker([lat, lon]).addTo(this.map!);
+
+        this.map!.setView([lat, lon], 17);
+      },
+      error: () => {
+        this.searchResults.emit([]);
+      },
+    });
+  }
+
+  setRoute(start: [number, number], end: [number, number]): void {
+    if (!this.map) return;
+    if (!this.mapboxKey) {
+      return;
+    }
+
+    if (this.routeControl) {
+      this.map.removeControl(this.routeControl);
+    }
+
+    this.routeControl = L.Routing.control({
+      waypoints: [L.latLng(start[0], start[1]), L.latLng(end[0], end[1])],
+      router: L.Routing.mapbox(this.mapboxKey, {
+        profile: 'mapbox/walking',
+      }),
+      addWaypoints: false,
+      draggableWaypoints: false,
+      show: false,
+    } as any).addTo(this.map);
+
+    this.routeControl.on('routesfound', (e: any) => {
+      const route = e.routes[0].summary;
+      const km = (route.totalDistance / 1000).toFixed(2);
+      const min = Math.round(route.totalTime / 60);
+    });
+  }
+}

@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>Meetup Details: {{ meetup.name }}</h2>
+
+<mat-dialog-content>
+  <p><strong>Description:</strong></p>
+  <markdown [data]="meetup.description"></markdown>
+
+  <p><strong>Event Date:</strong> {{ meetup.eventDate | date:'fullDate' }}</p>
+  <p><strong>Location:</strong> Latitude {{ meetup.latitude }}, Longitude {{ meetup.longitude }}</p>
+  <p>
+    <a href="https://www.google.com/maps/search/?api=1&query={{meetup.latitude}},{{meetup.longitude}}" target="_blank">View on Google Maps</a>
+  </p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

@@ -1,0 +1,39 @@
+<div id="tourist-equipment">
+  <h2>My Equipment</h2>
+  
+  <div *ngIf="loading">Loading...</div>
+
+  <div *ngIf="!loading">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+      <h3>Equipment I Own ({{ myEquipmentIds.size }})</h3>
+      <button mat-raised-button color="primary" (click)="openAddDialog()">
+        <mat-icon>add</mat-icon> Add Equipment
+      </button>
+    </div>
+    
+    <div *ngIf="myEquipment.length === 0" class="empty">
+      You currently have no registered equipment.
+    </div>
+    
+    <table *ngIf="myEquipment.length > 0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let eq of myEquipment">
+          <td>{{ eq.name }}</td>
+          <td>{{ eq.description }}</td>
+          <td>
+            <button mat-icon-button color="warn" (click)="removeEquipment(eq)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

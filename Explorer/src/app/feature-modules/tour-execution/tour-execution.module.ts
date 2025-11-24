@@ -8,11 +8,20 @@ import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
+import { AddEquipmentDialogComponent } from './tourist-equipment/add-equipment-dialog.component';
+import { ProblemListComponent } from './problem-list/problem-list.component';
+import { ProblemFormComponent } from './problem-form/problem-form.component';
+import { MaterialModule } from 'src/app/infrastructure/material/material.module';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
     JournalListComponent,
-    JournalFormComponent 
+    JournalFormComponent,
+    TouristEquipmentComponent,
+    AddEquipmentDialogComponent,
+    ProblemListComponent,
+    ProblemFormComponent
   ],
   imports: [
     CommonModule,
@@ -21,7 +30,15 @@ import { MatButtonModule } from '@angular/material/button';
     FormsModule,
     MatInputModule,
     MatFormFieldModule,
-    MatButtonModule
+    MatButtonModule,
+    MaterialModule,
+    ReactiveFormsModule
+    
+  ],
+  exports: [
+    TouristEquipmentComponent,
+    ProblemListComponent,
+    ProblemFormComponent
   ]
 })
 export class TourExecutionModule { }
