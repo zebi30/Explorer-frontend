@@ -18,6 +18,7 @@ import { MonumentsComponent } from 'src/app/feature-modules/administration/monum
 import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
+import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 
 
 const routes: Routes = [
@@ -46,7 +47,8 @@ const routes: Routes = [
   {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
-  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}, 
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] } 
 
 ];
 

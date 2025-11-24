@@ -11,9 +11,11 @@ import 'leaflet-routing-machine';
 export class MapComponent implements AfterViewInit {
   public map: L.Map | undefined;
   private routeControl: any;
+  private positionMarker: L.Marker | undefined;
 
   @Input() center: L.LatLngExpression = [45.2396, 19.8227];
   @Input() zoom: number = 13;
+  @Input() singleMarkerMode: boolean = false;
   @Input() routeStart?: [number, number];
   @Input() routeEnd?: [number, number];
   @Input() mapboxKey: string = '';
@@ -60,7 +62,7 @@ export class MapComponent implements AfterViewInit {
   }
 
   registerOnClick(): void {
-    if (!this.map) return; 
+    if (!this.map) return;
     this.map.on('click', (e: any) => {
       const coord = e.latlng;
       const lat = coord.lat;
@@ -72,7 +74,15 @@ export class MapComponent implements AfterViewInit {
           this.addressFound.emit(result.display_name);
         }
       });
-      new L.Marker([lat, lng]).addTo(this.map!);
+      
+      if (this.singleMarkerMode) {
+        if (this.positionMarker) {
+          this.positionMarker.removeFrom(this.map!);
+        }
+        this.positionMarker = new L.Marker([lat, lng]).addTo(this.map!);
+      } else {
+        new L.Marker([lat, lng]).addTo(this.map!);
+      }
     });
   }
 
