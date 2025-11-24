@@ -35,7 +35,6 @@ import { MarkdownModule } from 'ngx-markdown';
     StakeholdersModule,
     AuthModule,
     HttpClientModule,
-    StakeholdersModule,
     MarkdownModule.forRoot()
   ],
   providers: [
