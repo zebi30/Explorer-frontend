@@ -12,6 +12,7 @@ export class ReviewAppComponent implements OnInit {
   review: ReviewApp | undefined;
   rating = 5;
   comment = '';
+  ratingError = '';
 
   constructor(private reviewService: ReviewAppService) { }
 
@@ -35,6 +36,11 @@ export class ReviewAppComponent implements OnInit {
   }
 
   create(): void {
+    if (!this.isRatingValid()) {
+      this.ratingError = 'Rating must be between 1 and 5.';
+      return;
+    }
+    this.ratingError = '';
     this.reviewService.createReview({
       rating: this.rating,
       comment: this.comment
@@ -47,6 +53,11 @@ export class ReviewAppComponent implements OnInit {
     if (!this.review) {
       return;
     }
+    if (!this.isRatingValid()) {
+      this.ratingError = 'Rating must be between 1 and 5.';
+      return;
+    }
+    this.ratingError = '';
     this.reviewService.updateReview(this.review.id, {
       rating: this.rating,
       comment: this.comment
@@ -64,5 +75,9 @@ export class ReviewAppComponent implements OnInit {
         window.location.reload();
       }
     });
+  }
+
+  isRatingValid(): boolean {
+    return this.rating >= 1 && this.rating <= 5;
   }
 }
