@@ -1,0 +1,3 @@
+/* Simple spacing for the dialog */
+mat-dialog-content { padding-bottom: 16px; }
+mat-dialog-actions { padding-top: 8px; }

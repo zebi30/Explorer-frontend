@@ -3,6 +3,8 @@
         <mat-form-field>
             <mat-label>Name</mat-label>
             <input matInput formControlName="name" type="text"/>
+            <mat-error *ngIf="facilityForm.get('name')?.hasError('required')">Name is required</mat-error>
+            <mat-error *ngIf="facilityForm.get('name')?.hasError('maxlength')">Name cannot exceed 30 characters</mat-error>
         </mat-form-field>
         <mat-form-field>
           <mat-label>Comment</mat-label>
@@ -15,22 +17,27 @@
         <mat-form-field>
             <mat-label>Longitude</mat-label>
             <input matInput formControlName="longitude" type="number" step="any"/>
+            <mat-error *ngIf="facilityForm.get('longitude')?.hasError('required')">Longitude is required</mat-error>
+            <mat-error *ngIf="facilityForm.get('longitude')?.hasError('min') || facilityForm.get('longitude')?.hasError('max')">Longitude must be between -180 and 180</mat-error>
         </mat-form-field>
         <mat-form-field>
             <mat-label>Latitude</mat-label>
             <input matInput formControlName="latitude" type="number" step="any"/>
+            <mat-error *ngIf="facilityForm.get('latitude')?.hasError('required')">Latitude is required</mat-error>
+            <mat-error *ngIf="facilityForm.get('latitude')?.hasError('min') || facilityForm.get('latitude')?.hasError('max')">Latitude must be between -90 and 90</mat-error>
         </mat-form-field>
         <mat-form-field>
             <mat-label>Type</mat-label>
             <mat-select formControlName="type">
-                <mat-option value="0">Toilet</mat-option>
-                <mat-option value="1">Restaurant</mat-option>
-                <mat-option value="2">Parking</mat-option>
-                <mat-option value = "3">Other</mat-option>
+                <mat-option [value]="0">Toilet</mat-option>
+                <mat-option [value]="1">Restaurant</mat-option>
+                <mat-option [value]="2">Parking</mat-option>
+                <mat-option [value]="3">Other</mat-option>
             </mat-select>
        
         </mat-form-field>
-    <button *ngIf="!shouldEdit" color="primary" type="submit" (click)="addFacility()" mat-raised-button>Done</button>
-    <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateFacility()" mat-raised-button>Done</button>
+    <button *ngIf="!shouldEdit" color="primary" type="submit" (click)="addFacility()" mat-raised-button [disabled]="facilityForm.invalid">Save</button>
+    <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateFacility()" mat-raised-button [disabled]="facilityForm.invalid">Save</button>
+    <button color="warn" type="button" (click)="onCancel()" mat-raised-button>Cancel</button>
     </div>
 </form>

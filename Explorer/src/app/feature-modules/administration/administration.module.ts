@@ -6,6 +6,7 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { ReactiveFormsModule } from '@angular/forms';
 import { FacilityComponent } from './facility/facility.component';
 import { FacilityFormComponent } from './facility-form/facility-form.component';
+import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 
 
 
@@ -15,6 +16,8 @@ import { FacilityFormComponent } from './facility-form/facility-form.component';
     EquipmentComponent,
     FacilityComponent,
     FacilityFormComponent
+    ,
+    ConfirmDialogComponent
   ],
   imports: [
     CommonModule,
