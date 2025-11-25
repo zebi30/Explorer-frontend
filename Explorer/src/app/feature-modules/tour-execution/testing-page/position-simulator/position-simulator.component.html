@@ -1,3 +1,22 @@
-<div class="test-map-container">
-    <app-map [center]="kanjizaCenter" [zoom]="zoomLevel" [singleMarkerMode]="true"></app-map>
+<div class="simulator-container">
+    <div class="map-wrapper">
+        <app-map [center]="kanjizaCenter" 
+                 [zoom]="zoomLevel" 
+                 [singleMarkerMode]="true"
+                 (mapClick)="onMapClicked($event)">
+        </app-map>
+    </div>
+    <div class="controls-wrapper">
+        <h2>Position Simulator</h2>
+        <div *ngIf="selectedCoords" class="coords-display">
+            <p><strong>Latitude:</strong> {{ selectedCoords.lat.toFixed(6) }}</p>
+            <p><strong>Longitude:</strong> {{ selectedCoords.lng.toFixed(6) }}</p>
+        </div>
+        <div *ngIf="!selectedCoords" class="no-coords-message">
+            <p>Click on the map to select a position.</p>
+        </div>
+        <button (click)="confirmPosition()" [disabled]="!selectedCoords" class="confirm-button">
+            Confirm Position
+        </button>
+    </div>
 </div>
