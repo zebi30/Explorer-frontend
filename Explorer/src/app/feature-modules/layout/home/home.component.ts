@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'xp-home',
@@ -7,4 +8,9 @@ import { Component } from '@angular/core';
 })
 export class HomeComponent {
 
+  constructor( private router: Router ) {}
+
+  onShowMapClicked(): void {
+    this.router.navigate(['/admin-map']);
+  }
 }

@@ -1,5 +1,6 @@
 export interface AdminMapItem {
-    id: number;
+    id: string;
+    numericId?: number;
     type: string; // "monument" | "facility"
     name: string;
     latitude?: number | null;

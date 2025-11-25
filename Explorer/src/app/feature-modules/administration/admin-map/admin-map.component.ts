@@ -19,7 +19,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     mapZoom = 12;
     mapboxKey: string = 'pk.eyJ1IjoicGF2aWNldmljdGVhIiwiYSI6ImNtaWI2cm10ZTBwemMyanNhZTA4MjUwcmQifQ.SnsX0vctBk-oH4v3SEbxCw';
 
-    markers: Map<number, L.Marker> = new Map();
+    markers: Map<string, L.Marker> = new Map();
     items: AdminMapItem[] = [];
     filteredItems: AdminMapItem[] = [];
 
@@ -248,7 +248,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
         this.showSuccess('Changes cancelled');
     }
 
-    private updateItemCoordinatesLocally(id: number, lat: number, lng: number) {
+    private updateItemCoordinatesLocally(id: string, lat: number, lng: number) {
         const index = this.items.findIndex(i => i.id === id);
         if (index >= 0) {
             this.items[index] = { ...this.items[index], latitude: lat, longitude: lng };
@@ -264,20 +264,40 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
         }
     }
 
-    onMapDoubleClick(event: { lat: number; lng: number }) {
+    onMapDoubleClick(event: any) {
         if(this.addingMode) return;
 
-        const lat = event.lat;
-        const lng = event.lng;
+        const lat = event.latlng.lat;
+        const lng = event.latlng.lng;
 
         this.addingMode = true;
-        this.addPanelOpen = true;
-        this.mapItemsOpen = false;
         this.addItemType = 'monument';
         this.editingCoordinates = { lat, lng };
         this.initAddForm();
+        this.addPanelOpen = true;
+        this.mapItemsOpen = false;
 
-        this.tempMarker = L.marker([lat, lng], { draggable: false }).addTo(this.mapComponent.map!);
+        if (this.tempMarker) {
+            this.tempMarker.remove();
+        }
+        this.tempMarker = L.marker([lat, lng], { draggable: true })
+            .addTo(this.mapComponent.map!)
+            .on('drag', (e: any) => {
+                const pos = e.target.getLatLng();
+                this.editingCoordinates = { lat: pos.lat, lng: pos.lng };
+                
+                if (this.addItemType === 'monument') {
+                    this.addForm.patchValue({
+                        locationLatitude: pos.lat,
+                        locationLongitude: pos.lng
+                    });
+                } else {
+                    this.addForm.patchValue({
+                        latitude: pos.lat,
+                        longitude: pos.lng
+                    });
+                }
+            });
     }
 
     private findNearestMarker(lat: number, lng: number): AdminMapItem | null {
