@@ -35,6 +35,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     addForm!: FormGroup;
     mapItemsOpen: boolean = true;
     addPanelOpen: boolean = false;
+    private isDraggingMarker = false;
 
     successMessage: string | null = null;
     errorMessage: string | null = null;
@@ -47,7 +48,9 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     }
 
     ngAfterViewInit(): void {
-        setTimeout(() => this.displayMarkers(), 200);
+        if(this.mapComponent?.map) {
+            this.mapComponent.map.on('dblclick', (event: any) => this.onMapDoubleClick(event));
+        }
     }
 
     toggleMapItemsPanel() {
@@ -91,6 +94,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
         this.adminMapService.getAll().subscribe(items => {
             this.items = items;
             this.applyFilter();
+            this.clearMarkers();
             this.displayMarkers();
         });
     }
@@ -128,7 +132,12 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
                 .bindPopup(this.createPopupContent(item))
                 .on('dragstart', () => this.onMarkerDragStart(item))
                 .on('drag', (e: any) => this.onMarkerDrag(e))
-                .on('dragend', (e: any) => this.onMarkerDragEnd(item, e));
+                .on('dragend', (e: any) => this.onMarkerDragEnd(item, e))
+                .on('click', (e: any) => {
+                    if (!this.isDraggingMarker) {
+                        this.focusOnItem(item);
+                    }
+                });
 
             this.markers.set(item.id, marker);
         });
@@ -162,6 +171,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     }
 
     private onMarkerDragStart(item: AdminMapItem) {
+        this.isDraggingMarker = true;
         this.selectedItem = item;
         this.editingCoordinates = {
             lat: item.latitude ?? 0,
@@ -177,6 +187,7 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     }
 
     private onMarkerDragEnd(item: AdminMapItem, event: any) {
+        this.isDraggingMarker = false;
         const { lat, lng } = event.target.getLatLng();
         if(!this.selectedItem) return;
 
@@ -245,7 +256,16 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     }
 
     onMapClick(event: { lat: number; lng: number }) {
-        if (this.addingMode) return;
+        if(this.isDraggingMarker) return;
+
+        const nearest = this.findNearestMarker(event.lat, event.lng);
+        if(nearest) {
+            this.focusOnItem(nearest);
+        }
+    }
+
+    onMapDoubleClick(event: { lat: number; lng: number }) {
+        if(this.addingMode) return;
 
         const lat = event.lat;
         const lng = event.lng;
@@ -260,15 +280,58 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
         this.tempMarker = L.marker([lat, lng], { draggable: false }).addTo(this.mapComponent.map!);
     }
 
+    private findNearestMarker(lat: number, lng: number): AdminMapItem | null {
+        let nearest: AdminMapItem | null = null;
+        let minDistance = Infinity;
+
+        this.items.forEach(item => {
+            const d = Math.pow((item.latitude ?? 0) - lat, 2) + Math.pow((item.longitude ?? 0) - lng, 2);
+            if(d < minDistance && d < 0.0005) {
+                minDistance = d;
+                nearest = item;
+            }
+        });
+
+        return nearest;
+    }
+
     onAddItemTypeChange() {
         this.initAddForm();
     }
 
     saveNewItem() {
         if (this.addForm.invalid) return;
-        this.showSuccess(`${this.addItemType.charAt(0).toUpperCase() + this.addItemType.slice(1)} added successfully`);
-        this.cancelAddMode();
-        this.loadItems();
+        
+        const payload: any = this.addItemType === 'monument' ? {
+            Name: this.addForm.value.name,
+            Description: this.addForm.value.description,
+            YearOfOrigin: this.addForm.value.yearOfOrigin,
+            LocationLatitude: this.addForm.value.locationLatitude,
+            LocationLongitude: this.addForm.value.locationLongitude,
+            Status: 'active'
+        } : {
+            Name: this.addForm.value.name,
+            Comment: this.addForm.value.comment,
+            Type: this.addForm.value.type,
+            Latitude: this.addForm.value.latitude,
+            Longitude: this.addForm.value.longitude
+        };
+
+        const obs = this.addItemType === 'monument' ?
+            this.adminMapService.addMonument(payload) :
+            this.adminMapService.addFacility(payload);
+
+        obs.subscribe({
+            next: (added) => {
+                this.showSuccess(`${this.addItemType.charAt(0).toUpperCase() + this.addItemType.slice(1)} added successfully`);
+                this.cancelAddMode();
+                this.loadItems();
+            },
+            error: (err) => {
+                console.error('Error adding new item:', err);
+                this.showError('Failed to add new item');
+            }
+        });
     }
 
     cancelAddMode() {
