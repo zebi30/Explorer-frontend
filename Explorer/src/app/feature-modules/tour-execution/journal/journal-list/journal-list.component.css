@@ -1,0 +1,140 @@
+/* CONTAINER I NASLOV */
+.journal-list-container {
+    padding: 30px;
+    font-family: Arial, sans-serif;
+}
+
+h2 {
+    color: #3f51b5; /* Primarna boja */
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+/* KONTROLA SEKCIJA (DUGME I PRETRAGA) */
+.controls-section {
+    display: flex;
+    justify-content: flex-start; /* Osigurava da oba elementa krenu od leve strane */
+    align-items: center;
+    margin-bottom: 25px; 
+    /* Uklanjamo 'gap' ili 'margin' iz search-input i postavljamo ga ovde */
+}
+
+/* DUGME ZA KREIRANJE */
+.create-button {
+    background-color: #3f51b5;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
+    
+    /* KLJUČNA IZMENA: DODAJEMO RAZMAK SA DESNE STRANE DUGMETA */
+    margin-right: 40px; 
+}
+
+.create-button:hover {
+    background-color: #303f9f;
+}
+
+/* Polje za pretragu ostaje isto: */
+
+.search-input {
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 1200px;
+    font-size: 1em;
+}
+/* TABELA */
+.journals-table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.05); /* Suptilna senka */
+}
+
+.journals-table th, .journals-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee; /* Svetlije linije tabele */
+    text-align: left;
+}
+
+.journals-table th {
+    background-color: #f5f5f5;
+    color: #555;
+    font-weight: 600;
+}
+
+.journals-table tbody tr:hover {
+    background-color: #fcfcfc;
+}
+
+/* DUGMAD ZA AKCIJE (EDIT/DELETE) */
+.action-buttons button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    margin-right: 8px;
+    transition: background-color 0.3s;
+}
+
+/* EDIT dugme: Plava boja, kao gornja traka */
+.edit-button {
+    background-color: #3f51b5; 
+    color: white;
+}
+.edit-button:hover {
+    background-color: #303f9f;
+}
+
+/* DELETE dugme: Crvena boja (za upozorenje) */
+.delete-button {
+    background-color: #f44336;
+    color: white;
+}
+.delete-button:hover {
+    background-color: #d32f2f;
+}
+
+/* EDIT dugme: Plava boja (kao gornja traka) */
+.edit-button {
+    background-color: #3f51b5; 
+    color: white;
+}
+.edit-button:hover {
+    background-color: #303f9f;
+}
+
+/* DELETE dugme: Crvena boja (za upozorenje) */
+.delete-button {
+    background-color: #f44336;
+    color: white;
+}
+.delete-button:hover {
+    background-color: #d32f2f;
+}
+
+/* STILIZACIJA STATUSA (ČISTIJE BOJE) */
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+    display: inline-block;
+}
+
+/* DRAFT - Svetlo plavo/siva boja za neobjavljeno */
+.status-draft {
+    background-color: #e0e0e0; 
+    color: #616161; 
+}
+
+/* PUBLISHED (Objavljeno) - Čista, blaga zelena */
+.status-published, .status-objavljeno {
+    background-color: #c8e6c9; 
+    color: #388e3c; 
+}

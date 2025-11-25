@@ -1,0 +1,41 @@
+<div class="container">
+  <div class="header">
+    <h2>Meetups</h2>
+    <button mat-raised-button color="primary" (click)="onAdd()">Create Meetup</button>
+  </div>
+
+  <xp-meetup-form 
+    *ngIf="showForm" 
+    [meetup]="selectedMeetup"
+    (meetupUpdated)="handleFormClose()"
+    (formCancelled)="showForm = false">
+  </xp-meetup-form>
+
+  <table *ngIf="!showForm && meetups.length > 0">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Event Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let meetup of meetups">
+        <td class="meetup-name" (click)="onShowDetails(meetup)">{{ meetup.name }}</td>
+        <td>{{ meetup.description | slice:0:50 }}...</td>
+        <td>{{ meetup.eventDate | date:'short' }}</td>
+        <td>
+          <button mat-icon-button color="primary" *ngIf="user?.id === meetup.creatorId" (click)="onEdit(meetup)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" *ngIf="user?.id === meetup.creatorId" (click)="onDelete(meetup.id!)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!showForm && meetups.length === 0">No meetups available.</p>
+</div>

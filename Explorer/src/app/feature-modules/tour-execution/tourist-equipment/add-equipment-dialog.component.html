@@ -1,0 +1,15 @@
+<h2 mat-dialog-title>Add Equipment</h2>
+<mat-dialog-content>
+  <div *ngIf="data.allEquipment.length === 0" class="empty">No equipment available.</div>
+  <mat-selection-list *ngIf="data.allEquipment.length > 0">
+    <mat-list-option *ngFor="let eq of data.allEquipment" (click)="toggleSelection(eq.id || 0)">
+      <div>
+        <b>{{ eq.name }}</b> <span style="color: #888">({{ eq.description }})</span>
+      </div>
+    </mat-list-option>
+  </mat-selection-list>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="confirm()" [disabled]="selectedIds.size === 0">Add</button>
+</mat-dialog-actions>

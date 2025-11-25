@@ -26,6 +26,7 @@ export class TourFormComponent implements OnInit {
   ];
   isEdit: boolean = false;
   tourId?: number;
+  originalStatus?: TourStatus;
 
   constructor(
     private service: TourAuthoringService,
@@ -43,6 +44,7 @@ export class TourFormComponent implements OnInit {
         this.service.getTour(id).subscribe({
           next: (t: Tour) => {
             if (t) {
+              this.originalStatus = t.status;
               this.tourForm.patchValue({
                 name: t.name,
                 description: t.description,
@@ -59,11 +61,12 @@ export class TourFormComponent implements OnInit {
 
   onSave(): void {
     const form = this.tourForm.value;
+    const statusToUse = this.isEdit ? (this.originalStatus ?? TourStatus.Draft) : TourStatus.Draft;
     const tour: Tour = {
       name: form.name || '',
       description: form.description || '',
       difficulty: form.difficulty ?? TourDifficulty.Easy,
-      status: TourStatus.Draft,
+      status: statusToUse,
       tags: (form.tags || '').split(',').map((s: string) => s.trim()).filter((s: string) => s.length > 0),
       price: Number(form.price) || 0
     };
