@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
-import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Router } from '@angular/router';
 
 @Component({
