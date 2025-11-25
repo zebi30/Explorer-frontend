@@ -16,6 +16,7 @@ import { AuthModule } from './infrastructure/auth/auth.module';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
+import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 
 @NgModule({
   declarations: [
@@ -34,6 +35,7 @@ import { MarkdownModule } from 'ngx-markdown';
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
+    StakeholdersModule,
     HttpClientModule,
     MarkdownModule.forRoot()
   ],
