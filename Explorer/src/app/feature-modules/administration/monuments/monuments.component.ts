@@ -299,6 +299,6 @@ export class MonumentsComponent implements OnInit, AfterViewInit {
   }
 
   onShowMapClicked(): void {
-    this.router.navigate(['/monuments-map']);
+    this.router.navigate(['/admin-map']);
   }
 }

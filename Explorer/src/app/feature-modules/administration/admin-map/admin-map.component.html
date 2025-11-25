@@ -1,0 +1,22 @@
+<div class="container" style="display:flex; height: 600px;">
+  <div style="flex: 3;">
+    <app-map
+      #mapRef
+      [center]="mapCenter"
+      [zoom]="mapZoom"
+      [mapboxKey]="mapboxKey"
+      (mapClick)="onMapClick($event)">
+    </app-map>
+  </div>
+
+  <div style="flex: 1; padding-left: 10px; overflow-y: auto;">
+    <h3>Items on Map</h3>
+    <ul>
+      <li *ngFor="let item of items"
+          style="cursor:pointer; padding:5px; border-bottom:1px solid #ddd;"
+          (click)="focusOnItem(item)">
+        {{ item.name }} ({{ item.type }})
+      </li>
+    </ul>
+  </div>
+</div>
