@@ -10,7 +10,6 @@ import {MatTable, MatTableModule} from '@angular/material/table';
 import {MatIcon, MatIconModule} from '@angular/material/icon';
 
 import {MatCheckbox, MatCheckboxModule} from '@angular/material/checkbox';
-import {MatDialogModule} from '@angular/material/dialog';
 import {MatListModule} from '@angular/material/list';
 
 
@@ -25,7 +24,9 @@ import {MatListModule} from '@angular/material/list';
     MatTableModule,
     MatIconModule,
     MatSelectModule,
-    MatDialogModule
+    MatDialogModule,
+    MatCheckboxModule,
+    MatListModule
   ],
   exports: [
     MatToolbarModule,
@@ -35,10 +36,10 @@ import {MatListModule} from '@angular/material/list';
     MatTableModule,
     MatIconModule,
     MatSelectModule,
-    MatDialogModule
+    MatDialogModule,
     MatCheckboxModule,
     MatDialogModule,
-    MatListModule
+    MatListModule,
     MatToolbar,
     MatButton,
     MatFormField,
@@ -48,8 +49,7 @@ import {MatListModule} from '@angular/material/list';
     MatIconButton,
     MatIcon,
     MatCheckbox,
-    MatDialogModule,
-    MatListModule
+    MatDialogModule
   ]
 })
 export class MaterialModule { }

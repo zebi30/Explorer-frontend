@@ -13,6 +13,8 @@ import { ProblemListComponent } from './problem-list/problem-list.component';
 import { ProblemFormComponent } from './problem-form/problem-form.component';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
 import { ReactiveFormsModule } from '@angular/forms';
+import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
   declarations: [
@@ -28,6 +30,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     TourExecutionRoutingModule,
     HttpClientModule,
     FormsModule,
+    RouterModule,
     MatInputModule,
     MatFormFieldModule,
     MatButtonModule,
