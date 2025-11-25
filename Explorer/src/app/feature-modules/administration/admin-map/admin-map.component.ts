@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MapComponent } from 'src/app/shared/map/map.component';
 import { AdminMapItem } from '../model/admin-map-item.model';
 import { AdminMapService } from '../admin-map.service';
@@ -10,7 +11,7 @@ import * as L from 'leaflet';
     templateUrl: './admin-map.component.html',
     styleUrls: ['./admin-map.component.css']
 })
-export class AdminMapComponent implements OnInit {
+export class AdminMapComponent implements OnInit, AfterViewInit {
 
     @ViewChild('mapRef') mapComponent!: MapComponent;
 
@@ -20,21 +21,99 @@ export class AdminMapComponent implements OnInit {
 
     markers: Map<number, L.Marker> = new Map();
     items: AdminMapItem[] = [];
+    filteredItems: AdminMapItem[] = [];
 
     selectedItem: AdminMapItem | null = null;
     editingCoordinates: { lat: number; lng: number } | null = null;
+    pendingChanges: boolean = false;
 
-    constructor(private adminMapService: AdminMapService) {}
+    filterType: 'all' | 'monument' | 'facility' = 'all';
+
+    addingMode: boolean = false;
+    tempMarker: L.Marker | null = null;
+    addItemType: 'monument' | 'facility' = 'monument';
+    addForm!: FormGroup;
+    mapItemsOpen: boolean = true;
+    addPanelOpen: boolean = false;
+
+    successMessage: string | null = null;
+    errorMessage: string | null = null;
+
+    constructor(private adminMapService: AdminMapService, private fb: FormBuilder) {}
 
     ngOnInit(): void {
         this.loadItems();
+        this.initAddForm();
+    }
+
+    ngAfterViewInit(): void {
+        setTimeout(() => this.displayMarkers(), 200);
+    }
+
+    toggleMapItemsPanel() {
+        this.mapItemsOpen = !this.mapItemsOpen;
+        if(this.mapItemsOpen){
+            this.addPanelOpen = false;
+        }
+    }
+
+    toggleAddPanel(){
+        this.addPanelOpen = !this.addPanelOpen;
+        if(this.addPanelOpen){
+            this.mapItemsOpen = false;
+        }
+    }
+
+    private initAddForm(withCoordinates: boolean = true) {
+        const lat = withCoordinates ? this.editingCoordinates?.lat ?? 0 : 0;
+        const lng = withCoordinates ? this.editingCoordinates?.lng ?? 0 : 0;
+
+        if(this.addItemType === 'monument') {
+            this.addForm = this.fb.group ({
+                name: ['', Validators.required],
+                description: [''],
+                yearOfOrigin: [''],
+                locationLatitude: [lat, Validators.required],
+                locationLongitude: [lng, Validators.required]
+            });
+        } else {
+            this.addForm = this.fb.group({
+                name: ['', [Validators.required, Validators.maxLength(30)]],
+                comment: [''],
+                type: [0, Validators.required],
+                latitude: [lat, Validators.required],
+                longitude: [lng, Validators.required]
+            });
+        }
     }
 
     private loadItems() {
         this.adminMapService.getAll().subscribe(items => {
             this.items = items;
+            this.applyFilter();
             this.displayMarkers();
         });
+    }
+
+    private applyFilter() {
+        if (this.filterType === 'all') {
+            this.filteredItems = [...this.items];
+        } else if (this.filterType === 'monument') {
+            this.filteredItems = this.items.filter(i => i.type === 'monument');
+        } else if (this.filterType === 'facility'){
+            this.filteredItems = this.items.filter(i => i.type !== 'monument');
+        }
+    }
+
+    onFilterChange() {
+        this.applyFilter();
+        this.clearMarkers();
+        this.displayMarkers();
+    }
+
+    private clearMarkers() {
+        this.markers.forEach(marker => marker.remove());
+        this.markers.clear();
     }
 
     private displayMarkers() {
@@ -43,31 +122,43 @@ export class AdminMapComponent implements OnInit {
         this.items.forEach(item => {
             const lat = item.latitude ?? 0;
             const lng = item.longitude ?? 0;
+            
             const marker = L.marker([lat, lng], { draggable: true })
                 .addTo(this.mapComponent.map!)
-                .bindPopup(`<b>${item.name}</b><br/>Lat: ${item.latitude}<br/>Lng: ${item.longitude}`)
+                .bindPopup(this.createPopupContent(item))
                 .on('dragstart', () => this.onMarkerDragStart(item))
+                .on('drag', (e: any) => this.onMarkerDrag(e))
                 .on('dragend', (e: any) => this.onMarkerDragEnd(item, e));
 
             this.markers.set(item.id, marker);
-        })
+        });
     }
 
     focusOnItem(item: AdminMapItem) {
         if (!this.mapComponent?.map) return;
-        
         const lat = item.latitude ?? 0;
         const lng = item.longitude ?? 0;
-        
         this.mapComponent.map.setView([lat, lng], 15);
         
         const marker = this.markers.get(item.id);
         if (marker) {
             marker.openPopup();
         }
-        
-        // Označi kao selektovan
         this.selectedItem = item;
+    }
+
+    private createPopupContent(item: AdminMapItem): string {
+        return `
+            <div style="min-width: 200px;">
+                <h4 style="margin: 0 0 10px 0;">${item.name}</h4>
+                <p style="margin: 5px 0;"><strong>Type:</strong> ${item.type}</p>
+                <p style="margin: 5px 0;"><strong>Latitude:</strong> ${item.latitude?.toFixed(6) ?? 'N/A'}</p>
+                <p style="margin: 5px 0;"><strong>Longitude:</strong> ${item.longitude?.toFixed(6) ?? 'N/A'}</p>
+                <p style="margin: 10px 0 5px 0; font-size: 11px; color: #666;">
+                    Drag marker to change location
+                </p>
+            </div>
+        `;
     }
 
     private onMarkerDragStart(item: AdminMapItem) {
@@ -76,71 +167,134 @@ export class AdminMapComponent implements OnInit {
             lat: item.latitude ?? 0,
             lng: item.longitude ?? 0
         };
+        this.pendingChanges = false;
+        this.clearMessages();
+    }
+
+    private onMarkerDrag(event: any) {
+        const { lat, lng } = event.target.getLatLng();
+        this.editingCoordinates = { lat, lng };
     }
 
     private onMarkerDragEnd(item: AdminMapItem, event: any) {
-        const { lat, lng } = event.targer.getLatLng();
+        const { lat, lng } = event.target.getLatLng();
         if(!this.selectedItem) return;
 
         this.editingCoordinates = { lat, lng };
-
-        if (confirm(`Do you want to save new location for ${item.name}?`)) {
-            this.SaveLocation(this.selectedItem.id, this.selectedItem.type, lat, lng);
-        } else {
-            event.target.setLatLng([item.latitude, item.longitude]);
-        }
+        this.pendingChanges = true;
+        this.updateItemCoordinatesLocally(item.id, lat, lng);
     }
 
-    private SaveLocation(id: number, type: string, lat: number, lng: number) {
-        const dto: AdminUpdateLocation = { latitude: lat, longitude: lng};
-        this.adminMapService.updateLocation(type, id, dto).subscribe({
+    saveLocation() {
+        if (!this.selectedItem || !this.editingCoordinates || !this.pendingChanges) {
+            this.showError('No changes to save');
+            return;
+        }
+        const { lat, lng } = this.editingCoordinates;
+        const dto: AdminUpdateLocation = { latitude: lat, longitude: lng };
+
+        this.adminMapService.updateLocation( this.selectedItem.type, this.selectedItem.id, dto )
+          .subscribe({
             next: updated => {
                 const index = this.items.findIndex(i => i.id === updated.id);
                 if (index >= 0) this.items[index] = updated;
 
                 const marker = this.markers.get(updated.id);
-                if (marker) marker.setLatLng([updated.latitude ?? 0, updated.longitude ?? 0]);
-                alert('Location updated successfully');
-            },
-            error: () => {
-                alert('Failed to save location. Reverting marker.');
-                const marker = this.markers.get(id);
                 if (marker) {
-                const old = this.items.find(i => i.id === id);
-                if (old) marker.setLatLng([old.latitude ?? 0, old.longitude ?? 0]);
+                    marker.setLatLng([updated.latitude ?? 0, updated.longitude ?? 0]);
+                    marker.setPopupContent(this.createPopupContent(updated));
                 }
+
+                this.showSuccess(`Location for "${updated.name}" updated successfully`);
+                this.pendingChanges = false;
+                this.selectedItem = null;
+                this.editingCoordinates = null;
+            },
+            error: err => {
+                this.showError('Failed to save location. Marker reverted to original position.');
+                const marker = this.markers.get(this.selectedItem!.id);
+                const old = this.items.find(i => i.id === this.selectedItem!.id);
+                if (marker && old) {
+                    marker.setLatLng([old.latitude ?? 0, old.longitude ?? 0]);
+                }
+                this.pendingChanges = false;
             }
         });
     }
 
+    cancelChanges() {
+        if (!this.selectedItem || !this.pendingChanges) return;
+
+        const marker = this.markers.get(this.selectedItem.id);
+        const old = this.items.find(i => i.id === this.selectedItem!.id);
+        if (marker && old) {
+            marker.setLatLng([old.latitude ?? 0, old.longitude ?? 0]);
+        }
+        
+        this.pendingChanges = false;
+        this.selectedItem = null;
+        this.editingCoordinates = null;
+        this.showSuccess('Changes cancelled');
+    }
+
+    private updateItemCoordinatesLocally(id: number, lat: number, lng: number) {
+        const index = this.items.findIndex(i => i.id === id);
+        if (index >= 0) {
+            this.items[index] = { ...this.items[index], latitude: lat, longitude: lng };
+        }
+    }
+
     onMapClick(event: { lat: number; lng: number }) {
+        if (this.addingMode) return;
+
         const lat = event.lat;
         const lng = event.lng;
 
-        // Kreiraj novi marker ako je potrebno
-        if (!this.selectedItem) {
-            const name = prompt('Enter name for new item:');
-            if (!name) return;
+        this.addingMode = true;
+        this.addPanelOpen = true;
+        this.mapItemsOpen = false;
+        this.addItemType = 'monument';
+        this.editingCoordinates = { lat, lng };
+        this.initAddForm();
 
-            const newItem: AdminMapItem = {
-                id: -1, // privremeni ID, backend će vratiti pravi
-                name,
-                type: 'monument',
-                latitude: lat,
-                longitude: lng
-            };
+        this.tempMarker = L.marker([lat, lng], { draggable: false }).addTo(this.mapComponent.map!);
+    }
 
-            // Ovde možeš pozvati save API da dobiješ pravi ID i zamenis lokalno
-            // this.adminMapService.create(newItem)...
+    onAddItemTypeChange() {
+        this.initAddForm();
+    }
 
-            const marker = L.marker([lat, lng], { draggable: true })
-                .addTo(this.mapComponent.map!)
-                .bindPopup(`<b>${name}</b><br/>Lat: ${lat}<br/>Lng: ${lng}`)
-                .on('dragstart', () => { this.selectedItem = newItem; this.editingCoordinates = { lat, lng }; })
-                .on('dragend', (e: any) => { this.onMarkerDragEnd(newItem, e); });
+    saveNewItem() {
+        if (this.addForm.invalid) return;
+        this.showSuccess(`${this.addItemType.charAt(0).toUpperCase() + this.addItemType.slice(1)} added successfully`);
+        this.cancelAddMode();
+        this.loadItems();
+    }
 
-            this.markers.set(newItem.id, marker);
-            this.items.push(newItem);
+    cancelAddMode() {
+        this.addingMode = false;
+        this.editingCoordinates = null;
+        this.addForm.reset();
+        if (this.tempMarker) {
+            this.tempMarker.remove();
+            this.tempMarker = null;
         }
+    }
+
+    private showSuccess(message: string) {
+        this.successMessage = message;
+        this.errorMessage = null;
+        setTimeout(() => this.successMessage = null, 5000);
+    }
+
+    private showError(message: string) {
+        this.errorMessage = message;
+        this.successMessage = null;
+        setTimeout(() => this.errorMessage = null, 5000);
+    }
+
+    private clearMessages() {
+        this.successMessage = null;
+        this.errorMessage = null;
     }
 }
