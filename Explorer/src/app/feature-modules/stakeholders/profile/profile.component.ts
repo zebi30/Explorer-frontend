@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserProfileDto } from '../model/user-profile.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'xp-profile',
@@ -13,7 +14,8 @@ export class ProfileComponent implements OnInit {
   isEditing: boolean = false;
 
   constructor(
-    private stakeholdersService: StakeholdersService
+    private stakeholdersService: StakeholdersService,
+    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
@@ -45,9 +47,35 @@ export class ProfileComponent implements OnInit {
       next: (updatedProfile) => {
         this.profile = updatedProfile;
         this.isEditing = false;
+        this.snackBar.open('Profile updated successfully!', 'Close', {
+          duration: 3000,
+        });
       },
       error: (err) => {
         console.error('Failed to update profile', err);
+        this.snackBar.open('Failed to update profile.', 'Close', {
+          duration: 3000,
+        });
+      }
+    });
+  }
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    this.stakeholdersService.uploadImage(file).subscribe({
+      next: (response) => {
+        this.profile.profilePicture = response.url;
+        this.snackBar.open('Image uploaded successfully!', 'Close', {
+          duration: 3000,
+        });
+      },
+      error: (err) => {
+        console.error('Failed to upload image', err);
+        this.snackBar.open('Failed to upload image.', 'Close', {
+          duration: 3000,
+        });
       }
     });
   }
