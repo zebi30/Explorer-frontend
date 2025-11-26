@@ -20,14 +20,14 @@ import { MonumentDetailsComponent } from 'src/app/feature-modules/administration
 import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
+import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
 
-
 const routes: Routes = [
-  { path: 'home', component: HomeComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegistrationComponent },
-  { path: 'facility', component: FacilityComponent, canActivate: [AuthGuard], },
+  {path: 'home', component: HomeComponent},
+  {path: 'login', component: LoginComponent},
+  {path: 'register', component: RegistrationComponent},
+  {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard]},
   {
     path: 'tour-authoring',
     loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
@@ -53,7 +53,9 @@ const routes: Routes = [
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard] },
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
-  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard] }
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
+  { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
+
 
 ];
 
