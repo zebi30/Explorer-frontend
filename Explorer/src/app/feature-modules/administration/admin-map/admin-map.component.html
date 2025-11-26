@@ -1,0 +1,172 @@
+<div class="container">
+
+  <!-- Success / Error messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    ✓ {{ successMessage }}
+  </div>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    ✗ {{ errorMessage }}
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="filter-group">
+      <label>Filter by type:</label>
+      <select [(ngModel)]="filterType" (change)="onFilterChange()">
+        <option value="all">All</option>
+        <option value="monument">Monuments only</option>
+        <option value="facility">Facilities only</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- Map -->
+    <div class="map-container">
+      <app-map
+        #mapRef
+        [center]="mapCenter"
+        [zoom]="mapZoom"
+        [mapboxKey]="mapboxKey"
+        (mapClick)="onMapClick($event)">
+      </app-map>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <!-- Map Items Panel -->
+      <div class="panel map-items-panel">
+        <h3 class="panel-header" (click)="toggleMapItemsPanel()">
+          Map Items ({{ filteredItems.length }})
+          <span class="toggle-icon">{{ mapItemsOpen ? '▼' : '▶' }}</span>
+        </h3>
+
+        <ul *ngIf="mapItemsOpen" class="panel-body">
+          <li *ngFor="let item of filteredItems"
+              [class.selected]="selectedItem?.id === item.id"
+              [attr.data-type]="item.type"
+              (click)="focusOnItem(item)">
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-type">{{ item.type === 'monument' ? 'Monument' : 'Facility' }}</div>
+            <div class="item-coords">
+              {{ item.latitude?.toFixed(4) }}, {{ item.longitude?.toFixed(4) }}
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Editing Panel (for selected marker) -->
+      <div *ngIf="selectedItem && editingCoordinates && !addingMode" class="editing-panel">
+        <h4>Editing: {{ selectedItem.name }}</h4>
+        <div class="coords-display">
+          <strong>Coordinates:</strong>
+          <span>{{ editingCoordinates.lat.toFixed(6) }}, {{ editingCoordinates.lng.toFixed(6) }}</span>
+        </div>
+        <div *ngIf="pendingChanges" class="pending-warning">⚠️ Unsaved changes</div>
+        <div class="button-group">
+          <button (click)="saveLocation()" [disabled]="!pendingChanges" class="btn-save">Save</button>
+          <button (click)="cancelChanges()" [disabled]="!pendingChanges" class="btn-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Add New Item Panel -->
+      <div class="panel add-item-panel">
+        <h3 class="panel-header" (click)="toggleAddPanel()">
+          Add New Item
+          <span class="toggle-icon">{{ addPanelOpen ? '▼' : '▶' }}</span>
+        </h3>
+
+        <div *ngIf="addPanelOpen" class="panel-body">
+          <div class="form-section">
+
+            <div class="form-group">
+              <label>Type:</label>
+              <select [(ngModel)]="addItemType" (change)="onAddItemTypeChange()">
+                <option value="monument">Monument</option>
+                <option value="facility">Facility</option>
+              </select>
+            </div>
+
+            <div class="coords-display">
+              <strong>Location:</strong>
+              <span>{{ editingCoordinates?.lat?.toFixed(6) ?? '' }}, {{ editingCoordinates?.lng?.toFixed(6) ?? '' }}</span>
+            </div>
+
+            <form [formGroup]="addForm" class="add-form">
+              <!-- Monument Form -->
+              <ng-container *ngIf="addItemType === 'monument'">
+                <mat-form-field>
+                  <mat-label>Name</mat-label>
+                  <input matInput formControlName="name" />
+                  <mat-error *ngIf="addForm.get('name')?.hasError('required')">Name is required</mat-error>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Description</mat-label>
+                  <textarea matInput formControlName="description"></textarea>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Year of Origin</mat-label>
+                  <input matInput type="number" formControlName="yearOfOrigin" />
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Latitude</mat-label>
+                  <input matInput type="number" formControlName="locationLatitude" readonly />
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Longitude</mat-label>
+                  <input matInput type="number" formControlName="locationLongitude" readonly />
+                </mat-form-field>
+              </ng-container>
+
+              <!-- Facility Form -->
+              <ng-container *ngIf="addItemType === 'facility'">
+                <mat-form-field>
+                  <mat-label>Name</mat-label>
+                  <input matInput formControlName="name" />
+                  <mat-error *ngIf="addForm.get('name')?.hasError('required')">Name is required</mat-error>
+                  <mat-error *ngIf="addForm.get('name')?.hasError('maxlength')">Name cannot exceed 30 characters</mat-error>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Comment</mat-label>
+                  <textarea matInput formControlName="comment"></textarea>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Type</mat-label>
+                  <mat-select formControlName="type">
+                    <mat-option [value]="0">Toilet</mat-option>
+                    <mat-option [value]="1">Restaurant</mat-option>
+                    <mat-option [value]="2">Parking</mat-option>
+                    <mat-option [value]="3">Other</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Latitude</mat-label>
+                  <input matInput type="number" formControlName="latitude" readonly />
+                </mat-form-field>
+
+                <mat-form-field>
+                  <mat-label>Longitude</mat-label>
+                  <input matInput type="number" formControlName="longitude" readonly />
+                </mat-form-field>
+              </ng-container>
+
+              <button mat-raised-button color="primary" (click)="saveNewItem()" [disabled]="addForm.invalid">Save</button>
+              <button mat-button (click)="cancelAddMode()">Cancel Adding</button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
