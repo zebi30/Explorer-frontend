@@ -15,8 +15,6 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { ReactiveFormsModule } from '@angular/forms';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
-import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
-import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
 
 @NgModule({
   declarations: [
@@ -25,9 +23,7 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     TouristEquipmentComponent,
     AddEquipmentDialogComponent,
     ProblemListComponent,
-    ProblemFormComponent,
-    TouristQuizListComponent,
-    TouristQuizSolveComponent
+    ProblemFormComponent
   ],
   imports: [
     CommonModule,
@@ -45,9 +41,7 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
   exports: [
     TouristEquipmentComponent,
     ProblemListComponent,
-    ProblemFormComponent,
-    TouristQuizListComponent,
-    TouristQuizSolveComponent
+    ProblemFormComponent
   ]
 })
 export class TourExecutionModule { }
