@@ -24,6 +24,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { AdminMapComponent } from './admin-map/admin-map.component';
 
 @NgModule({
   declarations: [
@@ -37,7 +38,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
     MonumentsComponent,
     MonumentDetailsComponent,
     EditMonumentComponent,
-    MonumentsMapComponent
+    MonumentsMapComponent,
+    AdminMapComponent
   ],
   imports: [
     CommonModule,
@@ -64,7 +66,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
   exports: [
     EquipmentComponent,
     EquipmentFormComponent,
-    AnnualAwardsComponent
+    AnnualAwardsComponent,
+    AdminMapComponent
   ]
 })
 export class AdministrationModule { }

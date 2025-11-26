@@ -3,6 +3,7 @@ import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
+import { Router } from '@angular/router'; 
 
 @Component({
   selector: 'xp-blog-details',
@@ -16,7 +17,7 @@ export class BlogDetailsComponent implements OnInit {
   shouldEdit: boolean = false;
   apiRoot = environment.apiRoot;
 
-  constructor(private route: ActivatedRoute, private service: BlogService) { }
+  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router) { }
 
   ngOnInit(): void {
     this.getBlog();
@@ -29,7 +30,7 @@ export class BlogDetailsComponent implements OnInit {
         this.blog = result;
       },
       error: () => {
-        console.error('Blog not found');
+        console.error('Blog not found.');
       }
     });
   }
@@ -37,8 +38,11 @@ export class BlogDetailsComponent implements OnInit {
   deleteBlog(id: number): void {
     this.service.deleteBlog(id).subscribe({
       next: () => {
-        this.getBlog();
+        this.router.navigate(['/blog']);
       },
+      error: (err) => {
+        console.error('Blog not deleted.', err);
+      }
     })
   }
 

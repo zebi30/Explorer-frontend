@@ -20,7 +20,8 @@ import { MonumentDetailsComponent } from 'src/app/feature-modules/administration
 import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
-
+import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
+import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
 
 const routes: Routes = [
   {path: 'home', component: HomeComponent},
@@ -33,25 +34,28 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     data: { roles: ['author', 'tourist'] }
   },
-  {path: 'stakeholders', loadChildren: () => import('../../feature-modules/stakeholders/stakeholders-module').then(m => m.StakeholdersModule)},
-  {path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard]},
-  {path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
-  {path: 'clubs', component: ClubComponent, canActivate: [AuthGuard]},
-  {path: 'blog', component: BlogListComponent, canActivate: [AuthGuard],},
-  { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard],}, 
+  { path: 'stakeholders', loadChildren: () => import('../../feature-modules/stakeholders/stakeholders-module').then(m => m.StakeholdersModule) },
+  { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
+  { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
+  { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
+  { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
-  {path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule)},
+  { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
   { path: 'manage-accounts', component: UsersListComponent, canActivate: [AuthGuard] },
   { path: 'monuments-map', component: MonumentsMapComponent, canActivate: [AuthGuard] },
-  {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
+  { path: 'tourist-map', component: TouristMapComponent, canActivate: [AuthGuard] },
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard] },
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
-  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]}
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
+  { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
+
 
 ];
 
