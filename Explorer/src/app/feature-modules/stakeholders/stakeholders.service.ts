@@ -35,4 +35,10 @@ export class StakeholdersService {
   updateClub(club: Club): Observable<Club> {
     return this.http.put<Club>(environment.apiHost + 'community/clubs/' + club.id, club);
   }
+
+  uploadImage(file: File): Observable<{url: string}> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
+  }
 }
