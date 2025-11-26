@@ -1,1 +1,10 @@
-<p><b>Home component</b></p>
+<section class="hero-section">
+  <video #heroVideo class="hero-video" src="assets/main.mp4" autoplay loop muted playsinline></video>
+  <div class="hero-overlay">
+    <div class="hero-text">
+      <h1 class="h1">Vaša Avantura Počinje Ovde</h1>
+      <p class="p-lg">Pronađite jedinstvene ture i otkrijte skrivene dragulje sveta.</p>
+      <button class="btn-primary" [routerLink]="['/blog']">Istraži Ture</button>
+    </div>
+  </div>
+</section>
