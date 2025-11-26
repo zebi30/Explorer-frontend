@@ -1,25 +1,28 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Monument } from '../../model/monuments.model';
 import { MonumentsService } from '../../monuments.service';
-declare var ol: any;
+import { MapService } from '../../../../shared/map/map.service';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-monument-details',
   templateUrl: './monument-details.component.html',
   styleUrls: ['./monument-details.component.css']
 })
-export class MonumentDetailsComponent implements OnInit {
+export class MonumentDetailsComponent implements OnInit, OnDestroy {
 
   monument: Monument | null = null;
   editing: boolean = false;
-  private map: any;
-  private markerLayer: any;
+  private map: L.Map | null = null;
+  private marker: L.Marker | null = null;
+  currentAddress: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private monumentService: MonumentsService
+    private monumentService: MonumentsService,
+    private mapService: MapService
   ) {}
 
   ngOnInit(): void {
@@ -33,14 +36,23 @@ export class MonumentDetailsComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.map) {
+      this.map.remove();
+      this.map = null;
+      this.marker = null;
+    }
+  }
+
   loadMonument(id: number): void {
     this.monumentService.getMonument(id).subscribe({
       next: (data: Monument) => {
         this.monument = data;
-        console.log('Monument loaded:', this.monument);
+        this.currentAddress = 'Loading...';
 
         setTimeout(() => {
           this.initMap();
+          this.fetchAddress();
         }, 100);
       },
       error: (err) => {
@@ -50,76 +62,47 @@ export class MonumentDetailsComponent implements OnInit {
   }
 
   initMap(): void {
-    if (typeof ol === 'undefined') {
-      console.error('OpenLayers library not loaded!');
-      return;
+    if (!this.monument) return;
+
+    if (this.map) {
+      this.map.remove();
+      this.map = null;
+      this.marker = null;
     }
 
-    if (!this.monument) {
-      console.error('Monument not loaded yet!');
-      return;
-    }
+    const lat = this.monument.locationLatitude;
+    const lon = this.monument.locationLongitude;
 
-    try {
-      console.log('Initializing map for monument:', this.monument.name);
+    this.map = L.map('detail-map', {
+      center: [lat, lon],
+      zoom: 15,
+      zoomControl: true,
+      scrollWheelZoom: false
+    });
 
-      this.map = new ol.Map({
-        target: 'detail-map',
-        layers: [
-          new ol.layer.Tile({ source: new ol.source.OSM() })
-        ],
-        view: new ol.View({
-          center: ol.proj.fromLonLat([
-            this.monument.locationLongitude, 
-            this.monument.locationLatitude
-          ]),
-          zoom: 15
-        })
-      });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(this.map);
 
-      this.markerLayer = new ol.layer.Vector({ 
-        source: new ol.source.Vector() 
-      });
-      this.map.addLayer(this.markerLayer);
-
-      this.showOnMap(this.monument);
-      
-      console.log('Map initialized successfully');
-    } catch (error) {
-      console.error('Error initializing map:', error);
-    }
+    this.marker = L.marker([lat, lon]).addTo(this.map!);
   }
 
-  showOnMap(monument: Monument): void {
-    if (!this.map || !monument) {
-      console.error('Map or monument not ready');
-      return;
-    }
+  fetchAddress() {
+    if (!this.monument) return;
 
-    try {
-      const coords = ol.proj.fromLonLat([
-        monument.locationLongitude, 
-        monument.locationLatitude
-      ]);
-      
-      this.markerLayer.getSource().clear();
+    const lat = this.monument.locationLatitude;
+    const lon = this.monument.locationLongitude;
 
-      const marker = new ol.Feature({
-        geometry: new ol.geom.Point(coords)
-      });
-
-      marker.setStyle(new ol.style.Style({
-        image: new ol.style.Icon({
-          anchor: [0.5, 1],
-          src: 'https://cdn.mapmarker.io/api/v1/pin?size=50&background=%23FF0000&icon=fa-monument&color=%23FFFFFF&voffset=0&hoffset=0'
-        })
-      }));
-
-      this.markerLayer.getSource().addFeature(marker);
-      console.log('Marker added at:', coords);
-    } catch (error) {
-      console.error('Error showing marker:', error);
-    }
+    this.mapService.reverseSearch(lat, lon).subscribe({
+      next: (res: any) => {
+        this.currentAddress = res.display_name || 'Address not found';
+      },
+      error: (err: any) => {
+        console.error('Reverse geocode error', err);
+        this.currentAddress = 'Address not found';
+      }
+    });
   }
 
   deleteMonument(): void {
@@ -142,8 +125,9 @@ export class MonumentDetailsComponent implements OnInit {
 
   editMonument(): void {
     if (this.map) {
-      this.map.setTarget(null);
+      this.map.remove();
       this.map = null;
+      this.marker = null;
     }
 
     this.editing = true;
@@ -152,24 +136,18 @@ export class MonumentDetailsComponent implements OnInit {
   onMonumentUpdated(updated: Monument) {
     this.monument = updated;
     this.editing = false;
-    if (this.map) {
-      this.map.setTarget(null);
-      this.map = null;
-    }
-    if (this.monument) {
-      setTimeout(() => this.initMap(), 0);
-    }
+    setTimeout(() => {
+      this.initMap();
+      this.fetchAddress();
+    }, 50);
   }
 
   cancelEdit() {
     this.editing = false;
-    if (this.map) {
-      this.map.setTarget(null);
-      this.map = null;
-    }
-    if (this.monument) {
-      setTimeout(() => this.initMap(), 0);
-    }
+    setTimeout(() => {
+      this.initMap();
+      this.fetchAddress();
+    }, 50);
   }
 
   goBack(): void {

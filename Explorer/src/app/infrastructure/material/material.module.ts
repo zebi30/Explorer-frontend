@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,23 +8,23 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-
+import { MatListModule } from '@angular/material/list';
+import { MatDialogModule } from '@angular/material/dialog';
 
 @NgModule({
   declarations: [],
   imports: [
-    MatToolbarModule,
     CommonModule,
+    MatToolbarModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
     MatIconModule,
+    MatSelectModule,
+    MatDialogModule,
     MatCheckboxModule,
-    MatRadioModule,
-    MatProgressSpinnerModule
+    MatListModule
   ],
   exports: [
     MatToolbarModule,
@@ -32,9 +33,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     MatInputModule,
     MatTableModule,
     MatIconModule,
+    MatSelectModule,
+    MatDialogModule,
     MatCheckboxModule,
-    MatRadioModule,
-    MatProgressSpinnerModule
+    MatListModule
   ]
 })
 export class MaterialModule { }

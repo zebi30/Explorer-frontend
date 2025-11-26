@@ -1,0 +1,26 @@
+<div class="review-app-admin-container">
+  <h2>Application ratings</h2>
+
+  <table *ngIf="reviews.length > 0">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Rating</th>
+        <th>Comment</th>
+        <th>Created</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let review of reviews">
+        <td>{{ review.userId }}</td>
+        <td>{{ review.rating }}</td>
+        <td>{{ review.comment }}</td>
+        <td>{{ review.createdAt | date:'short' }}</td>
+        <td>{{ review.updatedAt | date:'short' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="reviews.length === 0">There are no ratings yet.</p>
+</div>

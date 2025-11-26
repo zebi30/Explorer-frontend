@@ -1,0 +1,18 @@
+<div class="tourist-map-container">
+  <div class="map-wrapper">
+    <app-map
+      #mapRef
+      [center]="mapCenter"
+      [zoom]="mapZoom">
+    </app-map>
+  </div>
+  <div class="legend">
+    <h3>Map Legend</h3>
+    <div class="legend-item">
+      <span class="dot monument"></span> Monuments
+    </div>
+    <div class="legend-item">
+      <span class="dot facility"></span> Facilities
+    </div>
+  </div>
+</div>

@@ -5,6 +5,10 @@
       <mat-icon>add</mat-icon>
       Add Monument
     </button>
+    <button color="accent" (click)="onShowMapClicked()" mat-raised-button>
+      <mat-icon>map</mat-icon>
+      Show Monuments Map
+    </button>
   </div>
 
   <div class="content-wrapper">
@@ -107,6 +111,7 @@
             <mat-icon>location_on</mat-icon>
             {{ selectedMonument.locationLatitude }}, {{ selectedMonument.locationLongitude }}
           </p>
+          <p class="address" *ngIf="currentAddress">{{ currentAddress }}</p>
           <div class="map-placeholder" id="map"></div>
         </div>
       </div>
@@ -157,6 +162,7 @@
 
           <div *ngIf="mapMode" class="map-container">
             <h4>Select Location on Map</h4>
+            <p class="address" *ngIf="currentAddress">{{ currentAddress }}</p>
             <div id="map-picker" class="map-placeholder"></div>
             <button mat-raised-button color="warn" (click)="cancelMapMode()">Cancel</button>
           </div>
