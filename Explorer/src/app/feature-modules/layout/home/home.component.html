@@ -2,9 +2,9 @@
   <video #heroVideo class="hero-video" src="assets/main.mp4" autoplay loop muted playsinline></video>
   <div class="hero-overlay">
     <div class="hero-text">
-      <h1 class="h1">Vaša Avantura Počinje Ovde</h1>
-      <p class="p-lg">Pronađite jedinstvene ture i otkrijte skrivene dragulje sveta.</p>
-      <button class="btn-primary" [routerLink]="['/blog']">Istraži Ture</button>
+      <h1 class="h1">Your Adventure Starts Here</h1>
+      <p class="p-lg">Find unique tours and uncover the hidden gems of the world.</p>
+      <button class="btn-primary" [routerLink]="['/blog']">Explore Tours</button>
     </div>
   </div>
 </section>
@@ -17,6 +17,32 @@
     </div>
     <div class="map-card overlapping">
       <app-map></app-map>
+    </div>
+  </div>
+</section>
+
+<section class="tours-section section">
+  <div class="container">
+    <div class="tours-header flex-between">
+      <div>
+        <p class="eyebrow">Places to go</p>
+        <h2 class="h2">Top 3 tours</h2>
+      </div>
+      <button class="btn-outline-slide">Explore destinations</button>
+    </div>
+
+    <div class="tours-grid">
+      <article class="tour-card" *ngFor="let tour of tours; let i = index" [ngClass]="{'featured': i === 0}">
+        <img [src]="tour.image" [alt]="tour.title" loading="lazy">
+        <div class="tour-card-content">
+          <div>
+            <p class="eyebrow small">{{ tour.tag }}</p>
+            <h3 class="h3">{{ tour.title }}</h3>
+            <p class="p">{{ tour.description }}</p>
+          </div>
+          <button class="btn-secondary">Explore</button>
+        </div>
+      </article>
     </div>
   </div>
 </section>
