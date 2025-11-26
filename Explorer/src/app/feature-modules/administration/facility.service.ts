@@ -17,6 +17,10 @@ export class FacilityService {
     return this.http.get<PagedResults<Facility>>(environment.apiHost + 'administration/facility')
   }
 
+  getAllFacilities(): Observable<PagedResults<Facility>> {
+    return this.http.get<PagedResults<Facility>>(environment.apiHost + 'administration/facility');
+  }
+
   deleteFacility(id: number): Observable<Facility> {
     return this.http.delete<Facility>(environment.apiHost + 'administration/facility/' + id);
   }
