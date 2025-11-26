@@ -1,0 +1,32 @@
+.journal-form-container {
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h2 {
+    color: #3f51b5;
+    margin-bottom: 30px;
+}
+
+.journal-form {
+    width: 100%;
+    max-width: 500px; 
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.full-width-input {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end; 
+    gap: 10px;
+    padding-top: 10px;
+}

@@ -33,6 +33,7 @@ import { MarkdownModule } from 'ngx-markdown';
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
+    StakeholdersModule,
     HttpClientModule,
     MarkdownModule.forRoot()
   ],

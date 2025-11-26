@@ -17,6 +17,7 @@ import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/author
 import { TouristEquipmentComponent } from 'src/app/feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
 import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
+import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
 import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
@@ -42,9 +43,11 @@ const routes: Routes = [
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  {path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule)},
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
   { path: 'monuments/:id', component: MonumentDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-accounts', component: UsersListComponent, canActivate: [AuthGuard] },
   { path: 'monuments-map', component: MonumentsMapComponent, canActivate: [AuthGuard] },
   {path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },

@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { UsersListComponent } from './users-list/users-list.component';
 import { ReviewAppComponent } from './review-app/review-app.component';
 import { ReviewAppAdminComponent } from './review-app-admin/review-app-admin.component';
 import { ProfileComponent } from './profile/profile.component';
@@ -11,6 +12,7 @@ import { ClubFormComponent } from './club-form/club-form.component';
 
 @NgModule({
   declarations: [
+    UsersListComponent,
     ReviewAppComponent,
     ReviewAppAdminComponent,
     ProfileComponent,
