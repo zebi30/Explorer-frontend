@@ -1,0 +1,11 @@
+<section class="quiz-list">
+  <h2>Tourist quizzes</h2>
+  <p *ngIf="!quizzes.length">No quizzes available yet.</p>
+  <ul *ngIf="quizzes.length">
+    <li *ngFor="let quiz of quizzes">
+      <span>{{ quiz.title }}</span>
+      <p>{{ quiz.description }}</p>
+      <a [routerLink]="['/quizzes', quiz.id, 'solve']">Solve</a>
+    </li>
+  </ul>
+</section>

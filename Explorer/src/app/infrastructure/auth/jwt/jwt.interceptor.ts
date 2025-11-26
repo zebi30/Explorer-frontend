@@ -11,9 +11,20 @@ export class JwtInterceptor implements HttpInterceptor {
     request: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
+    // Skip attaching the token if none is stored or if we are calling auth endpoints
+    const accessToken = localStorage.getItem(ACCESS_TOKEN);
+    const url = request.url.toLowerCase();
+    const isAuthCall =
+      url.endsWith('/users/login') ||
+      url.endsWith('/users') ||
+      url.endsWith('/users/');
+    if (!accessToken || isAuthCall) {
+      return next.handle(request);
+    }
+
     const accessTokenRequest = request.clone({
       setHeaders: {
-        Authorization: `Bearer ` + localStorage.getItem(ACCESS_TOKEN),
+        Authorization: `Bearer ${accessToken}`,
       },
     });
     return next.handle(accessTokenRequest);
