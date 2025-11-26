@@ -46,11 +46,13 @@
 }
 
 .dot.monument {
-  background-color: #3b82f6; /* Blue for monuments (default marker color) */
+  background-color: #ef4444;
+  /* Red for monuments */
 }
 
 .dot.facility {
-  background-color: #3b82f6; /* Using same color for now as we use default markers */
+  background-color: #3b82f6;
+  /* Blue for facilities */
 }
 
 /* Popup Styles */
