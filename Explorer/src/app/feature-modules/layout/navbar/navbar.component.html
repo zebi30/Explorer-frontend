@@ -1,12 +1,15 @@
 <mat-toolbar color="primary">
-    <div>
-        <p>Explorer</p>
-        <div id="buttons">
-            <button *ngIf="user && user.username === ''" color="accent" mat-raised-button [routerLink]="['login']">Login</button>
-            <button *ngIf="user && user.username !== ''" mat-raised-button [routerLink]="['/stakeholders/profile']">Profile</button>
-            <button *ngIf="user && user.username !== ''" color="accent" mat-raised-button (click)="onLogout()">Logout</button>
-            <button color="primary" mat-raised-button [routerLink]="['home']">Home</button>
-            <button *ngIf="user && user.username !== ''" color="primary" mat-raised-button [routerLink]="['/tour-authoring/meetups']">Meetups</button>
+  <div>
+    <p>Explorer</p>
+    <div id="buttons">
+      <button *ngIf="user && user.username === ''" color="accent" mat-raised-button
+        [routerLink]="['login']">Login</button>
+      <button *ngIf="user && user.username !== ''" mat-raised-button
+        [routerLink]="['/stakeholders/profile']">Profile</button>
+      <button *ngIf="user && user.username !== ''" color="accent" mat-raised-button (click)="onLogout()">Logout</button>
+      <button color="primary" mat-raised-button [routerLink]="['home']">Home</button>
+      <button *ngIf="user && user.username !== ''" color="primary" mat-raised-button
+        [routerLink]="['/tour-authoring/meetups']">Meetups</button>
 
             <button
               *ngIf="user && user.username !== '' && user.role !== 'administrator'"
@@ -40,7 +43,8 @@
             <button *ngIf="user && user.role === 'administrator'" color="primary" mat-raised-button [routerLink]="['equipment']">Manage equipment</button>
             <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['problems']">My Problems</button>
             <button *ngIf="user && user.role === 'administrator'" color="primary" mat-raised-button [routerLink]="['admin-map']">Show map</button>
+            <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['tourist-map']">Facility/monument Map</button>
 
-        </div>
     </div>
+  </div>
 </mat-toolbar>
