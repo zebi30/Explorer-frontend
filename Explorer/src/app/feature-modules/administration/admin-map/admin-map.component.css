@@ -1,5 +1,22 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
 .container {
   padding: 20px;
+}
+
+.map-container app-map,
+.map-container app-map > div {
+  height: 100%;
+  width: 100%;
+  display: block;
 }
 
 .alert {
@@ -227,4 +244,21 @@
   width: 100%;
   display: block;
   margin-bottom: 10px;
+}
+
+.panel.map-items-panel .panel-body li:hover {
+  background-color: #f0f8ff;
+  border-color: #2196F3;
+  transform: translateX(3px);
+  transition: 0.15s ease-in-out;
+}
+
+.panel.map-items-panel .panel-body li[data-type="monument"]:hover {
+  background-color: #ffecec;
+  border-left-color: #c0392b;
+}
+
+.panel.map-items-panel .panel-body li[data-type="facility"]:hover {
+  background-color: #e8f3ff;
+  border-left-color: #2980b9;
 }

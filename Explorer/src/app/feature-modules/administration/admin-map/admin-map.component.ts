@@ -123,11 +123,29 @@ export class AdminMapComponent implements OnInit, AfterViewInit {
     private displayMarkers() {
         if(!this.mapComponent?.map) return;
 
+        const monumentIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        const facilityIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
         this.items.forEach(item => {
             const lat = item.latitude ?? 0;
             const lng = item.longitude ?? 0;
             
-            const marker = L.marker([lat, lng], { draggable: true })
+            const marker = L.marker([lat, lng], { draggable: true, icon: item.type === 'monument' ? monumentIcon : facilityIcon })
                 .addTo(this.mapComponent.map!)
                 .bindPopup(this.createPopupContent(item))
                 .on('dragstart', () => this.onMarkerDragStart(item))
