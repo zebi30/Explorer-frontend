@@ -1,5 +1,6 @@
 export const environment = {
     production: false,
-    apiHost: 'https://localhost:44333/api/',
+    // Local backend now served on port 5000 instead of 44333.
+    apiHost: 'http://localhost:5000/api/',
   };
   
