@@ -32,8 +32,16 @@ export class AdminMapService {
     } 
 
     private extractNumericId(id: string): number {
-        const match = id.match(/-(\d+)$/);
-        return match ? parseInt(match[1], 10) : parseInt(id, 10);
+        const match = id.match(/-?(\d+)$/);
+        if(!match){
+            const parsed = parseInt(id, 10);
+            if(isNaN(parsed)){
+                throw new Error(`Invalid ID format: ${id}`);
+            }
+            
+            return parsed;
+        }
+        return parseInt(match[0], 10);
     }
 
     addMonument(monument: any): Observable<AdminMapItem> {
