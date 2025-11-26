@@ -1,50 +1,67 @@
-<mat-toolbar color="primary">
-  <div>
-    <p>Explorer</p>
-    <div id="buttons">
-      <button *ngIf="user && user.username === ''" color="accent" mat-raised-button
-        [routerLink]="['login']">Login</button>
-      <button *ngIf="user && user.username !== ''" mat-raised-button
-        [routerLink]="['/stakeholders/profile']">Profile</button>
-      <button *ngIf="user && user.username !== ''" color="accent" mat-raised-button (click)="onLogout()">Logout</button>
-      <button color="primary" mat-raised-button [routerLink]="['home']">Home</button>
-      <button *ngIf="user && user.username !== ''" color="primary" mat-raised-button
-        [routerLink]="['/tour-authoring/meetups']">Meetups</button>
+<mat-toolbar class="navbar">
+  <div class="container">
+    <div class="navbar-content">
+      <a class="navbar-logo" [routerLink]="['home']">
+        <mat-icon>explore</mat-icon>
+        <span>Explorer</span>
+      </a>
 
-            <button
-              *ngIf="user && user.username !== '' && user.role !== 'administrator'"
-              color="primary"
-              mat-raised-button
-              [routerLink]="['app-review']"
-            >
-              Rate application
-            </button>
-            <button
-              *ngIf="user && user.role === 'administrator'"
-              color="primary"
-              mat-raised-button
-              [routerLink]="['app-review','admin']"
-            >
-              View application ratings
-            </button>
-     
-            <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['equipment']">Manage equipment</button>
-            <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['manage-accounts']">Manage accounts</button>
-            <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['facility']">Manage facility</button>
-            <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['clubs']">
-                Clubs
-            </button>
-            <button *ngIf="user && user.username !== '' && user.role !== 'administrator'" color="primary" mat-raised-button [routerLink]="['/blog']">Blog</button>
-            <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['annual-awards']">Manage awards</button>
-            <button *ngIf="user && user.role === 'author'"color="primary" mat-raised-button [routerLink]="['author-tours']">Manage tours</button>
-            <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['/tour-execution/my-journals']">My Journals </button>
-            <button *ngIf="user && user.role === 'administrator'"color="primary" mat-raised-button [routerLink]="['monuments']">Manage monuments</button>
-            <button *ngIf="user && user.role === 'tourist'"color="primary" mat-raised-button [routerLink]="['my-equipment']">My Equipment</button>
-            <button *ngIf="user && user.role === 'administrator'" color="primary" mat-raised-button [routerLink]="['equipment']">Manage equipment</button>
-            <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['problems']">My Problems</button>
-            <button *ngIf="user && user.role === 'administrator'" color="primary" mat-raised-button [routerLink]="['admin-map']">Show map</button>
-            <button *ngIf="user && user.role === 'tourist'" color="primary" mat-raised-button [routerLink]="['tourist-map']">Facility/monument Map</button>
+      <div class="navbar-center">
+        <a class="nav-btn" [routerLink]="['home']" routerLinkActive="nav-btn-active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+        <ng-container *ngIf="user && user.username !== ''">
+          <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']" routerLinkActive="nav-btn-active">Blog</a>
+          <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
+            Dashboard
+            <mat-icon>arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #dashboardMenu="matMenu">
+            <!-- Admin Links -->
+            <ng-container *ngIf="user.role === 'administrator'">
+              <button mat-menu-item [routerLink]="['manage-accounts']">Manage Accounts</button>
+              <button mat-menu-item [routerLink]="['equipment']">Manage Equipment</button>
+              <button mat-menu-item [routerLink]="['facility']">Manage Facilities</button>
+              <button mat-menu-item [routerLink]="['monuments']">Manage Monuments</button>
+              <button mat-menu-item [routerLink]="['annual-awards']">Manage Awards</button>
+              <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
+              <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
+            </ng-container>
+            <!-- Author Links -->
+            <ng-container *ngIf="user.role === 'author'">
+              <button mat-menu-item [routerLink]="['author-tours']">Manage Tours</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/meetups']">Meetups</button>
+            </ng-container>
+            <!-- Tourist Links -->
+            <ng-container *ngIf="user.role === 'tourist'">
+              <button mat-menu-item [routerLink]="['/tour-execution/my-journals']">My Journals</button>
+              <button mat-menu-item [routerLink]="['my-equipment']">My Equipment</button>
+              <button mat-menu-item [routerLink]="['problems']">My Problems</button>
+              <button mat-menu-item [routerLink]="['clubs']">Clubs</button>
+              <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
+            </ng-container>
+          </mat-menu>
+        </ng-container>
+      </div>
 
+      <div class="navbar-actions">
+        <!-- Anonymous user buttons -->
+        <ng-container *ngIf="!user || user.username === ''">
+          <a class="nav-btn btn-outline-slide" [routerLink]="['login']">Login</a>
+          <a class="nav-btn btn-outline-slide" [routerLink]="['register']">Register</a>
+        </ng-container>
+
+        <!-- Logged-in user profile menu -->
+        <ng-container *ngIf="user && user.username !== ''">
+          <button class="nav-btn" [matMenuTriggerFor]="userMenu">
+            <span>{{ user.username }}</span>
+            <mat-icon>person</mat-icon>
+          </button>
+          <mat-menu #userMenu="matMenu">
+            <button mat-menu-item [routerLink]="['/stakeholders/profile']">Profile</button>
+            <button *ngIf="user.role !== 'administrator'" mat-menu-item [routerLink]="['app-review']">Rate App</button>
+            <button mat-menu-item (click)="onLogout()">Logout</button>
+          </mat-menu>
+        </ng-container>
+      </div>
     </div>
   </div>
 </mat-toolbar>
