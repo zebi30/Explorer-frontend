@@ -27,10 +27,15 @@
         </mat-form-field>
 
         <mat-form-field appearance="fill">
-            <mat-label>Image URL</mat-label>
+            <mat-label>Profile image</mat-label>
             <input matInput [(ngModel)]="profile.profilePicture">
+            <button mat-icon-button matSuffix (click)="fileInput.click()">
+                <mat-icon>attachment</mat-icon>
+            </button>
         </mat-form-field>
-  
+        <input hidden #fileInput type="file" (change)="onFileSelected($event)"/>
+
+        
         <mat-form-field appearance="fill">
           <mat-label>Quote</mat-label>
           <input matInput [(ngModel)]="profile.quote">

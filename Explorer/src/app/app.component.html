@@ -1,2 +1,4 @@
 <xp-navbar></xp-navbar>
-<router-outlet></router-outlet>
+<main [class.main-content]="!isHomePage">
+  <router-outlet></router-outlet>
+</main>
