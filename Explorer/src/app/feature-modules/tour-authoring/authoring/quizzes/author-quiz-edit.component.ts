@@ -218,6 +218,8 @@ export class AuthorQuizEditComponent implements OnInit {
 
   deleteQuiz(): void {
     if (!this.isEdit || !this.quizId) { return; }
+    const confirmed = confirm('Da li ste sigurni da zelite da obrisete ovaj kviz?');
+    if (!confirmed) { return; }
     this.quizService.deleteQuiz(this.quizId).subscribe({
       next: () => this.router.navigate(['/author/quizzes']),
       error: () => this.errorMessage = 'Failed to delete quiz.'

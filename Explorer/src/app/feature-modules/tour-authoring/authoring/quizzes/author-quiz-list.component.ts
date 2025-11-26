@@ -45,6 +45,8 @@ export class AuthorQuizListComponent implements OnInit {
 
   deleteQuiz(quiz: QuizDto): void {
     if (!quiz.id) { return; }
+    const confirmed = confirm('Da li ste sigurni da zelite da obrisete ovaj kviz?');
+    if (!confirmed) { return; }
     this.quizService.deleteQuiz(quiz.id).subscribe({
       next: () => this.loadQuizzes(),
       error: () => this.errorMessage = 'Failed to delete quiz.'
