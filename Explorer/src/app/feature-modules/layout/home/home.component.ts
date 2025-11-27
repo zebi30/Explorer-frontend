@@ -1,4 +1,6 @@
 import { Component, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import * as L from 'leaflet';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'xp-home',
@@ -8,6 +10,28 @@ import { Component, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 export class HomeComponent implements AfterViewInit {
 
   @ViewChild('heroVideo') videoElement: ElementRef<HTMLVideoElement> | undefined;
+  @ViewChild('blogScroller') blogScrollerRef: ElementRef<HTMLDivElement> | undefined;
+  @ViewChild('leafletMap') leafletMapRef: ElementRef<HTMLDivElement> | undefined;
+
+  currentYear: number = new Date().getFullYear();
+  activeSlide: number = 0;
+
+  heroSlides = [
+    {
+      video: 'assets/main.mp4',
+      title: 'Your Adventure Starts Here',
+      subtitle: 'Find unique tours and uncover the hidden gems of the world.',
+      cta: 'Explore Tours',
+      ctaLink: '/blog'
+    },
+    {
+      video: 'assets/main.mp4', // Replace with author-specific video if you have one
+      title: 'Create Unforgettable Journeys',
+      subtitle: 'Design tours that inspire travelers and showcase the beauty of your favorite places.',
+      cta: 'See Author Tours',
+      ctaLink: '/author-tours'
+    }
+  ];
 
   tours = [
     {
@@ -30,11 +54,133 @@ export class HomeComponent implements AfterViewInit {
     }
   ];
 
+  constructor(private router: Router) {}
+
   ngAfterViewInit(): void {
     if (this.videoElement) {
       this.videoElement.nativeElement.play().catch(error => {
         console.error("Video autoplay was prevented:", error);
       });
     }
+
+    // Optional: ensure scroller snaps to start
+    if (this.blogScrollerRef) {
+      this.blogScrollerRef.nativeElement.scrollTo({ left: 0 });
+    }
+
+    // Initialize a minimal Leaflet map without touching other components
+    if (this.leafletMapRef) {
+      const mapEl = this.leafletMapRef.nativeElement;
+      const map = L.map(mapEl, { zoomControl: true }).setView([45.2671, 19.8335], 5); // Novi Sad approx
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+    }
+  }
+
+  // Mock blogs for home section
+  blogs = [
+    {
+      id: 1,
+      title: 'Tünel Geçidi Pasajı',
+      subtitle: 'arcade in taksim',
+      description: "Istanbul's 1875 funicular, and its 1883 arcade offer bookstores, restaurants and wine bars amid historic buildings with a unique atmosphere.",
+      author: 'Aysim',
+      date: 'Nov 24, 2025',
+      image: 'assets/avionTrip.jfif',
+      liked: true
+    },
+    {
+      id: 2,
+      title: '270° rooftop',
+      subtitle: 'best view over the city',
+      description: 'Going there, I suspected it would be great, but my visit exceeded expectations. 270° rooftop has a breathtaking view over Valencia and cocktails.',
+      author: 'Olga',
+      date: 'Nov 24, 2025',
+      image: 'assets/tours/Veneciji.jfif',
+      liked: false
+    },
+    {
+      id: 3,
+      title: 'Votsalakia beach',
+      subtitle: 'a beach at downtown piraeus!',
+      description: 'Votsalakia beach is one of my favourite spots to relax near Athens. Enjoy the view, its sports courts, a café, an open pool, and even a summer cinema.',
+      author: 'Marlena',
+      date: 'Nov 20, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: true
+    },
+    {
+      id: 4,
+      title: 'VseProsto',
+      subtitle: 'relax here',
+      description: 'VseProsto, meaning "Everything is Easy", is a cozy spot in Minsk with soft music, comfy furniture, skilled hookah and a relaxing vibe.',
+      author: 'Ilya',
+      date: 'Nov 17, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: false
+    },
+    {
+      id: 5,
+      title: 'Saint Petersburg',
+      subtitle: 'the city you will fall in love',
+      description: 'Walk along the canals and explore the museums and palaces of Russia’s cultural capital.',
+      author: 'Anna',
+      date: 'Nov 16, 2025',
+      image: 'assets/tours/Veneciji.jfif',
+      liked: false
+    },
+    {
+      id: 6,
+      title: 'Golden Ring',
+      subtitle: 'ancient towns northeast of Moscow',
+      description: 'Discover the network of ancient towns with unique churches and wooden architecture.',
+      author: 'Dmitri',
+      date: 'Nov 15, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: true
+    },
+    {
+      id: 7,
+      title: 'Primrose Hill',
+      subtitle: 'best views over London skyline',
+      description: 'A cosy spot with stunning sunsets and a relaxed vibe for locals and tourists alike.',
+      author: 'Daniela',
+      date: 'Nov 14, 2025',
+      image: 'assets/avionTrip.jfif',
+      liked: false
+    }
+  ];
+
+  scrollBlogs(direction: 'left' | 'right'): void {
+    const el = this.blogScrollerRef?.nativeElement;
+    if (!el) return;
+    const amount = Math.min(520, el.clientWidth * 0.85);
+    const to = direction === 'left' ? el.scrollLeft - amount : el.scrollLeft + amount;
+    el.scrollTo({ left: to, behavior: 'smooth' });
+  }
+
+  openBlog(blogId: number): void {
+    if (blogId) {
+      this.router.navigate(['/blog', blogId]).catch(() => this.router.navigate(['/blog']));
+    } else {
+      this.router.navigate(['/blog']);
+    }
+  }
+
+  changeSlide(direction: number): void {
+    this.activeSlide = (this.activeSlide + direction + this.heroSlides.length) % this.heroSlides.length;
+    // Optional: Reload video if you want smooth transitions
+    setTimeout(() => {
+      if (this.videoElement) {
+        this.videoElement.nativeElement.load();
+        this.videoElement.nativeElement.play().catch(e => console.log('Video play prevented:', e));
+      }
+    }, 50);
+  }
+
+  get currentSlide() {
+    return this.heroSlides[this.activeSlide];
   }
 }

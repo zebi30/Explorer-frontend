@@ -1,23 +1,23 @@
 <section class="hero-section">
-  <video #heroVideo class="hero-video" src="assets/main.mp4" autoplay loop muted playsinline></video>
+  <video #heroVideo class="hero-video" [src]="currentSlide.video" autoplay loop muted playsinline></video>
   <div class="hero-overlay">
+    <button class="hero-arrow left" (click)="changeSlide(-1)" aria-label="Previous slide">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
     <div class="hero-text">
-      <h1 class="h1">Your Adventure Starts Here</h1>
-      <p class="p-lg">Find unique tours and uncover the hidden gems of the world.</p>
-      <button class="btn-primary" [routerLink]="['/blog']">Explore Tours</button>
+      <h1 class="h1">{{ currentSlide.title }}</h1>
+      <p class="p-lg">{{ currentSlide.subtitle }}</p>
+      <button class="btn-primary" [routerLink]="[currentSlide.ctaLink]">{{ currentSlide.cta }}</button>
     </div>
+    <button class="hero-arrow right" (click)="changeSlide(1)" aria-label="Next slide">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
   </div>
-</section>
-
-<section class="map-section">
-  <div class="map-stack">
-    <div class="map-banner">
-      <img src="assets/praviAvion.png" alt="Mapa sa avionskim rutama" />
-      <div class="map-banner-title">Get Your Trip!</div>
-    </div>
-    <div class="map-card overlapping">
-      <app-map></app-map>
-    </div>
+  <div class="hero-indicators">
+    <span *ngFor="let slide of heroSlides; let i = index" 
+          class="indicator" 
+          [class.active]="i === activeSlide"
+          (click)="activeSlide = i"></span>
   </div>
 </section>
 
@@ -26,7 +26,8 @@
     <div class="tours-header flex-between">
       <div>
         <p class="eyebrow">Places to go</p>
-        <h2 class="h2">Top 3 tours</h2>
+        <h2 class="h2">Discover our destinations</h2>
+        <p class="eyebrow small muted">Explore 43 destinations</p>
       </div>
       <button class="btn-outline-slide">Explore destinations</button>
     </div>
@@ -40,9 +41,113 @@
             <h3 class="h3">{{ tour.title }}</h3>
             <p class="p">{{ tour.description }}</p>
           </div>
-          <button class="btn-secondary">Explore</button>
+          <button class="btn-secondary btn-pill">Explore</button>
         </div>
       </article>
     </div>
   </div>
 </section>
+
+<!-- Blogs Section -->
+<section class="section blogs-section">
+  <div class="container">
+    <h2 class="h2 section-title blogs-title">Blogs</h2>
+
+    <div class="blogs-wrapper">
+      <button class="carousel-arrow left" aria-label="Scroll left" (click)="scrollBlogs('left')">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <div #blogScroller class="blogs-scroller blur-edges">
+        <article class="blog-card clickable" *ngFor="let b of blogs" (click)="openBlog(b.id)">
+          <div class="blog-image" [style.backgroundImage]="'url(' + b.image + ')'">
+            <button class="like-btn" [class.active]="b.liked" aria-label="like">
+              <mat-icon>favorite</mat-icon>
+            </button>
+          </div>
+          <div class="blog-content">
+            <h3 class="h3">{{ b.title }}</h3>
+            <p class="eyebrow small">{{ b.subtitle }}</p>
+            <p class="p">{{ b.description }}</p>
+            <div class="blog-meta">
+              <div class="author">
+                <div class="avatar" aria-hidden="true"></div>
+                <span class="name">by {{ b.author }}</span>
+              </div>
+              <span class="date">{{ b.date }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <button class="carousel-arrow right" aria-label="Scroll right" (click)="scrollBlogs('right')">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Move Map Section to the bottom as the last section -->
+<section class="map-section">
+  <div class="map-stack">
+    <div class="map-banner">
+      <img src="assets/praviAvion.png" alt="Mapa sa avionskim rutama" />
+      <div class="map-banner-title">Get Your Trip!</div>
+    </div>
+    <div class="map-card overlapping">
+      <div class="map-card-overlay">
+        <div class="map-card-header">
+          <h3 class="h3">Explore routes</h3>
+          <p class="p">Interact with the map to plan your journey.</p>
+        </div>
+      </div>
+      <div #leafletMap id="leafletMap" class="leaflet-host"></div>
+      <div class="map-fallback" aria-hidden="true">
+        <div>
+          <mat-icon>map</mat-icon>
+          <p class="p">Map is loading… If it doesn’t appear, please refresh.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col">
+      <h4 class="h4">Explorer</h4>
+      <p class="p">Plan and enjoy unique tours, discover hidden gems, and share experiences with the community.</p>
+      <div class="footer-meta p-sm">© {{ currentYear }} Explorer. All rights reserved.</div>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Tours</h5>
+      <ul class="footer-links">
+        <li><a routerLink="/author-tours">Author Tours</a></li>
+        <li><a routerLink="/blog">Blogs</a></li>
+        <li><a routerLink="/my-equipment">My Equipment</a></li>
+        <li><a routerLink="/clubs">Clubs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Support</h5>
+      <ul class="footer-links">
+        <li><a href="#" aria-disabled="true">Help Center</a></li>
+        <li><a href="#" aria-disabled="true">Safety & Privacy</a></li>
+        <li><a href="#" aria-disabled="true">Terms</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Stay in Touch</h5>
+      <div class="social-row">
+        <button class="social-btn" aria-label="Facebook"><mat-icon>facebook</mat-icon></button>
+        <button class="social-btn" aria-label="Instagram"><mat-icon>photo_camera</mat-icon></button>
+        <button class="social-btn" aria-label="X"><mat-icon>close</mat-icon></button>
+        <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
+      </div>
+      <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
+    </div>
+  </div>
+</footer>
+
+
