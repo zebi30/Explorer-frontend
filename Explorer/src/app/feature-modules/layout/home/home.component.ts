@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy } from '@angular/core';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
 
@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent implements AfterViewInit {
+export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   @ViewChild('heroVideo') videoElement: ElementRef<HTMLVideoElement> | undefined;
   @ViewChild('blogScroller') blogScrollerRef: ElementRef<HTMLDivElement> | undefined;
@@ -15,6 +15,7 @@ export class HomeComponent implements AfterViewInit {
 
   currentYear: number = new Date().getFullYear();
   activeSlide: number = 0;
+  private slideInterval: any;
 
   heroSlides = [
     {
@@ -55,6 +56,16 @@ export class HomeComponent implements AfterViewInit {
   ];
 
   constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    this.startSlideShow();
+  }
+
+  ngOnDestroy(): void {
+    if (this.slideInterval) {
+      clearInterval(this.slideInterval);
+    }
+  }
 
   ngAfterViewInit(): void {
     if (this.videoElement) {
@@ -169,15 +180,29 @@ export class HomeComponent implements AfterViewInit {
     }
   }
 
-  changeSlide(direction: number): void {
+  startSlideShow(): void {
+    if (this.slideInterval) {
+      clearInterval(this.slideInterval);
+    }
+    this.slideInterval = setInterval(() => {
+      this.changeSlide(1, false);
+    }, 10000);
+  }
+
+  resetSlideShow(): void {
+    this.startSlideShow();
+  }
+
+  changeSlide(direction: number, manual: boolean = true): void {
     this.activeSlide = (this.activeSlide + direction + this.heroSlides.length) % this.heroSlides.length;
-    // Optional: Reload video if you want smooth transitions
-    setTimeout(() => {
-      if (this.videoElement) {
-        this.videoElement.nativeElement.load();
-        this.videoElement.nativeElement.play().catch(e => console.log('Video play prevented:', e));
-      }
-    }, 50);
+    if (manual) {
+      this.resetSlideShow();
+    }
+  }
+
+  selectSlide(index: number): void {
+    this.activeSlide = index;
+    this.resetSlideShow();
   }
 
   get currentSlide() {

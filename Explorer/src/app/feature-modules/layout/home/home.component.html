@@ -17,7 +17,7 @@
     <span *ngFor="let slide of heroSlides; let i = index" 
           class="indicator" 
           [class.active]="i === activeSlide"
-          (click)="activeSlide = i"></span>
+          (click)="selectSlide(i)"></span>
   </div>
 </section>
 

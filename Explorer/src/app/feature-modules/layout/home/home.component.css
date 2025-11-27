@@ -38,6 +38,14 @@
   overflow: hidden;
 }
 
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6); /* Zatamni po ukusu */
+  z-index: 2;
+}
+
 .hero-video {
   position: absolute;
   top: 50%;
@@ -118,12 +126,31 @@
   border-radius: 999px;
   background: rgba(255,255,255,0.5);
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, width 0.3s ease;
+  position: relative;
+  overflow: hidden;
 }
 
 .indicator.active {
   background: var(--color-tertiary);
   width: 24px;
+}
+
+.indicator.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  animation: fill-progress 10s linear forwards;
+}
+
+@keyframes fill-progress {
+  from { width: 0%; }
+  to { width: 100%; }
 }
 
 .map-section {
