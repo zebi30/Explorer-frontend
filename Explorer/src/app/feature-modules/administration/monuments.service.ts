@@ -16,6 +16,10 @@ export class MonumentsService {
     return this.getMonumentsPaged(1, 100);
   }
 
+  getAllMonuments(): Observable<PagedResults<Monument>> {
+    return this.http.get<PagedResults<Monument>>(environment.apiHost + 'administration/monuments');
+  }
+
   getMonumentsPaged(page: number, pageSize: number): Observable<PagedResults<Monument>> {
     const url = `${environment.apiHost}administration/monuments?page=${page}&pageSize=${pageSize}`;
     return this.http.get<PagedResults<Monument>>(url);

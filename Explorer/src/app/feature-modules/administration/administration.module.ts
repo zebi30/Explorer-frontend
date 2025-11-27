@@ -4,6 +4,9 @@ import { EquipmentFormComponent } from './equipment-form/equipment-form.componen
 import { EquipmentComponent } from './equipment/equipment.component';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { ReactiveFormsModule } from '@angular/forms';
+import { FacilityComponent } from './facility/facility.component';
+import { FacilityFormComponent } from './facility-form/facility-form.component';
+import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.component';
 import { AnnualAwardsComponent } from './annual-awards/annual-awards.component';
 import { AnnualAwardsFormComponent } from './annual-awards-form/annual-awards-form.component';
 import { MatSelectModule } from '@angular/material/select';
@@ -21,17 +24,22 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { AdminMapComponent } from './admin-map/admin-map.component';
 
 @NgModule({
   declarations: [
     EquipmentFormComponent,
     EquipmentComponent,
+    FacilityComponent,
+    FacilityFormComponent,
+    ConfirmDialogComponent,
     AnnualAwardsComponent,
     AnnualAwardsFormComponent,
     MonumentsComponent,
     MonumentDetailsComponent,
     EditMonumentComponent,
-    MonumentsMapComponent
+    MonumentsMapComponent,
+    AdminMapComponent
   ],
   imports: [
     CommonModule,
@@ -58,7 +66,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
   exports: [
     EquipmentComponent,
     EquipmentFormComponent,
-    AnnualAwardsComponent
+    AnnualAwardsComponent,
+    AdminMapComponent
   ]
 })
 export class AdministrationModule { }

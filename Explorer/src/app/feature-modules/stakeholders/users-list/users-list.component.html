@@ -1,0 +1,103 @@
+<div class="users-management-container">
+  <h1>User Account Management</h1>
+
+  <div *ngIf="errorMessage" class="error-message">
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <div class="create-user-section">
+    <h2>Create New User</h2>
+    <form [formGroup]="createForm" (ngSubmit)="createUser()" class="user-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="username">Username *</label>
+          <input id="username" formControlName="username" placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input id="password" formControlName="password" placeholder="Enter password" type="password" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email *</label>
+          <input id="email" formControlName="email" placeholder="Enter email" type="email" />
+        </div>
+        <div class="form-group">
+          <label for="role">Role *</label>
+          <select id="role" formControlName="role">
+            <option value="">Select role</option>
+            <option value="administrator">Administrator</option>
+            <option value="author">Author</option>
+            <option value="tourist">Tourist</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">First Name *</label>
+          <input id="name" formControlName="name" placeholder="Enter first name" />
+        </div>
+        <div class="form-group">
+          <label for="surname">Last Name *</label>
+          <input id="surname" formControlName="surname" placeholder="Enter last name" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="createForm.invalid">
+        Create User
+      </button>
+    </form>
+  </div>
+
+  <div class="users-list-section">
+    <h2>Existing Users ({{ users.length }})</h2>
+    
+    <div *ngIf="users.length === 0" class="no-users-message">
+      <p>No users found in the system.</p>
+    </div>
+
+    <table *ngIf="users.length > 0" class="users-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users" [class.blocked]="!user.isActive">
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.name }} {{ user.surname }}</td>
+          <td>
+            <span class="role-badge" [class]="'role-' + user.role.toLowerCase()">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="user.isActive" [class.blocked-status]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Blocked' }}
+            </span>
+          </td>
+          <td>
+            <button 
+              class="btn-block" 
+              (click)="blockUser(user)" 
+              [disabled]="!user.isActive"
+              title="Block this user">
+              Block User
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
