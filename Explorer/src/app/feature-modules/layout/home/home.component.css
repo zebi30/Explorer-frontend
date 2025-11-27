@@ -207,7 +207,7 @@
 .map-section {
   background: #f7f9fc;
   color: #1f2937;
-  padding: 64px 0 64px;
+  padding: 64px 0 0px;
 }
 
 .map-stack {
@@ -468,13 +468,13 @@
 .blogs-section {
   background: #ffffff;
   color: #1f3a53;
-  padding: 48px 0 88px;
+  padding: 0px 0 0px;
 }
 .blogs-title { text-align: center; font-size: 56px; margin-bottom: 24px; }
 
 /* Increase spacing between sections */
 .section + .section { margin-top: 40px; }
-.section + .map-section { margin-top: 56px; }
+.section + .map-section { margin-top: 0px; }
 
 .blogs-wrapper {
   position: relative;
