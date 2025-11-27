@@ -6,6 +6,7 @@ import { Equipment } from '../administration/model/equipment.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { TouristEquipment } from './model/tourist-equipment.model';
 import { Problem } from './model/problem.model';
+import { TouristPosition } from './model/tourist-position.model';
 
 @Injectable({
   providedIn: 'root'
@@ -69,6 +70,13 @@ export class TourExecutionService {
   deleteProblem(id: number): Observable<void> {
     return this.http.delete<void>(
       environment.apiHost + 'tourist/tour-problems/' + id
+    );
+  } 
+  //Position simulator (za mape) 
+  addTouristPosition(position: TouristPosition): Observable<TouristPosition> {
+    return this.http.post<TouristPosition>(
+      environment.apiHost + 'tourist/position',
+      position
     );
   }
 }
