@@ -6,7 +6,7 @@
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1.2fr;
+  grid-template-columns: 2fr 1fr 1fr 1.2fr 0.8fr;
   gap: 20px;
 }
 
@@ -22,8 +22,46 @@
 .social-btn:hover { background: #163655; }
 .footer-meta { margin-top: 12px; }
 
+.footer-top-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-top-btn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.footer-top-btn mat-icon {
+  font-size: 24px;
+  animation: bounce-arrow 2s infinite;
+}
+
+.footer-top-btn span {
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.footer-top-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
 @media (max-width: 992px) {
   .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-top-col { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
   .footer-grid { grid-template-columns: 1fr; }
@@ -322,7 +360,7 @@
 .tours-section {
   background: #f7f9fc;
   color: #1f3a53;
-  padding: 32px 0 64px;
+  padding: 64px 0 64px;
 }
 
 .tours-header {

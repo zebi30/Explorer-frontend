@@ -4,7 +4,7 @@
     <button class="hero-arrow left" (click)="changeSlide(-1)" aria-label="Previous slide">
       <mat-icon>chevron_left</mat-icon>
     </button>
-    <div class="hero-text">
+    <div class="hero-text" [@heroTextFade]="activeSlide">
       <h1 class="h1">{{ currentSlide.title }}</h1>
       <p class="p-lg">{{ currentSlide.subtitle }}</p>
       <button class="btn-primary" [routerLink]="[currentSlide.ctaLink]">{{ currentSlide.cta }}</button>
@@ -161,6 +161,12 @@
         <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
       </div>
       <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
+    </div>
+    <div class="footer-col footer-top-col">
+      <button class="footer-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
+        <mat-icon>north</mat-icon>
+        <span>TO TOP</span>
+      </button>
     </div>
   </div>
 </footer>

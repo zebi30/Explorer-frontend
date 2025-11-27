@@ -1,11 +1,20 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { animate, style, transition, trigger } from '@angular/animations';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'xp-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: ['./home.component.css'],
+  animations: [
+    trigger('heroTextFade', [
+      transition('* => *', [
+        style({ opacity: 0, transform: 'translateY(12px)' }),
+        animate('450ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+      ])
+    ])
+  ]
 })
 export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
@@ -77,7 +86,11 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (this.videoElement) {
-      this.videoElement.nativeElement.play().catch(error => {
+      // Ensure autoplay-friendly flags are set on the video element itself
+      const video = this.videoElement.nativeElement;
+      video.muted = true;
+      video.playsInline = true;
+      video.play().catch(error => {
         console.error("Video autoplay was prevented:", error);
       });
     }
@@ -102,6 +115,10 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     if (this.toursSection) {
       this.toursSection.nativeElement.scrollIntoView({ behavior: 'smooth' });
     }
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // Mock blogs for home section
