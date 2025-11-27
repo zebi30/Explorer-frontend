@@ -91,7 +91,7 @@
 <section class="map-section">
   <div class="map-stack">
     <div class="map-banner">
-      <img src="assets/praviAvion.png" alt="Mapa sa avionskim rutama" />
+      <img src="assets/LeteciHolandjanin1.png" alt="Mapa sa avionskim rutama" />
       <div class="map-banner-title">Get Your Trip!</div>
     </div>
     <div class="map-card overlapping">
@@ -111,6 +111,16 @@
     </div>
   </div>
 </section>
+
+<!-- Floating Action Button -->
+<button [class.visible]="isFabVisible" class="fab btn-primary" routerLink="/author-tours">
+  <img src="assets/map_1.png" alt="Map icon" class="fab-icon">
+  <span class="fab-text">
+    PLAN<br>
+    YOUR<br>
+    TRIP
+  </span>
+</button>
 
 <!-- Footer -->
 <footer class="site-footer">

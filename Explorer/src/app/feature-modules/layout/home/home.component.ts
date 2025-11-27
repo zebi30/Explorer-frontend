@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy, HostListener } from '@angular/core';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
 
@@ -16,6 +16,12 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   currentYear: number = new Date().getFullYear();
   activeSlide: number = 0;
   private slideInterval: any;
+  isFabVisible: boolean = false;
+
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    this.isFabVisible = window.scrollY > 0;
+  }
 
   heroSlides = [
     {
@@ -59,6 +65,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.startSlideShow();
+    this.onWindowScroll();
   }
 
   ngOnDestroy(): void {
