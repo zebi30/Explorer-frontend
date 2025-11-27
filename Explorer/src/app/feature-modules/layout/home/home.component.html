@@ -19,9 +19,14 @@
           [class.active]="i === activeSlide"
           (click)="selectSlide(i)"></span>
   </div>
+
+  <button class="hero-scroll-btn" (click)="scrollToNextSection()">
+    <span class="explore-text">EXPLORE</span>
+    <mat-icon>south</mat-icon>
+  </button>
 </section>
 
-<section class="tours-section section">
+<section #toursSection class="tours-section section">
   <div class="container">
     <div class="tours-header flex-between">
       <div>
@@ -51,39 +56,39 @@
 <!-- Blogs Section -->
 <section class="section blogs-section">
   <div class="container">
-    <h2 class="h2 section-title blogs-title">Blogs</h2>
+    <h2 class="h2 section-title blogs-title">Travel experiences</h2>
+  </div>
 
-    <div class="blogs-wrapper">
-      <button class="carousel-arrow left" aria-label="Scroll left" (click)="scrollBlogs('left')">
-        <mat-icon>chevron_left</mat-icon>
-      </button>
+  <div class="blogs-wrapper">
+    <button class="carousel-arrow left" aria-label="Scroll left" (click)="scrollBlogs('left')">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
 
-      <div #blogScroller class="blogs-scroller blur-edges">
-        <article class="blog-card clickable" *ngFor="let b of blogs" (click)="openBlog(b.id)">
-          <div class="blog-image" [style.backgroundImage]="'url(' + b.image + ')'">
-            <button class="like-btn" [class.active]="b.liked" aria-label="like">
-              <mat-icon>favorite</mat-icon>
-            </button>
-          </div>
-          <div class="blog-content">
-            <h3 class="h3">{{ b.title }}</h3>
-            <p class="eyebrow small">{{ b.subtitle }}</p>
-            <p class="p">{{ b.description }}</p>
-            <div class="blog-meta">
-              <div class="author">
-                <div class="avatar" aria-hidden="true"></div>
-                <span class="name">by {{ b.author }}</span>
-              </div>
-              <span class="date">{{ b.date }}</span>
+    <div #blogScroller class="blogs-scroller blur-edges">
+      <article class="blog-card clickable" *ngFor="let b of blogs" (click)="openBlog(b.id)">
+        <div class="blog-image" [style.backgroundImage]="'url(' + b.image + ')'">
+          <button class="like-btn" [class.active]="b.liked" aria-label="like">
+            <mat-icon>favorite</mat-icon>
+          </button>
+        </div>
+        <div class="blog-content">
+          <h3 class="h3">{{ b.title }}</h3>
+          <p class="eyebrow small">{{ b.subtitle }}</p>
+          <p class="p">{{ b.description }}</p>
+          <div class="blog-meta">
+            <div class="author">
+              <div class="avatar" aria-hidden="true"></div>
+              <span class="name">by {{ b.author }}</span>
             </div>
+            <span class="date">{{ b.date }}</span>
           </div>
-        </article>
-      </div>
-
-      <button class="carousel-arrow right" aria-label="Scroll right" (click)="scrollBlogs('right')">
-        <mat-icon>chevron_right</mat-icon>
-      </button>
+        </div>
+      </article>
     </div>
+
+    <button class="carousel-arrow right" aria-label="Scroll right" (click)="scrollBlogs('right')">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
   </div>
 </section>
 

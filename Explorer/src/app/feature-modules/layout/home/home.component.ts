@@ -12,6 +12,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild('heroVideo') videoElement: ElementRef<HTMLVideoElement> | undefined;
   @ViewChild('blogScroller') blogScrollerRef: ElementRef<HTMLDivElement> | undefined;
   @ViewChild('leafletMap') leafletMapRef: ElementRef<HTMLDivElement> | undefined;
+  @ViewChild('toursSection') toursSection: ElementRef;
 
   currentYear: number = new Date().getFullYear();
   activeSlide: number = 0;
@@ -94,6 +95,12 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
         maxZoom: 19,
         attribution: '© OpenStreetMap contributors'
       }).addTo(map);
+    }
+  }
+
+  scrollToNextSection(): void {
+    if (this.toursSection) {
+      this.toursSection.nativeElement.scrollIntoView({ behavior: 'smooth' });
     }
   }
 

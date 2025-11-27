@@ -148,6 +148,57 @@
   animation: fill-progress 10s linear forwards;
 }
 
+.hero-scroll-btn {
+  position: absolute;
+  bottom: 60px;
+  left: 20px;
+  z-index: 21;
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+@media (min-width: 1281px) {
+  .hero-scroll-btn {
+    left: calc(50vw - 620px);
+  }
+}
+
+.hero-scroll-btn:hover {
+  opacity: 1;
+}
+
+.hero-scroll-btn .explore-text {
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-scroll-btn mat-icon {
+  animation: bounce-arrow 2s infinite;
+}
+
+@keyframes bounce-arrow {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-8px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+
 @keyframes fill-progress {
   from { width: 0%; }
   to { width: 100%; }
@@ -434,18 +485,18 @@
 .blogs-scroller {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(260px, 320px);
-  gap: 16px;
+  grid-auto-columns: minmax(300px, 360px);
+  gap: 24px;
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding: 8px 12px;
+  padding: 8px 24px;
 }
 
 .blogs-scroller::-webkit-scrollbar { height: 8px; }
 .blogs-scroller::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
 
 .blur-edges {
-  mask-image: linear-gradient(to right, transparent 0, black 40px, black calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 60px, black calc(100% - 60px), transparent 100%);
 }
 
 .carousel-arrow {
@@ -459,10 +510,11 @@
   align-items: center;
   justify-content: center;
   color: #334155;
+  z-index: 5;
 }
 
-.carousel-arrow.left { margin-right: 8px; }
-.carousel-arrow.right { margin-left: 8px; }
+.carousel-arrow.left { margin-right: 16px; }
+.carousel-arrow.right { margin-left: 16px; }
 .carousel-arrow:hover { background: #f8fafc; }
 
 .blog-card {
@@ -477,7 +529,7 @@
 .blog-card.clickable:hover { box-shadow: 0 16px 28px rgba(0,0,0,0.12); transform: translateY(-2px); transition: box-shadow .2s ease, transform .2s ease; }
 
 .blog-image {
-  height: 160px;
+  height: 210px;
   background-size: cover;
   background-position: center;
   position: relative;
