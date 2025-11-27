@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   @ViewChild('heroVideo') videoElement: ElementRef<HTMLVideoElement> | undefined;
+  @ViewChild('heroSection') heroSectionRef: ElementRef<HTMLElement> | undefined;
   @ViewChild('blogScroller') blogScrollerRef: ElementRef<HTMLDivElement> | undefined;
   @ViewChild('leafletMap') leafletMapRef: ElementRef<HTMLDivElement> | undefined;
   @ViewChild('toursSection') toursSection: ElementRef;
@@ -112,6 +113,17 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   scrollToNextSection(): void {
+    const heroBottom = this.heroSectionRef?.nativeElement.getBoundingClientRect().bottom;
+    const targetY = heroBottom !== undefined
+      ? Math.max(heroBottom + window.scrollY - 64, 0)
+      : undefined;
+
+    if (targetY !== undefined) {
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      return;
+    }
+
+    // fallback
     if (this.toursSection) {
       this.toursSection.nativeElement.scrollIntoView({ behavior: 'smooth' });
     }
