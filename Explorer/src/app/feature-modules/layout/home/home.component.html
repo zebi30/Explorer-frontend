@@ -53,7 +53,6 @@
   </div>
 </section>
 
-<!-- Blogs Section -->
 <section class="section blogs-section">
   <div class="container">
     <h2 class="h2 section-title blogs-title">Travel experiences</h2>
@@ -92,7 +91,21 @@
   </div>
 </section>
 
-<!-- Move Map Section to the bottom as the last section -->
+<section class="clubs-section section">
+  <div class="clubs-container">
+    <h2 class="h2 clubs-title">Join Our Community Clubs</h2>
+    <div class="clubs-grid">
+      <div class="club-card" *ngFor="let club of clubs">
+        <h3 class="h3 club-title">{{ club.title }}</h3>
+        <p class="p club-description">{{ club.description }}</p>
+      </div>
+    </div>
+    <div class="clubs-cta">
+      <button class="btn-primary" routerLink="/clubs">View our clubs</button>
+    </div>
+  </div>
+</section>
+
 <section class="map-section section">
   <div class="map-stack">
     <div class="map-banner">
@@ -117,7 +130,6 @@
   </div>
 </section>
 
-<!-- Floating Action Button -->
 <button [class.visible]="isFabVisible" class="fab btn-primary" routerLink="/author-tours">
   <img src="assets/map_1.png" alt="Map icon" class="fab-icon">
   <span class="fab-text">
@@ -127,7 +139,6 @@
   </span>
 </button>
 
-<!-- Footer -->
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-col">

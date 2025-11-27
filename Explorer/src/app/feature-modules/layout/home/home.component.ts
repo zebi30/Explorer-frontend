@@ -43,7 +43,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       ctaLink: '/blog'
     },
     {
-      video: 'assets/main.mp4', // Replace with author-specific video if you have one
+      video: 'assets/main.mp4',
       title: 'Create Unforgettable Journeys',
       subtitle: 'Design tours that inspire travelers and showcase the beauty of your favorite places.',
       cta: 'See Author Tours',
@@ -72,6 +72,28 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   ];
 
+  clubs = [
+    {
+      title: 'Find your travel crew',
+      description: 'Join people who love the same destinations and adventures—you’ll never travel alone again.'
+    },
+    {
+      icon: '📸',
+      title: 'Community that shares experiences',
+      description: 'Exchange pictures, tips, and recommendations; inspire each other through real travel stories.'
+    },
+    {
+      icon: '🤝',
+      title: 'Meet new people around the world',
+      description: 'Each club opens doors to new friendships, cultures, and unique perspectives.'
+    },
+    {
+      icon: '✏️',
+      title: 'Create your own club and lead your community',
+      description: 'Make a group tailored to you—your rules, your topics, your travel values.'
+    }
+  ];
+
   constructor(private router: Router) {}
 
   ngOnInit(): void {
@@ -87,7 +109,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (this.videoElement) {
-      // Ensure autoplay-friendly flags are set on the video element itself
       const video = this.videoElement.nativeElement;
       video.muted = true;
       video.playsInline = true;
@@ -96,15 +117,13 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       });
     }
 
-    // Optional: ensure scroller snaps to start
     if (this.blogScrollerRef) {
       this.blogScrollerRef.nativeElement.scrollTo({ left: 0 });
     }
 
-    // Initialize a minimal Leaflet map without touching other components
     if (this.leafletMapRef) {
       const mapEl = this.leafletMapRef.nativeElement;
-      const map = L.map(mapEl, { zoomControl: true }).setView([45.2671, 19.8335], 5); // Novi Sad approx
+      const map = L.map(mapEl, { zoomControl: true }).setView([45.2671, 19.8335], 5);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© OpenStreetMap contributors'
@@ -123,7 +142,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
-    // fallback
     if (this.toursSection) {
       this.toursSection.nativeElement.scrollIntoView({ behavior: 'smooth' });
     }
@@ -133,7 +151,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Mock blogs for home section
   blogs = [
     {
       id: 1,
