@@ -1,4 +1,242 @@
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html, body { 
+  height: 100%; 
+}
+
+body { 
+  margin: 0; 
+  font-family: 'Montserrat', Roboto, "Helvetica Neue", sans-serif; 
+  background-color: #FFFFFF;
+  color: #1F3A53;
+  line-height: 1.4;
+}
+
+/* --------------------------------------- */
+/* 1. GLOBALNE VARIJABLE – PALETA BOJA     */
+/* --------------------------------------- */
+
+:root {
+  --color-bg: #FFFFFF;
+  --color-primary: #1F3A53;       /* tamno plava */
+  --color-secondary: #ACC8E5;     /* svetlo plava */
+  --color-tertiary: #F17520;      /* narandžasta */
+
+  --font-main: 'Montserrat', sans-serif;
+  --font-heading: 'Lato', 'Playfair Display', serif;
+
+  --text-xxl: 64px;   /* glavni naslov */
+  --text-xl: 48px;    /* sekciono */
+  --text-lg: 32px;    /* podnaslov */
+  --text-md: 24px;    /* tekst */
+  --text-sm: 20px;    /* manji tekst */
+}
+
+/* Reset osnovnih stvari */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* --------------------------------------- */
+/* 2. TIPOGRAFIJA                           */
+/* --------------------------------------- */
+
+.h1 {
+  font-family: var(--font-heading);
+  font-size: var(--text-xxl);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.p-lg {
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+.p {
+  font-size: var(--text-sm);
+  font-weight: 300;
+}
+
+/* --------------------------------------- */
+/* 3. LAYOUT UTILITY KLASE                  */
+/* --------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section {
+  padding: 64px 0;
+}
+
+/* FLEX */
+.flex {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --------------------------------------- */
+/* 4. CTA DUGMAD                            */
+/* --------------------------------------- */
+
+.btn-primary {
+  padding: 14px 28px;
+  font-size: var(--text-sm);
+  font-family: var(--font-main);
+  border-radius: 8px;
+  border: none;
+  color: white;
+  background-color: var(--color-tertiary);
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: #cf5f0c; /* tamnija narandžasta */
+}
+
+.btn-secondary {
+  padding: 14px 28px;
+  font-size: var(--text-sm);
+  border-radius: 8px;
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #96b7db;
+}
+
+/*OVO POZIVAŠ KADA PRAVIŠ DUGME SA ANIMACIJOM*/
+.btn-outline-slide {
+  position: relative;
+  display: inline-block;
+  padding: 12px 26px;
+  font-size: var(--text-sm);
+  font-family: var(--font-main);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+/* POZADINA KOJA ULAZI SA LEVE STRANE */
+.btn-outline-slide::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--color-tertiary);
+  z-index: -1;
+
+  /* počinje skalirano na 0 (ne vidi se) */
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+/* NA HOVER SE POPUNJAVA */
+.btn-outline-slide:hover::before {
+  transform: scaleX(1);
+}
+
+/* tekst postaje beo kad se napuni */
+.btn-outline-slide:hover {
+  color: white;
+  border-color: var(--color-tertiary);
+}
+
+/* --------------------------------------- */
+/* 5. LINKOVI                               */
+/* --------------------------------------- */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.25s;
+}
+
+a:hover {
+  color: var(--color-tertiary);
+}
+
+/* --------------------------------------- */
+/* 6. KARTICE (CARD DESIGN)                 */
+/* --------------------------------------- */
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  transition: 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.gap-10 {
+  gap: 10px;
+}
+
+/* --------------------------------------- */
+/* 7. BOJE ZA POZADINE                      */
+/* --------------------------------------- */
+
+.bg-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.bg-secondary {
+  background: var(--color-secondary);
+}
+
+.bg-tertiary {
+  background: var(--color-tertiary);
+  color: white;
+}

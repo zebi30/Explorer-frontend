@@ -26,6 +26,7 @@ import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist
 
 
 const routes: Routes = [
+  {path: '', redirectTo: '/home', pathMatch: 'full'},
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
