@@ -20,10 +20,13 @@ import { MonumentDetailsComponent } from 'src/app/feature-modules/administration
 import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
+import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
 
+
 const routes: Routes = [
+  {path: '', redirectTo: '/home', pathMatch: 'full'},
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
@@ -55,6 +58,7 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] } 
 
 
 ];
