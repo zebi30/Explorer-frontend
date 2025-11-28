@@ -1,16 +1,131 @@
 .quiz-list {
   display: block;
-  padding: 16px;
+  padding: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
-.quiz-list ul {
-  list-style: none;
-  padding: 0;
+.quiz-list h2 {
+  margin: 4px 0 0 0;
 }
 
-.quiz-list li {
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 12px;
-  border: 1px solid #ddd;
-  padding: 12px;
-  border-radius: 4px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: #5c6bc0;
+  margin: 0 0 4px 0;
+}
+
+.pill {
+  background: #e8eaf6;
+  color: #1a237e;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(26, 35, 126, 0.06);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.card h3 {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+}
+
+.muted {
+  color: #616161;
+  margin: 0;
+}
+
+.line-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tag {
+  background: #ede7f6;
+  color: #4527a0;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #424242;
+  font-weight: 500;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #43a047;
+  box-shadow: 0 0 0 4px rgba(67, 160, 71, 0.12);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #3f51b5, #5c6bc0);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 4px 14px rgba(63, 81, 181, 0.3);
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(63, 81, 181, 0.35);
+}
+
+.info {
+  color: #555;
+  margin: 8px 0;
+}
+
+.error {
+  color: #d32f2f;
+  margin: 8px 0;
 }

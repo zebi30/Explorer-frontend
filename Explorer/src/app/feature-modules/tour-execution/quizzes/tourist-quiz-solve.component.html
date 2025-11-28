@@ -1,4 +1,69 @@
 <section class="quiz-solve">
-  <h2>Quiz {{ quizId }}</h2>
-  <p>Quiz solving UI coming soon.</p>
+  <div *ngIf="loading" class="info card">Loading quiz...</div>
+  <div *ngIf="errorMessage" class="error card">{{ errorMessage }}</div>
+
+  <ng-container *ngIf="!loading && !errorMessage && quiz">
+    <div class="quiz-card card">
+      <div class="quiz-head">
+        <div>
+          <p class="eyebrow">Quiz</p>
+          <h2>{{ quiz.title }}</h2>
+          <p class="description">{{ quiz.description }}</p>
+        </div>
+        <span class="pill">{{ (quiz.questions || []).length || 0 }} questions</span>
+      </div>
+
+      <form (ngSubmit)="submit()" *ngIf="quiz.questions?.length">
+        <div class="question" *ngFor="let question of quiz.questions">
+          <div class="question-head">
+            <h3>{{ question.text }}</h3>
+            <span class="tag">{{ question.allowsMultipleAnswers ? 'Multiple choice' : 'Single choice' }}</span>
+          </div>
+          <div class="options">
+            <label *ngFor="let option of question.options">
+              <input
+                *ngIf="question.allowsMultipleAnswers; else singleTpl"
+                type="checkbox"
+                [checked]="isOptionSelected(question.id!, option.id!)"
+                (change)="onToggleOptionEvent(question.id!, option.id!, $event)"
+              />
+              <ng-template #singleTpl>
+                <input
+                  type="radio"
+                  [name]="'question-' + question.id"
+                  [checked]="isOptionSelected(question.id!, option.id!)"
+                  (change)="onSingleSelect(question.id!, option.id!)"
+                />
+              </ng-template>
+              <span>{{ option.text }}</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="primary-btn" type="submit" [disabled]="submitting">
+          {{ submitting ? 'Submitting...' : 'Submit answers' }}
+        </button>
+      </form>
+
+      <div *ngIf="evaluationResult" class="result">
+        <h3>Result</h3>
+        <div *ngFor="let res of evaluationResult.questions" class="result-row">
+          <p>
+            Question {{ res.questionId }}:
+            <strong [class.correct]="res.isCompletelyCorrect" [class.incorrect]="!res.isCompletelyCorrect">
+              {{ res.isCompletelyCorrect ? 'Correct' : 'Incorrect' }}
+            </strong>
+          </p>
+          <ul>
+            <li *ngFor="let opt of res.options">
+              {{ opt.text }}
+              <span class="bubble" [class.correct]="opt.isCorrect">Correct: {{ opt.isCorrect }}</span>
+              <span class="bubble" [class.selected]="opt.isSelected">Selected: {{ opt.isSelected }}</span>
+              <span *ngIf="opt.feedback"> — {{ opt.feedback }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </section>

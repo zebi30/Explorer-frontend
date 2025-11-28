@@ -1,11 +1,32 @@
 <section class="quiz-list">
-  <h2>Tourist quizzes</h2>
-  <p *ngIf="!quizzes.length">No quizzes available yet.</p>
-  <ul *ngIf="quizzes.length">
-    <li *ngFor="let quiz of quizzes">
-      <span>{{ quiz.title }}</span>
-      <p>{{ quiz.description }}</p>
-      <a [routerLink]="['/quizzes', quiz.id, 'solve']">Solve</a>
-    </li>
-  </ul>
+  <div class="header">
+    <div>
+      <p class="eyebrow">Discover & practice</p>
+      <h2>Tourist quizzes</h2>
+    </div>
+    <div class="pill" *ngIf="quizzes.length && !loading && !errorMessage">{{ quizzes.length }} available</div>
+  </div>
+
+  <div *ngIf="loading" class="info card">Loading quizzes...</div>
+  <div *ngIf="errorMessage" class="error card">{{ errorMessage }}</div>
+  <p *ngIf="!loading && !errorMessage && !quizzes.length" class="muted">No quizzes available yet.</p>
+
+  <div class="grid" *ngIf="!loading && !errorMessage && quizzes.length">
+    <article class="card" *ngFor="let quiz of quizzes">
+      <div class="card-header">
+        <div>
+          <h3>{{ quiz.title }}</h3>
+          <p class="muted line-clamp">{{ quiz.description || 'No description provided.' }}</p>
+        </div>
+        <span class="tag">Quiz</span>
+      </div>
+      <div class="card-footer">
+        <div class="meta">
+          <span class="dot"></span>
+          <span>{{ (quiz.questions || []).length || 0 }} questions</span>
+        </div>
+        <a class="primary-btn" [routerLink]="['/quizzes', quiz.id, 'solve']">Solve</a>
+      </div>
+    </article>
+  </div>
 </section>
