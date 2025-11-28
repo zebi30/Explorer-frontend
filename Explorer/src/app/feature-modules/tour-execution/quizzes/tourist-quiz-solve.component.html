@@ -2,7 +2,7 @@
   <div *ngIf="loading" class="info card">Loading quiz...</div>
   <div *ngIf="errorMessage" class="error card">{{ errorMessage }}</div>
 
-  <ng-container *ngIf="!loading && !errorMessage && quiz">
+  <ng-container *ngIf="!loading && quiz">
     <div class="quiz-card card">
       <div class="quiz-head">
         <div>
@@ -10,10 +10,16 @@
           <h2>{{ quiz.title }}</h2>
           <p class="description">{{ quiz.description }}</p>
         </div>
-        <span class="pill">{{ (quiz.questions || []).length || 0 }} questions</span>
+        <div class="head-actions">
+          <span class="pill">{{ (quiz.questions || []).length || 0 }} questions</span>
+          <button type="button" class="ghost-btn" (click)="goBack()">Back to list</button>
+        </div>
       </div>
 
       <form (ngSubmit)="submit()" *ngIf="quiz.questions?.length">
+        <div *ngIf="validationMessage" class="error card inline-error">
+          {{ validationMessage }}
+        </div>
         <div class="question" *ngFor="let question of quiz.questions">
           <div class="question-head">
             <h3>{{ question.text }}</h3>
@@ -59,7 +65,7 @@
               {{ opt.text }}
               <span class="bubble" [class.correct]="opt.isCorrect">Correct: {{ opt.isCorrect }}</span>
               <span class="bubble" [class.selected]="opt.isSelected">Selected: {{ opt.isSelected }}</span>
-              <span *ngIf="opt.feedback"> — {{ opt.feedback }}</span>
+              <span *ngIf="opt.feedback"> - {{ opt.feedback }}</span>
             </li>
           </ul>
         </div>
