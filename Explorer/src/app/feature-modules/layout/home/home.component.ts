@@ -1,6 +1,5 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
-import * as L from 'leaflet';
 import { Router } from '@angular/router';
 
 @Component({
@@ -21,7 +20,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild('heroVideo') videoElement: ElementRef<HTMLVideoElement> | undefined;
   @ViewChild('heroSection') heroSectionRef: ElementRef<HTMLElement> | undefined;
   @ViewChild('blogScroller') blogScrollerRef: ElementRef<HTMLDivElement> | undefined;
-  @ViewChild('leafletMap') leafletMapRef: ElementRef<HTMLDivElement> | undefined;
   @ViewChild('toursSection') toursSection: ElementRef;
 
   currentYear: number = new Date().getFullYear();
@@ -121,14 +119,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       this.blogScrollerRef.nativeElement.scrollTo({ left: 0 });
     }
 
-    if (this.leafletMapRef) {
-      const mapEl = this.leafletMapRef.nativeElement;
-      const map = L.map(mapEl, { zoomControl: true }).setView([45.2671, 19.8335], 5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap contributors'
-      }).addTo(map);
-    }
   }
 
   scrollToNextSection(): void {
