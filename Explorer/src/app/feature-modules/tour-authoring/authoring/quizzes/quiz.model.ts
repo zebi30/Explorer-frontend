@@ -1,54 +1,52 @@
-export interface QuizDto {
+export interface QuizOptionDto {
   id?: number;
-  authorId?: number;
-  title: string;
-  description?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  questions: QuizQuestionDto[];
+  text: string;
+  isCorrect?: boolean;
+  isSelected?: boolean;
+  feedback?: string;
 }
 
 export interface QuizQuestionDto {
   id?: number;
-  quizId?: number;
   text: string;
   allowsMultipleAnswers: boolean;
-  options: QuizAnswerOptionDto[];
+  options: QuizOptionDto[];
 }
 
-export interface QuizAnswerOptionDto {
+export interface QuizDto {
   id?: number;
-  questionId?: number;
-  text: string;
-  feedback: string;
-  isCorrect: boolean;
+  title: string;
+  description?: string;
+  questions?: QuizQuestionDto[];
 }
 
-export interface SubmitQuizAnswersDto {
-  quizId: number;
-  answers: QuestionAnswerDto[];
+export interface QuizCreateDto {
+  title: string;
+  description?: string;
+  questions: QuizQuestionDto[];
 }
 
-export interface QuestionAnswerDto {
+export interface QuizAnswerDto {
   questionId: number;
   selectedOptionIds: number[];
 }
 
-export interface QuizEvaluationResultDto {
-  quizId: number;
-  questions: QuestionEvaluationResultDto[];
-}
-
-export interface QuestionEvaluationResultDto {
-  questionId: number;
-  isCompletelyCorrect: boolean;
-  options: OptionEvaluationDto[];
-}
-
-export interface OptionEvaluationDto {
-  optionId: number;
-  text: string;
+export interface QuizEvaluationOptionResultDto {
+  optionId?: number;
+  text?: string;
   isCorrect: boolean;
   isSelected: boolean;
-  feedback: string;
+  feedback?: string;
+}
+
+export interface QuizEvaluationQuestionResultDto {
+  questionId: number;
+  isCompletelyCorrect: boolean;
+  options: QuizEvaluationOptionResultDto[];
+}
+
+export interface QuizEvaluationResultDto {
+  quizId?: number;
+  score?: number;
+  questions: QuizEvaluationQuestionResultDto[];
 }

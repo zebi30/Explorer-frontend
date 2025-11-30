@@ -13,10 +13,13 @@ import { ProblemListComponent } from './problem-list/problem-list.component';
 import { ProblemFormComponent } from './problem-form/problem-form.component';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
 import { ReactiveFormsModule } from '@angular/forms';
+import { PositionSimulatorComponent } from './testing-page/position-simulator/position-simulator.component';
+import { SharedModule } from 'src/app/shared/shared.module';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
 import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
+
 
 @NgModule({
   declarations: [
@@ -26,6 +29,7 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     AddEquipmentDialogComponent,
     ProblemListComponent,
     ProblemFormComponent,
+    PositionSimulatorComponent,
     TouristQuizListComponent,
     TouristQuizSolveComponent
   ],
@@ -39,15 +43,13 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     MatFormFieldModule,
     MatButtonModule,
     MaterialModule,
-    ReactiveFormsModule
-    
+    ReactiveFormsModule,
+    SharedModule
   ],
   exports: [
     TouristEquipmentComponent,
     ProblemListComponent,
-    ProblemFormComponent,
-    TouristQuizListComponent,
-    TouristQuizSolveComponent
+    ProblemFormComponent
   ]
 })
 export class TourExecutionModule { }

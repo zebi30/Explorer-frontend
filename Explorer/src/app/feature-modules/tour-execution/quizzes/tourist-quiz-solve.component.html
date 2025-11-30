@@ -46,28 +46,35 @@
           </div>
         </div>
 
-        <button class="primary-btn" type="submit" [disabled]="submitting">
-          {{ submitting ? 'Submitting...' : 'Submit answers' }}
+        <button
+          class="primary-btn"
+          type="submit"
+          [disabled]="submitting || isAuthorPreview"
+          [title]="isAuthorPreview ? 'Preview only; tourists submit answers.' : ''"
+        >
+          {{ isAuthorPreview ? 'Preview mode' : (submitting ? 'Submitting...' : 'Submit answers') }}
         </button>
       </form>
 
       <div *ngIf="evaluationResult" class="result">
         <h3>Result</h3>
         <div *ngFor="let res of evaluationResult.questions" class="result-row">
-          <p>
-            Question {{ res.questionId }}:
-            <strong [class.correct]="res.isCompletelyCorrect" [class.incorrect]="!res.isCompletelyCorrect">
+          <div class="result-head">
+            <span class="pill subtle">Question {{ res.questionId }}</span>
+            <span class="status" [class.correct]="res.isCompletelyCorrect" [class.incorrect]="!res.isCompletelyCorrect">
               {{ res.isCompletelyCorrect ? 'Correct' : 'Incorrect' }}
-            </strong>
-          </p>
-          <ul>
-            <li *ngFor="let opt of res.options">
-              {{ opt.text }}
-              <span class="bubble" [class.correct]="opt.isCorrect">Correct: {{ opt.isCorrect }}</span>
-              <span class="bubble" [class.selected]="opt.isSelected">Selected: {{ opt.isSelected }}</span>
-              <span *ngIf="opt.feedback"> - {{ opt.feedback }}</span>
-            </li>
-          </ul>
+            </span>
+          </div>
+          <div class="option-list">
+            <div class="option-line" *ngFor="let opt of res.options">
+              <div class="option-text">{{ opt.text }}</div>
+              <div class="badges">
+                <span class="bubble" [class.correct-pill]="opt.isCorrect">Correct: {{ opt.isCorrect }}</span>
+                <span class="bubble" [class.selected-pill]="opt.isSelected">Selected: {{ opt.isSelected }}</span>
+              </div>
+              <div class="feedback" *ngIf="opt.feedback">{{ opt.feedback }}</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

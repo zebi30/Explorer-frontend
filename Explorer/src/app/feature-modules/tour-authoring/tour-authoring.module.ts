@@ -1,27 +1,23 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterModule, Routes } from '@angular/router';
+import { MeetupComponent } from './meetup/meetup.component';
+import { MeetupFormComponent } from './meetup-form/meetup-form.component';
 import { MarkdownModule } from 'ngx-markdown';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatNativeDateModule } from '@angular/material/core';
+import { RouterModule, Routes } from '@angular/router';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MeetupInfoComponent } from './meetup-info/meetup-info.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
-import { AuthorQuizEditComponent, AuthorQuizListComponent } from './authoring/quizzes';
-import { MeetupComponent } from './meetup/meetup.component';
-import { MeetupFormComponent } from './meetup-form/meetup-form.component';
-import { MeetupInfoComponent } from './meetup-info/meetup-info.component';
+
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
@@ -33,35 +29,28 @@ const routes: Routes = [
     MeetupFormComponent,
     MeetupInfoComponent,
     TourComponent,
-    TourFormComponent,
-    AuthorQuizListComponent,
-    AuthorQuizEditComponent
+    TourFormComponent
   ],
   imports: [
     CommonModule,
-    FormsModule,
+    MarkdownModule.forRoot(),
     ReactiveFormsModule,
-    RouterModule.forChild(routes),
-    MarkdownModule.forChild(),
     MaterialModule,
-    MatSnackBarModule,
     MatDatepickerModule,
     MatNativeDateModule,
+    MatFormFieldModule,
+    MatSnackBarModule,
     MatDialogModule,
     MatButtonModule,
     MatToolbarModule,
     MatSelectModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    MatCheckboxModule
+    RouterModule.forChild(routes)
   ],
   exports: [
     TourComponent,
     TourFormComponent,
-    AuthorQuizListComponent,
-    AuthorQuizEditComponent,
     MeetupComponent
   ]
 })
 export class TourAuthoringModule { }
+

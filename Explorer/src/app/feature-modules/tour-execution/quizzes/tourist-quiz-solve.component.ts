@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { QuizDto, QuizEvaluationResultDto } from 'src/app/feature-modules/tour-authoring/authoring/quizzes/quiz.model';
+import { HttpErrorResponse } from '@angular/common/http';
+import { QuizDto, QuizEvaluationResultDto, QuizQuestionDto, QuizAnswerDto } from 'src/app/feature-modules/tour-authoring/authoring/quizzes/quiz.model';
 import { QuizService } from 'src/app/feature-modules/tour-authoring/quiz.service';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 
 @Component({
   selector: 'xp-tourist-quiz-solve',
@@ -16,19 +18,33 @@ export class TouristQuizSolveComponent implements OnInit {
   validationMessage = '';
   submitting = false;
   evaluationResult?: QuizEvaluationResultDto;
+  // Author preview flag avoids blocking preview because of role restrictions.
+  isAuthorPreview = false;
+  previewRequested = false;
+  stateQuiz?: QuizDto;
   // Track selected option ids per question.
   selectedOptions: Record<number, number[]> = {};
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private quizService: QuizService
+    private quizService: QuizService,
+    private authService: AuthService
   ) {
     const idParam = this.route.snapshot.paramMap.get('id');
     this.quizId = idParam ? Number(idParam) : null;
+    const navState = this.router.getCurrentNavigation()?.extras.state as { quiz?: QuizDto } | undefined;
+    this.stateQuiz = navState?.quiz;
   }
 
   ngOnInit(): void {
+    this.previewRequested = (this.route.snapshot.queryParamMap.get('preview') || '').toLowerCase() === 'true';
+    const role = (this.authService.user$.getValue().role || '').toString().toLowerCase();
+    this.isAuthorPreview = this.previewRequested && (role === 'author' || role === '1');
+    if (this.stateQuiz) {
+      this.setQuiz(this.stateQuiz);
+      return;
+    }
     if (this.quizId !== null) {
       this.loadQuiz(this.quizId);
     }
@@ -51,21 +67,63 @@ export class TouristQuizSolveComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
     this.validationMessage = '';
-    this.quizService.getQuizById(id).subscribe({
-      next: (quiz: QuizDto) => {
-        this.quiz = quiz;
-        (quiz.questions || []).forEach(q => {
-          if (q.id !== undefined) {
-            this.selectedOptions[q.id] = [];
+    if (this.isAuthorPreview) {
+      this.quizService.getOwnedQuizById(id).subscribe({
+        next: (quiz: QuizDto) => {
+          this.setQuiz(quiz);
+        },
+        error: (err: HttpErrorResponse) => {
+          if (err.status === 404 || err.status === 403) {
+            // Fallback to public quiz if owned endpoint is not available.
+            this.loadPublicQuiz(id);
+            return;
           }
-        });
-        this.loading = false;
-      },
-      error: () => {
+          this.errorMessage = 'Failed to load quiz.';
+          this.loading = false;
+        }
+      });
+    } else {
+      this.loadPublicQuiz(id);
+    }
+  }
+
+  private loadPublicQuiz(id: number): void {
+    this.quizService.getQuizById(id).subscribe({
+      next: (quiz: QuizDto) => this.setQuiz(quiz),
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 405 || err.status === 404) {
+          // Fallback: fetch all public quizzes and find the one by id.
+          this.quizService.getAllQuizzes().subscribe({
+            next: (quizzes: QuizDto[]) => {
+              const found = (quizzes || []).find(q => q.id === id);
+              if (found) {
+                this.setQuiz(found);
+                return;
+              }
+              this.errorMessage = 'Failed to load quiz.';
+              this.loading = false;
+            },
+            error: () => {
+              this.errorMessage = 'Failed to load quiz.';
+              this.loading = false;
+            }
+          });
+          return;
+        }
         this.errorMessage = 'Failed to load quiz.';
         this.loading = false;
       }
     });
+  }
+
+  private setQuiz(quiz: QuizDto): void {
+    this.quiz = quiz;
+    (quiz.questions || []).forEach((q: QuizQuestionDto) => {
+      if (q.id !== undefined) {
+        this.selectedOptions[q.id] = [];
+      }
+    });
+    this.loading = false;
   }
 
   onToggleOption(questionId: number, optionId: number, checked: boolean): void {
@@ -86,17 +144,22 @@ export class TouristQuizSolveComponent implements OnInit {
   }
 
   submit(): void {
+    // Authors in preview mode should not submit answers to the tourist endpoint.
+    if (this.isAuthorPreview) {
+      this.validationMessage = 'Preview mode: submitting is disabled for authors.';
+      return;
+    }
     if (!this.quiz || this.quizId === null) {
       return;
     }
 
-    const answers = (this.quiz.questions || []).map(q => ({
+    const answers: QuizAnswerDto[] = (this.quiz.questions || []).map((q: QuizQuestionDto) => ({
       questionId: q.id as number,
       selectedOptionIds: this.selectedOptions[q.id as number] || []
     }));
 
     // Require at least one answer per question to avoid empty submissions.
-    const hasEmpty = answers.some(a => !a.selectedOptionIds.length);
+    const hasEmpty = answers.some((a: QuizAnswerDto) => !a.selectedOptionIds.length);
     if (hasEmpty) {
       this.validationMessage = 'Please answer all questions before submitting.';
       return;

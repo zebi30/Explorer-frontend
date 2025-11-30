@@ -20,13 +20,15 @@ import { MonumentDetailsComponent } from 'src/app/feature-modules/administration
 import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
 import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
 import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
+import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
-import { AuthorQuizEditComponent, AuthorQuizListComponent } from 'src/app/feature-modules/tour-authoring/authoring/quizzes';
 import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
 
+
 const routes: Routes = [
+  {path: '', redirectTo: '/home', pathMatch: 'full'},
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
@@ -58,11 +60,9 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
-  { path: 'author/quizzes', component: AuthorQuizListComponent, canActivate: [AuthGuard] },
-  { path: 'author/quizzes/create', component: AuthorQuizEditComponent, canActivate: [AuthGuard] },
-  { path: 'author/quizzes/:id/edit', component: AuthorQuizEditComponent, canActivate: [AuthGuard] },
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
-  { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] }
+  { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] } 
 
 
 ];
