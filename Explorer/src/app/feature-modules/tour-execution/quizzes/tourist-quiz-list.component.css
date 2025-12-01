@@ -231,9 +231,12 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-top: 12px;
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .card {
