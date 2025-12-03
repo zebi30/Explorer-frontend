@@ -27,6 +27,7 @@
             <button *ngIf="!shouldEdit" class="btn-primary"  type="submit" (click)="addBlog(BlogStatus.DRAFT)">Save Draft</button>
             <button *ngIf="!shouldEdit" class="btn-primary" type="submit" (click)="addBlog(BlogStatus.POSTED)">Post</button>
         </div>
-    <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateBlog()" class="btn-primary">Save Changes</button>
+        <button *ngIf="shouldEdit && blog?.status === BlogStatus.DRAFT" class="btn-primary" (click)="updateBlog()">Save</button>
+        <button *ngIf="shouldEdit && blog?.status === BlogStatus.DRAFT" class="btn-primary" (click)="publishDraftBlog()">Post</button>
     </div>
 </form>

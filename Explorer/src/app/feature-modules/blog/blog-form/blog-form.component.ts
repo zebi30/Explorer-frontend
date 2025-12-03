@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Blog } from '../model/blog.model';
 import { BlogService } from '../blog.service';
 import { BlogStatus } from '../model/blog-status.enum';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'xp-blog-form',
@@ -17,7 +18,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
   selectedImages: File[] = [];
   BlogStatus = BlogStatus;
   
-  constructor(private service: BlogService) {
+  constructor(private service: BlogService, private router: Router) {
   }
 
   ngOnInit(): void {
@@ -55,6 +56,8 @@ export class BlogFormComponent implements OnInit, OnChanges {
         this.blogUpdated.emit();
         this.blogForm.reset();
         this.selectedImages = [];
+
+        this.router.navigate(['/blog']);
       },
       error: (err) => {
         console.error('Error while adding blog:', err);
@@ -62,34 +65,58 @@ export class BlogFormComponent implements OnInit, OnChanges {
     });
   }
 
-updateBlog(): void {
-  if (!this.blog) {
-    console.error("No blog to update!");
-    return;
-  }
-
-  const updatedBlog: any = {
-    id: this.blog.id,
-    userId: this.blog.userId,
-    title: this.blogForm.value.title || this.blog.title,
-    description: this.blogForm.value.description || this.blog.description,
-    createdAt: this.blog.createdAt,
-    images: this.blog.images || [],
-    status: this.blog.status
-  };
-  
-  this.service.updateBlog(updatedBlog).subscribe({
-    next: () => {
-      this.blogUpdated.emit(); 
-    },
-    error: (err) => {
-      console.error('Error while updating blog:', err);
-      console.error('Full error:', err);
+  updateBlog(): void {
+    if (!this.blog) {
+      console.error("No blog to update!");
+      return;
     }
-  });
-}
+
+    const updatedBlog: any = {
+      id: this.blog.id,
+      userId: this.blog.userId,
+      title: this.blogForm.value.title || this.blog.title,
+      description: this.blogForm.value.description || this.blog.description,
+      createdAt: this.blog.createdAt,
+      images: this.blog.images || [],
+      status: this.blog.status
+    };
+    
+    this.service.updateBlog(updatedBlog).subscribe({
+      next: () => {
+        this.blogUpdated.emit(); 
+        this.router.navigate(['/blog']);
+      },
+      error: (err) => {
+        console.error('Error while updating blog:', err);
+        console.error('Full error:', err);
+      }
+    });
+  }
   
   onImagesSelected(event: any): void {
     this.selectedImages = Array.from(event.target.files);
   }
+
+  publishDraftBlog(): void {
+    if (!this.blog) {
+      console.error("No blog to publish!");
+      return;
+    }
+    
+    const updatedBlog: any = {
+      ...this.blog,
+      status: 1
+    };
+    
+    this.service.updateBlog(updatedBlog).subscribe({
+      next: (result) => {
+        this.blogUpdated.emit();
+        this.router.navigate(['/blog']);
+      },
+      error: (err) => {
+        console.error('Error while publishing blog:', err);
+      }
+    });
+  }
+
 }
