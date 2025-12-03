@@ -61,6 +61,17 @@ export class TourAuthoringService {
 	removeEquipmentFromTour(tourId: number, equipmentId: number): Observable<any> {
 		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/remove-equipment/${equipmentId}`, {});
 	}
-
+	archive(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/archive`,
+		{}
+		);
+	}
+  	activate(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/activate`,
+		{}
+    	);
+  	}
 }
 
