@@ -33,15 +33,17 @@
 						<td>{{t.price}}</td>
 						<td>{{ (t.tags || []).join(', ') }}</td>
 						<td>
-							<button class="btn-secondary" color="accent" (click)="deleteTour(t.id || 0)" mat-icon-button>
-								<mat-icon>delete</mat-icon>
-							</button>
-							<button class="btn-secondary" color="primary" (click)="onEditClicked(t)" mat-icon-button>
-								<mat-icon>edit</mat-icon>
-							</button>
-							<button class="btn-tertiary" color="primary" (click)="confirmTour(t)" mat-icon-button>
-								<mat-icon>check_circle</mat-icon>
-							</button>
+							<ng-container *ngIf="isAuthor(t)">
+								<button class="btn-secondary" color="accent" (click)="deleteTour(t.id || 0)" mat-icon-button>
+									<mat-icon>delete</mat-icon>
+								</button>
+								<button class="btn-secondary" color="primary" (click)="onEditClicked(t)" mat-icon-button>
+									<mat-icon>edit</mat-icon>
+								</button>
+								<button class="btn-tertiary" color="primary" (click)="confirmTour(t)" mat-icon-button>
+									<mat-icon>check_circle</mat-icon>
+								</button>
+							</ng-container>
 						</td>
 					</tr>
 				</tbody>
