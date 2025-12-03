@@ -11,6 +11,9 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 })
 export class TourFormComponent implements OnInit {
 
+  // controls which tab is selected (0 = details, 1 = equipment)
+  selectedTab: number = 0;
+
   tourForm = new FormGroup({
     name: new FormControl('', [Validators.required]),
     description: new FormControl(''),
@@ -53,7 +56,6 @@ export class TourFormComponent implements OnInit {
                 tags: (t.tags || []).join(', '),
                 price: t.price
               });
-              // equipment is handled by child component when editing
             }
           }
         });

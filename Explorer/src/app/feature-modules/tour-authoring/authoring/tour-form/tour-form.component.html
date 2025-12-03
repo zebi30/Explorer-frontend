@@ -1,52 +1,58 @@
 <div class="form-container" [class.wide]="isEdit">
-		<h2 class="title">
+		<p class="form-title" style="font-weight:700;font-family:var(--font-main);font-size:var(--text-md);color:var(--color-primary);line-height:1.1;">
 			<ng-container *ngIf="isEdit; else addTitle">
-				{{ tourForm.get('name')?.value || 'Tour' }}
+				{{ tourForm.get('name')?.value || 'Tour' }}:
 			</ng-container>
 			<ng-template #addTitle>Add Tour:</ng-template>
-		</h2>
+		</p>
 
 	<ng-container *ngIf="isEdit; else detailsOnly">
-		<mat-tab-group>
-			<mat-tab label="Tour Details">
+		<mat-tab-group [(selectedIndex)]="selectedTab">
+			<mat-tab>
+				<ng-template mat-tab-label>
+					<span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===0 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Tour Details</span>
+				</ng-template>
 				<form [formGroup]="tourForm" class="tour-form">
 					<mat-form-field appearance="fill">
-						<mat-label>Name</mat-label>
+						<mat-label>Name:</mat-label>
 						<input matInput formControlName="name" />
 					</mat-form-field>
 
 					<mat-form-field appearance="fill">
-						<mat-label>Description</mat-label>
+						<mat-label>Description:</mat-label>
 						<textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
 					</mat-form-field>
 
 					<mat-form-field appearance="fill">
-						<mat-label>Difficulty</mat-label>
+						<mat-label>Difficulty:</mat-label>
 						<mat-select formControlName="difficulty">
 							<mat-option *ngFor="let d of difficulties" [value]="d.value">{{d.label}}</mat-option>
 						</mat-select>
 					</mat-form-field>
 
 					<mat-form-field appearance="fill">
-						<mat-label>Tags (comma separated)</mat-label>
+						<mat-label>Tags (comma separated):</mat-label>
 						<input matInput formControlName="tags" />
 					</mat-form-field>
 
 					<mat-form-field appearance="fill" *ngIf="isEdit">
-						<mat-label>Price</mat-label>
+						<mat-label>Price:</mat-label>
 						<input matInput type="number" formControlName="price" />
 					</mat-form-field>
 				</form>
 			</mat-tab>
 
-			<mat-tab label="Tour Equipment">
+			<mat-tab>
+				<ng-template mat-tab-label>
+					<span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===1 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Tour Equipment</span>
+				</ng-template>
 				<xp-tour-equipment [tourId]="tourId"></xp-tour-equipment>
 			</mat-tab>
 		</mat-tab-group>
 
 		<div class="buttons">
-			<button type="button" mat-stroked-button color="primary" (click)="onSave()">Save</button>
-			<button type="button" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
+			<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
+			<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 		</div>
 	</ng-container>
 
@@ -80,8 +86,8 @@
 			</mat-form-field>
 
 			<div class="buttons">
-				<button type="button" mat-stroked-button color="primary" (click)="onSave()">Save</button>
-				<button type="button" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
+				<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
+				<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 			</div>
 		</form>
 	</ng-template>
