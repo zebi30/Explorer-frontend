@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Tour, TourStatus, TourDifficulty } from '../model/tour.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
@@ -14,10 +15,13 @@ export class TourComponent implements OnInit {
   draftTours: Tour[] = [];
   confirmedTours: Tour[] = [];
 
-  constructor(private service: TourAuthoringService, private router: Router) { }
+  currentUserId: number = 0;
+
+  constructor(private service: TourAuthoringService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.getTours();
+    this.authService.user$.subscribe(u => this.currentUserId = u?.id || 0);
   }
 
   formatDifficulty(d: TourDifficulty | number): string {
@@ -60,6 +64,10 @@ export class TourComponent implements OnInit {
         next: (res) => { console.log('Confirmation success', res); this.getTours();},
         error: (err) => { console.error('Confirmation failed', err); }
       });
+  }
+
+  isAuthor(t: Tour): boolean {
+    return !!(t && typeof t.authorId === 'number' && t.authorId === this.currentUserId);
   }
 
 }

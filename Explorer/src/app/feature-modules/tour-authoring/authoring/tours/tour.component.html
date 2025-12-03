@@ -1,15 +1,19 @@
 <div class="tours-container">
 	<div class="header">
-		<h2>Tours</h2>
-		<button color="primary" (click)="onAddClicked()" mat-raised-button>
-			<mat-icon>add</mat-icon>
-			Add
-		</button>
+		<h2 class="h2">Tours</h2>
 	</div>
 
 	<div class="tables">
 		<div class="table-wrap">
-			<p class="table-title">Draft Tours</p>
+			<div class="table-title-row">
+				<p class="table-title">Draft Tours:</p>
+				<div class="table-actions">
+					<button class="btn-primary" color="primary" (click)="onAddClicked()" mat-raised-button>
+						<mat-icon>add</mat-icon>
+						Add
+					</button>
+				</div>
+			</div>
 			<table *ngIf="draftTours.length > 0">
 				<thead>
 					<tr>
@@ -29,15 +33,17 @@
 						<td>{{t.price}}</td>
 						<td>{{ (t.tags || []).join(', ') }}</td>
 						<td>
-							<button color="accent" (click)="deleteTour(t.id || 0)" mat-icon-button>
-								<mat-icon>delete</mat-icon>
-							</button>
-							<button color="primary" (click)="onEditClicked(t)" mat-icon-button>
-								<mat-icon>edit</mat-icon>
-							</button>
-							<button color="primary" (click)="confirmTour(t)" mat-icon-button>
-								<mat-icon>check_circle</mat-icon>
-							</button>
+							<ng-container *ngIf="isAuthor(t)">
+								<button class="btn-secondary" color="accent" (click)="deleteTour(t.id || 0)" mat-icon-button>
+									<mat-icon>delete</mat-icon>
+								</button>
+								<button class="btn-secondary" color="primary" (click)="onEditClicked(t)" mat-icon-button>
+									<mat-icon>edit</mat-icon>
+								</button>
+								<button class="btn-tertiary" color="primary" (click)="confirmTour(t)" mat-icon-button>
+									<mat-icon>check_circle</mat-icon>
+								</button>
+							</ng-container>
 						</td>
 					</tr>
 				</tbody>
@@ -46,7 +52,7 @@
 		</div>
 
 		<div class="table-wrap">
-			<p class="table-title">Confirmed Tours</p>
+			<p class="table-title">Confirmed Tours:</p>
 			<table *ngIf="confirmedTours.length > 0">
 				<thead>
 					<tr>
@@ -66,7 +72,7 @@
 						<td>{{t.price}}</td>
 						<td>{{ (t.tags || []).join(', ') }}</td>
 						<td>
-							<button color="primary" (click)="onEditClicked(t)" mat-icon-button>
+							<button class="btn-secondary" color="primary" (click)="onEditClicked(t)" mat-icon-button>
 								<mat-icon>edit</mat-icon>
 							</button>
 						</td>
