@@ -10,6 +10,6 @@ export class BlogCreationComponent {
   constructor(private router: Router) {}
 
   onBlogCreated() {
-    this.router.navigate(['/blogs']);
+    this.router.navigate(['/blog']);
   }
 }

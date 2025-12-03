@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Blog } from '../model/blog.model';
 import { BlogService } from '../blog.service';
 import { BlogCreate } from '../model/blog-create.model';
+import { BlogStatus } from '../model/blog-status.enum';
 
 @Component({
   selector: 'xp-blog-form',
@@ -15,6 +16,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
   @Input() blog?: Blog;
   @Input() shouldEdit: boolean = false;
   selectedImages: File[] = [];
+  BlogStatus = BlogStatus;
   
   constructor(private service: BlogService) {
   }
@@ -39,10 +41,11 @@ export class BlogFormComponent implements OnInit, OnChanges {
     description: new FormControl('', [Validators.required]),
   });
 
-  addBlog(): void {
+  addBlog(status: BlogStatus): void {
     const formData = new FormData();
     formData.append("title", this.blogForm.value.title || "");
     formData.append("description", this.blogForm.value.description || "");
+    formData.append("status", status.toString());
 
     this.selectedImages.forEach((file) => {
       formData.append("images", file);
