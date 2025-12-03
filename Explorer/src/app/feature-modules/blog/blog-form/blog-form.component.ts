@@ -2,7 +2,6 @@ import { Component, EventEmitter, Inject, Input, OnChanges, OnInit, Output } fro
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Blog } from '../model/blog.model';
 import { BlogService } from '../blog.service';
-import { BlogCreate } from '../model/blog-create.model';
 import { BlogStatus } from '../model/blog-status.enum';
 
 @Component({
@@ -63,26 +62,32 @@ export class BlogFormComponent implements OnInit, OnChanges {
     });
   }
 
-  updateBlog(): void {
-    if (!this.blog) {
-      console.error("No blog to update!");
-      return;
-    }
-    const updatedBlog: Blog = {
-      ...this.blog,
-      title: this.blogForm.value.title || this.blog.title,
-      description: this.blogForm.value.description || this.blog.description
-    };
-
-    this.service.updateBlog(updatedBlog).subscribe({
-      next: () => {
-        this.blogUpdated.emit(); 
-      },
-      error: (err) => {
-        console.error('Error while updating blog:', err);
-      }
-    });
+updateBlog(): void {
+  if (!this.blog) {
+    console.error("No blog to update!");
+    return;
   }
+
+  const updatedBlog: any = {
+    id: this.blog.id,
+    userId: this.blog.userId,
+    title: this.blogForm.value.title || this.blog.title,
+    description: this.blogForm.value.description || this.blog.description,
+    createdAt: this.blog.createdAt,
+    images: this.blog.images || [],
+    status: this.blog.status
+  };
+  
+  this.service.updateBlog(updatedBlog).subscribe({
+    next: () => {
+      this.blogUpdated.emit(); 
+    },
+    error: (err) => {
+      console.error('Error while updating blog:', err);
+      console.error('Full error:', err);
+    }
+  });
+}
   
   onImagesSelected(event: any): void {
     this.selectedImages = Array.from(event.target.files);

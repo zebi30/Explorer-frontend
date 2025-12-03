@@ -1,8 +1,8 @@
 <form [formGroup]="blogForm">
     <div>
-        <mat-form-field *ngIf="!shouldEdit">
+        <mat-form-field>
             <mat-label>Title</mat-label>
-            <input matInput formControlName="title" type="text" [readonly]="shouldEdit"/>
+            <input matInput formControlName="title" type="text"/>
         </mat-form-field>
         <mat-form-field>
         <mat-label>Description</mat-label>
@@ -13,7 +13,7 @@
                     cdkAutosizeMaxRows="5">
             </textarea>
         </mat-form-field>
-        <div *ngIf="!shouldEdit">
+        <div>
             <button mat-stroked-button type="button" (click)="fileInput.click()">
                 <mat-icon>add_photo_alternate</mat-icon> Add Images
             </button>

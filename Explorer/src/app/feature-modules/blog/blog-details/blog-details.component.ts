@@ -19,6 +19,7 @@ export class BlogDetailsComponent implements OnInit {
   currentUser: User | null = null;
   isEditingDescription = false;
   editedDescription = "";
+  shouldEdit = false;
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -69,8 +70,14 @@ export class BlogDetailsComponent implements OnInit {
 
   onEditClicked(blog: Blog): void {
     this.selectedBlog = blog;
-    this.isEditingDescription = true;
-    this.editedDescription = blog.description;
+
+    if(blog.status === 0) {
+      this.shouldEdit = true;
+    } 
+    else if(blog.status === 1) {
+      this.isEditingDescription = true;
+      this.editedDescription = blog.description;
+    }
   }
 
   saveDescription() {
@@ -86,4 +93,5 @@ export class BlogDetailsComponent implements OnInit {
       }
     });
   }
+  
 }
