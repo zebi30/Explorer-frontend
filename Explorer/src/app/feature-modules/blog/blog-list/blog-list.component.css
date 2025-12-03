@@ -92,3 +92,17 @@ p {
     white-space: nowrap;
     margin-top: 4px;
 }
+
+.blog-status {
+    margin-top: 4px;       
+    font-size: 0.75rem;    
+    color: gray;     
+}
+
+.btn-primary {
+    height: 35px;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px 12px;
+    line-height: 1; 
+}

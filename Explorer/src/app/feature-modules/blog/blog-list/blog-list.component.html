@@ -12,7 +12,7 @@
             </button>
         </div>
 
-        <button mat-raised-button color="primary" (click)="onAddClicked()">
+        <button class="btn-primary" (click)="onAddClicked()">
             Create a blog
         </button>
     </div>
@@ -20,12 +20,6 @@
 
     <div class="blog-list">
         <div class="blog-row" *ngFor="let b of blog" (click)="onBlogClicked(b)">
-            <div class="state-icon">
-                <mat-icon *ngIf="b.status === 'DRAFT'">edit</mat-icon>
-                <mat-icon *ngIf="b.status === 'POSTED'">publish</mat-icon>
-                <mat-icon *ngIf="b.status === 'ARCHIVED'">archive</mat-icon>
-            </div>
-
             <div class="blog-main">
                 <div class="title">{{ b.title }}</div>
                 <div class="description">{{ removeMarkdown(b.description) }}</div>
@@ -47,6 +41,12 @@
                     <button mat-icon-button>
                         <mat-icon>star</mat-icon>
                     </button>
+
+                    <div class="blog-status">
+                        <span *ngIf="b.status === 0">Draft</span>
+                        <span *ngIf="b.status === 1">Posted</span>
+                        <span *ngIf="b.status === 2">Archived</span>
+                    </div>
                 </div>
             </div>
 

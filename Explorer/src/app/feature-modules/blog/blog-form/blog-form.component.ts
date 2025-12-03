@@ -9,21 +9,29 @@ import { BlogCreate } from '../model/blog-create.model';
   templateUrl: './blog-form.component.html',
   styleUrls: ['./blog-form.component.css']
 })
-export class BlogFormComponent implements OnChanges {
+export class BlogFormComponent implements OnInit, OnChanges {
 
   @Output() blogUpdated = new EventEmitter<null>();
-  @Input() blog: Blog;
+  @Input() blog?: Blog;
   @Input() shouldEdit: boolean = false;
   selectedImages: File[] = [];
-
+  
   constructor(private service: BlogService) {
   }
 
-  ngOnChanges(): void {
+  ngOnInit(): void {
+    this.initializeForm();
+  }
+
+  private initializeForm(): void {
     this.blogForm.reset();
-    if(this.shouldEdit) {
+    if(this.shouldEdit && this.blog) {
       this.blogForm.patchValue(this.blog);
     }
+  }
+
+  ngOnChanges(): void {
+    this.initializeForm();
   }
 
   blogForm = new FormGroup({
@@ -53,6 +61,10 @@ export class BlogFormComponent implements OnChanges {
   }
 
   updateBlog(): void {
+    if (!this.blog) {
+      console.error("No blog to update!");
+      return;
+    }
     const updatedBlog: Blog = {
       ...this.blog,
       title: this.blogForm.value.title || this.blog.title,

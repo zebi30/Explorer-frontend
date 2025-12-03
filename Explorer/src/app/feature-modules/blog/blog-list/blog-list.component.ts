@@ -34,7 +34,7 @@ export class BlogListComponent implements OnInit {
   }
 
   onAddClicked(): void {
-    this.shouldRenderBlogForm = true;
+    this.router.navigate(['/blog/create']);
   }
 
   removeMarkdown(text: string): string {

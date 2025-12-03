@@ -1,5 +1,5 @@
 export enum BlogStatus {
-  DRAFT = 'DRAFT',
-  POSTED = 'POSTED',
-  ARCHIVED = 'ARCHIVED'
+  DRAFT = 0,
+  POSTED = 1,
+  ARCHIVED = 2
 }
