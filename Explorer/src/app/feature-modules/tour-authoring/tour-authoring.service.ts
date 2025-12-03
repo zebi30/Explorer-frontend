@@ -55,6 +55,12 @@ export class TourAuthoringService {
 		console.log('PUT payload', { tour: payload });
 		return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tour.id, payload);
 	}
+	addEquipmentToTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/add-equipment/${equipmentId}`, {});
+	}
+	removeEquipmentFromTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/remove-equipment/${equipmentId}`, {});
+	}
 
 }
 

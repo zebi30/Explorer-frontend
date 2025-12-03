@@ -12,9 +12,18 @@ export class AdministrationService {
 
   constructor(private http: HttpClient) { }
 
-  getEquipment(): Observable<PagedResults<Equipment>> {
-    return this.http.get<PagedResults<Equipment>>(environment.apiHost + 'administration/equipment')
-  }
+  getEquipment(): Observable<Equipment[]> {
+    return this.http.get<Equipment[]>(`${environment.apiHost}administration/equipment/`);
+    }
+
+    getAuthorEquipment(): Observable<Equipment[]> {
+    return this.http.get<Equipment[]>(`${environment.apiHost}authoring/tours/equipment`);
+    }
+
+  getEquipmentPaged(page: number, pageSize: number): Observable<PagedResults<Equipment>> {
+      const url = `${environment.apiHost}administration/equipment/paged?page=${page}&pageSize=${pageSize}`;
+      return this.http.get<PagedResults<Equipment>>(url);
+    }
 
   deleteEquipment(id: number): Observable<Equipment> {
     return this.http.delete<Equipment>(environment.apiHost + 'administration/equipment/' + id);

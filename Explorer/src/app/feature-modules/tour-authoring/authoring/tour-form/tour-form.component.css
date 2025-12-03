@@ -11,6 +11,12 @@
 	gap: 12px;
 }
 
+/* Wider container while editing so equipment lists have more room */
+.form-container.wide {
+	width: 960px;
+	max-width: 100%;
+}
+
 .tour-form {
 	display: flex;
 	flex-direction: column;
@@ -27,5 +33,69 @@
 .title {
 	text-align: center;
 	margin-bottom: 8px;
+}
+
+/* Equipment lists layout for edit mode */
+.equipment-container {
+	display: flex;
+	gap: 16px;
+	margin-top: 12px;
+}
+
+.equipment-list {
+	flex: 1 1 50%;
+	display: flex;
+	flex-direction: column;
+	border: 1px solid rgba(0,0,0,0.08);
+	border-radius: 4px;
+	background: #fff;
+}
+
+.equipment-list-header {
+	padding: 8px 12px;
+	font-weight: 600;
+	border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.equipment-list-body {
+	padding: 8px 12px;
+	height: 280px;
+	overflow: auto;
+}
+
+.equipment-table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+}
+
+.equipment-table th,
+.equipment-table td {
+	padding: 6px 8px;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.equipment-table th:nth-child(1),
+.equipment-table td:nth-child(1) {
+	width: 40%;
+}
+
+.equipment-table th:nth-child(2),
+.equipment-table td:nth-child(2) {
+	width: 50%;
+}
+
+.equipment-table th:nth-child(3),
+.equipment-table td:nth-child(3) {
+	width: 10%;
+	text-align: center;
+}
+
+.icon-button {
+	min-width: 32px;
+	height: 32px;
+	border-radius: 4px;
 }
 

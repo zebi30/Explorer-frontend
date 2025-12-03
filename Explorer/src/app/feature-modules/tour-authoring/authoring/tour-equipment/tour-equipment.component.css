@@ -1,0 +1,93 @@
+.equipment-container {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    width: 100%;
+}
+
+.equipment-list {
+    /* allow lists to shrink properly inside narrow parents */
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 4px;
+    background: #fff;
+}
+
+.equipment-list-header {
+    padding: 8px 12px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.equipment-list-body {
+    padding: 12px;
+    height: 360px;
+    overflow-y: auto;
+    overflow-x: hidden; /* prevent horizontal scrolling */
+}
+
+.equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* fixed layout + widths lets cells wrap nicely */
+}
+
+.equipment-table th,
+.equipment-table td {
+    padding: 14px 12px; /* taller rows so buttons aren't clipped */
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    white-space: normal; /* allow wrapping */
+    overflow-wrap: anywhere;
+}
+
+.equipment-table th:nth-child(1),
+.equipment-table td:nth-child(1) {
+    width: 48%;
+}
+
+.equipment-table th:nth-child(2),
+.equipment-table td:nth-child(2) {
+    width: 42%;
+}
+
+.equipment-table th:nth-child(3),
+.equipment-table td:nth-child(3) {
+    width: 60px; /* fixed pixel width so buttons aren't clipped */
+    min-width: 60px;
+    text-align: center;
+}
+
+.icon-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0;
+}
+
+/* Ensure button doesn't get clipped by cell and vertically centers */
+.equipment-table td > .icon-button {
+    margin: 0;
+    vertical-align: middle;
+}
+
+/* Prevent the table from causing horizontal scroll - let description wrap */
+.equipment-list, .equipment-table {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* ensure the button column never wraps or clips the icon */
+.equipment-table td:nth-child(3) {
+    white-space: nowrap;
+    vertical-align: middle;
+}

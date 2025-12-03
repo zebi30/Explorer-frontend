@@ -17,6 +17,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
 
 
 const routes: Routes = [
@@ -29,13 +31,15 @@ const routes: Routes = [
     MeetupFormComponent,
     MeetupInfoComponent,
     TourComponent,
-    TourFormComponent
+    TourFormComponent,
+    TourEquipmentComponent
   ],
   imports: [
     CommonModule,
     MarkdownModule.forRoot(),
     ReactiveFormsModule,
     MaterialModule,
+    MatTabsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatFormFieldModule,

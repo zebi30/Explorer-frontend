@@ -27,6 +27,7 @@ export class TourFormComponent implements OnInit {
   isEdit: boolean = false;
   tourId?: number;
   originalStatus?: TourStatus;
+  // Equipment is handled by child component via tourId
 
   constructor(
     private service: TourAuthoringService,
@@ -52,6 +53,7 @@ export class TourFormComponent implements OnInit {
                 tags: (t.tags || []).join(', '),
                 price: t.price
               });
+              // equipment is handled by child component when editing
             }
           }
         });
