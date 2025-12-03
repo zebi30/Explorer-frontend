@@ -5,19 +5,25 @@ import { Problem } from '../model/problem.model';
 @Component({
   selector: 'xp-problem-list',
   templateUrl: './problem-list.component.html',
-  styleUrls: ['./problem-list.component.css']
+  styleUrls: ['./problem-list.component.css'],
 })
 export class ProblemListComponent implements OnInit {
   problems: Problem[] = [];
   selectedProblem: Problem;
   shouldRenderProblemForm: boolean = false;
   shouldEdit: boolean = false;
+  selectedProblemId: number | null = null;
 
-  constructor(private service: TourExecutionService) { }
+  constructor(private service: TourExecutionService) {}
 
   ngOnInit(): void {
     this.getProblems();
   }
+
+  onSelectProblem(problemId: number): void {
+    this.selectedProblemId = problemId;
+  }
+
 
   getProblems(): void {
     this.service.getProblems().subscribe({

@@ -39,6 +39,9 @@
                                     <button class="btn btn-delete" (click)="deleteProblem(problem.id || 0)">
                                         DELETE
                                     </button>
+                                    <button class="btn btn-messages" (click)="onSelectProblem(problem.id!)">
+                                        MESSAGES
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -62,4 +65,9 @@
             </xp-problem-form>
         </div>
     </div>
+</div>
+
+<div class="message-thread-container" *ngIf="selectedProblemId">
+    <h3>Conversation for Problem #{{selectedProblemId}}</h3>
+    <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
 </div>
