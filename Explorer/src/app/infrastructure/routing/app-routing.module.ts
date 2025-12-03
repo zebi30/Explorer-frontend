@@ -23,6 +23,7 @@ import { MonumentsMapComponent } from 'src/app/feature-modules/administration/mo
 import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
+import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 
 
 const routes: Routes = [
@@ -46,6 +47,7 @@ const routes: Routes = [
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },

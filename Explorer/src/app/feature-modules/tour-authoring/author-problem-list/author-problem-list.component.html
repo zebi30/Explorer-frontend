@@ -1,0 +1,49 @@
+<div id="author-problems">
+    <div class="header-section">
+        <h2>Problems for Tour #{{ tourId }}</h2>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="table-section">
+            <div class="table-container" *ngIf="problems.length > 0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Description</th>
+                            <th>Reported By</th>
+                            <th>Reported At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let problem of problems">
+                            <td>{{ problem.category }}</td>
+                            <td>{{ problem.priority }}</td>
+                            <td>{{ problem.description }}</td>
+                            <td>{{ problem.touristId }}</td>
+                            <td>{{ problem.reportedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-messages" (click)="onSelectProblem(problem.id!)">
+                                        MESSAGES
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-data" *ngIf="problems.length === 0">
+                <p>No problems reported for this tour.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="message-thread-container" *ngIf="selectedProblemId">
+    <h3>Conversation for Problem #{{selectedProblemId}}</h3>
+    <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
+</div>
