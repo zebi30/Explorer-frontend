@@ -19,8 +19,8 @@ export class BlogService {
     return this.http.post<Blog>(environment.apiHost + 'blogs', blogFormData);
   }
 
-  updateBlog(blog: Partial<Blog>): Observable<Blog> {
-    return this.http.put<Blog>(environment.apiHost + `blogs/${blog.id}`, blog);
+  updateBlog(id: number, blogFormData: FormData): Observable<Blog> {
+    return this.http.put<Blog>(environment.apiHost + `blogs/${id}`, blogFormData);
   }
 
   getBlogById(id: number): Observable<Blog> {

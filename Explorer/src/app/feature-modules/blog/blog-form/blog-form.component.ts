@@ -71,19 +71,19 @@ export class BlogFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    const updatedBlog: any = {
-      id: this.blog.id,
-      userId: this.blog.userId,
-      title: this.blogForm.value.title || this.blog.title,
-      description: this.blogForm.value.description || this.blog.description,
-      createdAt: this.blog.createdAt,
-      images: this.blog.images || [],
-      status: this.blog.status
-    };
+    const blogFormData = new FormData();
+    blogFormData.append("title", this.blogForm.value.title || this.blog.title);
+    blogFormData.append("description", this.blogForm.value.description || this.blog.description);
+    blogFormData.append("status", this.blog.status.toString());
     
-    this.service.updateBlog(updatedBlog).subscribe({
+    this.selectedImages.forEach((file) => {
+      blogFormData.append("images", file);
+    });
+
+    this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: () => {
         this.blogUpdated.emit(); 
+        this.selectedImages = [];
         this.router.navigate(['/blog']);
       },
       error: (err) => {
@@ -103,14 +103,19 @@ export class BlogFormComponent implements OnInit, OnChanges {
       return;
     }
     
-    const updatedBlog: any = {
-      ...this.blog,
-      status: 1
-    };
+    const blogFormData = new FormData();
+    blogFormData.append("title", this.blogForm.value.title || this.blog.title);
+    blogFormData.append("description", this.blogForm.value.description || this.blog.description);
+    blogFormData.append("status", "1");
+
+    this.selectedImages.forEach((file) => {
+      blogFormData.append("images", file);
+    });
     
-    this.service.updateBlog(updatedBlog).subscribe({
+    this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: (result) => {
         this.blogUpdated.emit();
+        this.selectedImages = [];
         this.router.navigate(['/blog']);
       },
       error: (err) => {
