@@ -3,7 +3,7 @@
   
   <div class="blog-header">
     <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date">{{ blog.createdAt | date:'medium' }}</p>
+    <p class="blog-date">{{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
   </div>
 
   <div class="blog-description">
@@ -16,19 +16,46 @@
     </div>
   </div>
 
-  <div class="buttons" *ngIf="blog.userId === currentUser?.id">
-    <button *ngIf="blog.status === 1" color="primary" (click)="onEditClicked(blog)" mat-icon-button>
-      <mat-icon>edit</mat-icon>
-    </button>
+  <div class="footer-row">
+    <div class="engagement">
+      <button mat-icon-button>
+        <mat-icon>thumb_up</mat-icon>
+      </button>
+      <span class="count">0</span>
+      <button mat-icon-button>
+        <mat-icon>thumb_down</mat-icon>
+      </button>
 
-    <button color="warn" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
-      <mat-icon>delete</mat-icon>
-    </button>
+      <button mat-icon-button>
+        <mat-icon>chat_bubble</mat-icon>
+      </button>
+      <span class="count">0</span>
 
-    <button *ngIf="blog.status === 1" color="accent" (click)="archiveBlog(blog.id || 0)" mat-icon-button>
-      <mat-icon>archive</mat-icon>
-    </button>
+      <button mat-icon-button>
+        <mat-icon>star</mat-icon>
+      </button>
+
+      <div class="blog-status">
+        <span *ngIf="blog.status === 0">Draft by {{blog.userId}}</span>
+        <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
+      </div>    
+    </div>
+
+    <div class="buttons" *ngIf="blog.userId === currentUser?.id">
+      <button *ngIf="blog.status === 1" color="primary" (click)="onEditClicked(blog)" mat-icon-button>
+        <mat-icon>edit</mat-icon>
+      </button>
+
+      <button color="warn" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
+        <mat-icon>delete</mat-icon>
+      </button>
+
+      <button *ngIf="blog.status === 1" color="accent" (click)="archiveBlog(blog.id || 0)" mat-icon-button>
+        <mat-icon>archive</mat-icon>
+      </button>
+    </div>
   </div>
+
 </div>
 
 <div>

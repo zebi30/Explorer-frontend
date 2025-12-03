@@ -6,7 +6,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 5px;
+  margin-top: 10px;
 }
 
 .blog-title {
@@ -35,9 +36,26 @@
   object-fit: cover;
 }
 
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.engagement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blog-status {
+  margin-left: 10px;
+  font-size: 0.85rem;
+  color: gray;
+}
+
 .buttons {
   display: flex;
-  justify-content: flex-end;
   gap: 0.5rem;
-  margin-top: 0.5rem;
 }
