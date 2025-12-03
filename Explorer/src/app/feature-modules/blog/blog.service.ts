@@ -39,4 +39,8 @@ export class BlogService {
     }
     }).pipe(map((response: any) => response.results));
   }
+
+  archiveBlog(id: number) {
+    return this.http.put<Blog>(environment.apiHost + `blogs/${id}/archive`, {}); 
+  }
 }

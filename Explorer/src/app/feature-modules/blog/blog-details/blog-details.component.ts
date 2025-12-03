@@ -4,6 +4,8 @@ import { Blog } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { User } from 'src/app/infrastructure/auth/model/user.model';
 
 @Component({
   selector: 'xp-blog-details',
@@ -16,10 +18,12 @@ export class BlogDetailsComponent implements OnInit {
   shouldRenderBlogForm: boolean = false;
   shouldEdit: boolean = false;
   apiRoot = environment.apiRoot;
+  currentUser: User | null = null;
 
-  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router) { }
+  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService ) { }
 
   ngOnInit(): void {
+    this.authService.user$.subscribe(user => this.currentUser = user);
     this.getBlog();
   }
 
@@ -44,6 +48,18 @@ export class BlogDetailsComponent implements OnInit {
         console.error('Blog not deleted.', err);
       }
     })
+  }
+
+  archiveBlog(blogId: number): void {
+    this.service.archiveBlog(blogId).subscribe({
+      next: () => {
+        console.log('Blog archived.');
+        this.getBlog(); 
+      },
+      error: (err) => {
+        console.error('Error archiving blog', err);
+      }
+    });
   }
 
   onEditClicked(blog: Blog): void {
