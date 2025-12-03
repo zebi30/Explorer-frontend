@@ -7,7 +7,18 @@
   </div>
 
   <div class="blog-description">
-    <div markdown [data]="blog.description"></div>
+      <div *ngIf="!isEditingDescription">
+        <div markdown [data]="blog.description"></div>
+      </div>
+
+    <div *ngIf="isEditingDescription" class="edit-description-box">
+      <textarea [(ngModel)]="editedDescription" rows="6"></textarea>
+
+      <div class="edit-buttons">
+        <button class="btn-primary" (click)="saveDescription()">Save</button>
+        <button mat-button (click)="isEditingDescription = false">Cancel</button>
+      </div>
+    </div>
   </div>
 
   <div class="blog-images" *ngIf="blog?.images?.length">
@@ -36,13 +47,13 @@
       </button>
 
       <div class="blog-status">
-        <span *ngIf="blog.status === 0">Draft by {{blog.userId}}</span>
+        <span *ngIf="blog.status === 0">Draft</span>
         <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
       </div>    
     </div>
 
     <div class="buttons" *ngIf="blog.userId === currentUser?.id">
-      <button *ngIf="blog.status === 1" color="primary" (click)="onEditClicked(blog)" mat-icon-button>
+      <button *ngIf="blog.status === 1 || blog.status === 0" color="primary" (click)="onEditClicked(blog)" mat-icon-button>
         <mat-icon>edit</mat-icon>
       </button>
 
@@ -56,10 +67,6 @@
     </div>
   </div>
 
-</div>
-
-<div>
-  <xp-blog-form *ngIf="shouldRenderBlogForm" [shouldEdit]="shouldEdit" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
 </div>
 <div *ngIf="!blog">
   <p>Loading blog details...</p>

@@ -15,12 +15,12 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 export class BlogDetailsComponent implements OnInit {
   blog: Blog;
   selectedBlog: Blog;
-  shouldRenderBlogForm: boolean = false;
-  shouldEdit: boolean = false;
   apiRoot = environment.apiRoot;
   currentUser: User | null = null;
+  isEditingDescription = false;
+  editedDescription = "";
 
-  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService ) { }
+  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.authService.user$.subscribe(user => this.currentUser = user);
@@ -64,7 +64,21 @@ export class BlogDetailsComponent implements OnInit {
 
   onEditClicked(blog: Blog): void {
     this.selectedBlog = blog;
-    this.shouldRenderBlogForm = true;
-    this.shouldEdit = true;
+    this.isEditingDescription = true;
+    this.editedDescription = blog.description;
+  }
+
+  saveDescription() {
+    if (!this.blog) return;
+
+    this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
+      next: (updatedBlog) => {
+        this.blog!.description = updatedBlog.description;
+        this.isEditingDescription = false;
+      },
+      error: (err) => {
+        console.error('Error updating description', err);
+      }
+    });
   }
 }

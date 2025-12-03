@@ -19,40 +19,42 @@
     <hr>
 
     <div class="blog-list">
-        <div class="blog-row" *ngFor="let b of blog" (click)="onBlogClicked(b)">
-            <div class="blog-main">
-                <div class="title">{{ b.title }}</div>
-                <div class="description">{{ removeMarkdown(b.description) }}</div>
+        <ng-container *ngFor="let b of blog">
+            <div class="blog-row" *ngIf="b.status !== 0 || b.userId === currentUser?.id" (click)="onBlogClicked(b)">
+                <div class="blog-main">
+                    <div class="title">{{ b.title }}</div>
+                    <div class="description">{{ removeMarkdown(b.description) }}</div>
 
-                <div class="engagement">
-                    <button mat-icon-button>
-                        <mat-icon>thumb_up</mat-icon>
-                    </button>
-                    <span class="count">0</span>
-                    <button mat-icon-button>
-                        <mat-icon>thumb_down</mat-icon>
-                    </button>
+                    <div class="engagement">
+                        <button mat-icon-button>
+                            <mat-icon>thumb_up</mat-icon>
+                        </button>
+                        <span class="count">0</span>
+                        <button mat-icon-button>
+                            <mat-icon>thumb_down</mat-icon>
+                        </button>
 
-                    <button mat-icon-button>
-                        <mat-icon>chat_bubble</mat-icon>
-                    </button>
-                    <span class="count">0</span>
+                        <button mat-icon-button>
+                            <mat-icon>chat_bubble</mat-icon>
+                        </button>
+                        <span class="count">0</span>
 
-                    <button mat-icon-button>
-                        <mat-icon>star</mat-icon>
-                    </button>
+                        <button mat-icon-button>
+                            <mat-icon>star</mat-icon>
+                        </button>
 
-                    <div class="blog-status">
-                        <span *ngIf="b.status === 0">Draft by {{b.userId}}</span>
-                        <span *ngIf="b.status === 2">Archived by {{b.userId}}</span>
+                        <div class="blog-status">
+                            <span *ngIf="b.status === 0">Draft by {{b.userId}}</span>
+                            <span *ngIf="b.status === 2">Archived by {{b.userId}}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="created-at">
-                {{ b.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+                <div class="created-at">
+                    {{ b.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
+                </div>
             </div>
-        </div>
+        </ng-container>
     </div>
     <div>
         <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>

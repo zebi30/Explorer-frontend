@@ -59,3 +59,39 @@
   display: flex;
   gap: 0.5rem;
 }
+
+.form-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-primary {
+    height: 35px;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px 12px;
+}
+
+.edit-description-box {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.edit-description-box textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: vertical;
+  padding-bottom: 50px;
+}
+
+.edit-buttons {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;  
+  display: flex;
+  gap: 8px;
+}

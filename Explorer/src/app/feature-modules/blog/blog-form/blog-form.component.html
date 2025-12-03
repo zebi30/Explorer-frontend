@@ -1,16 +1,17 @@
 <form [formGroup]="blogForm">
     <div>
-        <mat-form-field>
+        <mat-form-field *ngIf="!shouldEdit">
             <mat-label>Title</mat-label>
-            <input matInput formControlName="title" type="text"/>
+            <input matInput formControlName="title" type="text" [readonly]="shouldEdit"/>
         </mat-form-field>
         <mat-form-field>
-          <mat-label>Description</mat-label>
+        <mat-label>Description</mat-label>
           <textarea matInput
-          cdkTextareaAutosize
-          cdkAutosizeMinRows="1"
-          formControlName="description"
-          cdkAutosizeMaxRows="5"></textarea>
+                    cdkTextareaAutosize
+                    cdkAutosizeMinRows="1"
+                    formControlName="description"
+                    cdkAutosizeMaxRows="5">
+            </textarea>
         </mat-form-field>
         <div *ngIf="!shouldEdit">
             <button mat-stroked-button type="button" (click)="fileInput.click()">
@@ -26,6 +27,6 @@
             <button *ngIf="!shouldEdit" class="btn-primary"  type="submit" (click)="addBlog(BlogStatus.DRAFT)">Save Draft</button>
             <button *ngIf="!shouldEdit" class="btn-primary" type="submit" (click)="addBlog(BlogStatus.POSTED)">Post</button>
         </div>
-    <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateBlog()" mat-raised-button>Save Changes</button>
+    <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateBlog()" class="btn-primary">Save Changes</button>
     </div>
 </form>
