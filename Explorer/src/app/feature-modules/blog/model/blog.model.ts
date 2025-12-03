@@ -5,4 +5,5 @@ export interface Blog {
     createdAt: string;
     images: string[];
     userId: number;
+    status: string;
 }

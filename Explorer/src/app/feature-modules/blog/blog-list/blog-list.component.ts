@@ -43,5 +43,25 @@ export class BlogListComponent implements OnInit {
     .replace(/\*(.*?)\*/g, '$1')     
     .replace(/`(.*?)`/g, '$1')       
     .replace(/\[(.*?)\]\(.*?\)/g, '$1'); 
-}
+  }
+
+  showAllBlogs(): void {
+    this.service.getUserBlogs().subscribe({
+      next: (result: Blog[]) => {
+        this.blog = result;
+      },
+      error: () => {
+      }
+    })
+  }
+
+  showMyBlogs(): void {
+    this.service.getUserBlogs().subscribe({
+      next: (result: Blog[]) => {
+        this.blog = result;
+      },
+      error: () => {
+      }
+    })
+  }
 }
