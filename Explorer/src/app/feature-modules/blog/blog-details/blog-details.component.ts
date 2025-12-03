@@ -50,8 +50,13 @@ export class BlogDetailsComponent implements OnInit {
     })
   }
 
-  archiveBlog(blogId: number): void {
-    this.service.archiveBlog(blogId).subscribe({
+  archiveBlog(id: number): void {
+    if (this.blog.status !== 1) {
+      console.error('Only posted blogs can be archived.');
+      return;
+    }
+    
+    this.service.archiveBlog(id).subscribe({
       next: () => {
         console.log('Blog archived.');
         this.getBlog(); 

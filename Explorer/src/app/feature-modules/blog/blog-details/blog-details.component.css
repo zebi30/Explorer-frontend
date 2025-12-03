@@ -95,3 +95,10 @@
   display: flex;
   gap: 8px;
 }
+
+.last-modified {
+  text-align: right;
+  font-size: 0.85rem;
+  color: gray;
+  margin-top: 10px;
+}

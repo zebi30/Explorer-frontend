@@ -41,7 +41,7 @@ export class BlogService {
   }
 
   archiveBlog(id: number) {
-    return this.http.put<Blog>(environment.apiHost + `blogs/${id}/archive`, {}); 
+    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/archive`, null); 
   }
 
   updateBlogDescription(id: number, newDescription: string) {

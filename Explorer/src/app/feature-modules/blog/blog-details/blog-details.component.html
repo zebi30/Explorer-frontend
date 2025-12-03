@@ -3,12 +3,15 @@
   
   <div class="blog-header">
     <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date">{{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
+    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
   </div>
 
   <div class="blog-description">
       <div *ngIf="!isEditingDescription">
         <div markdown [data]="blog.description"></div>
+        <div class="last-modified" *ngIf="blog.lastModifiedAt">
+          Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
+        </div>
       </div>
 
     <div *ngIf="isEditingDescription" class="edit-description-box">
@@ -68,6 +71,7 @@
   </div>
 
 </div>
+
 <div *ngIf="!blog">
   <p>Loading blog details...</p>
 </div>

@@ -8,4 +8,5 @@ export interface Blog {
     images: string[];
     userId: number;
     status: BlogStatus;
+    lastModifiedAt?: string;
 }
