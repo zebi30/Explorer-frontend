@@ -36,14 +36,21 @@
                 </table>
             </div>
 
-            <div class="no-data" *ngIf="problems.length === 0">
-                <p>No problems reported for this tour.</p>
-            </div>
+        <div class="no-data" *ngIf="problems.length === 0">
+            <p>No problems reported for this tour.</p>
         </div>
     </div>
 </div>
 
-<div class="message-thread-container" *ngIf="selectedProblemId">
-    <h3>Conversation for Problem #{{selectedProblemId}}</h3>
-    <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
+<!-- Floating Chat Window -->
+<div class="floating-chat-window" *ngIf="selectedProblemId">
+    <div class="chat-header">
+        <h4>Conversation for Problem #{{selectedProblemId}}</h4>
+        <button mat-icon-button (click)="closeChat()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <div class="chat-body">
+        <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
+    </div>
 </div>

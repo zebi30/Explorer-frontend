@@ -24,6 +24,10 @@ export class ProblemListComponent implements OnInit {
     this.selectedProblemId = problemId;
   }
 
+  closeChat(): void {
+    this.selectedProblemId = null;
+  }
+
 
   getProblems(): void {
     this.service.getProblems().subscribe({

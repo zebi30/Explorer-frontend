@@ -46,7 +46,20 @@ export class AuthorProblemListComponent implements OnInit {
     });
   }
 
-  onSelectProblem(problemId: number): void {
-    this.selectedProblemId = problemId;
+    onSelectProblem(problemId: number): void {
+
+      this.selectedProblemId = problemId;
+
+    }
+
+  
+
+    closeChat(): void {
+
+      this.selectedProblemId = null;
+
+    }
+
   }
-}
+
+  
