@@ -3,11 +3,11 @@
         <div class="header-left">
             <h2>Blogs</h2>
 
-            <button mat-icon-button (click)="showMyBlogs()">
+            <button mat-icon-button (click)="getUsersBlogs()">
                 <mat-icon>person</mat-icon>
             </button>
 
-            <button mat-icon-button (click)="showAllBlogs()">
+            <button mat-icon-button (click)="getAllBlogs()">
                 <mat-icon>public</mat-icon>
             </button>
         </div>
@@ -56,6 +56,6 @@
         </div>
     </div>
     <div>
-        <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
+        <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>
     </div>
 </div>

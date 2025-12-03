@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Blog } from './model/blog.model';
 import { environment } from 'src/env/environment';
-import { Observable } from 'rxjs';
-import { BlogCreate } from './model/blog-create.model';
+import { map, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +11,7 @@ export class BlogService {
 
   constructor(private http: HttpClient) { }
 
-  getUserBlogs(): Observable<Blog[]> {
+  getUsersBlogs(): Observable<Blog[]> {
     return this.http.get<Blog[]>(environment.apiHost + 'blogs/my-blogs');
   }
 
@@ -32,4 +31,12 @@ export class BlogService {
     return this.http.delete<Blog>(environment.apiHost + `blogs/${id}`);
   }
 
+  getAllBlogs(): Observable<Blog[]> {
+      return this.http.get<any>(environment.apiHost + 'blogs/paged', {
+    params: {
+      page: 0,
+      pageSize: 10
+    }
+    }).pipe(map((response: any) => response.results));
+  }
 }

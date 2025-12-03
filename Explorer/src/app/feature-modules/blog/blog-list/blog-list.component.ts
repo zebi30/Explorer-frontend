@@ -16,11 +16,11 @@ export class BlogListComponent implements OnInit {
   constructor(private service: BlogService, private router: Router) { }
 
   ngOnInit(): void {
-    this.getBlog();
+    this.getAllBlogs();
   }
 
-  getBlog(): void {
-    this.service.getUserBlogs().subscribe({
+  getUsersBlogs(): void {
+    this.service.getUsersBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
       },
@@ -38,25 +38,15 @@ export class BlogListComponent implements OnInit {
   }
 
   removeMarkdown(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '$1')  
-    .replace(/\*(.*?)\*/g, '$1')     
-    .replace(/`(.*?)`/g, '$1')       
-    .replace(/\[(.*?)\]\(.*?\)/g, '$1'); 
+    return text
+      .replace(/\*\*(.*?)\*\*/g, '$1')  
+      .replace(/\*(.*?)\*/g, '$1')     
+      .replace(/`(.*?)`/g, '$1')       
+      .replace(/\[(.*?)\]\(.*?\)/g, '$1'); 
   }
 
-  showAllBlogs(): void {
-    this.service.getUserBlogs().subscribe({
-      next: (result: Blog[]) => {
-        this.blog = result;
-      },
-      error: () => {
-      }
-    })
-  }
-
-  showMyBlogs(): void {
-    this.service.getUserBlogs().subscribe({
+  getAllBlogs(): void {
+    this.service.getAllBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
       },
