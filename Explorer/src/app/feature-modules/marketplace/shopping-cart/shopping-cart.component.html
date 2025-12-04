@@ -1,0 +1,36 @@
+<div class="shopping-cart-container">
+    <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
+        <mat-card-header class="card-header">
+            <mat-card-title class="card-title">Your Shopping Cart</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="card-content">
+            <div class="item-list">
+                <div class="item-list-item" *ngFor="let item of shoppingCart.items">
+                    <mat-icon class="item-icon">local_activity</mat-icon>
+                    <div class="item-info">
+                        <div class="item-name">{{ item.tourName }}</div>
+                        <div class="item-price">Price: {{ item.price | currency:'USD':'symbol':'1.2-2' }}</div>
+                    </div>
+                    <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </mat-card-content>
+        <div class="total-section">
+            <div class="total-price">Total: {{ shoppingCart.totalPrice | currency:'USD':'symbol':'1.2-2' }}</div>
+        </div>
+        <mat-card-actions class="card-actions">
+            <button mat-raised-button color="primary" (click)="checkout()" class="checkout-btn">Proceed to Checkout</button>
+        </mat-card-actions>
+    </mat-card>
+
+    <mat-card *ngIf="!shoppingCart || shoppingCart.items.length === 0" class="empty-cart-card">
+        <mat-card-header>
+            <mat-card-title class="empty-title">Your Shopping Cart is Empty</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <p class="empty-text">Looks like you haven't added any tours yet. Start exploring and add some exciting adventures to your cart!</p>
+        </mat-card-content>
+    </mat-card>
+</div>
