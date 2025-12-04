@@ -14,7 +14,7 @@ export class TourComponent implements OnInit {
 
   draftTours: Tour[] = [];
   confirmedTours: Tour[] = [];
-
+  archivedTours: Tour[] = [];
   currentUserId: number = 0;
 
   constructor(private service: TourAuthoringService, private router: Router, private authService: AuthService) { }
@@ -34,17 +34,43 @@ export class TourComponent implements OnInit {
         console.log('GET /authoring/tours response', result);
         this.draftTours = [];
         this.confirmedTours = [];
+         this.archivedTours = [];
         (result || []).forEach(t => {
           if (t.status === TourStatus.Draft) {
             this.draftTours.push(t);
-          } else {
+          } else if (t.status === TourStatus.Confirmed) {
             this.confirmedTours.push(t);
+          } else if (t.status === TourStatus.Archived) { 
+            this.archivedTours.push(t);
           }
         });
       },
       error: (err) => { console.error('Failed to load tours', err); }
     })
   }
+
+  archiveTour(tourId: number): void {
+    this.service.archive(tourId).subscribe({ 
+      next: () => {
+        this.getTours();
+      },
+      error: (err: any) => { 
+        console.error('Error archiving tour:', err);
+      }
+    });
+  }
+
+  activateTour(tourId: number): void {
+    this.service.activate(tourId).subscribe({ 
+      next: () => {
+        this.getTours();
+      },
+      error: (err: any) => { 
+        console.error('Error activating tour:', err);
+      }
+    });
+  }
+
 
   deleteTour(id: number): void {
     this.service.deleteTour(id).subscribe({ next: () => this.getTours() });
@@ -69,5 +95,4 @@ export class TourComponent implements OnInit {
   isAuthor(t: Tour): boolean {
     return !!(t && typeof t.authorId === 'number' && t.authorId === this.currentUserId);
   }
-
 }
