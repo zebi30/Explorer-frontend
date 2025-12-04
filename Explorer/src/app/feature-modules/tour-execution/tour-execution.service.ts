@@ -7,6 +7,7 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { TouristEquipment } from './model/tourist-equipment.model';
 import { Problem } from './model/problem.model';
 import { TouristPosition } from './model/tourist-position.model';
+import { TourSearchByDistanceRequest, TourSummary } from './model/tour-search.model';
 
 @Injectable({
   providedIn: 'root'
@@ -77,6 +78,13 @@ export class TourExecutionService {
     return this.http.post<TouristPosition>(
       environment.apiHost + 'tourist/position',
       position
+    );
+  }
+
+  searchToursByDistance(request: TourSearchByDistanceRequest): Observable<TourSummary[]> {
+    return this.http.post<TourSummary[]>(
+      environment.apiHost + 'tours/search-by-distance',
+      request
     );
   }
 }

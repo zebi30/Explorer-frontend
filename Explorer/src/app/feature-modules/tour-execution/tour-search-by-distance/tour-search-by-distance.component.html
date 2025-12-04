@@ -1,0 +1,104 @@
+<div class="search-container">
+  <div class="map-column">
+    <app-map
+      [center]="mapCenter"
+      [zoom]="mapZoom"
+      [singleMarkerMode]="true"
+      (mapClick)="onMapClicked($event)"
+      (addressFound)="onAddressFound($event)">
+    </app-map>
+
+    <div class="map-hint">
+      <div class="hint-title">Pick a spot on the map</div>
+      <p>Click anywhere to drop a marker. The selected point will be used as the center of your search radius.</p>
+      <p *ngIf="selectedAddress" class="address">Selected address: {{ selectedAddress }}</p>
+    </div>
+  </div>
+
+  <div class="form-column">
+    <h2>Search tours by distance</h2>
+    <p class="subtitle">Find published tours that start or pass near your chosen location.</p>
+
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
+      <div class="coords-row">
+        <div class="coordinate">
+          <label>Latitude</label>
+          <div class="value-box" [class.invalid]="hasSearched && searchForm.get('latitude')?.invalid">
+            <ng-container *ngIf="latitude !== null && latitude !== undefined; else noLat">
+              {{ latitude | number:'1.6-6' }}
+            </ng-container>
+            <ng-template #noLat>Click on the map</ng-template>
+          </div>
+        </div>
+        <div class="coordinate">
+          <label>Longitude</label>
+          <div class="value-box" [class.invalid]="hasSearched && searchForm.get('longitude')?.invalid">
+            <ng-container *ngIf="longitude !== null && longitude !== undefined; else noLng">
+              {{ longitude | number:'1.6-6' }}
+            </ng-container>
+            <ng-template #noLng>Click on the map</ng-template>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="distance">Distance (km)</label>
+        <input
+          id="distance"
+          type="number"
+          formControlName="distance"
+          min="0.1"
+          max="500"
+          step="0.1"
+          placeholder="Enter a search radius" />
+        <div class="error" *ngIf="hasSearched && distanceControl?.invalid">
+          <span *ngIf="distanceControl?.errors?.['required']">Distance is required.</span>
+          <span *ngIf="distanceControl?.errors?.['min']">Distance must be positive.</span>
+          <span *ngIf="distanceControl?.errors?.['max']">Distance seems too large.</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="loading">Search</button>
+      </div>
+    </form>
+
+    <div class="feedback warning" *ngIf="hasSearched && (searchForm.get('latitude')?.invalid || searchForm.get('longitude')?.invalid)">
+      Please select a point on the map.
+    </div>
+    <div class="feedback error" *ngIf="error">{{ error }}</div>
+    <div class="feedback info" *ngIf="loading">Searching tours...</div>
+
+    <div class="results" *ngIf="!loading">
+      <div class="tour-card" *ngFor="let tour of results">
+        <div class="tour-header">
+          <div>
+            <p class="tour-label">Published tour</p>
+            <h3>{{ tour.name }}</h3>
+          </div>
+          <span class="pill">{{ formatDifficulty(tour.difficulty) }}</span>
+        </div>
+
+        <p class="tour-description">{{ tour.description || 'No description available.' }}</p>
+
+        <div class="tags" *ngIf="tour.tags?.length">
+          <span class="tag" *ngFor="let tag of tour.tags">{{ tag }}</span>
+        </div>
+
+        <div class="keypoint" *ngIf="tour.keyPointName || (tour.keyPointLatitude && tour.keyPointLongitude)">
+          <mat-icon fontIcon="my_location"></mat-icon>
+          <span>
+            {{ tour.keyPointName || 'Nearest key point' }}
+            <ng-container *ngIf="tour.keyPointLatitude && tour.keyPointLongitude">
+              — {{ tour.keyPointLatitude | number:'1.4-4' }}, {{ tour.keyPointLongitude | number:'1.4-4' }}
+            </ng-container>
+          </span>
+        </div>
+      </div>
+
+      <div class="empty" *ngIf="results.length === 0 && hasSearched && !error">
+        No tours found within the selected radius.
+      </div>
+    </div>
+  </div>
+</div>
