@@ -1,0 +1,15 @@
+<div class="message-container">
+  <div class="messages">
+    <div *ngFor="let message of messages" class="message" [ngClass]="{'sent': message.senderId === user.id, 'received': message.senderId !== user.id}">
+      <p class="message-content">{{ message.content }}</p>
+      <span class="message-timestamp">{{ message.timestamp | date:'short' }}</span>
+    </div>
+  </div>
+  <div class="message-input">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Your message</mat-label>
+      <textarea matInput [(ngModel)]="newMessageContent" (keyup.enter)="sendMessage()" placeholder="Type your message..."></textarea>
+    </mat-form-field>
+    <button mat-flat-button color="primary" (click)="sendMessage()">Send</button>
+  </div>
+</div>

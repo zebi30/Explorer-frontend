@@ -52,6 +52,7 @@
 
         <!-- Logged-in user profile menu -->
         <ng-container *ngIf="user && user.username !== ''">
+          <app-notification-bell></app-notification-bell>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>
