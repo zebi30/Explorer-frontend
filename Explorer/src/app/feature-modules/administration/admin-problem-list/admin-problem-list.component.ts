@@ -1,0 +1,128 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { AdminProblemService } from '../admin-problem.service';
+import { AdminProblem, ProblemCategory, ProblemPriority, ProblemStatus } from '../model/admin-problem.model';
+
+@Component({
+  selector: 'xp-admin-problem-list',
+  templateUrl: './admin-problem-list.component.html',
+  styleUrls: ['./admin-problem-list.component.css']
+})
+export class AdminProblemListComponent implements OnInit {
+  problems: AdminProblem[] = [];
+  loading = false;
+  error = '';
+  deadlineEditingId: number | null = null;
+  deadlineInput = '';
+
+  constructor(
+    private adminProblemService: AdminProblemService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    const user: User = this.authService.user$.getValue();
+    if (user.role !== 'administrator') {
+      this.router.navigate(['/home']);
+      return;
+    }
+    this.loadProblems();
+  }
+
+  loadProblems(): void {
+    this.loading = true;
+    this.error = '';
+    this.adminProblemService.getAll().subscribe({
+      next: (data) => {
+        this.problems = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Failed to load problems.';
+        this.loading = false;
+      }
+    });
+  }
+
+  startDeadlineEdit(problem: AdminProblem): void {
+    this.deadlineEditingId = problem.id;
+    this.deadlineInput = this.toInputValue(problem.deadlineAt);
+  }
+
+  cancelDeadlineEdit(): void {
+    this.deadlineEditingId = null;
+    this.deadlineInput = '';
+  }
+
+  submitDeadline(problem: AdminProblem): void {
+    if (!this.deadlineInput) {
+      this.error = 'Please choose a deadline.';
+      return;
+    }
+    const deadline = new Date(this.deadlineInput);
+    deadline.setHours(12, 0, 0, 0); // setujemo uvek na podne
+    if (deadline <= new Date()) {
+      this.error = 'Deadline must be in the future.';
+      return;
+    }
+    this.loading = true;
+    this.adminProblemService.setDeadline(problem.id, deadline).subscribe({
+      next: () => {
+        this.deadlineEditingId = null;
+        this.deadlineInput = '';
+        this.loadProblems();
+      },
+      error: (err) => {
+        this.error = err?.error || 'Failed to set deadline.';
+        this.loading = false;
+      }
+    });
+  }
+
+  isOverdue(problem: AdminProblem): boolean {
+    return problem.isOverdue;
+  }
+
+  getCategoryLabel(category: ProblemCategory): string {
+    const labels = ['Technical', 'Route', 'Safety', 'Other'];
+    return labels[category] || 'Unknown';
+  }
+
+  getPriorityLabel(priority: ProblemPriority): string {
+    const labels = ['Low', 'Medium', 'High', 'Critical'];
+    return labels[priority] || 'Unknown';
+  }
+
+  getStatusLabel(status: ProblemStatus): string {
+    const labels = ['Open', 'Closed', 'Penalized'];
+    return labels[status] || 'Unknown';
+  }
+
+  getPriorityClass(priority: ProblemPriority): string {
+    const classes = ['badge-low', 'badge-medium', 'badge-high', 'badge-critical'];
+    return classes[priority] || '';
+  }
+
+  getStatusClass(status: ProblemStatus): string {
+    const classes = ['status-open', 'status-closed', 'status-penalized'];
+    return classes[status] || '';
+  }
+
+  showDescription(description: string): void {
+    alert(description);
+  }
+
+  get overdueCount(): number {
+    return this.problems.filter(p => p.isOverdue).length;
+  }
+
+  private toInputValue(date?: string | null): string {
+    if (!date) return '';
+    const d = new Date(date);
+    const iso = d.toISOString();
+    return iso.slice(0, 10);
+  }
+}
