@@ -106,6 +106,14 @@ export class AdminProblemListComponent implements OnInit {
     return classes[priority] || '';
   }
 
+  get problemsWithoutDeadline(): AdminProblem[] {
+    return this.problems.filter(p => !p.deadlineAt);
+  }
+
+  get problemsWithDeadline(): AdminProblem[] {
+    return this.problems.filter(p => !!p.deadlineAt);
+  }
+
   getStatusClass(status: ProblemStatus): string {
     const classes = ['status-open', 'status-closed', 'status-penalized'];
     return classes[status] || '';

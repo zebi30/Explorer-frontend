@@ -47,6 +47,10 @@
   padding: 0;
 }
 
+.secondary-card {
+  margin-top: 24px;
+}
+
 .table-header {
   display: flex;
   align-items: center;
@@ -65,6 +69,21 @@ table {
   width: 100%;
   border-collapse: collapse;
 }
+
+table colgroup col {
+  width: auto;
+}
+
+/* Uniform column widths for both tables */
+.col-tour { width: 8%; }
+.col-tourist { width: 10%; }
+.col-category { width: 10%; }
+.col-priority { width: 10%; }
+.col-description { width: 17%; }
+.col-reported { width: 14%; }
+.col-deadline { width: 14%; }
+.col-status { width: 8%; }
+.col-actions { width: 10%; }
 
 th, td {
   text-align: left;
