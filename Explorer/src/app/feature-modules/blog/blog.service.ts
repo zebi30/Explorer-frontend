@@ -49,11 +49,11 @@ export class BlogService {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
   }
 
-  voteBlog(userId: number, blogId: number, type: number): Observable<VoteResponse> {
-    return this.http.post<VoteResponse>(environment.apiHost + 'blog/votes', { userId, blogPostId: blogId, type});
+  voteBlog(blogId: number, type: 1 | -1): Observable<VoteResponse> {
+    return this.http.post<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`, type, { headers: { 'Content-Type': 'application/json' } });
   }
 
-  getVotes(blogId: number, userId?: number): Observable<VoteResponse> {
-    return this.http.get<VoteResponse>(environment.apiHost + `blog/votes/post/${blogId}`, { params: userId ? {userId} : {} });
+  getVotes(blogId: number): Observable<VoteResponse> {
+    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
   }
 }

@@ -6,6 +6,7 @@ import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { VoteResponse } from '../model/vote-response.model';
 
 @Component({
   selector: 'xp-blog-details',
@@ -20,12 +21,15 @@ export class BlogDetailsComponent implements OnInit {
   isEditingDescription = false;
   editedDescription = "";
   shouldEdit = false;
+  votes: VoteResponse | null = null;
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
-    this.authService.user$.subscribe(user => this.currentUser = user);
-    this.getBlog();
+    this.authService.user$.subscribe(user => {
+      this.currentUser = user;
+      this.getBlog(); 
+    });
   }
 
   getBlog(): void {
@@ -33,6 +37,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.getBlogById(id).subscribe({
       next: (result: Blog) => {
         this.blog = result;
+        this.loadVotes();
       },
       error: () => {
         console.error('Blog not found.');
@@ -93,5 +98,24 @@ export class BlogDetailsComponent implements OnInit {
       }
     });
   }
-  
+
+  loadVotes(): void {
+    if (!this.blog) return;
+    this.service.getVotes(this.blog.id).subscribe({
+      next: v => this.votes = v,
+      error: err => console.error('Error loading votes', err)
+    });
+  }
+
+  onVote(type: 1 | -1): void {
+    if(!this.blog || !this.currentUser || !this.votes) return;
+    this.service.voteBlog(this.blog.id, type). subscribe({
+      next: v => {
+        this.votes = v;
+        this.votes.userVote = type;
+        this.loadVotes();
+      },
+      error: () => alert("Error voting.")
+    })
+  }
 }
