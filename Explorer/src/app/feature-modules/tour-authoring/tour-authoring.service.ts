@@ -4,6 +4,7 @@ import { Tour } from './authoring/model/tour.model';
 import { environment } from 'src/env/environment';
 import { Observable } from 'rxjs';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { KeyPoint } from './authoring/model/key-point.model';
 
 @Injectable({
 	providedIn: 'root'
@@ -73,5 +74,17 @@ export class TourAuthoringService {
 		{}
     	);
   	}
+	addKeyPoint(tourId: number, keyPoint: KeyPoint): Observable<Tour> {
+        return this.http.post<Tour>(
+            environment.apiHost + 'authoring/tours/' + tourId + '/key-points',
+            keyPoint
+        );
+	}
+	updateTourDistance(tourId: number, distance: number): Observable<Tour> {
+    return this.http.put<Tour>(
+      environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distance,
+      {}
+    );
+  }
 }
 

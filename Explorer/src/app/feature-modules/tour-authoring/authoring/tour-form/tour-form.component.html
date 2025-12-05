@@ -42,6 +42,16 @@
 				</form>
 			</mat-tab>
 
+			 <!-- *** NOVO: KEY POINTS TAB *** -->
+    <mat-tab [disabled]="!isEdit">
+        <ng-template mat-tab-label>
+            <span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===1 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Key Points</span>
+        </ng-template>
+        <ng-template matTabContent>
+             <xp-tour-key-points *ngIf="tourId" [tourId]="tourId"></xp-tour-key-points>
+        </ng-template>
+    </mat-tab>
+
 			<mat-tab>
 				<ng-template mat-tab-label>
 					<span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===1 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Tour Equipment</span>

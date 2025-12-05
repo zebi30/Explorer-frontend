@@ -1,4 +1,5 @@
 import { Equipment } from "src/app/feature-modules/administration/model/equipment.model";
+import { KeyPoint } from "./key-point.model";
 
 export enum TourDifficulty {
   Easy = 0,
@@ -22,4 +23,6 @@ export interface Tour {
   price: number;
   authorId?: number;
   equipment?: Equipment[];
+  distanceInKm?: number; 
+  keyPoints?: KeyPoint[];
 }
