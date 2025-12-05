@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
+import { VoteResponse } from './model/vote-response.model';
 
 @Injectable({
   providedIn: 'root'
@@ -48,4 +49,11 @@ export class BlogService {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
   }
 
+  voteBlog(userId: number, blogId: number, type: number): Observable<VoteResponse> {
+    return this.http.post<VoteResponse>(environment.apiHost + 'blog/votes', { userId, blogPostId: blogId, type});
+  }
+
+  getVotes(blogId: number, userId?: number): Observable<VoteResponse> {
+    return this.http.get<VoteResponse>(environment.apiHost + `blog/votes/post/${blogId}`, { params: userId ? {userId} : {} });
+  }
 }
