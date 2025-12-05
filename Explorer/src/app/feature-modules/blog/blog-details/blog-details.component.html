@@ -1,84 +1,32 @@
 <div class="blog-details-container" *ngIf="blog">
   <hr>
   
-  <div class="blog-header">
-    <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
-  </div>
-
-  <div class="blog-description" *ngIf="!(blog.status === 0 && shouldEdit)">
-      <div *ngIf="!isEditingDescription">
-        <div markdown [data]="blog.description"></div>
-        <div class="last-modified" *ngIf="blog.lastModifiedAt">
-          Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
-        </div>
-      </div>
-
-    <div *ngIf="isEditingDescription" class="edit-description-box">
-      <textarea [(ngModel)]="editedDescription" rows="6"></textarea>
-
-      <div class="edit-buttons">
-        <button class="btn-primary" (click)="saveDescription()">Save</button>
-        <button mat-button (click)="isEditingDescription = false">Cancel</button>
+  <div class="blog-details">
+    <div class="blog-text">
+      <h2>{{ blog.title }}</h2>
+      <div markdown [data]="blog.description"></div>
+      <p class="blog-date">Created at: {{ blog.createdAt | date:'medium' }}</p>
+      <div class="buttons">
+        <button color="accent" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
+          <mat-icon>delete</mat-icon>
+        </button>
+        <button color="primary" (click)="onEditClicked(blog)" mat-icon-button>
+          <mat-icon>edit</mat-icon>
+        </button>
       </div>
     </div>
-  </div>
-
-  <div *ngIf="blog.status === 0 && shouldEdit">
-    <xp-blog-form 
-      [blog]="blog" 
-      [shouldEdit]="true">
-    </xp-blog-form>
-  </div>
 
   <div class="blog-images" *ngIf="blog?.images?.length">
-    <div class="images-scroll">
+    <h3>Images</h3>
+    <div class="images-grid">
       <img *ngFor="let img of blog.images" [src]="apiRoot + img" alt="Blog image">
     </div>
   </div>
-
-  <div class="footer-row">
-    <div class="engagement">
-      <button mat-icon-button>
-        <mat-icon>thumb_up</mat-icon>
-      </button>
-      <span class="count">0</span>
-      <button mat-icon-button>
-        <mat-icon>thumb_down</mat-icon>
-      </button>
-
-      <button mat-icon-button>
-        <mat-icon>chat_bubble</mat-icon>
-      </button>
-      <span class="count">0</span>
-
-      <button mat-icon-button>
-        <mat-icon>star</mat-icon>
-      </button>
-
-      <div class="blog-status">
-        <span *ngIf="blog.status === 0">Draft</span>
-        <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
-      </div>    
-    </div>
-
-    <div class="buttons" *ngIf="blog.userId === currentUser?.id">
-      <button *ngIf="blog.status === 1 || blog.status === 0" color="primary" (click)="onEditClicked(blog)" mat-icon-button>
-        <mat-icon>edit</mat-icon>
-      </button>
-
-      <button color="warn" (click)="deleteBlog(blog.id || 0)" mat-icon-button>
-        <mat-icon>delete</mat-icon>
-      </button>
-
-      <button *ngIf="blog.status === 1" color="accent" (click)="archiveBlog(blog.id || 0)" mat-icon-button>
-        <mat-icon>archive</mat-icon>
-      </button>
-    </div>
   </div>
-
 </div>
-
+<div>
+  <xp-blog-form *ngIf="shouldRenderBlogForm" [shouldEdit]="shouldEdit" [blog]="selectedBlog" (blogUpdated)="getBlog()"></xp-blog-form>
+</div>
 <div *ngIf="!blog">
   <p>Loading blog details...</p>
 </div>

@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Blog } from './model/blog.model';
 import { environment } from 'src/env/environment';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
+import { BlogCreate } from './model/blog-create.model';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,7 @@ export class BlogService {
 
   constructor(private http: HttpClient) { }
 
-  getUsersBlogs(): Observable<Blog[]> {
+  getUserBlogs(): Observable<Blog[]> {
     return this.http.get<Blog[]>(environment.apiHost + 'blogs/my-blogs');
   }
 
@@ -19,8 +20,8 @@ export class BlogService {
     return this.http.post<Blog>(environment.apiHost + 'blogs', blogFormData);
   }
 
-  updateBlog(id: number, blogFormData: FormData): Observable<Blog> {
-    return this.http.put<Blog>(environment.apiHost + `blogs/${id}`, blogFormData);
+  updateBlog(blog: Blog): Observable<Blog> {
+    return this.http.put<Blog>(environment.apiHost + `blogs/${blog.id}`, blog);
   }
 
   getBlogById(id: number): Observable<Blog> {
@@ -29,23 +30,6 @@ export class BlogService {
 
   deleteBlog(id: number): Observable<Blog> {
     return this.http.delete<Blog>(environment.apiHost + `blogs/${id}`);
-  }
-
-  getAllBlogs(): Observable<Blog[]> {
-      return this.http.get<any>(environment.apiHost + 'blogs/paged', {
-    params: {
-      page: 0,
-      pageSize: 10
-    }
-    }).pipe(map((response: any) => response.results));
-  }
-
-  archiveBlog(id: number) {
-    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/archive`, null); 
-  }
-
-  updateBlogDescription(id: number, newDescription: string) {
-    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
   }
 
 }
