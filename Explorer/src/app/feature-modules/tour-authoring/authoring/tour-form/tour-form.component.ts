@@ -11,7 +11,6 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 })
 export class TourFormComponent implements OnInit {
 
-  // controls which tab is selected (0 = details, 1 = equipment)
   selectedTab: number = 0;
 
   tourForm = new FormGroup({
@@ -30,7 +29,7 @@ export class TourFormComponent implements OnInit {
   isEdit: boolean = false;
   tourId?: number;
   originalStatus?: TourStatus;
-  // Equipment is handled by child component via tourId
+  
 
   constructor(
     private service: TourAuthoringService,
@@ -56,9 +55,51 @@ export class TourFormComponent implements OnInit {
                 tags: (t.tags || []).join(', '),
                 price: t.price
               });
+
+                  (this as any).loadedTour = t;
+                  this.normalizeLoadedDurations((this as any).loadedTour);
+
+                  this.service.tourUpdates$.subscribe((updated) => {
+                    if (updated && updated.id === id) {
+                      (this as any).loadedTour = updated;
+                      this.normalizeLoadedDurations((this as any).loadedTour);
+                    }
+                  });
             }
           }
         });
+      }
+    }
+  }
+
+  private normalizeLoadedDurations(loaded: any): void {
+    if (!loaded) return;
+
+    if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return;
+
+    const candidates = ['durations', 'tourDurations', 'durationsInMinutes', 'durationsDto', 'travelDurations', 'durationsMinutes'];
+    for (const key of candidates) {
+      const val = loaded[key];
+      if (Array.isArray(val) && val.length > 0) {
+          try {
+          const normalized = val.map((d: any) => {
+            const normalizeType = (t: any): number => {
+              if (typeof t === 'number' && !isNaN(t)) return Number(t);
+              const s = String(t).toUpperCase();
+              if (s === 'WALK' || s === '0') return 0;
+              if (s === 'BIKE' || s === '1') return 1;
+              if (s === 'CAR' || s === '2') return 2;
+              return 0;
+            };
+            return {
+              travelType: normalizeType(d.travelType ?? d.type ?? d.mode ?? d.travel),
+              minutes: Number(d.minutes ?? d.duration ?? d.min ?? d.minutes ?? 0)
+            };
+          });
+          loaded.durations = normalized;
+          return;
+          } catch (e) {
+        }
       }
     }
   }
@@ -75,17 +116,32 @@ export class TourFormComponent implements OnInit {
       price: Number(form.price) || 0
     };
 
-    console.log('Saving tour (frontend object):', tour);
+    
 
     if (this.isEdit && this.tourId) {
+      if (this.tourForm.pristine) {
+        this.router.navigate(['/author-tours']);
+        return;
+      }
+      
+      const loaded: any = (this as any).loadedTour;
+      if (loaded && (loaded.distanceInKm !== undefined)) {
+        (tour as any).distanceInKm = loaded.distanceInKm;
+      }
+
+    
+      if (loaded && Array.isArray((loaded as any).durations) && (loaded as any).durations.length > 0) {
+        (tour as any).durations = (loaded as any).durations;
+      }
+
       tour.id = this.tourId;
       this.service.updateTour(tour).subscribe({
-        next: (res) => { console.log('Update success', res); this.router.navigate(['/author-tours']); },
+        next: () => { console.log('Tour updated', tour.id); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Update failed', err); }
       });
     } else {
       this.service.addTour(tour).subscribe({
-        next: (res) => { console.log('Add success', res); this.router.navigate(['/author-tours']); },
+        next: (res) => { console.log('Tour created', res); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Add failed', err); }
       });
     }

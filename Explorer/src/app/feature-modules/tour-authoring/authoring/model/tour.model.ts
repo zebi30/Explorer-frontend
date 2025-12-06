@@ -13,6 +13,12 @@ export enum TourStatus {
   Archived= 2
 }
 
+export enum TravelType {
+  WALK = 'WALK',
+  BIKE = 'BIKE',
+  CAR = 'CAR'
+}
+
 export interface Tour {
   id?: number;
   name: string;
@@ -24,5 +30,6 @@ export interface Tour {
   authorId?: number;
   equipment?: Equipment[];
   distanceInKm?: number; 
+  durations?: { travelType: TravelType | number, minutes: number }[];
   keyPoints?: KeyPoint[];
 }
