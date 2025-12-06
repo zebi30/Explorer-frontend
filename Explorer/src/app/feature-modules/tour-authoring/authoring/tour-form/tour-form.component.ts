@@ -44,30 +44,32 @@ export class TourFormComponent implements OnInit {
       if (!isNaN(id)) {
         this.isEdit = true;
         this.tourId = id;
-        this.service.getTour(id).subscribe({
-          next: (t: Tour) => {
-            if (t) {
-              this.originalStatus = t.status;
-              this.tourForm.patchValue({
-                name: t.name,
-                description: t.description,
-                difficulty: t.difficulty,
-                tags: (t.tags || []).join(', '),
-                price: t.price
-              });
+          this.service.getTour(id).subscribe({
+            next: (t: Tour) => {
+              if (t) {
+                this.originalStatus = t.status;
+                this.tourForm.patchValue({
+                  name: t.name,
+                  description: t.description,
+                  difficulty: t.difficulty,
+                  tags: (t.tags || []).join(', '),
+                  price: t.price
+                });
 
-                  (this as any).loadedTour = t;
-                  this.normalizeLoadedDurations((this as any).loadedTour);
+                (this as any).loadedTour = t;
+                this.normalizeLoadedDurations((this as any).loadedTour);
 
-                  this.service.tourUpdates$.subscribe((updated) => {
+                if ((this.service as any).tourUpdates$) {
+                  (this.service as any).tourUpdates$.subscribe((updated: any) => {
                     if (updated && updated.id === id) {
                       (this as any).loadedTour = updated;
                       this.normalizeLoadedDurations((this as any).loadedTour);
                     }
                   });
+                }
+              }
             }
-          }
-        });
+          });
       }
     }
   }
@@ -77,7 +79,7 @@ export class TourFormComponent implements OnInit {
 
     if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return;
 
-    const candidates = ['duration'];
+    const candidates = ['durations', 'tourDurations', 'durationsInMinutes', 'durationsDto', 'travelDurations', 'durationsMinutes'];
     for (const key of candidates) {
       const val = loaded[key];
       if (Array.isArray(val) && val.length > 0) {
@@ -92,8 +94,8 @@ export class TourFormComponent implements OnInit {
               return 0;
             };
             return {
-              travelType: normalizeType(d.travelType),
-              minutes: Number(d.minutes)
+              travelType: normalizeType(d.travelType ?? d.type ?? d.mode ?? d.travel),
+              minutes: Number(d.minutes ?? d.duration ?? d.min ?? d.minutes ?? 0)
             };
           });
           loaded.durations = normalized;
@@ -103,6 +105,8 @@ export class TourFormComponent implements OnInit {
       }
     }
   }
+
+  
 
   onSave(): void {
     const form = this.tourForm.value;
@@ -116,6 +120,7 @@ export class TourFormComponent implements OnInit {
       price: Number(form.price) || 0
     };
 
+    
     
 
     if (this.isEdit && this.tourId) {
@@ -136,7 +141,7 @@ export class TourFormComponent implements OnInit {
 
       tour.id = this.tourId;
       this.service.updateTour(tour).subscribe({
-        next: () => { console.log('Tour updated', tour); this.router.navigate(['/author-tours']); },
+        next: () => { console.log('Tour updated', tour.id); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Update failed', err); }
       });
     } else {
