@@ -53,7 +53,30 @@ export class TourAuthoringService {
 			Tags: tour.tags,
 			Price: tour.price
 		};
-		console.log('PUT payload', { tour: payload });
+
+		if ((tour as any).distanceInKm !== undefined) {
+			payload.DistanceInKm = (tour as any).distanceInKm;
+		}
+
+
+		if ((tour as any).durations !== undefined) {
+			const normalizeType = (t: any): number => {
+				if (typeof t === 'number' && !isNaN(t)) return Number(t);
+				const s = String(t).toUpperCase();
+				if (s === 'WALK' || s === '0') return 0;
+				if (s === 'BIKE' || s === '1') return 1;
+				if (s === 'CAR' || s === '2') return 2;
+				return 0;
+			};
+			try {
+				payload.Durations = (tour as any).durations.map((d: any) => ({
+					TravelType: normalizeType(d.travelType ?? d.mode ?? d.type),
+					Minutes: Number(d.minutes ?? d.duration ?? 0)
+				}));
+			} catch (e) {
+
+			}
+		}
 		return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tour.id, payload);
 	}
 	addEquipmentToTour(tourId: number, equipmentId: number): Observable<any> {

@@ -119,8 +119,12 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
         this.keyPointForm.reset();
         this.isFormVisible = false;
  
-         if (this.mapComponent) {
-            this.mapComponent.setWaypoints(this.keyPoints);
+        if (this.mapComponent) {
+          this.mapComponent.setWaypoints(this.keyPoints);
+          this.shouldSyncToBackend = true;
+          if ((this.mapComponent as any).calculateDurations) {
+            (this.mapComponent as any).calculateDurations();
+          }
         }
       },
       error: (err) => console.error(err)
@@ -139,13 +143,10 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
   }
   onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
-    // Always update the local display so the badge shows when durations are calculated.
     this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
     const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
     this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
 
-    // If we shouldn't sync to backend, stop here. When shouldSyncToBackend is true,
-    // fall through and send the normalized payload to the server.
     if (!this.shouldSyncToBackend) return;
 
     this.shouldSyncToBackend = false;
@@ -169,5 +170,6 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       error: (err) => { console.error('Duration sync error', err); }
     });
   }
+
 
 }
