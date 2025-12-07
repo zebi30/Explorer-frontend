@@ -2,9 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Tour } from './authoring/model/tour.model';
 import { environment } from 'src/env/environment';
-import { Observable } from 'rxjs';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { KeyPoint } from './authoring/model/key-point.model';
+import { Observable, Subject } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
 	providedIn: 'root'
@@ -12,6 +13,9 @@ import { KeyPoint } from './authoring/model/key-point.model';
 export class TourAuthoringService {
 
 	constructor(private http: HttpClient) { }
+
+	private _tourUpdates = new Subject<Tour>();
+	public tourUpdates$ = this._tourUpdates.asObservable();
 
 	getTours(): Observable<Tour[]> {
   return this.http.get<Tour[]>(`${environment.apiHost}authoring/tours/`);
@@ -69,9 +73,9 @@ export class TourAuthoringService {
 				return 0;
 			};
 			try {
-				payload.Durations = (tour as any).durations.map((d: any) => ({
-					TravelType: normalizeType(d.travelType ?? d.mode ?? d.type),
-					Minutes: Number(d.minutes ?? d.duration ?? 0)
+				payload.Duration = (tour as any).durations.map((d: any) => ({
+					TravelType: normalizeType(d.travelType),
+					Minutes: Number(d.minutes)
 				}));
 			} catch (e) {
 
@@ -99,26 +103,17 @@ export class TourAuthoringService {
   	}
 	addKeyPoint(tourId: number, keyPoint: KeyPoint): Observable<Tour> {
         return this.http.post<Tour>(
-            environment.apiHost + 'authoring/tours/' + tourId + '/key-points',
-            keyPoint
-        );
+	        environment.apiHost + 'authoring/tours/' + tourId + '/key-points',
+	        keyPoint
+	    ).pipe(tap(t => this._tourUpdates.next(t)));
 	}
-	updateTourDistance(tourId: number, distance: number): Observable<Tour> {
-    return this.http.put<Tour>(
-      environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distance,
-      {}
-    );
+	updateTourDistance(tourId: number, distanceInKm: number): Observable<Tour> {
+   return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distanceInKm,{}).pipe(tap(t => this._tourUpdates.next(t)));
   }
   updateTourDurations(tourId: number, duration: { travelType: number, minutes: number }[]): Observable<Tour> {
-
-
-
   const url = `${environment.apiHost}authoring/tours/${tourId}/durations`;
-
-
-	return this.http.put<Tour>(url, duration, { headers: { 'Content-Type': 'application/json' } });
-
-
+	return this.http.put<Tour>(url, duration, { headers: { 'Content-Type': 'application/json' } })
+		.pipe(tap(t => this._tourUpdates.next(t)));
 }
 }
 

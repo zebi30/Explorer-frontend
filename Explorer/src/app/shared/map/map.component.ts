@@ -2,6 +2,7 @@ import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/
 import { MapService } from './map.service';
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
+import { TravelType } from '../../feature-modules/tour-authoring/authoring/model/tour.model';
 
 @Component({
   selector: 'app-map',
@@ -27,6 +28,7 @@ export class MapComponent implements AfterViewInit {
   @Output() addressFound = new EventEmitter<string>();
   @Output() searchResults = new EventEmitter<any[]>();
   @Output() tourDistanceChanged = new EventEmitter<number>();
+  @Output() tourDurationsCalculated = new EventEmitter<{ travelType:TravelType, minutes: number }[]>();
 
   constructor(private mapService: MapService) {}
 
@@ -188,10 +190,48 @@ export class MapComponent implements AfterViewInit {
       const distanceKm = summary.totalDistance / 1000;
    
       this.tourDistanceChanged.emit(distanceKm);
+      console.log('Route computed, distanceKm=', distanceKm);
+      try {
+        this.calculateDurations();
+      } catch (_) {
+      }
     });
 
-    setTimeout(() => {
-      this.map?.invalidateSize();
-    }, 100);
+    setTimeout(() => this.map?.invalidateSize(), 100);
   }
-}
+
+  private travelTypes: { mode: TravelType, profile: string }[] = [
+    { mode: TravelType.CAR, profile: 'driving' }
+  ];
+
+  calculateDurations(): void {
+    if (!this.map || this.markers.length < 2) return;
+    const latLngs = this.markers.map(m => m.getLatLng());
+    const coords = latLngs.map(ll => `${ll.lng},${ll.lat}`).join(';');
+    const results: { travelType: TravelType, minutes: number }[] = [];
+
+    const serviceUrl = 'https://router.project-osrm.org/route/v1';
+
+    const queryProfile = async (profile: string) => {
+      try {
+        const url = `${serviceUrl}/${profile}/${coords}?overview=false`;
+        const res = await fetch(url);
+        if (!res.ok) return undefined;
+        const json = await res.json();
+        if (!json.routes || json.routes.length === 0) return undefined;
+        return Math.round(json.routes[0].duration / 60);
+      } catch (_) {
+        return undefined;
+      }
+    };
+    Promise.all(this.travelTypes.map(async tt => {
+      const minutes = await queryProfile(tt.profile);
+      return { mode: tt.mode, minutes };
+    })).then(list => {
+      list.forEach(item => {
+        if (item.minutes !== undefined) results.push({ travelType: item.mode, minutes: item.minutes });
+      });
+      console.log('Calculated durations', results);
+      this.tourDurationsCalculated.emit(results);
+    }).catch(() => this.tourDurationsCalculated.emit(results));
+  }}

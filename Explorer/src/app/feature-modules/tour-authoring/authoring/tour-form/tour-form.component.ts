@@ -11,7 +11,6 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 })
 export class TourFormComponent implements OnInit {
 
-  // controls which tab is selected (0 = details, 1 = equipment)
   selectedTab: number = 0;
 
   tourForm = new FormGroup({
@@ -30,7 +29,6 @@ export class TourFormComponent implements OnInit {
   isEdit: boolean = false;
   tourId?: number;
   originalStatus?: TourStatus;
-  // Equipment is handled by child component via tourId
 
   constructor(
     private service: TourAuthoringService,
@@ -77,16 +75,20 @@ export class TourFormComponent implements OnInit {
     });
   }
 
+  onCancel(): void {
+    this.router.navigate(['/author-tours']);
+  }
+  
   private normalizeLoadedDurations(loaded: any): void {
     if (!loaded) return;
 
     if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return;
 
-    const candidates = ['durations', 'tourDurations', 'durationsInMinutes', 'durationsDto', 'travelDurations', 'durationsMinutes'];
+    const candidates = ['durations', 'duration'];
     for (const key of candidates) {
       const val = loaded[key];
       if (Array.isArray(val) && val.length > 0) {
-          try {
+        try {
           const normalized = val.map((d: any) => {
             const normalizeType = (t: any): number => {
               if (typeof t === 'number' && !isNaN(t)) return Number(t);
@@ -97,19 +99,19 @@ export class TourFormComponent implements OnInit {
               return 0;
             };
             return {
-              travelType: normalizeType(d.travelType ?? d.type ?? d.mode ?? d.travel),
-              minutes: Number(d.minutes ?? d.duration ?? d.min ?? d.minutes ?? 0)
+              travelType: normalizeType(d.travelType),
+              minutes: Number(d.minutes)
             };
           });
           loaded.durations = normalized;
           return;
-          } catch (e) {
+        } catch (e) {
+          // ignore
         }
       }
     }
   }
 
-  
 
   onSave(): void {
     const form = this.tourForm.value;
@@ -123,11 +125,22 @@ export class TourFormComponent implements OnInit {
       price: Number(form.price) || 0
     };
 
-    
-    
     console.log('Saving tour (frontend object):', tour);
 
     if (this.isEdit && this.tourId) {
+      if (this.tourForm.pristine) {
+        this.router.navigate(['/author-tours']);
+        return;
+      }
+      const loaded: any = (this as any).loadedTour;
+      if (loaded && (loaded.distanceInKm !== undefined)) {
+        (tour as any).distanceInKm = loaded.distanceInKm;
+      }
+
+      if (loaded && Array.isArray((loaded as any).durations) && (loaded as any).durations.length > 0) {
+        (tour as any).durations = (loaded as any).durations;
+      }
+
       tour.id = this.tourId;
       this.service.updateTour(tour).subscribe({
         next: (res) => { console.log('Update success', res); this.router.navigate(['/author-tours']); },
@@ -141,8 +154,5 @@ export class TourFormComponent implements OnInit {
     }
   }
 
-  onCancel(): void {
-    this.router.navigate(['/author-tours']);
-  }
-
 }
+

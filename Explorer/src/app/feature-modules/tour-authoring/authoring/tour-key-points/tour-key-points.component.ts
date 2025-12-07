@@ -63,7 +63,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
     if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return loaded.durations;
 
-    const candidates = ['duration'];
+    const candidates = ['durations','durations'];
     for (const key of candidates) {
       const val = loaded[key];
       if (Array.isArray(val) && val.length > 0) {
@@ -116,6 +116,9 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       next: (updatedTour) => {
         this.keyPoints = updatedTour.keyPoints || [];
         this.tourDistance = updatedTour.distanceInKm || 0;
+        this.tourDurations = (updatedTour as any).durations || this.tourDurations;
+        const carUpdated = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
+        this.carDurationMinutes = carUpdated ? Number(carUpdated.minutes) : this.carDurationMinutes;
         this.keyPointForm.reset();
         this.isFormVisible = false;
  
@@ -141,16 +144,16 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       next: () => { console.log('Tour distance updated', this.tourId, distance); },
       error: (err) => { console.error('Failed to update distance', err); }
     });
+
   }
   onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
+
     this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
     const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
     this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
-
+    
     if (!this.shouldSyncToBackend) return;
-
     this.shouldSyncToBackend = false;
-
     const toBackendTravelType = (t: any): number => {
       if (typeof t === 'number' && !isNaN(t)) return Number(t);
       const s = String(t).toUpperCase();
@@ -161,15 +164,15 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     };
 
     const payload: { travelType: number, minutes: number }[] = durations.map(d => ({
+
       travelType: toBackendTravelType(d.travelType),
       minutes: Number(d.minutes)
+
     }));
+
 
     this.service.updateTourDurations(this.tourId, payload).subscribe({
       next: () => { console.log('Tour durations synced', this.tourId); },
       error: (err) => { console.error('Duration sync error', err); }
     });
-  }
-
-
-}
+  }}
