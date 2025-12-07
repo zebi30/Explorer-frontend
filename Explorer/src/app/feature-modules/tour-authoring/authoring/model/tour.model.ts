@@ -25,6 +25,7 @@ export interface Tour {
   equipment?: Equipment[];
   distanceInKm?: number; 
   keyPoints?: KeyPoint[];
+  durations?: { travelType: TravelType, minutes: number }[];
 }
 
 

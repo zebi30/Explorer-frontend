@@ -17,6 +17,16 @@
         <mat-icon>straighten</mat-icon> 
         {{ tourDistance | number:'1.1-2' }} km
     </span>
+    <span class="distance-badge" *ngIf="carDurationMinutes !== null">
+
+
+        <mat-icon>directions_car</mat-icon>
+
+
+        {{ carDurationMinutes }} minutes
+
+
+    </span>
 
     <div class="points-list" *ngIf="keyPoints.length > 0; else noPoints">
         <div class="point-item" *ngFor="let kp of keyPoints; let i = index">
