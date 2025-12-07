@@ -72,7 +72,7 @@ export class TourAuthoringService {
 				return 0;
 			};
 			try {
-				payload.Durations = (tour as any).durations.map((d: any) => ({
+				payload.Duration = (tour as any).durations.map((d: any) => ({
 					TravelType: normalizeType(d.travelType ?? d.mode ?? d.type),
 					Minutes: Number(d.minutes ?? d.duration ?? 0)
 				}));

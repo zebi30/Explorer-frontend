@@ -77,7 +77,7 @@ export class TourFormComponent implements OnInit {
 
     if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return;
 
-    const candidates = ['durations', 'tourDurations', 'durationsInMinutes', 'durationsDto', 'travelDurations', 'durationsMinutes'];
+    const candidates = ['duration'];
     for (const key of candidates) {
       const val = loaded[key];
       if (Array.isArray(val) && val.length > 0) {
@@ -92,8 +92,8 @@ export class TourFormComponent implements OnInit {
               return 0;
             };
             return {
-              travelType: normalizeType(d.travelType ?? d.type ?? d.mode ?? d.travel),
-              minutes: Number(d.minutes ?? d.duration ?? d.min ?? d.minutes ?? 0)
+              travelType: normalizeType(d.travelType),
+              minutes: Number(d.minutes)
             };
           });
           loaded.durations = normalized;
@@ -136,7 +136,7 @@ export class TourFormComponent implements OnInit {
 
       tour.id = this.tourId;
       this.service.updateTour(tour).subscribe({
-        next: () => { console.log('Tour updated', tour.id); this.router.navigate(['/author-tours']); },
+        next: () => { console.log('Tour updated', tour); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Update failed', err); }
       });
     } else {

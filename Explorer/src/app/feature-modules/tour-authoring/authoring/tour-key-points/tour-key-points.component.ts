@@ -48,13 +48,49 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     this.service.getTour(this.tourId).subscribe(tour => {
       this.keyPoints = tour.keyPoints || [];
       this.tourDistance = tour.distanceInKm || 0;
-      this.tourDurations = (tour as any).durations || [];
+
+      const normalized = this.normalizeDurations(tour);
+      this.tourDurations = normalized || [];
       const car = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
       this.carDurationMinutes = car ? Number(car.minutes) : null;
       if(this.mapComponent && this.keyPoints.length > 0) {
         this.mapComponent.setWaypoints(this.keyPoints);
       }
     });
+  }
+
+  private normalizeDurations(loaded: any): { travelType: any, minutes: number }[] {
+    if (!loaded) return [];
+
+    if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return loaded.durations;
+
+    const candidates = ['duration'];
+    for (const key of candidates) {
+      const val = loaded[key];
+      if (Array.isArray(val) && val.length > 0) {
+        try {
+          const normalized = val.map((d: any) => {
+            const normalizeType = (t: any): number => {
+              if (typeof t === 'number' && !isNaN(t)) return Number(t);
+              const s = String(t).toUpperCase();
+              if (s === 'WALK' || s === '0') return 0;
+              if (s === 'BIKE' || s === '1') return 1;
+              if (s === 'CAR' || s === '2') return 2;
+              return 0;
+            };
+            return {
+              travelType: normalizeType(d.travelType ),
+              minutes: Number(d.minutes)
+            };
+          });
+          return normalized;
+        } catch (e) {
+
+        }
+      }
+    }
+
+    return [];
   }
 
   onMapClick(event: { lat: number; lng: number }): void {
@@ -109,6 +145,13 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
   }
   onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
+    // Always update the local display so the badge shows when durations are calculated.
+    this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
+    const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
+    this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
+
+    // If we shouldn't sync to backend, stop here. When shouldSyncToBackend is true,
+    // fall through and send the normalized payload to the server.
     if (!this.shouldSyncToBackend) return;
 
     this.shouldSyncToBackend = false;
@@ -126,11 +169,6 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       travelType: toBackendTravelType(d.travelType),
       minutes: Number(d.minutes)
     }));
-
-    // Update local display immediately
-    this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
-    const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
-    this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
 
     this.service.updateTourDurations(this.tourId, payload).subscribe({
       next: () => { console.log('Tour durations synced', this.tourId); },
