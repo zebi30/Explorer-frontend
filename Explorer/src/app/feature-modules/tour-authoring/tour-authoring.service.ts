@@ -86,5 +86,16 @@ export class TourAuthoringService {
       {}
     );
   }
+  updateTourDurations(tourId: number, duration: { travelType: number, minutes: number }[]): Observable<Tour> {
+
+
+
+  const url = `${environment.apiHost}authoring/tours/${tourId}/durations`;
+
+
+	return this.http.put<Tour>(url, duration, { headers: { 'Content-Type': 'application/json' } });
+
+
+}
 }
 

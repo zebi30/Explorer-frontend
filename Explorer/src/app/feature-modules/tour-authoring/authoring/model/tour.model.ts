@@ -26,3 +26,20 @@ export interface Tour {
   distanceInKm?: number; 
   keyPoints?: KeyPoint[];
 }
+
+
+
+
+export enum TravelType {
+
+
+  WALK = 'WALK',
+
+
+  BIKE = 'BIKE',
+
+
+  CAR = 'CAR'
+
+
+}
