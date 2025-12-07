@@ -17,7 +17,6 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
   tourDistance: number = 0;
   tourDurations: { travelType: number | string, minutes: number }[] = [];
   carDurationMinutes: number | null = null;
-  
   private shouldSyncToBackend: boolean = false;
 
   @ViewChild(MapComponent) mapComponent!: MapComponent;
@@ -117,19 +116,14 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       next: (updatedTour) => {
         this.keyPoints = updatedTour.keyPoints || [];
         this.tourDistance = updatedTour.distanceInKm || 0;
-        this.tourDurations = (updatedTour as any).durations || this.tourDurations;
-        const carUpdated = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
-        this.carDurationMinutes = carUpdated ? Number(carUpdated.minutes) : this.carDurationMinutes;
         this.keyPointForm.reset();
         this.isFormVisible = false;
  
-        if (this.mapComponent) {
-          this.mapComponent.setWaypoints(this.keyPoints);
-          this.shouldSyncToBackend = true;
-          this.mapComponent.calculateDurations();
+         if (this.mapComponent) {
+            this.mapComponent.setWaypoints(this.keyPoints);
         }
       },
-      error: (err) => { console.error('addKeyPoint failed', err); }
+      error: (err) => console.error(err)
     });
   }
   onDistanceChanged(distance: number): void {
@@ -175,9 +169,5 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       error: (err) => { console.error('Duration sync error', err); }
     });
   }
-
-
-
-
 
 }

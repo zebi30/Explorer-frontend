@@ -11,6 +11,7 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 })
 export class TourFormComponent implements OnInit {
 
+  // controls which tab is selected (0 = details, 1 = equipment)
   selectedTab: number = 0;
 
   tourForm = new FormGroup({
@@ -29,7 +30,7 @@ export class TourFormComponent implements OnInit {
   isEdit: boolean = false;
   tourId?: number;
   originalStatus?: TourStatus;
-  
+  // Equipment is handled by child component via tourId
 
   constructor(
     private service: TourAuthoringService,
@@ -39,39 +40,41 @@ export class TourFormComponent implements OnInit {
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      const id = Number(idParam);
-      if (!isNaN(id)) {
-        this.isEdit = true;
-        this.tourId = id;
-          this.service.getTour(id).subscribe({
-            next: (t: Tour) => {
-              if (t) {
-                this.originalStatus = t.status;
-                this.tourForm.patchValue({
-                  name: t.name,
-                  description: t.description,
-                  difficulty: t.difficulty,
-                  tags: (t.tags || []).join(', '),
-                  price: t.price
-                });
+    if (!idParam) return;
 
-                (this as any).loadedTour = t;
-                this.normalizeLoadedDurations((this as any).loadedTour);
+    const id = Number(idParam);
+    if (isNaN(id)) return;
 
-                if ((this.service as any).tourUpdates$) {
-                  (this.service as any).tourUpdates$.subscribe((updated: any) => {
-                    if (updated && updated.id === id) {
-                      (this as any).loadedTour = updated;
-                      this.normalizeLoadedDurations((this as any).loadedTour);
-                    }
-                  });
-                }
-              }
+    this.isEdit = true;
+    this.tourId = id;
+
+    this.service.getTour(id).subscribe({
+      next: (t: Tour) => {
+        if (!t) return;
+
+        this.originalStatus = t.status;
+        this.tourForm.patchValue({
+          name: t.name,
+          description: t.description,
+          difficulty: t.difficulty,
+          tags: (t.tags || []).join(', '),
+          price: t.price
+        });
+
+        (this as any).loadedTour = t;
+        this.normalizeLoadedDurations((this as any).loadedTour);
+
+        if ((this.service as any).tourUpdates$) {
+          (this.service as any).tourUpdates$.subscribe((updated: any) => {
+            if (updated && updated.id === id) {
+              (this as any).loadedTour = updated;
+              this.normalizeLoadedDurations((this as any).loadedTour);
             }
           });
-      }
-    }
+        }
+      },
+      error: () => { /* ignore */ }
+    });
   }
 
   private normalizeLoadedDurations(loaded: any): void {
@@ -122,31 +125,17 @@ export class TourFormComponent implements OnInit {
 
     
     
+    console.log('Saving tour (frontend object):', tour);
 
     if (this.isEdit && this.tourId) {
-      if (this.tourForm.pristine) {
-        this.router.navigate(['/author-tours']);
-        return;
-      }
-      
-      const loaded: any = (this as any).loadedTour;
-      if (loaded && (loaded.distanceInKm !== undefined)) {
-        (tour as any).distanceInKm = loaded.distanceInKm;
-      }
-
-    
-      if (loaded && Array.isArray((loaded as any).durations) && (loaded as any).durations.length > 0) {
-        (tour as any).durations = (loaded as any).durations;
-      }
-
       tour.id = this.tourId;
       this.service.updateTour(tour).subscribe({
-        next: () => { console.log('Tour updated', tour.id); this.router.navigate(['/author-tours']); },
+        next: (res) => { console.log('Update success', res); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Update failed', err); }
       });
     } else {
       this.service.addTour(tour).subscribe({
-        next: (res) => { console.log('Tour created', res); this.router.navigate(['/author-tours']); },
+        next: (res) => { console.log('Add success', res); this.router.navigate(['/author-tours']); },
         error: (err) => { console.error('Add failed', err); }
       });
     }
