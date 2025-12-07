@@ -48,13 +48,9 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     this.service.getTour(this.tourId).subscribe(tour => {
       this.keyPoints = tour.keyPoints || [];
       this.tourDistance = tour.distanceInKm || 0;
-<<<<<<< HEAD
 
       const normalized = this.normalizeDurations(tour);
       this.tourDurations = normalized || [];
-=======
-      this.tourDurations = (tour as any).durations || [];
->>>>>>> 6739033 (Frontend changes needed for duration calculation implemented)
       const car = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
       this.carDurationMinutes = car ? Number(car.minutes) : null;
       if(this.mapComponent && this.keyPoints.length > 0) {
@@ -130,7 +126,9 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
         if (this.mapComponent) {
           this.mapComponent.setWaypoints(this.keyPoints);
           this.shouldSyncToBackend = true;
-          this.mapComponent.calculateDurations();
+          if ((this.mapComponent as any).calculateDurations) {
+            (this.mapComponent as any).calculateDurations();
+          }
         }
       },
       error: (err) => { console.error('addKeyPoint failed', err); }
@@ -149,16 +147,11 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
   }
   onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
-<<<<<<< HEAD
-    // Always update the local display so the badge shows when durations are calculated.
     this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
     const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
     this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
 
-    // If we shouldn't sync to backend, stop here. When shouldSyncToBackend is true,
-    // fall through and send the normalized payload to the server.
-=======
->>>>>>> 6739033 (Frontend changes needed for duration calculation implemented)
+
     if (!this.shouldSyncToBackend) return;
 
     this.shouldSyncToBackend = false;
@@ -177,22 +170,11 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       minutes: Number(d.minutes)
     }));
 
-<<<<<<< HEAD
-=======
-    // Update local display immediately
-    this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
-    const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
-    this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
-
->>>>>>> 6739033 (Frontend changes needed for duration calculation implemented)
     this.service.updateTourDurations(this.tourId, payload).subscribe({
       next: () => { console.log('Tour durations synced', this.tourId); },
       error: (err) => { console.error('Duration sync error', err); }
     });
   }
-
-
-
 
 
 }

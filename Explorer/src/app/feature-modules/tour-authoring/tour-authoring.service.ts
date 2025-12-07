@@ -72,11 +72,7 @@ export class TourAuthoringService {
 				return 0;
 			};
 			try {
-<<<<<<< HEAD
-				payload.Duration = (tour as any).durations.map((d: any) => ({
-=======
 				payload.Durations = (tour as any).durations.map((d: any) => ({
->>>>>>> 6739033 (Frontend changes needed for duration calculation implemented)
 					TravelType: normalizeType(d.travelType ?? d.mode ?? d.type),
 					Minutes: Number(d.minutes ?? d.duration ?? 0)
 				}));
