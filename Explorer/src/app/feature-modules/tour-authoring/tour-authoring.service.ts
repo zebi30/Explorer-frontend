@@ -86,5 +86,11 @@ export class TourAuthoringService {
       {}
     );
   }
+  publishTour(tour: Tour): Observable<Tour> {
+		return this.http.put<Tour>(
+			environment.apiHost + 'authoring/tours/' + tour.id + '/publish',
+			{}
+		);
+	}
 }
 
