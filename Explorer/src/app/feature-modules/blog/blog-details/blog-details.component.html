@@ -42,14 +42,14 @@
       <button mat-icon-button
           (click)="onVote(1)"
           [disabled]="!currentUser"
-          [ngStyle]="{'color': votes.userVote === 1 ? '#F17520' : ''}">
+          [ngStyle]="{'color': votes.userVote?.type === 1 ? '#F17520' : ''}">
         <mat-icon>thumb_up</mat-icon>
       </button>
       <span class="count">{{ votes.upvotes }}</span>
       <button mat-icon-button
           (click)="onVote(-1)"
           [disabled]="!currentUser"
-          [ngStyle]="{'color': votes.userVote === -1 ? '#F17520' : ''}">
+          [ngStyle]="{'color': votes.userVote?.type === -1 ? '#F17520' : ''}">
         <mat-icon>thumb_down</mat-icon>
       </button>
 

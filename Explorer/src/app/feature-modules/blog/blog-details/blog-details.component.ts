@@ -6,7 +6,7 @@ import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
-import { VoteResponse } from '../model/vote-response.model';
+import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 
 @Component({
   selector: 'xp-blog-details',
@@ -108,14 +108,27 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   onVote(type: 1 | -1): void {
-    if(!this.blog || !this.currentUser || !this.votes) return;
-    this.service.voteBlog(this.blog.id, type). subscribe({
-      next: v => {
-        this.votes = v;
-        this.votes.userVote = type;
-        this.loadVotes();
-      },
-      error: () => alert("Error voting.")
-    })
+    if (!this.blog || !this.currentUser || !this.votes) return;
+
+    const currentVoteType = this.votes.userVote?.type;
+    if (currentVoteType === type) {
+      this.service.removeVote(this.blog.id).subscribe({
+        next: res => {
+          this.votes = res;
+        },
+        error: (err) => {
+          alert("Error removing vote.");
+        }
+      });
+    } else {
+      this.service.voteBlog(this.blog.id, type).subscribe({
+        next: res => {
+          this.votes = res;
+        },
+        error: (err) => {
+          alert("Error voting.");
+        }
+      });
+    }
   }
 }
