@@ -18,6 +18,7 @@ export class AdminProblemListComponent implements OnInit {
   deadlineInput = '';
   ProblemStatus = ProblemStatus;
   ProblemResolutionFeedback = ProblemResolutionFeedback;
+  showResolvedOnly = false;
 
   constructor(
     private adminProblemService: AdminProblemService,
@@ -159,5 +160,9 @@ export class AdminProblemListComponent implements OnInit {
     const d = new Date(date);
     const iso = d.toISOString();
     return iso.slice(0, 10);
+  }
+
+  toggleResolvedView(): void {
+    this.showResolvedOnly = !this.showResolvedOnly;
   }
 }
