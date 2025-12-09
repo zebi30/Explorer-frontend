@@ -17,6 +17,7 @@
                             <th>Priority</th>
                             <th>Description</th>
                             <th>Reported At</th>
+                            <th>Resolution</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -31,6 +32,7 @@
                             </td>
                             <td>{{ problem.description }}</td>
                             <td>{{ problem.reportedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                            <td>{{ getResolutionLabel(problem.resolutionFeedback) }}</td>
                             <td>
                                 <div class="action-buttons">
                                     <button class="btn btn-edit" (click)="onEditClicked(problem)">
@@ -76,6 +78,12 @@
         </button>
     </div>
     <div class="chat-body">
-        <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
+        <app-message-thread 
+            [problemId]="selectedProblemId" 
+            *ngIf="selectedProblem"
+            [problem]="selectedProblem"
+            [isTouristOwner]="true"
+            (resolutionChanged)="onResolutionChange($event)">
+        </app-message-thread>
     </div>
 </div>

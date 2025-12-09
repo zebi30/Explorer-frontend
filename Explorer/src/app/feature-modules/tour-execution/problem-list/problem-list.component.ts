@@ -9,7 +9,7 @@ import { Problem } from '../model/problem.model';
 })
 export class ProblemListComponent implements OnInit {
   problems: Problem[] = [];
-  selectedProblem: Problem;
+  selectedProblem!: Problem;
   shouldRenderProblemForm: boolean = false;
   shouldEdit: boolean = false;
   selectedProblemId: number | null = null;
@@ -22,10 +22,15 @@ export class ProblemListComponent implements OnInit {
 
   onSelectProblem(problemId: number): void {
     this.selectedProblemId = problemId;
+    const found = this.problems.find(p => p.id === problemId);
+    if (found) {
+      this.selectedProblem = found;
+    }
   }
 
   closeChat(): void {
     this.selectedProblemId = null;
+    // leave selectedProblem undefined when chat closed
   }
 
 
@@ -70,6 +75,12 @@ export class ProblemListComponent implements OnInit {
     this.getProblems();
   }
 
+  onResolutionChange(updated: Problem): void {
+    this.problems = this.problems.map(p => p.id === updated.id ? { ...p, ...updated } : p);
+    const found = this.problems.find(p => p.id === updated.id);
+    if (found) this.selectedProblem = found;
+  }
+
   getCategoryName(category: number): string {
     const categories = ['Booking', 'Itinerary', 'Guide', 'Transportation', 'Other'];
     return categories[category] || 'Unknown';
@@ -83,5 +94,11 @@ export class ProblemListComponent implements OnInit {
   getPriorityClass(priority: number): string {
     const classes = ['priority-low', 'priority-medium', 'priority-high', 'priority-critical'];
     return classes[priority] || '';
+  }
+
+  getResolutionLabel(feedback?: number): string {
+    const labels = ['Pending', 'Resolved', 'Not resolved'];
+    if (feedback === undefined || feedback === null) return 'Pending';
+    return labels[feedback] || 'Pending';
   }
 }

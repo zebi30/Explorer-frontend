@@ -14,6 +14,7 @@
                             <th>Description</th>
                             <th>Reported By</th>
                             <th>Reported At</th>
+                            <th>Resolution</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -24,6 +25,7 @@
                             <td>{{ problem.description }}</td>
                             <td>{{ problem.touristId }}</td>
                             <td>{{ problem.reportedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                            <td>{{ problem.resolutionFeedback === 1 ? 'Resolved' : problem.resolutionFeedback === 2 ? 'Not resolved' : 'Pending' }}</td>
                             <td>
                                 <div class="action-buttons">
                                     <button class="btn btn-messages" (click)="onSelectProblem(problem.id!)">
@@ -51,6 +53,12 @@
         </button>
     </div>
     <div class="chat-body">
-        <app-message-thread [problemId]="selectedProblemId"></app-message-thread>
+        <app-message-thread 
+            *ngIf="selectedProblem"
+            [problemId]="selectedProblemId" 
+            [problem]="selectedProblem"
+            [isTouristOwner]="false"
+            (resolutionChanged)="onResolutionChange($event)">
+        </app-message-thread>
     </div>
 </div>

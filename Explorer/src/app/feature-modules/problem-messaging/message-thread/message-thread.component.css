@@ -86,3 +86,79 @@ textarea:focus {
 ::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline-thick {
     color: #3f51b5 !important;
 }
+
+.resolution-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f4f6fb;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.resolution-chip {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    background-color: #eef2ff;
+    color: #394b7c;
+}
+
+.resolution-chip.resolved {
+    background-color: #e6f4ea;
+    color: #1b6e3b;
+}
+
+.resolution-chip.not-resolved {
+    background-color: #fff1f0;
+    color: #b42318;
+}
+
+.resolution-comment {
+    color: #5a6473;
+    font-size: 14px;
+}
+
+.resolution-actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #fff;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    width: 420px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.modal-desc {
+    margin: 4px 0 12px;
+    color: #5a6473;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.error {
+    color: #b42318;
+    font-size: 13px;
+    margin-top: -4px;
+}

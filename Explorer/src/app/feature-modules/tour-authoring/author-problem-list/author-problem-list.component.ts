@@ -16,6 +16,7 @@ export class AuthorProblemListComponent implements OnInit {
   tourId: number;
   problems: Problem[] = [];
   selectedProblemId: number | null = null;
+  selectedProblem!: Problem;
   user: User;
 
   constructor(
@@ -46,19 +47,24 @@ export class AuthorProblemListComponent implements OnInit {
     });
   }
 
-    onSelectProblem(problemId: number): void {
-
-      this.selectedProblemId = problemId;
-
+  onSelectProblem(problemId: number): void {
+    this.selectedProblemId = problemId;
+    const found = this.problems.find(p => p.id === problemId);
+    if (found) {
+      this.selectedProblem = found;
     }
+  }
 
-  
+  closeChat(): void {
+    this.selectedProblemId = null;
+    // leave selectedProblem undefined when chat closed
+  }
 
-    closeChat(): void {
-
-      this.selectedProblemId = null;
-
-    }
+  onResolutionChange(updated: Problem): void {
+    this.problems = this.problems.map(p => p.id === updated.id ? { ...p, ...updated } : p);
+    const found = this.problems.find(p => p.id === updated.id);
+    if (found) this.selectedProblem = found;
+  }
 
   }
 

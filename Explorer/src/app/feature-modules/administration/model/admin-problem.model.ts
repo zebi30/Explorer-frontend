@@ -10,6 +10,9 @@ export interface AdminProblem {
   deadlineAt?: string | null;
   resolvedAt?: string | null;
   isOverdue: boolean;
+  resolutionFeedback?: ProblemResolutionFeedback;
+  resolutionComment?: string | null;
+  resolutionAt?: string | null;
 }
 
 export enum ProblemCategory {
@@ -30,4 +33,10 @@ export enum ProblemStatus {
   Open = 0,
   Closed = 1,
   Penalized = 2
+}
+
+export enum ProblemResolutionFeedback {
+  Pending = 0,
+  ResolvedByTourist = 1,
+  NotResolvedByTourist = 2
 }

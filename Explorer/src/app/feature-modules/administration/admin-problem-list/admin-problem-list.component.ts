@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { AdminProblemService } from '../admin-problem.service';
-import { AdminProblem, ProblemCategory, ProblemPriority, ProblemStatus } from '../model/admin-problem.model';
+import { AdminProblem, ProblemCategory, ProblemPriority, ProblemResolutionFeedback, ProblemStatus } from '../model/admin-problem.model';
 
 @Component({
   selector: 'xp-admin-problem-list',
@@ -99,6 +99,12 @@ export class AdminProblemListComponent implements OnInit {
   getStatusLabel(status: ProblemStatus): string {
     const labels = ['Open', 'Closed', 'Penalized'];
     return labels[status] || 'Unknown';
+  }
+
+  getResolutionLabel(feedback?: ProblemResolutionFeedback): string {
+    const labels = ['Pending', 'Resolved', 'Not resolved'];
+    if (feedback === undefined || feedback === null) return 'Pending';
+    return labels[feedback] || 'Pending';
   }
 
   getPriorityClass(priority: ProblemPriority): string {

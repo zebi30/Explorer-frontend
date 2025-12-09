@@ -1,4 +1,16 @@
 <div class="message-container">
+  <div class="resolution-bar" *ngIf="problem">
+    <span class="resolution-chip" [ngClass]="{'resolved': problem.resolutionFeedback === resolutionFeedback.ResolvedByTourist, 'not-resolved': problem.resolutionFeedback === resolutionFeedback.NotResolvedByTourist}">
+      {{ resolutionLabel }}
+    </span>
+    <span class="resolution-comment" *ngIf="problem.resolutionComment">“{{ problem.resolutionComment }}”</span>
+  </div>
+
+  <div class="resolution-actions" *ngIf="isTouristOwner">
+    <button mat-stroked-button color="primary" (click)="markResolved()" [disabled]="!canChangeResolution">Mark as resolved</button>
+    <button mat-stroked-button color="warn" (click)="openNotResolvedModal()" [disabled]="!canChangeResolution">Not resolved</button>
+  </div>
+
   <div class="messages">
     <div *ngFor="let message of messages" class="message" [ngClass]="{'sent': message.senderId === user.id, 'received': message.senderId !== user.id}">
       <p class="message-content">{{ message.content }}</p>
@@ -11,5 +23,21 @@
       <textarea matInput [(ngModel)]="newMessageContent" (keyup.enter)="sendMessage()" placeholder="Type your message..."></textarea>
     </mat-form-field>
     <button mat-flat-button color="primary" (click)="sendMessage()">Send</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showResolutionModal">
+  <div class="modal">
+    <h3>Problem is not resolved</h3>
+    <p class="modal-desc">Tell the admin what is still broken.</p>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Comment</mat-label>
+      <textarea matInput [(ngModel)]="resolutionComment" rows="4" placeholder="Describe what is not resolved"></textarea>
+    </mat-form-field>
+    <div class="error" *ngIf="resolutionError">{{ resolutionError }}</div>
+    <div class="modal-actions">
+      <button mat-stroked-button color="primary" (click)="confirmNotResolved()" [disabled]="isSubmittingResolution">Submit</button>
+      <button mat-button (click)="cancelResolution()" [disabled]="isSubmittingResolution">Cancel</button>
+    </div>
   </div>
 </div>
