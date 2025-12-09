@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, tap, throwError } from 'rxjs';
-import { ShoppingCart } from './model/shopping-cart.model';
+import { ShoppingCart, TourPurchaseToken } from './model/shopping-cart.model';
 import { environment } from 'src/env/environment';
 
 @Injectable({
@@ -31,6 +31,16 @@ export class ShoppingCartService {
   removeFromCart(tourId: number): Observable<ShoppingCart> {
     return this.http.delete<ShoppingCart>(`${this.baseRoute}/items/${tourId}`).pipe(
       tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
+    );
+  }
+
+  checkout(): Observable<TourPurchaseToken[]> {
+    return this.http.post<TourPurchaseToken[]>(`${this.baseRoute}/checkout`, {}).pipe(
+      tap(() => {
+        // Reset cart after successful checkout
+        this.cartSubject.next({ id: 0, touristId: 0, items: [], totalPrice: 0 });
+      }),
       catchError(this.handleError)
     );
   }

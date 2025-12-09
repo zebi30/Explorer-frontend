@@ -10,3 +10,12 @@ export interface ShoppingCart {
     items: OrderItem[];
     totalPrice: number;
 }
+
+export interface TourPurchaseToken {
+    id: number;
+    touristId: number;
+    tourId: number;
+    tourName?: string;
+    purchaseDate: Date;
+    isUsed: boolean;
+}
