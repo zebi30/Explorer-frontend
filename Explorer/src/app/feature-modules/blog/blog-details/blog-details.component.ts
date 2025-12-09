@@ -25,6 +25,7 @@ export class BlogDetailsComponent implements OnInit {
   showComments = false;
   commentsLoaded = false;
   newCommentText = '';
+  
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -38,6 +39,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.getBlogById(id).subscribe({
       next: (result: Blog) => {
         this.blog = result;
+        this.loadComments(this.blog.id);
       },
       error: () => {
         console.error('Blog not found.');
@@ -102,11 +104,6 @@ export class BlogDetailsComponent implements OnInit {
   toggleComments(): void
   {
     this.showComments = !this.showComments;
-
-    if(this.showComments && !this.commentsLoaded && this.blog)
-    {
-      this.loadComments(this.blog.id);
-    }
   }
 
   private loadComments(id: number): void
@@ -142,5 +139,9 @@ export class BlogDetailsComponent implements OnInit {
         console.error('Error adding comment', err);
       }
     });
+  }
+
+  cancelComment(): void {
+    this.newCommentText = '';
   }
 }
