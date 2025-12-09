@@ -130,11 +130,11 @@ export class AdminProblemListComponent implements OnInit {
   }
 
   get problemsWithoutDeadline(): AdminProblem[] {
-    return this.problems.filter(p => !p.deadlineAt);
+    return this.problems.filter(p => !p.deadlineAt && p.status === ProblemStatus.Open);
   }
 
   get problemsWithDeadline(): AdminProblem[] {
-    return this.problems.filter(p => !!p.deadlineAt);
+    return this.problems.filter(p => !!p.deadlineAt && p.status === ProblemStatus.Open);
   }
 
   get problemsFinalized(): AdminProblem[] {
