@@ -1,31 +1,233 @@
 :host {
 	display: flex;
 	justify-content: center;
+	font-family: var(--font-main);
+	color: var(--color-primary);
+}
+
+:root, :host {
+	--form-width: 40rem; 
+	--form-width-wide: 60rem; 
+	--gap: 1rem; 
+	--small-gap: 0.5rem;
 }
 
 .form-container {
-	width: 640px;
-	margin-top: 32px;
+	width: var(--form-width);
+	margin-top: calc(var(--gap) * 2);
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: var(--gap);
+}
+
+
+.form-container { margin-bottom: 1.25rem; }
+.form-container .mat-tab-group { margin-top: 0.75rem; }
+
+
+.form-container .mat-tab-group {
+	font-family: var(--font-main) !important;
+	margin-bottom: 1rem !important;
+}
+
+.form-container .mat-tab-label {
+	font-family: var(--font-main) !important;
+	font-size: var(--text-sm) !important;
+	color: var(--color-primary) !important;
+	opacity: 0.95;
+	padding: 0.5rem 1rem;
+}
+
+.form-title {
+	font-weight: 700;
+	font-family: var(--font-main);
+	font-size: var(--text-md);
+	color: var(--color-primary);
+	line-height: 1.1;
+}
+
+:host .form-container > .form-title {
+	font-weight: 700 !important;
+	font-family: var(--font-main) !important;
+	font-size: var(--text-md) !important;
+	color: var(--color-primary) !important;
+	line-height: 1.1 !important;
+	margin: 0 0 0.5rem 0;
+}
+
+:host ::ng-deep .mat-tab-label, :host ::ng-deep mat-tab-label {
+	font-family: var(--font-main) !important;
+	font-size: var(--text-sm) !important;
+	color: var(--color-secondary) !important;
+	opacity: 1 !important;
+}
+
+:host ::ng-deep .mat-tab-label.mat-tab-label-active, :host ::ng-deep mat-tab-label.mat-tab-label-active {
+	color: var(--color-tertiary) !important;
+	font-weight: 700 !important;
+}
+
+:host ::ng-deep .mat-ink-bar, :host ::ng-deep mat-ink-bar {
+	background-color: var(--color-tertiary) !important;
+	height: 3px !important;
+}
+
+.form-container .mat-tab-label.mat-tab-label-active {
+	color: var(--color-tertiary) !important;
+	font-weight: 700 !important;
+}
+
+.form-container .mat-ink-bar {
+	background-color: var(--color-tertiary) !important;
+	height: 3px !important;
+	border-radius: 2px;
+}
+
+
+.form-container .mat-tab-body, .form-container .mat-tab-body-content {
+	font-family: var(--font-main) !important;
+	color: var(--color-primary) !important;
+}
+
+
+::ng-deep .mat-tab-group .mat-tab-label {
+	font-family: var(--font-main) !important;
+	font-size: var(--text-sm) !important;
+	color: var(--color-secondary) !important;
+	opacity: 1 !important;
+}
+
+::ng-deep .mat-tab-group .mat-tab-label.mat-tab-label-active {
+	color: var(--color-tertiary) !important;
+	font-weight: 700 !important;
+}
+
+::ng-deep .mat-tab-group .mat-ink-bar {
+	background-color: var(--color-tertiary) !important;
+	height: 3px !important;
+}
+
+::ng-deep .mat-tab-body, ::ng-deep .mat-tab-body-content {
+	font-family: var(--font-main) !important;
+	color: var(--color-primary) !important;
+}
+
+
+.form-container.wide {
+	width: var(--form-width-wide);
+	max-width: 100%;
 }
 
 .tour-form {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: var(--gap);
 }
 
 .buttons {
 	display: flex;
 	justify-content: flex-end;
-	gap: 12px;
-	margin-top: 8px;
+	gap: var(--gap);
+	margin-top: calc(var(--small-gap));
 }
 
 .title {
 	text-align: center;
-	margin-bottom: 8px;
+	margin-bottom: calc(var(--small-gap));
+}
+
+
+.title.h2, .form-container h2.h2 {
+	font-family: var(--font-heading) !important;
+	font-size: var(--text-lg) !important;
+	font-weight: 700 !important;
+	color: var(--color-primary) !important;
+	margin: 0 0 calc(var(--small-gap)) 0;
+}
+
+
+button.btn-primary[mat-raised-button], .btn-primary[mat-raised-button], button.btn-primary[mat-stroked-button], .btn-primary[mat-stroked-button] {
+	background-color: var(--color-tertiary);
+	color: white;
+	border: none;
+}
+button.btn-primary[mat-raised-button] mat-icon, .btn-primary[mat-raised-button] mat-icon, button.btn-primary[mat-stroked-button] mat-icon, .btn-primary[mat-stroked-button] mat-icon {
+	color: white;
+}
+
+button.btn-primary.mat-icon-button, .btn-primary.mat-icon-button {
+	background-color: white !important;
+	color: var(--color-tertiary) !important;
+}
+button.btn-primary.mat-icon-button mat-icon, .btn-primary.mat-icon-button mat-icon {
+	color: var(--color-tertiary) !important;
+}
+
+button.btn-secondary mat-icon, .btn-secondary mat-icon {
+	color: var(--color-primary);
+}
+
+
+.tour-form, .tour-form input, .tour-form textarea, .tour-form mat-form-field, .tour-form mat-label, .tour-form mat-select, .tour-form .mat-form-field-wrapper {
+	font-family: var(--font-main) !important;
+}
+
+
+.tour-form input.mat-input-element, .tour-form textarea.mat-input-element {
+	font-family: var(--font-main) !important;
+}
+
+
+.tour-form .mat-form-field-label, .tour-form mat-label {
+	font-family: var(--font-main) !important;
+	color: var(--color-primary) !important;
+	font-size: var(--text-sm) !important;
+}
+
+
+button.btn-primary[mat-stroked-button] {
+	background-color: var(--color-tertiary);
+	color: white;
+	border: none;
+}
+
+button.btn-secondary[mat-stroked-button] {
+	background-color: var(--color-secondary);
+	color: var(--color-primary);
+	border: none;
+}
+
+
+button.btn-primary.mat-icon-button:hover, .btn-primary.mat-icon-button:hover {
+	background-color: rgba(255,255,255,0.92) !important;
+	color: var(--color-tertiary) !important;
+}
+button.btn-primary.mat-icon-button:hover mat-icon, .btn-primary.mat-icon-button:hover mat-icon {
+	color: var(--color-tertiary) !important;
+}
+
+
+button.btn-primary[mat-raised-button] {
+	background-color: var(--color-tertiary);
+	color: white;
+	border: none;
+}
+
+.tour-form .mat-form-field-label, .tour-form mat-label, .tour-form .mat-input-element, .tour-form input.mat-input-element, .tour-form textarea.mat-input-element {
+	font-family: var(--font-main) !important;
+	color: var(--color-primary) !important;
+}
+
+
+:host ::ng-deep .mat-tab-label .xp-tab-label {
+	font-family: var(--font-main) !important;
+	font-size: var(--text-sm) !important;
+	color: var(--color-secondary) !important; 
+	padding: 0.45rem 0.9rem;
+}
+
+:host ::ng-deep .mat-tab-label.mat-tab-label-active .xp-tab-label {
+	color: var(--color-tertiary) !important; 
+	font-weight: 700 !important;
 }
 
