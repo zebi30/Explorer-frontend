@@ -47,10 +47,10 @@
         <mat-icon>thumb_down</mat-icon>
       </button>
 
-      <button mat-icon-button>
+      <button mat-icon-button (click)="toggleComments()">
         <mat-icon>chat_bubble</mat-icon>
       </button>
-      <span class="count">0</span>
+      <span class="count">{{ comments.length || 0 }}</span>
 
       <button mat-icon-button>
         <mat-icon>star</mat-icon>
@@ -60,6 +60,34 @@
         <span *ngIf="blog.status === 0">Draft</span>
         <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
       </div>    
+    </div>
+
+    <div *ngIf="showComments" class="comments-section">
+      <div *ngIf="comments.length > 0; else noComments">
+        <div>
+          <div class="comment" *ngFor="let c of comments">
+            <div class="comment-header">
+              <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
+                ·
+              <span>{{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
+            </div>
+            <p>{{ c.text }}</p>
+          </div>
+        </div>
+      </div>
+      <ng-template #noComments>
+        <p>Be the first one to leave a comment...</p>
+      </ng-template>
+
+      <div *ngIf="currentUser" class="new-comment">
+        <textarea
+          [(ngModel)] = "newCommentText"
+          name = "newCommentText"
+          rows="3"
+          placeholder="Write a comment..."
+        ></textarea>
+        <button class="btn-primary" (click)="addComment()">Add</button>
+      </div>
     </div>
 
     <div class="buttons" *ngIf="blog.userId === currentUser?.id">

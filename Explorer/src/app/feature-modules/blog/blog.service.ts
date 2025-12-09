@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Blog } from './model/blog.model';
+import { Blog, Comment } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
 
@@ -46,6 +46,38 @@ export class BlogService {
 
   updateBlogDescription(id: number, newDescription: string) {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
+  }
+
+  getComments(id: number): Observable<Comment[]>
+  {
+    return this.http.get<Comment[]>
+    (
+      environment.apiHost + `blogs/${id}/comments`
+    );
+  }
+
+  addComment(id: number, dto: { text: string }): Observable<Comment>
+  {
+    return this.http.post<Comment>
+    (
+      environment.apiHost + `blogs/${id}/comments`, dto
+    );
+  }
+
+  editComment(id: number, commentId: number, dto: { text: string }): Observable<Comment>
+  {
+    return this.http.put<Comment>
+    (
+      environment.apiHost + `blogs/${id}/comments/${commentId}`, dto
+    );
+  }
+
+  deleteComment(id: number, commentId: number): Observable<Comment>
+  {
+    return this.http.delete<Comment>
+    (
+      environment.apiHost + `blogs/${id}/comments/${commentId}`
+    );
   }
 
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
-import { Blog } from '../model/blog.model';
+import { Blog, Comment } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
@@ -20,6 +20,11 @@ export class BlogDetailsComponent implements OnInit {
   isEditingDescription = false;
   editedDescription = "";
   shouldEdit = false;
+
+  comments: Comment[] = [];
+  showComments = false;
+  commentsLoaded = false;
+  newCommentText = '';
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -93,5 +98,49 @@ export class BlogDetailsComponent implements OnInit {
       }
     });
   }
+
+  toggleComments(): void
+  {
+    this.showComments = !this.showComments;
+
+    if(this.showComments && !this.commentsLoaded && this.blog)
+    {
+      this.loadComments(this.blog.id);
+    }
+  }
+
+  private loadComments(id: number): void
+  {
+    this.service.getComments(id).subscribe
+    (
+      {
+        next: (result) => {
+          this.comments = result;
+          this.commentsLoaded = true;
+        },
+        error: (err) => {
+          console.error('Error loading comments', err)
+        }
+      }
+    );
+  }
   
+  addComment(): void 
+  {
+    if(!this.newCommentText.trim() || !this.blog) return;
+
+    const dto = { text: this.newCommentText.trim() };
+
+    this.service.addComment(this.blog.id, dto).subscribe({
+      next: (created) => {
+        this.comments.push(created);
+        this.newCommentText = '';
+      },
+
+      error: (err) =>
+      {
+        console.error('Error adding comment', err);
+      }
+    });
+  }
 }
