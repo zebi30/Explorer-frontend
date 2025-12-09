@@ -16,6 +16,8 @@ export class AdminProblemListComponent implements OnInit {
   error = '';
   deadlineEditingId: number | null = null;
   deadlineInput = '';
+  ProblemStatus = ProblemStatus;
+  ProblemResolutionFeedback = ProblemResolutionFeedback;
 
   constructor(
     private adminProblemService: AdminProblemService,
@@ -57,13 +59,28 @@ export class AdminProblemListComponent implements OnInit {
     this.deadlineInput = '';
   }
 
+  finalizeProblem(problem: AdminProblem, status: ProblemStatus): void {
+    if (problem.status !== ProblemStatus.Open) return;
+    this.loading = true;
+    this.error = '';
+    this.adminProblemService.finalize(problem.id, status).subscribe({
+      next: () => {
+        this.loadProblems();
+      },
+      error: (err) => {
+        this.error = err?.error || 'Failed to finalize problem.';
+        this.loading = false;
+      }
+    });
+  }
+
   submitDeadline(problem: AdminProblem): void {
     if (!this.deadlineInput) {
       this.error = 'Please choose a deadline.';
       return;
     }
     const deadline = new Date(this.deadlineInput);
-    deadline.setHours(12, 0, 0, 0); // setujemo uvek na podne
+    deadline.setHours(12, 0, 0, 0); 
     if (deadline <= new Date()) {
       this.error = 'Deadline must be in the future.';
       return;
@@ -118,6 +135,10 @@ export class AdminProblemListComponent implements OnInit {
 
   get problemsWithDeadline(): AdminProblem[] {
     return this.problems.filter(p => !!p.deadlineAt);
+  }
+
+  get problemsFinalized(): AdminProblem[] {
+    return this.problems.filter(p => p.status !== ProblemStatus.Open);
   }
 
   getStatusClass(status: ProblemStatus): string {

@@ -67,6 +67,7 @@
 
 table {
   width: 100%;
+  min-width: 1200px;
   border-collapse: collapse;
 }
 
@@ -74,16 +75,17 @@ table colgroup col {
   width: auto;
 }
 
-/* Uniform column widths for both tables */
-.col-tour { width: 8%; }
-.col-tourist { width: 10%; }
-.col-category { width: 10%; }
-.col-priority { width: 10%; }
-.col-description { width: 17%; }
-.col-reported { width: 14%; }
-.col-deadline { width: 14%; }
-.col-status { width: 8%; }
-.col-actions { width: 10%; }
+
+.col-tour { width: 7%; }
+.col-tourist { width: 9%; }
+.col-category { width: 9%; }
+.col-priority { width: 9%; }
+.col-description { width: 16%; }
+.col-reported { width: 12%; }
+.col-deadline { width: 11%; }
+.col-set-deadline { width: 12%; }
+.col-status { width: 7%; }
+.col-actions { width: 8%; }
 
 th, td {
   text-align: left;
@@ -150,6 +152,34 @@ tr.overdue {
   border: none;
   cursor: pointer;
   font-weight: 600;
+}
+
+.action-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #d9e1ea;
+}
+
+.action-penalize {
+  color: #b00020;
+  border-color: #f1c7ce;
+}
+
+.action-penalize:hover {
+  background: #fff5f7;
+}
+
+.action-close {
+  color: #2e7d32;
+  border-color: #cde8d2;
+}
+
+.action-close:hover {
+  background: #f3fff4;
 }
 
 .deadline-editor {
