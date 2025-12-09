@@ -12,12 +12,14 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { AdministrationModule } from '../administration/administration.module';
 import { AvailableToursComponent } from './available-tours/available-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @NgModule({
   declarations: [
     TouristMapComponent,
     ShoppingCartComponent,
-    AvailableToursComponent
+    AvailableToursComponent,
+    ShoppingCartComponent
   ],
   imports: [
     CommonModule,
@@ -29,7 +31,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     HttpClientModule,
     MatDialogModule,
     AdministrationModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatProgressSpinnerModule
   ]
 })
 export class MarketplaceModule { }
