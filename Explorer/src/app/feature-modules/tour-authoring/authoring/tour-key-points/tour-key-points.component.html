@@ -1,0 +1,94 @@
+<div class="key-points-container">
+  
+  <div class="map-section">
+    <app-map 
+        [center]="[45.2396, 19.8227]" 
+        [zoom]="13"
+        (mapClick)="onMapClick($event)"
+        (tourDistanceChanged)="onDistanceChanged($event)"
+        (tourDurationsCalculated)="onTourDurationsCalculated($event)">
+    </app-map>
+  </div>
+
+  <div class="info-section">
+
+    <h3>Key Points</h3>
+    
+    <span class="distance-badge" *ngIf="tourDistance > 0">
+        <mat-icon>straighten</mat-icon> 
+        {{ tourDistance | number:'1.1-2' }} km
+    </span>
+    <span class="distance-badge" *ngIf="carDurationMinutes !== null">
+
+
+        <mat-icon>directions_car</mat-icon>
+
+
+        {{ carDurationMinutes }} minutes
+
+
+    </span>
+
+    <div class="points-list" *ngIf="keyPoints.length > 0; else noPoints">
+        <div class="point-item" *ngFor="let kp of keyPoints; let i = index">
+            <div class="point-header">
+                <strong>{{ i + 1 }}. {{ kp.name }}</strong>
+            </div>
+            <p class="small-desc">{{ kp.description }}</p>
+            <img *ngIf="kp.imagePath" [src]="kp.imagePath" alt="{{ kp.name }}" class="point-img">
+        </div>
+    </div>
+
+    <ng-template #noPoints>
+        <div class="no-points-msg">
+            <mat-icon>location_on</mat-icon>
+            <p>No key points added yet.</p> 
+            <p>Click on the map to add the first point.</p>
+        </div>
+    </ng-template>
+
+    <div class="add-form" *ngIf="isFormVisible">
+        <h4>New Key Point</h4>
+        <form [formGroup]="keyPointForm" (ngSubmit)="addKeyPoint()">
+            
+            <mat-form-field appearance="outline">
+                <mat-label>Name</mat-label>
+                <input matInput formControlName="name" placeholder="e.g. Start point">
+                <mat-error *ngIf="keyPointForm.get('name')?.hasError('required')">Name is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="3"></textarea>
+                <mat-error *ngIf="keyPointForm.get('description')?.hasError('required')">Description is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Image URL</mat-label>
+                <input matInput formControlName="imagePath" placeholder="http://...">
+                <mat-error *ngIf="keyPointForm.get('imagePath')?.hasError('required')">Image is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Secret</mat-label>
+                <textarea matInput formControlName="secret" rows="2" placeholder="Unlocked upon arrival..."></textarea>
+                <mat-error *ngIf="keyPointForm.get('secret')?.hasError('required')">Secret is required</mat-error>
+            </mat-form-field>
+
+            <div class="coords">
+                <mat-icon>my_location</mat-icon>
+                <span>
+                    Lat: {{ keyPointForm.value.latitude | number:'1.4-4' }}, 
+                    Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
+                </span>
+            </div>
+
+            <div class="buttons">
+                <button mat-stroked-button color="warn" type="button" (click)="isFormVisible = false">Cancel</button>
+                <button mat-raised-button color="primary" type="submit" [disabled]="keyPointForm.invalid">Add Point</button>
+            </div>
+        </form>
+    </div>
+
+  </div>
+</div>

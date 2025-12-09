@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Tour } from './authoring/model/tour.model';
 import { environment } from 'src/env/environment';
-import { Observable } from 'rxjs';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { KeyPoint } from './authoring/model/key-point.model';
+import { Observable, Subject } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
 	providedIn: 'root'
@@ -11,6 +13,9 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 export class TourAuthoringService {
 
 	constructor(private http: HttpClient) { }
+
+	private _tourUpdates = new Subject<Tour>();
+	public tourUpdates$ = this._tourUpdates.asObservable();
 
 	getTours(): Observable<Tour[]> {
   return this.http.get<Tour[]>(`${environment.apiHost}authoring/tours/`);
@@ -52,9 +57,63 @@ export class TourAuthoringService {
 			Tags: tour.tags,
 			Price: tour.price
 		};
-		console.log('PUT payload', { tour: payload });
+
+		if ((tour as any).distanceInKm !== undefined) {
+			payload.DistanceInKm = (tour as any).distanceInKm;
+		}
+
+
+		if ((tour as any).durations !== undefined) {
+			const normalizeType = (t: any): number => {
+				if (typeof t === 'number' && !isNaN(t)) return Number(t);
+				const s = String(t).toUpperCase();
+				if (s === 'WALK' || s === '0') return 0;
+				if (s === 'BIKE' || s === '1') return 1;
+				if (s === 'CAR' || s === '2') return 2;
+				return 0;
+			};
+			try {
+				payload.Duration = (tour as any).durations.map((d: any) => ({
+					TravelType: normalizeType(d.travelType),
+					Minutes: Number(d.minutes)
+				}));
+			} catch (e) {
+
+			}
+		}
 		return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tour.id, payload);
 	}
-
+	addEquipmentToTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/add-equipment/${equipmentId}`, {});
+	}
+	removeEquipmentFromTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/remove-equipment/${equipmentId}`, {});
+	}
+	archive(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/archive`,
+		{}
+		);
+	}
+  	activate(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/activate`,
+		{}
+    	);
+  	}
+	addKeyPoint(tourId: number, keyPoint: KeyPoint): Observable<Tour> {
+        return this.http.post<Tour>(
+	        environment.apiHost + 'authoring/tours/' + tourId + '/key-points',
+	        keyPoint
+	    ).pipe(tap(t => this._tourUpdates.next(t)));
+	}
+	updateTourDistance(tourId: number, distanceInKm: number): Observable<Tour> {
+   return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distanceInKm,{}).pipe(tap(t => this._tourUpdates.next(t)));
+  }
+  updateTourDurations(tourId: number, duration: { travelType: number, minutes: number }[]): Observable<Tour> {
+  const url = `${environment.apiHost}authoring/tours/${tourId}/durations`;
+	return this.http.put<Tour>(url, duration, { headers: { 'Content-Type': 'application/json' } })
+		.pipe(tap(t => this._tourUpdates.next(t)));
+}
 }
 
