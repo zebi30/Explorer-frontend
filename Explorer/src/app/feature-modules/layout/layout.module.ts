@@ -5,6 +5,7 @@ import { NavbarComponent } from './navbar/navbar.component';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
+import { MatBadgeModule } from '@angular/material/badge';
 
 @NgModule({
   declarations: [
@@ -15,7 +16,8 @@ import { SharedModule } from '../../shared/shared.module';
     CommonModule,
     MaterialModule,
     RouterModule,
-    SharedModule
+    SharedModule,
+    MatBadgeModule
   ],
   exports: [
     NavbarComponent,

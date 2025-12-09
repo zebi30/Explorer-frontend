@@ -9,6 +9,7 @@
       <div class="navbar-center">
         <a class="nav-btn" [routerLink]="['home']" routerLinkActive="nav-btn-active" [routerLinkActiveOptions]="{exact: true}">Home</a>
         <ng-container *ngIf="user && user.username !== ''">
+          <a *ngIf="user.role === 'tourist'" class="nav-btn" [routerLink]="['/available-tours']" routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']" routerLinkActive="nav-btn-active">Blog</a>
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
@@ -51,6 +52,9 @@
 
         <!-- Logged-in user profile menu -->
         <ng-container *ngIf="user && user.username !== ''">
+          <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
+            <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}" matBadgeColor="warn">shopping_cart</mat-icon>
+          </a>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>
