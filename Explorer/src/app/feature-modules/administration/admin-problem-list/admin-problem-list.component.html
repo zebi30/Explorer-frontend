@@ -1,0 +1,146 @@
+<div class="admin-problems container">
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">Administration</p>
+      <h2>Tour problems oversight</h2>
+      <p class="subtitle">Review all reported problems and assign deadlines.</p>
+    </div>
+    <div class="badges">
+      <span class="pill pill-overdue">Missed deadline: {{ overdueCount }}</span>
+      <span class="pill">Total: {{ problems.length }}</span>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-header">
+      <span>Problems without deadline</span>
+      <mat-progress-spinner *ngIf="loading" diameter="28" mode="indeterminate"></mat-progress-spinner>
+    </div>
+
+    <div *ngIf="error" class="error">{{ error }}</div>
+
+    <div class="table-wrapper" *ngIf="problemsWithoutDeadline.length > 0; else noPending">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-tour">Tour</th>
+            <th class="col-tourist">Tourist</th>
+            <th class="col-category">Category</th>
+            <th class="col-priority">Priority</th>
+            <th class="col-description">Description</th>
+            <th class="col-reported">Reported</th>
+            <th class="col-deadline">Deadline</th>
+            <th class="col-status">Status</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let problem of problemsWithoutDeadline" [class.overdue]="isOverdue(problem)">
+            <td>{{ problem.tourId }}</td>
+            <td>#{{ problem.touristId }}</td>
+            <td>{{ getCategoryLabel(problem.category) }}</td>
+            <td>
+              <span class="badge" [ngClass]="getPriorityClass(problem.priority)">
+                {{ getPriorityLabel(problem.priority) }}
+              </span>
+            </td>
+            <td class="description">
+              <button class="link-btn desc-btn" title="{{ problem.description }}" (click)="showDescription(problem.description)">
+                {{ problem.description }}
+              </button>
+            </td>
+            <td>{{ problem.reportedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td class="muted">Not set</td>
+            <td>
+              <span class="badge status" [ngClass]="getStatusClass(problem.status)">
+                {{ getStatusLabel(problem.status) }}
+              </span>
+            </td>
+            <td>
+              <div *ngIf="deadlineEditingId === problem.id; else actions">
+                <div class="deadline-editor">
+                  <input
+                    type="date"
+                    [(ngModel)]="deadlineInput"
+                    aria-label="deadline" />
+                  <div class="deadline-actions">
+                    <button class="btn-primary" (click)="submitDeadline(problem)">Save</button>
+                    <button class="btn-secondary" (click)="cancelDeadlineEdit()">Cancel</button>
+                  </div>
+                </div>
+              </div>
+              <ng-template #actions>
+                <button
+                  class="link-btn"
+                  *ngIf="problem.status === 0"
+                  (click)="startDeadlineEdit(problem)">
+                  Set deadline
+                </button>
+                <span *ngIf="problem.status !== 0" class="muted">—</span>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noPending>
+      <div class="no-data">
+        <p>No problems waiting for a deadline.</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="card table-card secondary-card">
+    <div class="table-header">
+      <span>Problems with deadline</span>
+    </div>
+
+    <div class="table-wrapper" *ngIf="problemsWithDeadline.length > 0; else noAssigned">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-tour">Tour</th>
+            <th class="col-tourist">Tourist</th>
+            <th class="col-category">Category</th>
+            <th class="col-priority">Priority</th>
+            <th class="col-description">Description</th>
+            <th class="col-reported">Reported</th>
+            <th class="col-deadline">Deadline</th>
+            <th class="col-status">Status</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let problem of problemsWithDeadline" [class.overdue]="isOverdue(problem)">
+            <td>{{ problem.tourId }}</td>
+            <td>#{{ problem.touristId }}</td>
+            <td>{{ getCategoryLabel(problem.category) }}</td>
+            <td>
+              <span class="badge" [ngClass]="getPriorityClass(problem.priority)">
+                {{ getPriorityLabel(problem.priority) }}
+              </span>
+            </td>
+            <td class="description">
+              <button class="link-btn desc-btn" title="{{ problem.description }}" (click)="showDescription(problem.description)">
+                {{ problem.description }}
+              </button>
+            </td>
+            <td>{{ problem.reportedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ problem.deadlineAt | date:'dd.MM.yyyy HH:mm' }}</td>
+            <td>
+              <span class="badge status" [ngClass]="getStatusClass(problem.status)">
+                {{ getStatusLabel(problem.status) }}
+              </span>
+            </td>
+            <td><span class="muted">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noAssigned>
+      <div class="no-data">
+        <p>No problems with assigned deadlines.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

@@ -17,6 +17,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
+import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
+import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 
 
 const routes: Routes = [
@@ -29,7 +31,8 @@ const routes: Routes = [
     MeetupFormComponent,
     MeetupInfoComponent,
     TourComponent,
-    TourFormComponent
+    TourFormComponent,
+    AuthorProblemListComponent
   ],
   imports: [
     CommonModule,
@@ -44,7 +47,8 @@ const routes: Routes = [
     MatButtonModule,
     MatToolbarModule,
     MatSelectModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
+    ProblemMessagingModule
   ],
   exports: [
     TourComponent,
