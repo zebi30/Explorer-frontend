@@ -30,9 +30,19 @@
               <th class="col-tour">Tour</th>
               <th class="col-tourist">Tourist</th>
               <th class="col-category">Category</th>
-              <th class="col-priority">Priority</th>
+              <th class="col-priority sortable" (click)="sortProblemsNoDeadline('priority')">
+                Priority
+                <span *ngIf="currentSortColumnNoDealine === 'priority'" class="sort-indicator">
+                  {{ sortDirectionNoDeadline === 'asc' ? '▲' : '▼' }}
+                </span>
+              </th>
               <th class="col-description">Description</th>
-              <th class="col-reported">Reported</th>
+              <th class="col-reported sortable" (click)="sortProblemsNoDeadline('reportedAt')">
+                Reported
+                <span *ngIf="currentSortColumnNoDealine === 'reportedAt'" class="sort-indicator">
+                  {{ sortDirectionNoDeadline === 'asc' ? '▲' : '▼' }}
+                </span>
+              </th>
               <th class="col-deadline">Deadline</th>
               <th class="col-set-deadline">Set deadline</th>
               <th class="col-status">Resolution</th>
@@ -41,7 +51,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let problem of problemsWithoutDeadline" [class.overdue]="isOverdue(problem)">
+            <tr *ngFor="let problem of problemsWithoutDeadline" [class.overdue]="isOverdue(problem)" [class.problem-five-days-overdue]="isUnresolvedAndOlderThanFiveDays(problem)">
               <td>{{ problem.tourId }}</td>
               <td>#{{ problem.touristId }}</td>
               <td>{{ getCategoryLabel(problem.category) }}</td>
@@ -115,9 +125,21 @@
               <th class="col-tour">Tour</th>
               <th class="col-tourist">Tourist</th>
               <th class="col-category">Category</th>
-              <th class="col-priority">Priority</th>
+              
+              <th class="col-priority sortable" (click)="sortProblemsWithDeadline('priority')">
+                Priority
+                <span *ngIf="currentSortColumnWithDeadline === 'priority'" class="sort-indicator">
+                  {{ sortDirectionWithDeadline === 'asc' ? '▲' : '▼' }}
+                </span>
+              </th>
               <th class="col-description">Description</th>
-              <th class="col-reported">Reported</th>
+              
+              <th class="col-reported sortable" (click)="sortProblemsWithDeadline('reportedAt')">
+                Reported
+                <span *ngIf="currentSortColumnWithDeadline === 'reportedAt'" class="sort-indicator">
+                  {{ sortDirectionWithDeadline === 'asc' ? '▲' : '▼' }}
+                </span>
+              </th>
               <th class="col-deadline">Deadline</th>
               <th class="col-set-deadline">Set deadline</th>
               <th class="col-status">Resolution</th>
@@ -126,7 +148,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let problem of problemsWithDeadline" [class.overdue]="isOverdue(problem)">
+            <tr *ngFor="let problem of problemsWithDeadline" [class.overdue]="isOverdue(problem)" [class.problem-five-days-overdue]="isUnresolvedAndOlderThanFiveDays(problem)">
               <td>{{ problem.tourId }}</td>
               <td>#{{ problem.touristId }}</td>
               <td>{{ getCategoryLabel(problem.category) }}</td>

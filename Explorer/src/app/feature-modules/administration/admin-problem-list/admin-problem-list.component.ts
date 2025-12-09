@@ -20,6 +20,14 @@ export class AdminProblemListComponent implements OnInit {
   ProblemResolutionFeedback = ProblemResolutionFeedback;
   showResolvedOnly = false;
 
+  // Sortiranje za prvu tabelu (bez deadlinea)
+  currentSortColumnNoDealine: string = '';
+  sortDirectionNoDeadline: 'asc' | 'desc' = 'asc';
+
+  // Sortiranje za drugu tabelu (sa deadline)
+  currentSortColumnWithDeadline: string = '';
+  sortDirectionWithDeadline: 'asc' | 'desc' = 'asc';
+
   constructor(
     private adminProblemService: AdminProblemService,
     private authService: AuthService,
@@ -46,6 +54,77 @@ export class AdminProblemListComponent implements OnInit {
       error: () => {
         this.error = 'Failed to load problems.';
         this.loading = false;
+      }
+    });
+  }
+
+  
+  sortProblemsNoDeadline(column: string): void {
+    if (this.currentSortColumnNoDealine === column) {
+      this.sortDirectionNoDeadline = this.sortDirectionNoDeadline === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.currentSortColumnNoDealine = column;
+      this.sortDirectionNoDeadline = 'asc';
+    }
+  }
+
+  
+  sortProblemsWithDeadline(column: string): void {
+    if (this.currentSortColumnWithDeadline === column) {
+      this.sortDirectionWithDeadline = this.sortDirectionWithDeadline === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.currentSortColumnWithDeadline = column;
+      this.sortDirectionWithDeadline = 'asc';
+    }
+  }
+
+  
+  get problemsWithoutDeadline(): AdminProblem[] {
+    let filtered = this.problems.filter(p => !p.deadlineAt && p.status === ProblemStatus.Open);
+    return this.applySorting(filtered, this.currentSortColumnNoDealine, this.sortDirectionNoDeadline);
+  }
+
+  
+  get problemsWithDeadline(): AdminProblem[] {
+    let filtered = this.problems.filter(p => !!p.deadlineAt && p.status === ProblemStatus.Open);
+    return this.applySorting(filtered, this.currentSortColumnWithDeadline, this.sortDirectionWithDeadline);
+  }
+
+  
+  get problemsFinalized(): AdminProblem[] {
+    return this.problems.filter(p => p.status !== ProblemStatus.Open);
+  }
+
+  // Pomoćna metoda za sortiranje
+  private applySorting(
+    items: AdminProblem[],
+    sortColumn: string,
+    sortDir: 'asc' | 'desc'
+  ): AdminProblem[] {
+    if (!sortColumn) {
+      return items;
+    }
+
+    return [...items].sort((a, b) => {
+      let valA: any;
+      let valB: any;
+
+      if (sortColumn === 'priority') {
+        valA = a.priority;
+        valB = b.priority;
+      } else if (sortColumn === 'reportedAt') {
+        valA = new Date(a.reportedAt).getTime();
+        valB = new Date(b.reportedAt).getTime();
+      } else {
+        return 0;
+      }
+
+      if (valA < valB) {
+        return sortDir === 'asc' ? -1 : 1;
+      } else if (valA > valB) {
+        return sortDir === 'asc' ? 1 : -1;
+      } else {
+        return 0;
       }
     });
   }
@@ -81,7 +160,7 @@ export class AdminProblemListComponent implements OnInit {
       return;
     }
     const deadline = new Date(this.deadlineInput);
-    deadline.setHours(12, 0, 0, 0); 
+    deadline.setHours(12, 0, 0, 0);
     if (deadline <= new Date()) {
       this.error = 'Deadline must be in the future.';
       return;
@@ -102,6 +181,16 @@ export class AdminProblemListComponent implements OnInit {
 
   isOverdue(problem: AdminProblem): boolean {
     return problem.isOverdue;
+  }
+
+  isUnresolvedAndOlderThanFiveDays(problem: AdminProblem): boolean {
+    if (problem.status !== ProblemStatus.Open) {
+      return false;
+    }
+    const reportedDate = new Date(problem.reportedAt);
+    const fiveDaysAgo = new Date();
+    fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
+    return reportedDate <= fiveDaysAgo;
   }
 
   getCategoryLabel(category: ProblemCategory): string {
@@ -128,18 +217,6 @@ export class AdminProblemListComponent implements OnInit {
   getPriorityClass(priority: ProblemPriority): string {
     const classes = ['badge-low', 'badge-medium', 'badge-high', 'badge-critical'];
     return classes[priority] || '';
-  }
-
-  get problemsWithoutDeadline(): AdminProblem[] {
-    return this.problems.filter(p => !p.deadlineAt && p.status === ProblemStatus.Open);
-  }
-
-  get problemsWithDeadline(): AdminProblem[] {
-    return this.problems.filter(p => !!p.deadlineAt && p.status === ProblemStatus.Open);
-  }
-
-  get problemsFinalized(): AdminProblem[] {
-    return this.problems.filter(p => p.status !== ProblemStatus.Open);
   }
 
   getStatusClass(status: ProblemStatus): string {
