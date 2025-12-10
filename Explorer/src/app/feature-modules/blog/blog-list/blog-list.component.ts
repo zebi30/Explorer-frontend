@@ -22,6 +22,7 @@ export class BlogListComponent implements OnInit {
   currentUser: User | null = null;
   commentCounts: { [blogId: number]: number } = {};
   blogs: Blog[] = [];
+  selectedQuality: string = '';
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -81,6 +82,22 @@ export class BlogListComponent implements OnInit {
           error: err => console.error('Error loading votes', err)
         });
       }
+    });
+  }
+
+  filterByQuality() {
+    if (!this.selectedQuality) {
+        this.getAllBlogs();
+        return;
+    }
+
+  this.service.getBlogsByQuality(this.selectedQuality).subscribe({
+      next: (res) => {
+          this.blog = res;
+      },
+      error: (err) => {
+          console.error('Error fetching filtered blogs', err);
+        }
     });
   }
 }
