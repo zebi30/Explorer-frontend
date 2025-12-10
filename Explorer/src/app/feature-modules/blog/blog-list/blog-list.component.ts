@@ -4,6 +4,11 @@ import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { VoteResponse } from '../model/vote-response.model';
+
+interface BlogWithVotes extends Blog {
+  votes?: VoteResponse;
+}
 
 @Component({
   selector: 'xp-blog-list',
@@ -11,10 +16,12 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
   styleUrls: ['./blog-list.component.css']
 })
 export class BlogListComponent implements OnInit {
-  blog: Blog[] = [];
+  blog: BlogWithVotes[] = [];
   selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
+  commentCounts: { [blogId: number]: number } = {};
+  blogs: Blog[] = [];
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -27,6 +34,7 @@ export class BlogListComponent implements OnInit {
     this.service.getUsersBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
+        this.loadAllVotes();
       },
       error: () => {
       }
@@ -53,9 +61,26 @@ export class BlogListComponent implements OnInit {
     this.service.getAllBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
+        this.loadAllVotes();
+        this.blog.forEach(b => {
+          this.service.getComments(b.id).subscribe(cs => {
+            this.commentCounts[b.id] = cs.length;
+          });
+        });
       },
       error: () => {
       }
     })
+  }
+
+  loadAllVotes(): void {
+    this.blog.forEach(b => {
+      if (b.id) {
+        this.service.getVotes(b.id).subscribe({
+          next: v => b.votes = v,
+          error: err => console.error('Error loading votes', err)
+        });
+      }
+    });
   }
 }

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog, Comment } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
+import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
 
 @Injectable({
   providedIn: 'root'
@@ -80,4 +81,20 @@ export class BlogService {
     );
   }
 
+  voteBlog(blogId: number, type: 1 | -1 | null): Observable<VoteResponse> {
+    const payload = { voteType: type };
+    return this.http.post<VoteResponse>(
+      `${environment.apiHost}blogs/${blogId}/vote`,
+      payload,
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
+  removeVote(blogId: number): Observable<VoteResponse> {
+    return this.http.delete<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`);
+  }
+
+  getVotes(blogId: number): Observable<VoteResponse> {
+    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
+  }
 }

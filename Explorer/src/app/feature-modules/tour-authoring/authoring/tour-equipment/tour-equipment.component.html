@@ -1,0 +1,53 @@
+<div class="equipment-container">
+  <div class="equipment-list">
+    <div class="equipment-list-header bg-primary">Added Equipment:</div>
+    <div class="equipment-list-body">
+      <table class="equipment-table">
+        <thead>
+          <tr>
+            <th>Name:</th>
+            <th>Description</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of added">
+            <td>{{ e.name }}</td>
+            <td>{{ e.description }}</td>
+            <td>
+              <button mat-icon-button color="warn" class="btn-tertiary" (click)="removeFromTour(e)" [disabled]="processingIds.has(e.id)">
+                <mat-icon>remove</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="equipment-list">
+    <div class="equipment-list-header bg-primary">Available Equipment:</div>
+    <div class="equipment-list-body">
+      <table class="equipment-table">
+        <thead>
+          <tr>
+            <th>Name:</th>
+            <th>Description:</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of available">
+            <td>{{ e.name }}</td>
+            <td>{{ e.description }}</td>
+            <td>
+              <button mat-icon-button color="primary" class="btn-tertiary" (click)="addToTour(e)" [disabled]="processingIds.has(e.id)">
+                <mat-icon>add</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

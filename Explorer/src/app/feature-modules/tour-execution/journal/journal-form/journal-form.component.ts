@@ -63,7 +63,10 @@ export class JournalFormComponent implements OnInit {
       });
   }
 
-  
+  onStatusChange(newStatus: 'Draft' | 'Published') {
+    this.journal.status = newStatus;
+    }
+
   saveJournal(): void {
     
     this.journal.touristId = 1; 
@@ -106,6 +109,8 @@ export class JournalFormComponent implements OnInit {
                 alert('Failed to save journal. Check console for details.');
             }
         });
+        
     }
+    
   }
 }
