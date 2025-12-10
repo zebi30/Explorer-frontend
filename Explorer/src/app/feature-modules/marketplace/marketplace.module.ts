@@ -20,6 +20,7 @@ import { CheckoutSuccessComponent } from './checkout-success/checkout-success.co
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
+    ShoppingCartComponent,
     CheckoutSuccessComponent
   ],
   imports: [

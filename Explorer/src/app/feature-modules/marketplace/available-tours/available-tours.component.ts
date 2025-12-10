@@ -4,6 +4,8 @@ import { MarketplaceService } from '../marketplace.service';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { ShoppingCartService } from '../shopping-cart.service';
 import { ShoppingCart } from '../model/shopping-cart.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
 
 @Component({
   selector: 'app-available-tours',
@@ -19,7 +21,8 @@ export class AvailableToursComponent implements OnInit {
 
   constructor(
     private marketplaceService: MarketplaceService,
-    private shoppingCartService: ShoppingCartService
+    private shoppingCartService: ShoppingCartService, 
+    private snackBar: MatSnackBar 
   ) { }
 
   ngOnInit(): void {
@@ -36,6 +39,11 @@ export class AvailableToursComponent implements OnInit {
       },
       error: (err: any) => {
         console.error('Error loading tours', err);
+        this.snackBar.open(
+          'Nije moguće učitati ture. Pokušajte ponovo kasnije.',
+          'Zatvori',
+          { duration: 3000 }
+        ); 
       }
     });
   }
@@ -43,13 +51,21 @@ export class AvailableToursComponent implements OnInit {
   addToCart(tour: Tour): void {
     if (tour.id) {
       if (this.shoppingCart && this.shoppingCart.items.some(item => item.tourId === tour.id)) {
-        alert('Tura je već u korpi!');
+        this.snackBar.open(
+        'Tura je već u korpi!',
+        'Zatvori',
+        { duration: 3000 }
+        );
         return;
       }
 
       this.shoppingCartService.addToCart(tour.id).subscribe({
         next: () => {
-          alert('Tura dodata u korpu!');
+            this.snackBar.open(
+            'Tura je dodata u korpu!',
+            'Zatvori',
+            { duration: 3000 }
+          );
         },
         error: (err: any) => {
           const errorMessage = err.error && typeof err.error === 'string' ? err.error : 'An unexpected error occurred.';

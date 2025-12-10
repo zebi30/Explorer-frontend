@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, Observable, catchError, tap, throwError } from 'rxjs';
 import { ShoppingCart, TourPurchaseToken } from './model/shopping-cart.model';
 import { environment } from 'src/env/environment';
@@ -35,6 +35,10 @@ export class ShoppingCartService {
     );
   }
 
+  private handleError = (error: HttpErrorResponse) => {
+    console.error('Shopping cart API error:', error);
+    return throwError(() => error);
+  };
   checkout(): Observable<TourPurchaseToken[]> {
     return this.http.post<TourPurchaseToken[]>(`${this.baseRoute}/checkout`, {}).pipe(
       tap(() => {
