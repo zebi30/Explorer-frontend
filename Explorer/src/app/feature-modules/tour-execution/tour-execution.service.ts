@@ -7,7 +7,7 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { TouristEquipment } from './model/tourist-equipment.model';
 import { Problem } from './model/problem.model';
 import { TouristPosition } from './model/tourist-position.model';
-import { TourExecution, TourExecutionStart, TourExecutionStartResultDto } from './model/tour-execution.model';
+import { TourExecution, TourExecutionStart, TourExecutionStartResultDto, TourExecutionResultDto } from './model/tour-execution.model';
 
 @Injectable({
   providedIn: 'root'
@@ -103,16 +103,16 @@ export class TourExecutionService {
     return this.http.get<TourExecutionStartResultDto | null>(url);
   }
 
-  completeTour(executionId: number): Observable<TourExecution> {
-    return this.http.put<TourExecution>(
-      environment.apiHost + `tourist/tour-execution/${executionId}/complete`,
+  completeTour(executionId: number): Observable<TourExecutionResultDto> {
+    return this.http.put<TourExecutionResultDto>(
+      environment.apiHost + `tours/execution/${executionId}/complete`,
       {}
     );
   }
 
-  abandonTour(executionId: number): Observable<TourExecution> {
-    return this.http.put<TourExecution>(
-      environment.apiHost + `tourist/tour-execution/${executionId}/abandon`,
+  abandonTour(executionId: number): Observable<TourExecutionResultDto> {
+    return this.http.put<TourExecutionResultDto>(
+      environment.apiHost + `tours/execution/${executionId}/abandon`,
       {}
     );
   }

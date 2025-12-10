@@ -331,14 +331,19 @@ export class TourStartComponent implements OnInit, AfterViewInit {
     }
 
     this.executionService.completeTour(this.tourExecution.id).subscribe({
-      next: (updated) => {
-        console.log('Tour completed:', updated);
-        alert('Tour completed successfully!');
+      next: (result) => {
+        console.log('Tour completed:', result);
+        const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
+        alert(`Tour completed successfully!\nCompleted at: ${endTime}`);
         this.router.navigate(['/']);
       },
       error: (err) => {
         console.error('Error completing tour:', err);
-        alert('Failed to complete tour');
+        if (err.error && err.error.detail) {
+          alert(`Failed to complete tour: ${err.error.detail}`);
+        } else {
+          alert('Failed to complete tour');
+        }
       }
     });
   }
@@ -354,14 +359,19 @@ export class TourStartComponent implements OnInit, AfterViewInit {
     }
 
     this.executionService.abandonTour(this.tourExecution.id).subscribe({
-      next: (updated) => {
-        console.log('Tour abandoned:', updated);
-        alert('Tour abandoned');
+      next: (result) => {
+        console.log('Tour abandoned:', result);
+        const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
+        alert(`Tour abandoned.\nAbandoned at: ${endTime}`);
         this.router.navigate(['/']);
       },
       error: (err) => {
         console.error('Error abandoning tour:', err);
-        alert('Failed to abandon tour');
+        if (err.error && err.error.detail) {
+          alert(`Failed to abandon tour: ${err.error.detail}`);
+        } else {
+          alert('Failed to abandon tour');
+        }
       }
     });
   }

@@ -56,6 +56,16 @@ export interface TourExecutionStartResultDto {
   routeToFirstKeyPoint: TrackPoint[];
 }
 
+export interface TourExecutionResultDto {
+  tourExecutionId: number;
+  tourId: number;
+  touristId: number;
+  status: 'active' | 'completed' | 'abandoned';
+  startTime: string;
+  endTime: string | null;
+  lastActivity: string;
+}
+
 // Legacy interface - možda će biti potreban kasnije
 export interface TourExecutionResponse {
   execution: TourExecution;
