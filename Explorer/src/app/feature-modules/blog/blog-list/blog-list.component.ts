@@ -20,6 +20,8 @@ export class BlogListComponent implements OnInit {
   selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
+  commentCounts: { [blogId: number]: number } = {};
+  blogs: Blog[] = [];
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -60,6 +62,11 @@ export class BlogListComponent implements OnInit {
       next: (result: Blog[]) => {
         this.blog = result;
         this.loadAllVotes();
+        this.blog.forEach(b => {
+          this.service.getComments(b.id).subscribe(cs => {
+            this.commentCounts[b.id] = cs.length;
+          });
+        });
       },
       error: () => {
       }

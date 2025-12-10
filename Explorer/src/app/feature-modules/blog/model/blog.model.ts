@@ -9,4 +9,14 @@ export interface Blog {
     userId: number;
     status: BlogStatus;
     lastModifiedAt?: string;
+    comments?: Comment[];
+}
+
+export interface Comment {
+    id: number;
+    text: string;
+    userId: number;
+    authorName: string;
+    createdAt: string;
+    lastUpdatedAt?: string;
 }
