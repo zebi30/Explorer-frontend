@@ -97,4 +97,8 @@ export class BlogService {
   getVotes(blogId: number): Observable<VoteResponse> {
     return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
   }
+
+  getBlogsByQuality(status: string) {
+    return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
+  }
 }
