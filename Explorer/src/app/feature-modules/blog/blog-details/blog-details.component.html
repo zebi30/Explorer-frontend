@@ -3,7 +3,7 @@
   
   <div class="blog-header">
     <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
+    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }} by: {{ blog.username }}</p>
   </div>
 
   <div class="blog-description" *ngIf="!(blog.status === 0 && shouldEdit)">
@@ -64,7 +64,7 @@
 
       <div class="blog-status">
         <span *ngIf="blog.status === 0">Draft</span>
-        <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
+        <span *ngIf="blog.status === 2">Archived by {{blog.username}}</span>
       </div>    
     </div>
 

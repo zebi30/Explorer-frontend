@@ -10,6 +10,7 @@ export interface Blog {
     status: BlogStatus;
     lastModifiedAt?: string;
     comments?: Comment[];
+    username: string;
 }
 
 export interface Comment {

@@ -38,9 +38,9 @@
                         </button>
 
                         <div class="blog-status">
-                            <span *ngIf="b.status === 0">Draft by {{b.userId}}</span>
-                            <span *ngIf="b.status === 1">Posted by {{b.userId}}</span>
-                            <span *ngIf="b.status === 2">Archived by {{b.userId}}</span>
+                            <span *ngIf="b.status === 0">Draft by {{b.username}}</span>
+                            <span *ngIf="b.status === 1">Posted by {{b.username}}</span>
+                            <span *ngIf="b.status === 2">Archived by {{b.username}}</span>
                         </div>
                     </div>
                 </div>
