@@ -163,9 +163,9 @@ export class BlogDetailsComponent implements OnInit {
     return isOwner && inWindow;
   }
 
-  startEditComment(c: Comment, index: number): void {
-    this.editingIndex = c.id;
-    this.editedCommentText = c.text;
+  startEditComment(index: number): void {
+    this.editingIndex = index;
+    this.editedCommentText = this.comments[index].text;
   }
 
   cancelEditComment(): void {
@@ -173,18 +173,19 @@ export class BlogDetailsComponent implements OnInit {
     this.editedCommentText = '';
   }
 
-  saveEditComment(c: Comment): void {
+  saveEditComment(): void {
     if (!this.blog) return;
+    if (this.editingIndex === null) return;
 
+    const index = this.editingIndex;
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
-
     const dto = { text };
 
-    this.service.editComment(this.blog.id, c.id, dto).subscribe({
-      next: () => {
-        c.text = text;   
-        c.lastUpdatedAt = new Date().toISOString();
+    this.service.editComment(this.blog.id, index, dto).subscribe({
+      next: (updated) => {
+        this.comments[index].text = updated?.text ?? text;
+        this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
         this.editingIndex = null;
         this.editedCommentText = '';
       },
@@ -192,12 +193,13 @@ export class BlogDetailsComponent implements OnInit {
     });
   }
 
-  onDeleteComment(c: Comment): void {
+  onDeleteComment(index: number): void {
     if (!this.blog) return;
 
-    this.service.deleteComment(this.blog.id, c.id).subscribe({
+    this.service.deleteComment(this.blog.id, index).subscribe({
       next: () => {
-        this.comments = this.comments.filter(x => x.id !== c.id);
+        this.comments.splice(index, 1);
+      this.editingIndex = null;
       },
       error: (err) => console.error('Error deleting comment', err)
     });

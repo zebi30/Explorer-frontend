@@ -93,10 +93,10 @@
               </span>
 
               <span *ngIf="canManageComment(c)" class="comment-header-actions">
-                <button mat-icon-button (click)="startEditComment(c, i)">
+                <button mat-icon-button (click)="startEditComment(i)">
                   <mat-icon>edit</mat-icon>
                 </button>
-                <button mat-icon-button color="warn" (click)="onDeleteComment(c)">
+                <button mat-icon-button color="warn" (click)="onDeleteComment(i)">
                   <mat-icon>delete</mat-icon>
                 </button>
               </span>
@@ -109,7 +109,7 @@
                 class="comment-edit-textarea"
               ></textarea>
               <div class="comment-edit-actions">
-                <button class="btn-primary" (click)="saveEditComment(c)">Save</button>
+                <button class="btn-primary" (click)="saveEditComment()">Save</button>
                 <button type="button" class="btn-secondary" (click)="cancelEditComment()">Cancel</button>
               </div>
             </ng-container>
