@@ -130,7 +130,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
             }, 500);
           }
 
-          // Pokreni progress tracking za postojeću sesiju (Osoba 2)
+          
           this.startProgressTracking();
         }
       },
@@ -190,7 +190,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
           }, 500);
         }
 
-        // Pokreni progress tracking (Osoba 2)
+        
         this.startProgressTracking();
       },
       error: (err) => {
@@ -343,7 +343,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Zaustavi interval (Osoba 2)
+    
     if (this.progressCheckInterval) {
       clearInterval(this.progressCheckInterval);
     }
@@ -371,7 +371,6 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    
     if (this.progressCheckInterval) {
       clearInterval(this.progressCheckInterval);
     }

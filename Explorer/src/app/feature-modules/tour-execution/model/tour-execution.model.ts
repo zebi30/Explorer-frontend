@@ -101,4 +101,4 @@ export interface SecretDto {
   keyPointName: string;
   secret: string;
   unlockedAt: string;
-}
+} 
