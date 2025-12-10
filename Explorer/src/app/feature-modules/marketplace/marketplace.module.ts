@@ -13,13 +13,15 @@ import { AdministrationModule } from '../administration/administration.module';
 import { AvailableToursComponent } from './available-tours/available-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
 
 @NgModule({
   declarations: [
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
-    ShoppingCartComponent
+    ShoppingCartComponent,
+    CheckoutSuccessComponent
   ],
   imports: [
     CommonModule,
