@@ -25,7 +25,8 @@ export class BlogDetailsComponent implements OnInit {
   showComments = false;
   commentsLoaded = false;
   newCommentText = '';
-  
+  editingIndex: number | null = null;
+  editedCommentText = '';
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -40,6 +41,8 @@ export class BlogDetailsComponent implements OnInit {
       next: (result: Blog) => {
         this.blog = result;
         this.loadComments(this.blog.id);
+        this.editingIndex = null;
+        this.editedCommentText = '';
       },
       error: () => {
         console.error('Blog not found.');
@@ -143,5 +146,60 @@ export class BlogDetailsComponent implements OnInit {
 
   cancelComment(): void {
     this.newCommentText = '';
+  }
+
+  canManageComment(c: Comment): boolean {
+    if (!this.currentUser) return false;
+
+    const isOwner = c.userId === this.currentUser.id;
+
+    const created = new Date(c.createdAt);
+    const now = new Date();
+    const diffMs = now.getTime() - created.getTime();
+    const fifteenMinutesMs = 15 * 60 * 1000;
+
+    const inWindow = diffMs <= fifteenMinutesMs;
+
+    return isOwner && inWindow;
+  }
+
+  startEditComment(c: Comment, index: number): void {
+    this.editingIndex = c.id;
+    this.editedCommentText = c.text;
+  }
+
+  cancelEditComment(): void {
+    this.editingIndex = null;
+    this.editedCommentText = '';
+  }
+
+  saveEditComment(c: Comment): void {
+    if (!this.blog) return;
+
+    const text = (this.editedCommentText || '').trim();
+    if (!text) return;
+
+    const dto = { text };
+
+    this.service.editComment(this.blog.id, c.id, dto).subscribe({
+      next: () => {
+        c.text = text;   
+        c.lastUpdatedAt = new Date().toISOString();
+        this.editingIndex = null;
+        this.editedCommentText = '';
+      },
+      error: (err) => console.error('Error updating comment', err)
+    });
+  }
+
+  onDeleteComment(c: Comment): void {
+    if (!this.blog) return;
+
+    this.service.deleteComment(this.blog.id, c.id).subscribe({
+      next: () => {
+        this.comments = this.comments.filter(x => x.id !== c.id);
+      },
+      error: (err) => console.error('Error deleting comment', err)
+    });
   }
 }

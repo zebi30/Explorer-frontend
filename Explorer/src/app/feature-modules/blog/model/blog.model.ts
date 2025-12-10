@@ -18,5 +18,5 @@ export interface Comment {
     userId: number;
     authorName: string;
     createdAt: string;
-    lastModifiedAt?: string;
+    lastUpdatedAt?: string;
 }

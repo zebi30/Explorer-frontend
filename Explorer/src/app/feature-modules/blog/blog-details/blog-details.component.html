@@ -80,16 +80,47 @@
   <div *ngIf="showComments" class="comments-section">
       <div *ngIf="comments.length > 0; else noComments">
         <div>
-          <div class="comment" *ngFor="let c of comments">
+          <div class="comment" *ngFor="let c of comments; let i = index">
             <div class="comment-header">
               <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
                 ·
-              <span>{{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
+              <span> created {{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
+
+              <span *ngIf="c.lastUpdatedAt">
+                · <span class="comment-edited">
+                    last modified {{ c.lastUpdatedAt | date:'dd.MM.yyyy, HH:mm' }}
+                  </span>
+              </span>
+
+              <span *ngIf="canManageComment(c)" class="comment-header-actions">
+                <button mat-icon-button (click)="startEditComment(c, i)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="onDeleteComment(c)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </span>
             </div>
-            <p>{{ c.text }}</p>
+
+            <ng-container *ngIf="editingIndex === i; else viewComment">
+              <textarea
+                [(ngModel)]="editedCommentText"
+                rows="3"
+                class="comment-edit-textarea"
+              ></textarea>
+              <div class="comment-edit-actions">
+                <button class="btn-primary" (click)="saveEditComment(c)">Save</button>
+                <button type="button" class="btn-secondary" (click)="cancelEditComment()">Cancel</button>
+              </div>
+            </ng-container>
+              <ng-template #viewComment>
+                <p>{{ c.text }}</p>
+              </ng-template>
+            </div>
           </div>
+          
         </div>
-      </div>
+
       <ng-template #noComments>
         <p>Be the first one to leave a comment...</p>
       </ng-template>
