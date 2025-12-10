@@ -11,6 +11,9 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 })
 export class TourFormComponent implements OnInit {
 
+  // controls which tab is selected (0 = details, 1 = equipment)
+  selectedTab: number = 0;
+
   tourForm = new FormGroup({
     name: new FormControl('', [Validators.required]),
     description: new FormControl(''),
@@ -27,6 +30,7 @@ export class TourFormComponent implements OnInit {
   isEdit: boolean = false;
   tourId?: number;
   originalStatus?: TourStatus;
+  // Equipment is handled by child component via tourId
 
   constructor(
     private service: TourAuthoringService,

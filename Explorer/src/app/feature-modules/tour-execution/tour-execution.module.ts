@@ -17,6 +17,7 @@ import { PositionSimulatorComponent } from './testing-page/position-simulator/po
 import { SharedModule } from 'src/app/shared/shared.module';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
+import { TourStartComponent } from './tour-start/tour-start.component';
 
 
 @NgModule({
@@ -27,7 +28,8 @@ import { RouterModule } from '@angular/router';
     AddEquipmentDialogComponent,
     ProblemListComponent,
     ProblemFormComponent,
-    PositionSimulatorComponent
+    PositionSimulatorComponent,
+    TourStartComponent
   ],
   imports: [
     CommonModule,

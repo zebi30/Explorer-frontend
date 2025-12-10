@@ -2,55 +2,167 @@
 	display: flex;
 	justify-content: center;
 	width: 100%;
+	font-family: var(--font-main);
+	color: var(--color-primary);
+}
+
+.tours-container h2.h2 {
+	font-family: var(--font-heading) !important;
+	font-size: var(--text-xl) !important;
+	font-weight: 700 !important;
+	color: var(--color-primary) !important;
+	margin: 0;
 }
 
 .tours-container {
-	width: 1400px;
-	margin-top: 30px;
+	max-width: 1280px; 
+	margin-top: 1.5rem;
+	padding: 0 1.5rem; 
 }
 
 .header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 16px;
+	margin-top: 1.5rem;
+	margin-bottom: 3.5rem; 
 }
 
 .tables {
 	display: flex;
-	gap: 30px;
+	gap: 1.5rem;
 	justify-content: center;
+	flex-wrap: wrap;
+	font-family: var(--font-main);
 }
 
 .table-wrap {
-	flex: 1;
+	flex: 1 1 48%;
+	margin-bottom: 2.5rem; 
+}
+
+/* Title row for tables with actions aligned to the right */
+.table-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.5rem;
+}
+.table-title-row {
+	margin: 0;
+	margin-bottom: 2rem;
+
+}
+.table-actions {
+	display: flex;
+	align-items: center;
+}
+.table-actions .btn-primary {
+	height: 40px;
+	padding: 8px 16px;
 }
 
 .table-title {
-	font-weight: bold;
-	margin-bottom: 8px;
+	font-weight: 700;
+	font-family: var(--font-main);
+	font-size: var(--text-md);
+	color: var(--color-primary);
+	line-height: 1.1;
+}
+
+
+.tours-container table thead th {
+	font-family: var(--font-main) !important;
+	color: white !important; 
+	font-size: var(--text-sm) !important;
+}
+
+.tours-container table tbody td, .tours-container table tbody th {
+	font-family: var(--font-main) !important;
+	color: var(--color-primary) !important;
+	font-size: var(--text-sm) !important;
+}
+
+
+.tours-container input, .tours-container textarea, .tours-container select {
+	font-family: var(--font-main) !important;
+}
+
+
+button.btn-primary[mat-raised-button], .btn-primary[mat-raised-button], button.btn-primary[mat-stroked-button], .btn-primary[mat-stroked-button] {
+	background-color: var(--color-tertiary) !important;
+	color: white !important;
+	border: none !important;
+}
+button.btn-primary[mat-raised-button] mat-icon, .btn-primary[mat-raised-button] mat-icon, button.btn-primary[mat-stroked-button] mat-icon, .btn-primary[mat-stroked-button] mat-icon {
+	color: white !important;
+}
+
+/* Icon-only primary buttons: white background and tertiary-colored icon */
+button.btn-primary.mat-icon-button, .btn-primary.mat-icon-button {
+	background-color: white !important;
+	color: var(--color-tertiary) !important;
+}
+button.btn-primary.mat-icon-button mat-icon, .btn-primary.mat-icon-button mat-icon {
+	color: var(--color-tertiary) !important;
+}
+
+button.btn-tertiary mat-icon, .btn-tertiary mat-icon {
+	color: var(--color-tertiary) !important;
+}
+
+
+button.btn-primary.mat-icon-button:hover, .btn-primary.mat-icon-button:hover {
+	background-color: rgba(255,255,255,0.95) !important;
+}
+
+button.btn-secondary mat-icon, .btn-secondary mat-icon {
+	color: var(--color-primary);
 }
 
 table {
 	border-collapse: collapse;
 	font-size: 0.95em;
-	font-family: sans-serif;
+	font-family: var(--font-main);
 	width: 100%;
-	box-shadow: 0 0 12px rgba(0, 0, 0, 0.08);
+	box-shadow: 0 0 0.75rem rgba(0, 0, 0, 0.08);
+}
+
+
+.tours-container td button.btn-primary.mat-icon-button mat-icon {
+	color: var(--color-tertiary) !important;
+}
+
+
+.tours-container td button.btn-tertiary.mat-icon-button {
+	background-color: white !important;
+	color: var(--color-tertiary) !important;
+}
+.tours-container td button.btn-tertiary.mat-icon-button mat-icon {
+	color: var(--color-tertiary) !important;
+	fill: var(--color-tertiary) !important;
+}
+
+
+.tours-container th, .tours-container td, .tours-container .table-title, .tours-container h2 {
+	font-family: var(--font-main);
 }
 
 thead tr {
-	background-color: #3f51b5;
+	background-color: var(--color-primary);
 	color: #ffffff;
 	text-align: left;
+	font-family: var(--font-main);
+	font-size: var(--text-sm);
 }
 
 th, td {
-	padding: 10px 12px;
+	padding: 0.5rem 0.75rem;
 }
 
 tbody tr {
-	border-bottom: 1px solid #e0e0e0;
+	border-bottom: 1px solid rgba(0,0,0,0.08);
 }
 
 tbody tr:nth-of-type(even) {
@@ -58,7 +170,9 @@ tbody tr:nth-of-type(even) {
 }
 
 .empty {
-	color: #666;
+	color: rgba(0,0,0,0.45);
 	font-style: italic;
 }
+
+
 

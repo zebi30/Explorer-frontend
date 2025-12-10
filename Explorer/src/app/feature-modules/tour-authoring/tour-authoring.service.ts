@@ -4,6 +4,7 @@ import { Tour } from './authoring/model/tour.model';
 import { environment } from 'src/env/environment';
 import { Observable } from 'rxjs';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { KeyPoint } from './authoring/model/key-point.model';
 
 @Injectable({
 	providedIn: 'root'
@@ -55,6 +56,35 @@ export class TourAuthoringService {
 		console.log('PUT payload', { tour: payload });
 		return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tour.id, payload);
 	}
-
+	addEquipmentToTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/add-equipment/${equipmentId}`, {});
+	}
+	removeEquipmentFromTour(tourId: number, equipmentId: number): Observable<any> {
+		return this.http.put<any>(`${environment.apiHost}authoring/tours/${tourId}/remove-equipment/${equipmentId}`, {});
+	}
+	archive(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/archive`,
+		{}
+		);
+	}
+  	activate(tourId: number): Observable<Tour> {
+		return this.http.put<Tour>(
+		`${environment.apiHost}authoring/tours/${tourId}/activate`,
+		{}
+    	);
+  	}
+	addKeyPoint(tourId: number, keyPoint: KeyPoint): Observable<Tour> {
+        return this.http.post<Tour>(
+            environment.apiHost + 'authoring/tours/' + tourId + '/key-points',
+            keyPoint
+        );
+	}
+	updateTourDistance(tourId: number, distance: number): Observable<Tour> {
+    return this.http.put<Tour>(
+      environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distance,
+      {}
+    );
+  }
 }
 

@@ -13,6 +13,9 @@ export class MapComponent implements AfterViewInit {
   private routeControl: any;
   private positionMarker: L.Marker | undefined;
 
+  private markers: L.Marker[] = [];
+  private routePolyline: L.Polyline | undefined;
+
   @Input() center: L.LatLngExpression = [45.2396, 19.8227];
   @Input() zoom: number = 13;
   @Input() singleMarkerMode: boolean = false;
@@ -23,6 +26,7 @@ export class MapComponent implements AfterViewInit {
   @Output() mapClick = new EventEmitter<{ lat: number; lng: number }>();
   @Output() addressFound = new EventEmitter<string>();
   @Output() searchResults = new EventEmitter<any[]>();
+  @Output() tourDistanceChanged = new EventEmitter<number>();
 
   constructor(private mapService: MapService) {}
 
@@ -81,7 +85,7 @@ export class MapComponent implements AfterViewInit {
         }
         this.positionMarker = new L.Marker([lat, lng]).addTo(this.map!);
       } else {
-        new L.Marker([lat, lng]).addTo(this.map!);
+        //new L.Marker([lat, lng]).addTo(this.map!);
       }
     });
   }
@@ -136,5 +140,58 @@ export class MapComponent implements AfterViewInit {
       const km = (route.totalDistance / 1000).toFixed(2);
       const min = Math.round(route.totalTime / 60);
     });
+  }
+  setWaypoints(waypoints: any[]): void {
+    if (!this.map) return;
+
+    this.markers.forEach(marker => marker.removeFrom(this.map!));
+    this.markers = [];
+    
+    if (this.routePolyline) {
+      this.routePolyline.removeFrom(this.map);
+      this.routePolyline = undefined;
+    }
+
+    if (this.routeControl) {
+      this.map.removeControl(this.routeControl);
+      this.routeControl = undefined;
+    }
+
+    const latLngs: L.LatLng[] = [];
+    
+    waypoints.forEach(wp => {
+        const latLng = L.latLng(wp.latitude, wp.longitude);
+        latLngs.push(latLng);
+        
+        const marker = L.marker(latLng).addTo(this.map!);
+        marker.bindPopup(`<b>${wp.name}</b><br>${wp.description}`);
+        this.markers.push(marker);
+    });
+
+    this.routeControl = L.Routing.control({
+      waypoints: latLngs,
+      router: (L.Routing as any).osrmv1({
+        serviceUrl: 'https://router.project-osrm.org/route/v1'
+      }),
+      lineOptions: { styles: [{ color: 'blue', opacity: 0.6, weight: 4 }], extendToWaypoints: false,
+        missingRouteTolerance: 0  },
+      fitSelectedRoutes: true,
+      show: false, 
+      addWaypoints: false,
+      routeWhileDragging: false
+    }).addTo(this.map);
+
+    this.routeControl.on('routesfound', (e: any) => {
+      const routes = e.routes;
+      const summary = routes[0].summary;
+      
+      const distanceKm = summary.totalDistance / 1000;
+   
+      this.tourDistanceChanged.emit(distanceKm);
+    });
+
+    setTimeout(() => {
+      this.map?.invalidateSize();
+    }, 100);
   }
 }
