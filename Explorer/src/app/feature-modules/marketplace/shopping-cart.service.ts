@@ -49,8 +49,5 @@ export class ShoppingCartService {
     );
   }
 
-  private handleError(error: any) {
-    console.error('An error occurred:', error);
-    return throwError(() => new Error(error.message || 'Server error'));
-  }
+
 }
