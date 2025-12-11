@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TourExecutionService } from '../tour-execution.service';
 import { TourExecution, TourExecutionStart, TourExecutionStartResultDto, KeyPointDto, TrackPoint } from '../model/tour-execution.model';
@@ -11,7 +11,7 @@ import * as L from 'leaflet';
   templateUrl: './tour-start.component.html',
   styleUrls: ['./tour-start.component.css']
 })
-export class TourStartComponent implements OnInit, AfterViewInit {
+export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   tourId!: number;
   tourExecution: TourExecution | null = null;
   firstKeyPoint: KeyPointDto | null = null;
@@ -33,6 +33,13 @@ export class TourStartComponent implements OnInit, AfterViewInit {
   private positionMarker: L.Marker | undefined;
   private routingControl: any;
   private routeMap: L.Map | undefined;
+
+  // Progress Tracking (Osoba 2)
+  private progressCheckInterval: any;
+  progressPercentage: number = 0;
+  completedKeyPoints: any[] = [];
+  showSecretsModal: boolean = false;
+  unlockedSecrets: any[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -122,6 +129,9 @@ export class TourStartComponent implements OnInit, AfterViewInit {
               this.displayRouteOnMap();
             }, 500);
           }
+
+          
+          this.startProgressTracking();
         }
       },
       error: (err) => {
@@ -179,6 +189,9 @@ export class TourStartComponent implements OnInit, AfterViewInit {
             this.displayRouteOnMap();
           }, 500);
         }
+
+        
+        this.startProgressTracking();
       },
       error: (err) => {
         console.error('Error starting tour:', err);
@@ -330,6 +343,11 @@ export class TourStartComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    
+    if (this.progressCheckInterval) {
+      clearInterval(this.progressCheckInterval);
+    }
+
     this.executionService.completeTour(this.tourExecution.id).subscribe({
       next: (updated) => {
         console.log('Tour completed:', updated);
@@ -353,6 +371,10 @@ export class TourStartComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    if (this.progressCheckInterval) {
+      clearInterval(this.progressCheckInterval);
+    }
+
     this.executionService.abandonTour(this.tourExecution.id).subscribe({
       next: (updated) => {
         console.log('Tour abandoned:', updated);
@@ -364,5 +386,120 @@ export class TourStartComponent implements OnInit, AfterViewInit {
         alert('Failed to abandon tour');
       }
     });
+  }
+
+  // Progress Tracking Methods (Osoba 2)
+  startProgressTracking(): void {
+    // Proveri napredak odmah
+    this.checkProgress();
+    
+    // Zatim proveri na svakih 10 sekundi
+    this.progressCheckInterval = setInterval(() => {
+      this.checkProgress();
+    }, 10000); // 10 sekundi
+  }
+
+  checkProgress(): void {
+    if (!this.tourExecution || !this.tourExecution.id) {
+      return;
+    }
+
+    // 1. Dobij trenutnu poziciju
+    this.executionService.getTouristPosition().subscribe({
+      next: (position) => {
+        // 2. Pozovi backend check-progress endpoint
+        this.executionService.checkProgress(this.tourExecution!.id!, {
+          latitude: position.latitude,
+          longitude: position.longitude
+        }).subscribe({
+          next: (response) => {
+            console.log('Progress response:', response);
+            
+            // 3. Ažuriraj UI - Koristi SVE completed key points iz backend-a
+            this.progressPercentage = response.progressPercentage;
+            this.currentPosition = position;
+            
+            // Ažuriraj completed key points sa KOMPLETNOM listom iz backend-a
+            if (response.allCompletedKeyPoints && response.allCompletedKeyPoints.length > 0) {
+              this.completedKeyPoints = response.allCompletedKeyPoints;
+            }
+            
+            // Ažuriraj sledeću tačku (uvek, ne samo kad je nova kompletirana)
+            if (response.nextKeyPoint) {
+              this.firstKeyPoint = response.nextKeyPoint;
+              this.updateMapWithNewKeyPoint();
+            } else {
+              // Nema više tačaka - sve su kompletиrane
+              this.firstKeyPoint = null;
+            }
+            
+            // 4. Ako je tačka upravo kompletirana, prikaži alert
+            if (response.keyPointCompleted && response.completedKeyPoint) {
+              alert(`🎉 Secret Unlocked!\n\n${response.completedKeyPoint.keyPointName}\n\n${response.completedKeyPoint.unlockedSecret}`);
+            }
+          },
+          error: (err) => {
+            console.error('Error checking progress:', err);
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error getting position:', err);
+      }
+    });
+  }
+
+  updateMapWithNewKeyPoint(): void {
+    if (!this.routeMap || !this.firstKeyPoint) {
+      return;
+    }
+
+    // Obriši stari routing control
+    if (this.routingControl) {
+      this.routeMap.removeControl(this.routingControl);
+    }
+
+    // Kreiraj novi routing ka sledećoj tački
+    this.routingControl = (L as any).Routing.control({
+      waypoints: [
+        L.latLng(this.currentPosition.latitude, this.currentPosition.longitude),
+        L.latLng(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude)
+      ],
+      routeWhileDragging: false,
+      addWaypoints: false,
+      lineOptions: {
+        styles: [{ color: 'blue', opacity: 0.7, weight: 5 }]
+      },
+      createMarker: () => null,
+      show: false
+    }).addTo(this.routeMap);
+  }
+
+  viewSecrets(): void {
+    if (!this.tourExecution || !this.tourExecution.id) {
+      return;
+    }
+
+    this.executionService.getUnlockedSecrets(this.tourExecution.id).subscribe({
+      next: (response) => {
+        this.unlockedSecrets = response.secrets || [];
+        this.showSecretsModal = true;
+      },
+      error: (err) => {
+        console.error('Error loading secrets:', err);
+        alert('Failed to load secrets');
+      }
+    });
+  }
+
+  closeSecretsModal(): void {
+    this.showSecretsModal = false;
+  }
+
+  ngOnDestroy(): void {
+    // Zaustavi interval kada korisnik napusti stranicu
+    if (this.progressCheckInterval) {
+      clearInterval(this.progressCheckInterval);
+    }
   }
 }

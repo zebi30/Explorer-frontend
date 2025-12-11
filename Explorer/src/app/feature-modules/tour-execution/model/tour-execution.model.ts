@@ -62,3 +62,43 @@ export interface TourExecutionResponse {
   firstKeyPoint?: KeyPointDto;
   pathToFirstKeyPoint?: TrackPoint[];
 }
+
+// Progress Tracking DTOs (Osoba 2)
+export interface CheckProgressDto {
+  latitude: number;
+  longitude: number;
+}
+
+export interface CompletedKeyPointDto {
+  keyPointId: number;
+  keyPointName: string;
+  completedAt: string;
+  unlockedSecret: string;
+}
+
+export interface NextKeyPointDto {
+  id: number;
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ProgressResponseDto {
+  keyPointCompleted: boolean;
+  completedKeyPoint: CompletedKeyPointDto | null;
+  progressPercentage: number;
+  nextKeyPoint: NextKeyPointDto | null;
+  lastActivity: string;
+}
+
+export interface UnlockedSecretsDto {
+  secrets: SecretDto[];
+}
+
+export interface SecretDto {
+  keyPointId: number;
+  keyPointName: string;
+  secret: string;
+  unlockedAt: string;
+} 

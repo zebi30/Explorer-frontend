@@ -116,4 +116,18 @@ export class TourExecutionService {
       {}
     );
   }
+
+  // Progress Tracking (Osoba 2)
+  checkProgress(executionId: number, dto: { latitude: number, longitude: number }): Observable<any> {
+    return this.http.post<any>(
+      environment.apiHost + `tours/execution/${executionId}/check-progress`,
+      dto
+    );
+  }
+
+  getUnlockedSecrets(executionId: number): Observable<any> {
+    return this.http.get<any>(
+      environment.apiHost + `tours/execution/${executionId}/unlocked-secrets`
+    );
+  }
 }
