@@ -110,10 +110,26 @@ export class TourAuthoringService {
 	updateTourDistance(tourId: number, distanceInKm: number): Observable<Tour> {
    return this.http.put<Tour>(environment.apiHost + 'authoring/tours/' + tourId + '/distance?distance=' + distanceInKm,{}).pipe(tap(t => this._tourUpdates.next(t)));
   }
+
+  publishTour(tour: Tour): Observable<Tour> {
+		return this.http.put<Tour>(
+			environment.apiHost + 'authoring/tours/' + tour.id + '/publish',
+			{}
+		);
+	}
+
   updateTourDurations(tourId: number, duration: { travelType: number, minutes: number }[]): Observable<Tour> {
   const url = `${environment.apiHost}authoring/tours/${tourId}/durations`;
 	return this.http.put<Tour>(url, duration, { headers: { 'Content-Type': 'application/json' } })
 		.pipe(tap(t => this._tourUpdates.next(t)));
 }
+
+  uploadFile(file: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
+  }
+
 }
 
