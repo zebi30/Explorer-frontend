@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-
+@import '~leaflet-routing-machine/dist/leaflet-routing-machine.css';
 html, body { 
   height: 100%; 
 }
@@ -239,4 +239,13 @@ a:hover {
 .bg-tertiary {
   background: var(--color-tertiary);
   color: white;
+}
+
+.leaflet-routing-container, .leaflet-routing-error {
+    display: none !important; 
+}
+
+svg.leaflet-zoom-animated path {
+    stroke-opacity: 1 !important;
+    stroke-width: 4px !important;
 }

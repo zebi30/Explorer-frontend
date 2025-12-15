@@ -124,5 +124,12 @@ export class TourAuthoringService {
 		.pipe(tap(t => this._tourUpdates.next(t)));
 }
 
+  uploadFile(file: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
+  }
+
 }
 
