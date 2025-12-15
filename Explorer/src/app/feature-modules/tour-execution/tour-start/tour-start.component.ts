@@ -150,6 +150,16 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
+    // Confirmation dialog sa upozorenjem o kupovini
+    const confirmed = confirm(
+      'Important: Make sure you have purchased this tour before starting.\n\n' +
+      'Do you want to start the tour?'
+    );
+    
+    if (!confirmed) {
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
 
