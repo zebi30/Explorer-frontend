@@ -2,6 +2,8 @@ import { Component, EventEmitter, Inject, Input, OnChanges, OnInit, Output } fro
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Facility, FacilityType} from '../model/facility.model';
 import { FacilityService } from '../facility.service';
+import { PublicEntityRequestService } from '../../tour-authoring/public-entity-request.service';
+import { EntityType } from '../../tour-authoring/model/public-entity-request.model';
 
 @Component({
   selector: 'xp-facility-form',
@@ -14,7 +16,10 @@ export class FacilityFormComponent implements OnChanges{
   @Input() facility: Facility;
   @Input() shouldEdit: boolean = false;
 
-  constructor(private service: FacilityService) {}
+  constructor(
+    private service: FacilityService,
+    private publicEntityRequestService: PublicEntityRequestService
+  ) {}
   ngOnChanges(): void {
       this.facilityForm.reset();
       if(this.shouldEdit) {
@@ -28,6 +33,7 @@ export class FacilityFormComponent implements OnChanges{
     longitude: new FormControl(0, [Validators.required, Validators.min(-180), Validators.max(180)]),
     latitude: new FormControl(0, [Validators.required, Validators.min(-90), Validators.max(90)]),
     type: new FormControl(FacilityType.Other, [Validators.required]),
+    makePublic: new FormControl(false),
   });
 
   addFacility(): void {
@@ -40,7 +46,30 @@ export class FacilityFormComponent implements OnChanges{
       type: Number(this.facilityForm.value.type) as FacilityType || FacilityType.Other,
     };
     this.service.addFacility(facility).subscribe({
-      next: () => { this.facilityUpdated.emit(); }
+      next: (result) => {
+        if (this.facilityForm.value.makePublic && result.id) {
+          this.createPublicRequest(result.id);
+        }
+        this.facilityUpdated.emit();
+      }
+    });
+  }
+
+  createPublicRequest(facilityId: number): void {
+    this.publicEntityRequestService.createRequest({
+      entityType: EntityType.Facility,
+      entityId: facilityId
+    }).subscribe({
+      next: () => {
+        alert('Public entity request submitted successfully! It will be reviewed by an administrator.');
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          alert('A public entity request for this facility already exists.');
+        } else {
+          alert('Failed to create public entity request. Please try again.');
+        }
+      }
     });
   }
 
