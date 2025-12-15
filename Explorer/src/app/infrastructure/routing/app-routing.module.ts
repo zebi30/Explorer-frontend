@@ -25,7 +25,9 @@ import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
 import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/available-tours/available-tours.component';
-
+import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
+import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
+import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -44,10 +46,12 @@ const routes: Routes = [
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
+  { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
@@ -60,11 +64,10 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
-  { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } }
-
-
+  { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

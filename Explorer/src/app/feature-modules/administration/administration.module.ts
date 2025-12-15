@@ -25,6 +25,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AdminMapComponent } from './admin-map/admin-map.component';
+import { AdminProblemListComponent } from './admin-problem-list/admin-problem-list.component';
 
 @NgModule({
   declarations: [
@@ -39,7 +40,8 @@ import { AdminMapComponent } from './admin-map/admin-map.component';
     MonumentDetailsComponent,
     EditMonumentComponent,
     MonumentsMapComponent,
-    AdminMapComponent
+    AdminMapComponent,
+    AdminProblemListComponent
   ],
   imports: [
     CommonModule,
@@ -67,7 +69,8 @@ import { AdminMapComponent } from './admin-map/admin-map.component';
     EquipmentComponent,
     EquipmentFormComponent,
     AnnualAwardsComponent,
-    AdminMapComponent
+    AdminMapComponent,
+    AdminProblemListComponent
   ]
 })
 export class AdministrationModule { }

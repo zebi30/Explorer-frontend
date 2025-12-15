@@ -5,7 +5,7 @@ import { environment } from 'src/env/environment';
 import { Equipment } from '../administration/model/equipment.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { TouristEquipment } from './model/tourist-equipment.model';
-import { Problem } from './model/problem.model';
+import { Problem, ProblemResolutionFeedback } from './model/problem.model';
 import { TouristPosition } from './model/tourist-position.model';
 
 @Injectable({
@@ -72,6 +72,12 @@ export class TourExecutionService {
       environment.apiHost + 'tourist/tour-problems/' + id
     );
   } 
+  setProblemResolution(id: number, feedback: ProblemResolutionFeedback, comment: string): Observable<Problem> {
+    return this.http.post<Problem>(
+      environment.apiHost + 'tourist/tour-problems/' + id + '/resolution',
+      { feedback, comment }
+    );
+  }
   //Position simulator (za mape) 
   addTouristPosition(position: TouristPosition): Observable<TouristPosition> {
     return this.http.post<TouristPosition>(

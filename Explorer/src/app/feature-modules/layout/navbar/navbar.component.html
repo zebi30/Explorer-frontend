@@ -25,6 +25,7 @@
               <button mat-menu-item [routerLink]="['annual-awards']">Manage Awards</button>
               <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
+              <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
@@ -55,6 +56,7 @@
           <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
             <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}" matBadgeColor="warn">shopping_cart</mat-icon>
           </a>
+          <app-notification-bell></app-notification-bell>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>

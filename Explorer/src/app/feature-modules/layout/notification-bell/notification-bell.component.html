@@ -1,0 +1,19 @@
+<div class="notification-container">
+  <button mat-icon-button (click)="toggleNotifications()">
+    <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" matBadgeColor="warn">notifications</mat-icon>
+  </button>
+
+  <div class="notification-dropdown" *ngIf="showNotifications">
+    <div *ngIf="notifications.length > 0; else noNotifications">
+      <div *ngFor="let notification of notifications" class="notification-item" (click)="onNotificationClick(notification)">
+        <p>{{ notification.content }}</p>
+        <span class="notification-time">{{ notification.timestamp | date:'shortTime' }}</span>
+      </div>
+    </div>
+    <ng-template #noNotifications>
+      <div class="notification-item">
+        <p>No unread notifications.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>
