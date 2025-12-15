@@ -89,6 +89,10 @@
                 Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
             </div>
 
+            <mat-checkbox formControlName="makePublic" style="margin-bottom: 16px;">
+                <span style="font-size: 14px;">Request to make this key point public (requires admin approval)</span>
+            </mat-checkbox>
+
             <div class="buttons">
                 <button mat-stroked-button color="warn" type="button" (click)="isFormVisible = false">Cancel</button>
                 <button mat-raised-button color="primary" type="submit" [disabled]="keyPointForm.invalid">Add Point</button>

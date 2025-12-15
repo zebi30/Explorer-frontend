@@ -6,6 +6,8 @@ import { ActivatedRoute } from '@angular/router';
 import { MapComponent } from 'src/app/shared/map/map.component'; 
 import { TravelType } from '../model/tour.model';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { PublicEntityRequestService } from '../../public-entity-request.service';
+import { EntityType } from '../../model/public-entity-request.model';
 
 @Component({
   selector: 'xp-tour-key-points',
@@ -31,11 +33,17 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     secret: new FormControl('', [Validators.required]),
     latitude: new FormControl(0, [Validators.required]),
     longitude: new FormControl(0, [Validators.required]),
+    makePublic: new FormControl(false),
   });
 
   isFormVisible: boolean = false;
 
-  constructor(private service: TourAuthoringService, private route: ActivatedRoute, private sanitizer: DomSanitizer) {}
+  constructor(
+    private service: TourAuthoringService, 
+    private route: ActivatedRoute, 
+    private sanitizer: DomSanitizer,
+    private publicEntityRequestService: PublicEntityRequestService
+  ) {}
 
   ngOnInit(): void {
     this.loadKeyPoints();
@@ -122,7 +130,15 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
                 String(d.travelType).toUpperCase() === 'CAR' || 
                 Number(d.travelType) === Number(TravelType.CAR)
             ));
-            this.carDurationMinutes = car ? Number(car.minutes) : this.carDurationMinutes;
+            this.carDurationMinutes = car ? Number(car.minutes) : null;
+        }
+
+        // Ako je označeno da se napravi javnim, kreiraj zahtev
+        if (this.keyPointForm.value.makePublic) {
+          const newKeyPoint = this.keyPoints[this.keyPoints.length - 1];
+          if (newKeyPoint && newKeyPoint.id) {
+            this.createPublicRequest(newKeyPoint.id);
+          }
         }
 
         this.keyPointForm.reset();
@@ -134,7 +150,27 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
           this.mapComponent.setWaypoints(this.keyPoints);        
         }
       },
-      error: (err) => console.error(err)
+      error: (err: any) => console.error(err)
+    });
+  }
+
+  createPublicRequest(keyPointId: number): void {
+    this.publicEntityRequestService.createRequest({
+      entityType: EntityType.KeyPoint,
+      entityId: keyPointId
+    }).subscribe({
+      next: (request) => {
+        console.log('Public request created:', request);
+        alert('Request to make this key point public has been submitted for admin approval.');
+      },
+      error: (err: any) => {
+        console.error('Error creating public request:', err);
+        if (err.status === 400) {
+          alert('A public request already exists for this key point.');
+        } else {
+          alert('Failed to create public request. Please try again.');
+        }
+      }
     });
   }
 
@@ -146,11 +182,11 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
     this.service.updateTourDistance(this.tourId, distance).subscribe({
       next: () => { console.log('Distance updated'); },
-      error: (err) => { console.error('Failed to update distance', err); }
+      error: (err: any) => { console.error('Failed to update distance', err); }
     });
   }
 
-  onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
+  onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]): void {
 
     this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
 
@@ -180,7 +216,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
     this.service.updateTourDurations(this.tourId, payload).subscribe({
       next: () => { console.log('Tour durations synced'); },
-      error: (err) => { console.error('Duration sync error', err); }
+      error: (err: any) => { console.error('Duration sync error', err); }
     });
   }
 
