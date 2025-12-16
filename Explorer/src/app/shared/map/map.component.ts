@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, AfterViewInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { MapService } from './map.service';
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
@@ -9,7 +9,7 @@ import { TravelType } from '../../feature-modules/tour-authoring/authoring/model
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css'],
 })
-export class MapComponent implements AfterViewInit {
+export class MapComponent implements AfterViewInit, OnDestroy {
   public map: L.Map | undefined;
   private routeControl: any;
   private positionMarker: L.Marker | undefined;
@@ -44,7 +44,27 @@ export class MapComponent implements AfterViewInit {
     this.initMap();
   }
 
+  ngOnDestroy(): void {
+    // Remove listeners and map instance to avoid Leaflet re-init errors on remount.
+    if (this.map) {
+      this.map.off();
+      this.map.remove();
+      this.map = undefined;
+    }
+    this.routeControl = undefined;
+    this.positionMarker = undefined;
+    this.routePolyline = undefined;
+    this.markers = [];
+  }
+
   private initMap(): void {
+    // Defensive reset in case Leaflet already attached to this container.
+    const existing = L.DomUtil.get('map') as any;
+    if (existing && existing._leaflet_id) {
+      existing._leaflet_id = undefined;
+    }
+    if (this.map) return; // Prevent double init during re-renders.
+
     this.map = L.map('map', {
       center: this.center,
       zoom: this.zoom,
