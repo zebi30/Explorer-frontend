@@ -38,7 +38,7 @@
           </small>
         </label>
         <label>
-          <span>Description (optional)</span>
+          <span>Description</span>
           <textarea formControlName="description" rows="3" placeholder="Short description"></textarea>
         </label>
       </div>
@@ -92,7 +92,7 @@
                 [(ngModel)]="opt.feedback"
                 [ngModelOptions]="{ standalone: true }"
                 name="q{{qi}}-opt{{oi}}-fb"
-                placeholder="Feedback (optional)"
+                placeholder="Feedback"
               />
               <button type="button" class="ghost-btn danger" (click)="removeOption(qi, oi)" *ngIf="q.options.length > 2">Remove</button>
             </div>
