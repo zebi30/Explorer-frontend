@@ -24,6 +24,7 @@
               <button mat-menu-item [routerLink]="['annual-awards']">Manage Awards</button>
               <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
+              <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
@@ -52,6 +53,7 @@
 
         <!-- Logged-in user profile menu -->
         <ng-container *ngIf="user && user.username !== ''">
+          <app-notification-bell></app-notification-bell>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>
