@@ -138,6 +138,8 @@ export class BlogDetailsComponent implements OnInit {
     );
   }
   
+  showNewComment = false;
+  
   addComment(): void 
   {
     if(!this.newCommentText.trim() || !this.blog) return;
@@ -149,6 +151,7 @@ export class BlogDetailsComponent implements OnInit {
       next: (created) => {
         this.comments.push(created);
         this.newCommentText = '';
+        this.showNewComment = false;
       },
 
       error: (err) =>
@@ -160,6 +163,7 @@ export class BlogDetailsComponent implements OnInit {
 
   cancelComment(): void {
     this.newCommentText = '';
+    this.showNewComment = false;
   }
 
   canManageComment(c: Comment): boolean {
