@@ -12,8 +12,8 @@ export class TourReviewService {
 
     constructor(private http: HttpClient) { }
 
-    getReviews(userId: number): Observable<PagedResults<TourReview>> {
-        return this.http.get<PagedResults<TourReview>>(environment.apiHost + 'tourist/tour-reviews');
+    getReviews(userId: number): Observable<TourReview[]> {
+        return this.http.get<TourReview[]>(environment.apiHost + 'tourist/tour-reviews');
     }
 
     createReview(review: TourReview): Observable<TourReview> {
