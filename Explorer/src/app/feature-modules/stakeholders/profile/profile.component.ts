@@ -18,6 +18,7 @@ export class ProfileComponent implements OnInit {
   postsPage = 1;
   postsPageSize = 10;
   newPost: ProfilePostCommand = { text: '', resourceId: null, resourceType: null };
+  showComposer = false;
   editingPostId: number | null = null;
   editingPost: ProfilePostCommand | null = null;
   resourceTypes = [
@@ -119,6 +120,7 @@ export class ProfileComponent implements OnInit {
       next: () => {
         this.snackBar.open('Post created.', 'Close', { duration: 2000 });
         this.newPost = { text: '', resourceId: null, resourceType: null };
+        this.showComposer = false;
         this.loadPosts();
       },
       error: (err) => {
@@ -194,5 +196,12 @@ export class ProfileComponent implements OnInit {
       resourceType,
       resourceId: resourceType === null || resourceType === undefined ? null : payload.resourceId
     };
+  }
+
+  toggleComposer(): void {
+    this.showComposer = !this.showComposer;
+    if (!this.showComposer) {
+      this.newPost = { text: '', resourceId: null, resourceType: null };
+    }
   }
 }
