@@ -18,6 +18,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
 import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
+import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
+import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
 
 
 @NgModule({
@@ -28,7 +30,9 @@ import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.m
     AddEquipmentDialogComponent,
     ProblemListComponent,
     ProblemFormComponent,
-    PositionSimulatorComponent
+    PositionSimulatorComponent,
+    TouristQuizListComponent,
+    TouristQuizSolveComponent
   ],
   imports: [
     CommonModule,
