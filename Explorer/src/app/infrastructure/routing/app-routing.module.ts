@@ -26,6 +26,7 @@ import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
 import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/available-tours/available-tours.component';
+import { TourReviewsComponent } from 'src/app/feature-modules/tour-execution/tour-reviews/tour-reviews.component';
 
 
 const routes: Routes = [
@@ -64,8 +65,8 @@ const routes: Routes = [
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
-  { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } }
-
+  { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } }
 ];
 
 @NgModule({

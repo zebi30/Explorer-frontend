@@ -14,7 +14,7 @@ import { TourExecution, TourExecutionStart, TourExecutionStartResultDto, TourExe
 })
 export class TourExecutionService {
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
   // Equipment
   getAllEquipment(): Observable<PagedResults<Equipment>> {
     return this.http.get<PagedResults<Equipment>>(
@@ -72,7 +72,7 @@ export class TourExecutionService {
     return this.http.delete<void>(
       environment.apiHost + 'tourist/tour-problems/' + id
     );
-  } 
+  }
   //Position simulator (za mape) 
   addTouristPosition(position: TouristPosition): Observable<TouristPosition> {
     return this.http.post<TouristPosition>(
@@ -128,6 +128,12 @@ export class TourExecutionService {
   getUnlockedSecrets(executionId: number): Observable<any> {
     return this.http.get<any>(
       environment.apiHost + `tours/execution/${executionId}/unlocked-secrets`
+    );
+  }
+
+  getExecutions(): Observable<TourExecutionResultDto[]> {
+    return this.http.get<TourExecutionResultDto[]>(
+      environment.apiHost + 'tours/execution/all'
     );
   }
 }

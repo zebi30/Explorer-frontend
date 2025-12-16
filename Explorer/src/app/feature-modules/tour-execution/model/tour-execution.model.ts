@@ -64,6 +64,7 @@ export interface TourExecutionResultDto {
   startTime: string;
   endTime: string | null;
   lastActivity: string;
+  progressPercentage: number;
 }
 
 // Legacy interface - možda će biti potreban kasnije
