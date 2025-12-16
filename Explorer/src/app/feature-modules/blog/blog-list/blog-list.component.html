@@ -12,6 +12,15 @@
             </button>
         </div>
 
+        <mat-form-field appearance="fill" style="width: 150px; margin-left: 10px;">
+            <mat-label>Filter by quality</mat-label>
+            <mat-select [(value)]="selectedQuality" (selectionChange)="filterByQuality()">
+                <mat-option value="">No filter</mat-option>
+                <mat-option value="Active">Active</mat-option>
+                <mat-option value="Famous">Famous</mat-option>
+            </mat-select>
+        </mat-form-field>
+
         <button class="btn-primary" (click)="onAddClicked()">
             Create a blog
         </button>
@@ -26,27 +35,21 @@
                     <div class="description">{{ removeMarkdown(b.description) }}</div>
 
                     <div class="engagement">
-                        <button mat-icon-button>
-                            <mat-icon>thumb_up</mat-icon>
-                        </button>
-                        <span class="count">0</span>
-                        <button mat-icon-button>
-                            <mat-icon>thumb_down</mat-icon>
-                        </button>
+                        <mat-icon class="icon-display">thumb_up</mat-icon>
+                        <span class="count">{{ b.votes?.upvotes || 0 }}</span>
 
                         <button mat-icon-button>
                             <mat-icon>chat_bubble</mat-icon>
                         </button>
-                        <span class="count">0</span>
 
                         <button mat-icon-button>
                             <mat-icon>star</mat-icon>
                         </button>
 
                         <div class="blog-status">
-                            <span *ngIf="b.status === 0">Draft by {{b.userId}}</span>
-                            <span *ngIf="b.status === 1">Posted by {{b.userId}}</span>
-                            <span *ngIf="b.status === 2">Archived by {{b.userId}}</span>
+                            <span *ngIf="b.status === 0">Draft by {{b.username}}</span>
+                            <span *ngIf="b.status === 1">Posted by {{b.username}}</span>
+                            <span *ngIf="b.status === 2">Archived by {{b.username}}</span>
                         </div>
                     </div>
                 </div>

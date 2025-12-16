@@ -17,11 +17,12 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
+import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
+import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
 import { TourKeyPointsComponent } from './authoring/tour-key-points/tour-key-points.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
@@ -34,6 +35,7 @@ const routes: Routes = [
     MeetupInfoComponent,
     TourComponent,
     TourFormComponent,
+    AuthorProblemListComponent,
     TourEquipmentComponent,
     TourKeyPointsComponent
   ],
@@ -52,6 +54,7 @@ const routes: Routes = [
     MatToolbarModule,
     MatSelectModule,
     RouterModule.forChild(routes),
+    ProblemMessagingModule,
     SharedModule, 
     RouterModule.forChild(routes)
   ],
