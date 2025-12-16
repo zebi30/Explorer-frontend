@@ -1,0 +1,130 @@
+<div class="details-container">
+  <div class="header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h2>Request Details</h2>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div class="content" *ngIf="!isLoading && request">
+    <div class="request-info">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Request Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Request ID:</span>
+              <span class="value">#{{ request.id }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Type:</span>
+              <span class="value type-badge" [ngClass]="request.entityType === EntityType.KeyPoint ? 'badge-keypoint' : 'badge-facility'">
+                {{ getEntityTypeName(request.entityType) }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="label">Author ID:</span>
+              <span class="value">#{{ request.authorId }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Requested At:</span>
+              <span class="value">{{ formatDate(request.requestedAt) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="entity-details" *ngIf="request.entityType === EntityType.KeyPoint && keyPoint">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Key Point Details</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="keypoint-content">
+            <div class="keypoint-image" *ngIf="keyPoint.imagePath">
+              <img [src]="keyPoint.imagePath" [alt]="keyPoint.name">
+            </div>
+            <div class="keypoint-info">
+              <div class="info-item">
+                <span class="label">Name:</span>
+                <span class="value">{{ keyPoint.name }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Description:</span>
+                <span class="value">{{ keyPoint.description }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Secret:</span>
+                <span class="value">{{ keyPoint.secret }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Location:</span>
+                <span class="value">
+                  Lat: {{ keyPoint.latitude | number:'1.6-6' }}, 
+                  Lng: {{ keyPoint.longitude | number:'1.6-6' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="entity-details" *ngIf="request.entityType === EntityType.Facility && facility">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Facility Details</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="facility-info">
+            <div class="info-item">
+              <span class="label">Name:</span>
+              <span class="value">{{ facility.name }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Comment:</span>
+              <span class="value">{{ facility.comment }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Type:</span>
+              <span class="value">{{ facility.type }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Location:</span>
+              <span class="value">
+                Lat: {{ facility.latitude | number:'1.6-6' }}, 
+                Lng: {{ facility.longitude | number:'1.6-6' }}
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="actions">
+      <button 
+        mat-raised-button 
+        color="warn" 
+        (click)="rejectRequest()"
+        [disabled]="isProcessing">
+        <mat-icon>cancel</mat-icon>
+        Reject
+      </button>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="approveRequest()"
+        [disabled]="isProcessing">
+        <mat-icon>check_circle</mat-icon>
+        Approve
+      </button>
+    </div>
+  </div>
+</div>
