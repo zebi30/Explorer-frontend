@@ -1,0 +1,196 @@
+<div class="tour-details-page" *ngIf="!isLoading && tourDetails">
+
+  <!-- Back Button -->
+  <div class="back-section">
+    <div class="container">
+      <button class="back-btn" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to tours</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="tour-hero">
+    <div
+      class="tour-hero-image"
+      [style.backgroundImage]="'url(' + tourDetails.imageUrl + ')'"
+    ></div>
+
+    <div class="tour-hero-overlay">
+      <div class="container">
+        <div class="tour-hero-content">
+          <div class="tour-tags-hero">
+            <span class="tag-hero" *ngFor="let tag of tourDetails.tags">
+              {{ tag }}
+            </span>
+          </div>
+
+          <h1 class="h1">{{ tourDetails.name }}</h1>
+
+          <div class="tour-meta-hero">
+            <span
+              class="difficulty-badge"
+              [style.backgroundColor]="getDifficultyColor(tourDetails.difficulty)"
+            >
+              {{ tourDetails.difficulty }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="tour-content-section">
+    <div class="container">
+      <div class="tour-layout">
+
+        <!-- LEFT COLUMN -->
+        <div class="tour-info-column">
+
+          <!-- Stats -->
+          <div class="stats-card card">
+            <div class="stat-item">
+              <mat-icon>straighten</mat-icon>
+              <div>
+                <p class="stat-label">Distance</p>
+                <p class="stat-value">{{ tourDetails.distance }} km</p>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <mat-icon>schedule</mat-icon>
+              <div>
+                <p class="stat-label">Duration</p>
+                <p class="stat-value">
+                  {{ formatDuration(tourDetails.duration) }}
+                </p>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <mat-icon>euro</mat-icon>
+              <div>
+                <p class="stat-label">Price</p>
+                <p class="stat-value">€{{ tourDetails.price }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="description-card card">
+            <h2 class="h3">About this tour</h2>
+            <p class="p">{{ tourDetails.description }}</p>
+          </div>
+
+          <!-- KEY POINT (SINGLE - FIRST ONLY) -->
+          <div class="keypoints-card card" *ngIf="tourDetails.firstKeyPoint">
+            <h2 class="h3">Tour Highlight</h2>
+            <p class="p keypoints-intro">1 carefully selected stop</p>
+
+            <div class="keypoints-list">
+              <div class="keypoint-item selected">
+
+                <div class="keypoint-marker">
+                  <span class="marker-number">1</span>
+                </div>
+
+                <div class="keypoint-content">
+                  <h4 class="keypoint-title">
+                    {{ tourDetails.firstKeyPoint.name }}
+                  </h4>
+
+                  <p class="keypoint-desc">
+                    {{ tourDetails.firstKeyPoint.description }}
+                  </p>
+
+                  <div class="keypoint-expanded">
+                    <div
+                      *ngIf="tourDetails.firstKeyPoint.imageUrl"
+                      class="keypoint-image"
+                      [style.backgroundImage]="'url(' + tourDetails.firstKeyPoint.imageUrl + ')'"
+                    ></div>
+
+                    <div
+                      class="keypoint-coords"
+                      *ngIf="
+                        tourDetails.firstKeyPoint.latitude &&
+                        tourDetails.firstKeyPoint.longitude
+                      "
+                    >
+                      <mat-icon>place</mat-icon>
+                      <span>
+                        {{ tourDetails.firstKeyPoint.latitude.toFixed(4) }},
+                        {{ tourDetails.firstKeyPoint.longitude.toFixed(4) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Author -->
+          <div class="author-card card">
+            <h3 class="h3">
+              {{ tourDetails.authorName || 'Author Name' }}
+            </h3>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="tour-sidebar-column">
+          <div class="booking-card card sticky-card">
+
+            <div class="price-display">
+              <span class="price-from">From</span>
+              <span class="price-amount">€{{ tourDetails.price }}</span>
+              <span class="price-per">per person</span>
+            </div>
+
+            <button class="btn-primary btn-large" (click)="bookTour()">
+              <mat-icon>calendar_today</mat-icon>
+              Book this tour
+            </button>
+
+            <div class="booking-features">
+              <div class="feature-item">
+                <mat-icon>check_circle</mat-icon>
+                <span>Instant confirmation</span>
+              </div>
+              <div class="feature-item">
+                <mat-icon>check_circle</mat-icon>
+                <span>Free cancellation</span>
+              </div>
+              <div class="feature-item">
+                <mat-icon>check_circle</mat-icon>
+                <span>Local expert guide</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Loading -->
+<div *ngIf="isLoading" class="loading-page">
+  <mat-icon class="spinning">refresh</mat-icon>
+  <p class="p">Loading tour details...</p>
+</div>
+
+<!-- Error -->
+<div *ngIf="!isLoading && !tourDetails" class="error-page">
+  <mat-icon>error_outline</mat-icon>
+  <h2 class="h2">Tour not found</h2>
+  <p class="p">
+    The tour you're looking for doesn't exist or has been removed.
+  </p>
+  <button class="btn-primary" (click)="goBack()">Back to tours</button>
+</div>

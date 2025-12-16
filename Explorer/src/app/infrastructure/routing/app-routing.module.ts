@@ -28,6 +28,8 @@ import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/ava
 import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { PublishedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.component';
+import { TourDetailsComponent } from 'src/app/feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -67,7 +69,10 @@ const routes: Routes = [
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }, 
+  { path: 'published-tours', component: PublishedToursComponent },
+  { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] }
+
 ];
 
 @NgModule({
