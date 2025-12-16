@@ -45,7 +45,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       title: 'Create Unforgettable Journeys',
       subtitle: 'Design tours that inspire travelers and showcase the beauty of your favorite places.',
       cta: 'See Author Tours',
-      ctaLink: '/author-tours'
+      ctaLink: '/published-tours'
     }
   ];
 
