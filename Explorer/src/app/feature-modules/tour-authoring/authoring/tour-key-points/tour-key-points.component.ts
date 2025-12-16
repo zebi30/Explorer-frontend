@@ -3,7 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { KeyPoint } from '../model/key-point.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
 import { ActivatedRoute } from '@angular/router';
-import { MapComponent } from 'src/app/shared/map/map.component'; 
+import { MapComponent } from 'src/app/shared/map/map.component';
 import { TravelType } from '../model/tour.model';
 
 @Component({
@@ -12,7 +12,7 @@ import { TravelType } from '../model/tour.model';
   styleUrls: ['./tour-key-points.component.css']
 })
 export class TourKeyPointsComponent implements OnInit, AfterViewInit {
-  @Input() tourId!: number; 
+  @Input() tourId!: number;
   keyPoints: KeyPoint[] = [];
   tourDistance: number = 0;
   tourDurations: { travelType: number | string, minutes: number }[] = [];
@@ -32,7 +32,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
   isFormVisible: boolean = false;
 
-  constructor(private service: TourAuthoringService, private route: ActivatedRoute) {}
+  constructor(private service: TourAuthoringService, private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.loadKeyPoints();
@@ -52,7 +52,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       this.tourDurations = normalized || [];
       const car = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
       this.carDurationMinutes = car ? Number(car.minutes) : null;
-      if(this.mapComponent && this.keyPoints.length > 0) {
+      if (this.mapComponent && this.keyPoints.length > 0) {
         this.mapComponent.setWaypoints(this.keyPoints);
       }
     });
@@ -63,7 +63,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
     if (Array.isArray(loaded.durations) && loaded.durations.length > 0) return loaded.durations;
 
-    const candidates = ['durations','durations'];
+    const candidates = ['durations', 'durations'];
     for (const key of candidates) {
       const val = loaded[key];
       if (Array.isArray(val) && val.length > 0) {
@@ -78,7 +78,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
               return 0;
             };
             return {
-              travelType: normalizeType(d.travelType ),
+              travelType: normalizeType(d.travelType),
               minutes: Number(d.minutes)
             };
           });
@@ -121,7 +121,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
         this.carDurationMinutes = carUpdated ? Number(carUpdated.minutes) : this.carDurationMinutes;
         this.keyPointForm.reset();
         this.isFormVisible = false;
- 
+
         if (this.mapComponent) {
           this.mapComponent.setWaypoints(this.keyPoints);
           this.shouldSyncToBackend = true;
@@ -134,7 +134,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
   }
   onDistanceChanged(distance: number): void {
-  if (!this.shouldSyncToBackend) return;
+    if (!this.shouldSyncToBackend) return;
 
     if (Math.abs(this.tourDistance - distance) < 0.01) return;
 
@@ -146,14 +146,14 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
 
   }
-}
+
 
   onTourDurationsCalculated(durations: { travelType: TravelType, minutes: number }[]) {
 
     this.tourDurations = durations.map(d => ({ travelType: d.travelType, minutes: d.minutes }));
     const carCalc = this.tourDurations.find(d => d && (d.travelType === TravelType.CAR || String(d.travelType).toUpperCase() === 'CAR' || Number(d.travelType) === Number(TravelType.CAR)));
     this.carDurationMinutes = carCalc ? Number(carCalc.minutes) : null;
-    
+
     if (!this.shouldSyncToBackend) return;
     this.shouldSyncToBackend = false;
     const toBackendTravelType = (t: any): number => {
@@ -177,4 +177,6 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       next: () => { console.log('Tour durations synced', this.tourId); },
       error: (err) => { console.error('Duration sync error', err); }
     });
-  }}
+  }
+}
+

@@ -34,11 +34,11 @@ import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-executio
 
 
 const routes: Routes = [
-  {path: '', redirectTo: '/home', pathMatch: 'full'},
-  {path: 'home', component: HomeComponent},
-  {path: 'login', component: LoginComponent},
-  {path: 'register', component: RegistrationComponent},
-  {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard],},
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  { path: 'home', component: HomeComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'register', component: RegistrationComponent },
+  { path: 'facility', component: FacilityComponent, canActivate: [AuthGuard], },
   {
     path: 'tour-authoring',
     loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
@@ -50,7 +50,7 @@ const routes: Routes = [
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
-  { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
+  { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard] },
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
@@ -66,15 +66,15 @@ const routes: Routes = [
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard] },
   { path: 'app-review', component: ReviewAppComponent, canActivate: [AuthGuard] },
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
-  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
+  { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard] },
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
-  { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } }
+  { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] } 
+
 
 
 ];

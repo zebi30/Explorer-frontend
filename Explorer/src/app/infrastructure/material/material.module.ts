@@ -28,7 +28,7 @@ import { MatBadgeModule } from '@angular/material/badge';
     MatDialogModule,
     MatCheckboxModule,
     MatListModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
     MatMenuModule,
     MatBadgeModule
   ],
