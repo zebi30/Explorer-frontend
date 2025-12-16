@@ -46,7 +46,7 @@ export class TourReviewsComponent implements OnInit {
         // 1. Get all reviews by user
         this.reviewService.getReviews(this.user!.id).subscribe({
             next: (result) => {
-                this.reviews = result.results;
+                this.reviews = (result && result.results) ? result.results : [];
                 this.loadExecutions();
             },
             error: () => {
@@ -59,7 +59,7 @@ export class TourReviewsComponent implements OnInit {
     loadExecutions(): void {
         // 2. Get all executions to filter
         this.executionService.getExecutions().subscribe(result => {
-            const allExecutions = result;
+            const allExecutions = result || [];
 
             this.toursToReview = allExecutions.filter(ex => {
                 // Check if already reviewed
