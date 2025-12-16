@@ -5,6 +5,7 @@ import { UserProfileDto } from './model/user-profile.model';
 import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Club } from './model/club.model';
+import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +19,24 @@ export class StakeholdersService {
 
   updateProfile(profile: UserProfileDto): Observable<UserProfileDto> {
     return this.http.put<UserProfileDto>(environment.apiHost + 'profile', profile);
+  }
+
+  getProfilePosts(page: number, pageSize: number): Observable<PagedResults<ProfilePost>> {
+    return this.http.get<PagedResults<ProfilePost>>(environment.apiHost + 'profile/posts', {
+      params: { page, pageSize }
+    });
+  }
+
+  createProfilePost(payload: ProfilePostCommand): Observable<ProfilePost> {
+    return this.http.post<ProfilePost>(environment.apiHost + 'profile/posts', payload);
+  }
+
+  updateProfilePost(id: number, payload: ProfilePostCommand): Observable<ProfilePost> {
+    return this.http.put<ProfilePost>(`${environment.apiHost}profile/posts/${id}`, payload);
+  }
+
+  deleteProfilePost(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}profile/posts/${id}`);
   }
 
  getClubs(): Observable<Club[]> {

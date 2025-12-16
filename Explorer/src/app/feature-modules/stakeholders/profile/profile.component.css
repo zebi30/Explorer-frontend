@@ -43,4 +43,55 @@
   .edit-actions button {
     margin-right: 10px;
   }
+
+.posts-section {
+  margin-top: 30px;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 20px;
+}
+
+.post-composer {
+  margin-bottom: 20px;
+}
+
+.resource-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.composer-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.post-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.post-meta {
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.post-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.muted {
+  color: #777;
+  font-size: 14px;
+}
   
