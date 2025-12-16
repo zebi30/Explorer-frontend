@@ -8,3 +8,16 @@ div {
 .mat-icon {
     vertical-align: middle;
 }
+
+.add-blog-buttons {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.btn-primary {
+    height: 35px;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px 12px;
+}

@@ -17,6 +17,7 @@ import { PositionSimulatorComponent } from './testing-page/position-simulator/po
 import { SharedModule } from 'src/app/shared/shared.module';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
+import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
 
@@ -44,7 +45,8 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     MatButtonModule,
     MaterialModule,
     ReactiveFormsModule,
-    SharedModule
+    SharedModule,
+    ProblemMessagingModule
   ],
   exports: [
     TouristEquipmentComponent,
