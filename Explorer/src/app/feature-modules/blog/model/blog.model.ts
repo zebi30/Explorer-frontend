@@ -12,7 +12,7 @@ export interface Blog {
     lastModifiedAt?: string;
     comments?: Comment[];
     username: string;
-    qualityStatus?: BlogQualityStatus;
+    qualityStatus: BlogQualityStatus;
 }
 
 export interface Comment {
