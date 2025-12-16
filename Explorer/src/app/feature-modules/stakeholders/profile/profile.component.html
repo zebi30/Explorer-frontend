@@ -147,7 +147,7 @@
           <mat-form-field appearance="fill" class="full-width">
             <mat-label>Edit post</mat-label>
             <textarea matInput rows="3" maxlength="280" [(ngModel)]="editingPost!.text"></textarea>
-            <mat-hint align="end">{{ editingPost ? (editingPost.text?.length || 0) : 0 }} / 280</mat-hint>
+            <mat-hint align="end">{{ editingPost ? editingPost.text.length : 0 }} / 280</mat-hint>
           </mat-form-field>
 
           <div class="resource-row">
