@@ -2,8 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 
 interface BlogWithVotes extends Blog {
@@ -20,19 +18,15 @@ export class BlogListComponent implements OnInit {
   selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
-  commentCounts: { [blogId: number]: number } = {};
-  blogs: Blog[] = [];
-  selectedQuality: string = '';
 
-  constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
+  constructor(private service: BlogService, private router: Router) { }
 
   ngOnInit(): void {
-    this.authService.user$.subscribe(user => this.currentUser = user);
-    this.getAllBlogs();
+    this.getBlog();
   }
 
-  getUsersBlogs(): void {
-    this.service.getUsersBlogs().subscribe({
+  getBlog(): void {
+    this.service.getUserBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
         this.loadAllVotes();
@@ -47,7 +41,7 @@ export class BlogListComponent implements OnInit {
   }
 
   onAddClicked(): void {
-    this.router.navigate(['/blog/create']);
+    this.shouldRenderBlogForm = true;
   }
 
   removeMarkdown(text: string): string {
@@ -62,42 +56,9 @@ export class BlogListComponent implements OnInit {
     this.service.getAllBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
-        this.loadAllVotes();
-        this.blog.forEach(b => {
-          this.service.getComments(b.id).subscribe(cs => {
-            this.commentCounts[b.id] = cs.length;
-          });
-        });
       },
       error: () => {
       }
     })
-  }
-
-  loadAllVotes(): void {
-    this.blog.forEach(b => {
-      if (b.id) {
-        this.service.getVotes(b.id).subscribe({
-          next: v => b.votes = v,
-          error: err => console.error('Error loading votes', err)
-        });
-      }
-    });
-  }
-
-  filterByQuality() {
-    if (!this.selectedQuality) {
-        this.getAllBlogs();
-        return;
-    }
-
-  this.service.getBlogsByQuality(this.selectedQuality).subscribe({
-      next: (res) => {
-          this.blog = res;
-      },
-      error: (err) => {
-          console.error('Error fetching filtered blogs', err);
-        }
-    });
   }
 }

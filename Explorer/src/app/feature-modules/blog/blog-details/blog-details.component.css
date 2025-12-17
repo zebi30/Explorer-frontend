@@ -1,21 +1,23 @@
 .blog-details-container {
-    padding: 30px;
+    margin: 20px;
+    font-family: sans-serif;
 }
 
-.blog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 5px;
-  margin-top: 10px;
+.blog-details {
+    display: flex;
+    flex-direction: row;
+    gap: 50px;
+    align-items: flex-start;
 }
 
-.blog-title {
-  margin: 0;
+.blog-text h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
 }
 
-.blog-description {
-  margin-bottom: 1rem;
+.blog-text p {
+    font-size: 18px;
+    line-height: 1.5;
 }
 
 .blog-date {
@@ -23,133 +25,20 @@
     color: gray;
 }
 
-.blog-images .images-scroll {
-  display: flex;
-  overflow-x: auto;
-  gap: 0.5rem;
-  padding-bottom: 0.5rem;
+.blog-images h3 {
+    margin-bottom: 10px;
 }
 
-.blog-images .images-scroll img {
-  height: 150px;
-  border-radius: 5px;
-  object-fit: cover;
+.images-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.footer-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 1rem;
-}
-
-.engagement {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.blog-status {
-  margin-left: 10px;
-  font-size: 0.85rem;
-  color: gray;
-}
-
-.buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.form-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.btn-primary {
-    height: 35px;
-    font-size: 15px;
-    text-align: center;
-    padding: 4px 12px;
-}
-
-.edit-description-box {
-  position: relative;
-  margin-bottom: 10px;
-}
-
-.edit-description-box textarea {
-  width: 100%;
-  padding: 12px;
-  font-size: 15px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  resize: vertical;
-  padding-bottom: 50px;
-}
-
-.edit-buttons {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;  
-  display: flex;
-  gap: 8px;
-}
-
-.last-modified {
-  text-align: right;
-  font-size: 0.85rem;
-  color: gray;
-  margin-top: 10px;
-}
-
-.comments-wrapper {
-  margin-top: 24px;
-}
-
-.comment-input-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-.comment-input-wrapper textarea {
-  width: 100%;
-  min-height: 200px;
-  padding: 12px;
-  padding-bottom: 52px;  
-  box-sizing: border-box;
-  font-family: inherit;
-  font-size: 1rem;
-}
-
-.comment-header {
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.comment {
-  margin-bottom: 12px;
-}
-
-.new-comment {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
-}
-
-.btn-secondary {
-  height: 35px;
-  font-size: 15px;
-  text-align: center;
-  padding: 4px 12px;
-  border: none;
-  background: transparent;  
-}
-
-.comment-actions {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  gap: 8px;
+.images-grid img {
+    width: 150px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }

@@ -4,8 +4,6 @@ import { Blog, Comment } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 
 @Component({
@@ -16,27 +14,19 @@ import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 export class BlogDetailsComponent implements OnInit {
   blog: Blog;
   selectedBlog: Blog;
+  shouldRenderBlogForm: boolean = false;
+  shouldEdit: boolean = false;
   apiRoot = environment.apiRoot;
   currentUser: User | null = null;
   isEditingDescription = false;
   editedDescription = "";
   shouldEdit = false;
-  votes: VoteResponse | null = null;
 
-  comments: Comment[] = [];
-  showComments = false;
-  commentsLoaded = false;
-  newCommentText = '';
-  editingIndex: number | null = null;
-  editedCommentText = '';
-
-  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
+  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router) { }
 
   ngOnInit(): void {
-    this.authService.user$.subscribe(user => {
-      this.currentUser = user;
-      this.getBlog(); 
-    });
+    this.authService.user$.subscribe(user => this.currentUser = user);
+    this.getBlog();
   }
 
   getBlog(): void {
@@ -66,23 +56,6 @@ export class BlogDetailsComponent implements OnInit {
     })
   }
 
-  archiveBlog(id: number): void {
-    if (this.blog.status !== 1) {
-      console.error('Only posted blogs can be archived.');
-      return;
-    }
-    
-    this.service.archiveBlog(id).subscribe({
-      next: () => {
-        console.log('Blog archived.');
-        this.getBlog(); 
-      },
-      error: (err) => {
-        console.error('Error archiving blog', err);
-      }
-    });
-  }
-
   onEditClicked(blog: Blog): void {
     this.selectedBlog = blog;
 
@@ -108,137 +81,5 @@ export class BlogDetailsComponent implements OnInit {
       }
     });
   }
-
-  toggleComments(): void
-  {
-    this.showComments = !this.showComments;
-  }
-
-  private loadComments(id: number): void
-  {
-    this.service.getComments(id).subscribe
-    (
-      {
-        next: (result) => {
-          this.comments = result;
-          this.commentsLoaded = true;
-        },
-        error: (err) => {
-          console.error('Error loading comments', err)
-        }
-      }
-    );
-  }
   
-  addComment(): void 
-  {
-    if(!this.newCommentText.trim() || !this.blog) return;
-
-    const dto = { text: this.newCommentText.trim() };
-
-    this.service.addComment(this.blog.id, dto).subscribe({
-      next: (created) => {
-        this.comments.push(created);
-        this.newCommentText = '';
-      },
-
-      error: (err) =>
-      {
-        console.error('Error adding comment', err);
-      }
-    });
-  }
-
-  cancelComment(): void {
-    this.newCommentText = '';
-  }
-
-  canManageComment(c: Comment): boolean {
-    if (!this.currentUser) return false;
-
-    const isOwner = c.userId === this.currentUser.id;
-
-    const created = new Date(c.createdAt);
-    const now = new Date();
-    const diffMs = now.getTime() - created.getTime();
-    const fifteenMinutesMs = 15 * 60 * 1000;
-
-    const inWindow = diffMs <= fifteenMinutesMs;
-
-    return isOwner && inWindow;
-  }
-
-  startEditComment(index: number): void {
-    this.editingIndex = index;
-    this.editedCommentText = this.comments[index].text;
-  }
-
-  cancelEditComment(): void {
-    this.editingIndex = null;
-    this.editedCommentText = '';
-  }
-
-  saveEditComment(): void {
-    if (!this.blog) return;
-    if (this.editingIndex === null) return;
-
-    const index = this.editingIndex;
-    const text = (this.editedCommentText || '').trim();
-    if (!text) return;
-    const dto = { text };
-
-    this.service.editComment(this.blog.id, index, dto).subscribe({
-      next: (updated) => {
-        this.comments[index].text = updated?.text ?? text;
-        this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
-        this.editingIndex = null;
-        this.editedCommentText = '';
-      },
-      error: (err) => console.error('Error updating comment', err)
-    });
-  }
-
-  onDeleteComment(index: number): void {
-    if (!this.blog) return;
-
-    this.service.deleteComment(this.blog.id, index).subscribe({
-      next: () => {
-        this.comments.splice(index, 1);
-      this.editingIndex = null;
-      },
-      error: (err) => console.error('Error deleting comment', err)
-    });
-  }
-  loadVotes(): void {
-    if (!this.blog) return;
-    this.service.getVotes(this.blog.id).subscribe({
-      next: v => this.votes = v,
-      error: err => console.error('Error loading votes', err)
-    });
-  }
-
-  onVote(type: 1 | -1): void {
-    if (!this.blog || !this.currentUser || !this.votes) return;
-
-    const currentVoteType = this.votes.userVote?.type;
-    if (currentVoteType === type) {
-      this.service.removeVote(this.blog.id).subscribe({
-        next: res => {
-          this.votes = res;
-        },
-        error: (err) => {
-          alert("Error removing vote.");
-        }
-      });
-    } else {
-      this.service.voteBlog(this.blog.id, type).subscribe({
-        next: res => {
-          this.votes = res;
-        },
-        error: (err) => {
-          alert("Error voting.");
-        }
-      });
-    }
-  }
 }
