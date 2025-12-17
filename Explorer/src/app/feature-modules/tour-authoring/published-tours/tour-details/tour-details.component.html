@@ -35,6 +35,17 @@
             >
               {{ tourDetails.difficulty }}
             </span>
+            
+            <!-- Prosečna ocena -->
+            <div class="rating-display" *ngIf="hasReviews()">
+              <span class="stars">
+                <span *ngFor="let star of getStarArray(getAverageRating())" class="star">
+                  {{ star ? '★' : '☆' }}
+                </span>
+              </span>
+              <span class="rating-text">{{ getFormattedRating() }} ({{ comments.length }} reviews)</span>
+            </div>
+            <span class="no-reviews" *ngIf="!hasReviews()">No reviews yet</span>
           </div>
         </div>
       </div>
@@ -129,6 +140,97 @@
                 </div>
 
               </div>
+            </div>
+          </div>
+
+          <!-- REVIEWS SECTION - NOVO! -->
+          <div class="reviews-card card">
+            <div class="reviews-header">
+              <h2 class="h3">Reviews</h2>
+              <div class="reviews-summary" *ngIf="hasReviews()">
+                <div class="average-rating-large">
+                  <span class="rating-number">{{ getAverageRating() }}</span>
+                  <div class="stars-large">
+                    <span *ngFor="let star of getStarArray(getAverageRating())" class="star-large">
+                      {{ star ? '★' : '☆' }}
+                    </span>
+                  </div>
+                  <span class="review-count">Based on {{ comments.length }} reviews</span>
+                </div>
+              </div>
+              <p class="no-reviews-message" *ngIf="!hasReviews()">
+                No reviews yet. Be the first to review this tour!
+              </p>
+            </div>
+
+            <!-- Lista recenzija -->
+            <div class="reviews-list" *ngIf="hasReviews()">
+              <div *ngFor="let comment of comments" class="review-item">
+                <div class="review-header-info">
+                  <div class="reviewer-info">
+                    <div class="reviewer-avatar">
+                      {{ comment.authorName.charAt(0).toUpperCase() }}
+                    </div>
+                    <div class="reviewer-details">
+                      <h4 class="reviewer-name">{{ comment.authorName }}</h4>
+                      <span class="review-date">{{ formatReviewDate(comment.date) }}</span>
+                    </div>
+                  </div>
+                  <div class="review-rating-stars">
+                    <span *ngFor="let star of getStarArray(comment.rating)" class="star">
+                      {{ star ? '★' : '☆' }}
+                    </span>
+                    <span class="rating-number-small">({{ comment.rating }}/5)</span>
+                  </div>
+                </div>
+                
+                <p class="review-text">{{ comment.text }}</p>
+                
+                <div class="review-actions">
+                  <button class="helpful-btn" (click)="markAsHelpful(comment.id)">
+                    <mat-icon>thumb_up</mat-icon>
+                    <span>Helpful ({{ comment.helpful }})</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Forma za dodavanje recenzije -->
+            <div class="add-review-section">
+              <h3 class="h4">Leave a Review</h3>
+              
+              <div class="rating-input">
+                <label>Your Rating:</label>
+                <div class="star-rating-input">
+                  <button 
+                    *ngFor="let n of [1,2,3,4,5]" 
+                    class="star-btn"
+                    [class.active]="n <= newCommentRating"
+                    (click)="newCommentRating = n"
+                  >
+                    {{ n <= newCommentRating ? '★' : '☆' }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="comment-input">
+                <label for="commentText">Your Review:</label>
+                <textarea
+                  id="commentText"
+                  [(ngModel)]="newCommentText"
+                  placeholder="Share your experience with this tour..."
+                  rows="4"
+                ></textarea>
+              </div>
+
+              <button 
+                class="btn-primary" 
+                (click)="submitComment()"
+                [disabled]="!newCommentText.trim()"
+              >
+                <mat-icon>send</mat-icon>
+                Submit Review
+              </button>
             </div>
           </div>
 
