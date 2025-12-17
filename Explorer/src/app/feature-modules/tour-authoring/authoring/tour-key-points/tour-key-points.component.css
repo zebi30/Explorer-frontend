@@ -1,14 +1,14 @@
 .key-points-container {
     display: flex;
     gap: var(--gap);
-    height: 600px; /* Fiksna visina da mapa ne bi divljala */
+    height: 600px; 
 }
 
 .map-section {
     flex: 2;
     height: 100%;
 }
-/* Ovo je važno da bi mapa popunila prostor */
+
 app-map {
     height: 100%;
     width: 100%;
