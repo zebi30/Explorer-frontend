@@ -3,6 +3,7 @@ import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { ShoppingCartService } from '../../marketplace/shopping-cart.service';
 
 @Component({
   selector: 'xp-navbar',
@@ -13,8 +14,13 @@ export class NavbarComponent implements OnInit {
 
   user: User | undefined;
   navbarSolid = true; // Default to solid
+  cartItemCount = 0;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService, 
+    private router: Router,
+    private cartService: ShoppingCartService
+  ) {}
 
   @HostListener('window:scroll', [])
   onWindowScroll() {
@@ -24,6 +30,13 @@ export class NavbarComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.user = user;
+      if (this.user?.role === 'tourist') {
+        this.cartService.getCart().subscribe();
+      }
+    });
+
+    this.cartService.cart$.subscribe(cart => {
+      this.cartItemCount = cart?.items?.length || 0;
     });
 
     this.router.events.pipe(
