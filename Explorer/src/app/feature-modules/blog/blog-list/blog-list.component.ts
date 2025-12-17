@@ -20,6 +20,9 @@ export class BlogListComponent implements OnInit {
   selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
+  commentCounts: { [blogId: number]: number } = {};
+  blogs: Blog[] = [];
+  selectedQuality: string = '';
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -60,6 +63,11 @@ export class BlogListComponent implements OnInit {
       next: (result: Blog[]) => {
         this.blog = result;
         this.loadAllVotes();
+        this.blog.forEach(b => {
+          this.service.getComments(b.id).subscribe(cs => {
+            this.commentCounts[b.id] = cs.length;
+          });
+        });
       },
       error: () => {
       }
@@ -74,6 +82,22 @@ export class BlogListComponent implements OnInit {
           error: err => console.error('Error loading votes', err)
         });
       }
+    });
+  }
+
+  filterByQuality() {
+    if (!this.selectedQuality) {
+        this.getAllBlogs();
+        return;
+    }
+
+  this.service.getBlogsByQuality(this.selectedQuality).subscribe({
+      next: (res) => {
+          this.blog = res;
+      },
+      error: (err) => {
+          console.error('Error fetching filtered blogs', err);
+        }
     });
   }
 }

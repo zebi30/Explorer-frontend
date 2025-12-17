@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
-import { Blog } from '../model/blog.model';
+import { Blog, Comment } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
@@ -23,6 +23,13 @@ export class BlogDetailsComponent implements OnInit {
   shouldEdit = false;
   votes: VoteResponse | null = null;
 
+  comments: Comment[] = [];
+  showComments = false;
+  commentsLoaded = false;
+  newCommentText = '';
+  editingIndex: number | null = null;
+  editedCommentText = '';
+
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
@@ -37,6 +44,9 @@ export class BlogDetailsComponent implements OnInit {
     this.service.getBlogById(id).subscribe({
       next: (result: Blog) => {
         this.blog = result;
+        this.loadComments(this.blog.id);
+        this.editingIndex = null;
+        this.editedCommentText = '';
         this.loadVotes();
       },
       error: () => {
@@ -99,6 +109,106 @@ export class BlogDetailsComponent implements OnInit {
     });
   }
 
+  toggleComments(): void
+  {
+    this.showComments = !this.showComments;
+  }
+
+  private loadComments(id: number): void
+  {
+    this.service.getComments(id).subscribe
+    (
+      {
+        next: (result) => {
+          this.comments = result;
+          this.commentsLoaded = true;
+        },
+        error: (err) => {
+          console.error('Error loading comments', err)
+        }
+      }
+    );
+  }
+  
+  addComment(): void 
+  {
+    if(!this.newCommentText.trim() || !this.blog) return;
+
+    const dto = { text: this.newCommentText.trim() };
+
+    this.service.addComment(this.blog.id, dto).subscribe({
+      next: (created) => {
+        this.comments.push(created);
+        this.newCommentText = '';
+      },
+
+      error: (err) =>
+      {
+        console.error('Error adding comment', err);
+      }
+    });
+  }
+
+  cancelComment(): void {
+    this.newCommentText = '';
+  }
+
+  canManageComment(c: Comment): boolean {
+    if (!this.currentUser) return false;
+
+    const isOwner = c.userId === this.currentUser.id;
+
+    const created = new Date(c.createdAt);
+    const now = new Date();
+    const diffMs = now.getTime() - created.getTime();
+    const fifteenMinutesMs = 15 * 60 * 1000;
+
+    const inWindow = diffMs <= fifteenMinutesMs;
+
+    return isOwner && inWindow;
+  }
+
+  startEditComment(index: number): void {
+    this.editingIndex = index;
+    this.editedCommentText = this.comments[index].text;
+  }
+
+  cancelEditComment(): void {
+    this.editingIndex = null;
+    this.editedCommentText = '';
+  }
+
+  saveEditComment(): void {
+    if (!this.blog) return;
+    if (this.editingIndex === null) return;
+
+    const index = this.editingIndex;
+    const text = (this.editedCommentText || '').trim();
+    if (!text) return;
+    const dto = { text };
+
+    this.service.editComment(this.blog.id, index, dto).subscribe({
+      next: (updated) => {
+        this.comments[index].text = updated?.text ?? text;
+        this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
+        this.editingIndex = null;
+        this.editedCommentText = '';
+      },
+      error: (err) => console.error('Error updating comment', err)
+    });
+  }
+
+  onDeleteComment(index: number): void {
+    if (!this.blog) return;
+
+    this.service.deleteComment(this.blog.id, index).subscribe({
+      next: () => {
+        this.comments.splice(index, 1);
+      this.editingIndex = null;
+      },
+      error: (err) => console.error('Error deleting comment', err)
+    });
+  }
   loadVotes(): void {
     if (!this.blog) return;
     this.service.getVotes(this.blog.id).subscribe({
