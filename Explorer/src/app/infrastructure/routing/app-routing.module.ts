@@ -29,6 +29,8 @@ import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authori
 import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
 
+import { PublishedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.component';
+import { TourDetailsComponent } from 'src/app/feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -64,7 +66,9 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
+  { path: 'published-tours', component: PublishedToursComponent },
+  { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] }
 
 
 ];

@@ -1,3 +1,6 @@
+import { BlogStatus } from "./blog-status.enum";
+import { BlogQualityStatus } from "./blog-quality-status.enum";
+
 export interface Blog {
     id: number;
     title: string;
@@ -7,6 +10,7 @@ export interface Blog {
     userId: number;
     comments?: Comment[];
     username: string;
+    qualityStatus: BlogQualityStatus;
 }
 
 export interface Comment {

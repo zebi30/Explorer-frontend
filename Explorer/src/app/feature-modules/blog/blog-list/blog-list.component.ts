@@ -3,6 +3,7 @@ import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
 import { VoteResponse } from '../model/vote-response.model';
+import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -61,4 +62,37 @@ export class BlogListComponent implements OnInit {
       }
     })
   }
+
+  loadAllVotes(): void {
+    this.blog.forEach(b => {
+      if (b.id) {
+        this.service.getVotes(b.id).subscribe({
+          next: v => b.votes = v,
+          error: err => console.error('Error loading votes', err)
+        });
+      }
+    });
+  }
+
+  filterByQuality() {
+    if (!this.selectedQuality) {
+        this.getAllBlogs();
+        return;
+    }
+
+    let selectedEnum: BlogQualityStatus;
+
+    switch(this.selectedQuality.toLowerCase()) {
+      case 'active':
+        selectedEnum = BlogQualityStatus.ACTIVE;
+        break;
+      case 'famous':
+        selectedEnum = BlogQualityStatus.FAMOUS;
+        break;
+      default:
+        selectedEnum = BlogQualityStatus.NONE;
+    }
+
+    this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
+    }
 }

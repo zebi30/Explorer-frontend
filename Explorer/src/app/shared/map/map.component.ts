@@ -154,9 +154,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
           this.positionMarker.removeFrom(this.map!);
         }
         this.positionMarker = new L.Marker([lat, lng]).addTo(this.map!);
-      } else {
-        //new L.Marker([lat, lng]).addTo(this.map!);
-      }
+      } 
     });
   }
 
@@ -211,12 +209,12 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       const min = Math.round(route.totalTime / 60);
     });
   }
-  setWaypoints(waypoints: any[]): void {
+ setWaypoints(waypoints: any[]): void {
     if (!this.map) return;
 
     this.markers.forEach(marker => marker.removeFrom(this.map!));
     this.markers = [];
-    
+
     if (this.routePolyline) {
       this.routePolyline.removeFrom(this.map);
       this.routePolyline = undefined;
@@ -227,42 +225,73 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       this.routeControl = undefined;
     }
 
+    if (waypoints.length < 2) {
+      this.tourDistanceChanged.emit(0);
+      waypoints.forEach(wp => {
+        const latLng = L.latLng(wp.latitude, wp.longitude);
+        const marker = L.marker(latLng).addTo(this.map!);
+        marker.bindPopup(`<b>${wp.name}</b><br>${wp.description}`);
+        this.markers.push(marker);
+      });
+      return;
+    }
+
     const latLngs: L.LatLng[] = [];
-    
     waypoints.forEach(wp => {
         const latLng = L.latLng(wp.latitude, wp.longitude);
         latLngs.push(latLng);
-        
         const marker = L.marker(latLng).addTo(this.map!);
         marker.bindPopup(`<b>${wp.name}</b><br>${wp.description}`);
         this.markers.push(marker);
     });
 
+    let router;
+    if (this.mapboxKey) {
+      router = L.Routing.mapbox(this.mapboxKey, { profile: 'mapbox/driving' });
+    } else {
+      router = (L.Routing as any).osrmv1({
+        serviceUrl: 'https://routing.openstreetmap.de/routed-car/route/v1',
+        profile: 'driving',
+        timeout: 30000 
+      });
+    }
+
     this.routeControl = L.Routing.control({
       waypoints: latLngs,
-      router: (L.Routing as any).osrmv1({
-        serviceUrl: 'https://router.project-osrm.org/route/v1'
-      }),
-      lineOptions: { styles: [{ color: 'blue', opacity: 0.6, weight: 4 }], extendToWaypoints: false,
-        missingRouteTolerance: 0  },
+      router: router,
+      lineOptions: { 
+        styles: [{ color: 'blue', opacity: 0.6, weight: 4 }], 
+        extendToWaypoints: false,
+        missingRouteTolerance: 0  
+      },
       fitSelectedRoutes: true,
       show: false, 
       addWaypoints: false,
-      routeWhileDragging: false
-    }).addTo(this.map);
+      routeWhileDragging: false,
+      createMarker: function() { return null; }
+    } as any).addTo(this.map);
 
     this.routeControl.on('routesfound', (e: any) => {
       const routes = e.routes;
       const summary = routes[0].summary;
-      
       const distanceKm = summary.totalDistance / 1000;
    
       this.tourDistanceChanged.emit(distanceKm);
-      console.log('Route computed, distanceKm=', distanceKm);
-      try {
-        this.calculateDurations();
-      } catch (_) {
-      }
+
+      try { this.calculateDurations(); } catch (_) {}
+    });
+
+    this.routeControl.on('routingerror', (e: any) => {
+        console.warn('OSRM routing failed, switching to straight line.', e);
+  
+        this.routePolyline = L.polyline(latLngs, { color: 'red', weight: 3 }).addTo(this.map!);
+        this.map!.fitBounds(this.routePolyline.getBounds());
+
+        let totalDist = 0;
+        for (let i = 0; i < latLngs.length - 1; i++) {
+            totalDist += latLngs[i].distanceTo(latLngs[i+1]);
+        }
+        this.tourDistanceChanged.emit(totalDist / 1000);
     });
 
     setTimeout(() => this.map?.invalidateSize(), 100);
@@ -272,17 +301,22 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     { mode: TravelType.CAR, profile: 'driving' }
   ];
 
-  calculateDurations(): void {
+   calculateDurations(): void {
     if (!this.map || this.markers.length < 2) return;
     const latLngs = this.markers.map(m => m.getLatLng());
     const coords = latLngs.map(ll => `${ll.lng},${ll.lat}`).join(';');
     const results: { travelType: TravelType, minutes: number }[] = [];
 
-    const serviceUrl = 'https://router.project-osrm.org/route/v1';
-
     const queryProfile = async (profile: string) => {
       try {
-        const url = `${serviceUrl}/${profile}/${coords}?overview=false`;
+        let url = '';
+        if (this.mapboxKey) {
+            const mbProfile = profile === 'driving' ? 'mapbox/driving' : 'mapbox/walking';
+            url = `https://api.mapbox.com/directions/v5/${mbProfile}/${coords}?alternatives=false&geometries=geojson&overview=false&access_token=${this.mapboxKey}`;
+        } else {
+            url = `https://router.project-osrm.org/route/v1/${profile}/${coords}?overview=false`;
+        }
+
         const res = await fetch(url);
         if (!res.ok) return undefined;
         const json = await res.json();
@@ -292,6 +326,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
         return undefined;
       }
     };
+
     Promise.all(this.travelTypes.map(async tt => {
       const minutes = await queryProfile(tt.profile);
       return { mode: tt.mode, minutes };
@@ -302,4 +337,5 @@ export class MapComponent implements AfterViewInit, OnDestroy {
       console.log('Calculated durations', results);
       this.tourDurationsCalculated.emit(results);
     }).catch(() => this.tourDurationsCalculated.emit(results));
-  }}
+  }
+}

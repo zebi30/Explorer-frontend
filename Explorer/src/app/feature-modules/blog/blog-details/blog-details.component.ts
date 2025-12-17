@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
+import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
 @Component({
   selector: 'xp-blog-details',
@@ -46,6 +47,8 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   deleteBlog(id: number): void {
+    if (this.isClosed) return;
+
     this.service.deleteBlog(id).subscribe({
       next: () => {
         this.router.navigate(['/blog']);
@@ -56,8 +59,29 @@ export class BlogDetailsComponent implements OnInit {
     })
   }
 
+  archiveBlog(id: number): void {
+    if (this.isClosed) return;
+
+    if (this.blog.status !== 1) {
+      console.error('Only posted blogs can be archived.');
+      return;
+    }
+    
+    this.service.archiveBlog(id).subscribe({
+      next: () => {
+        console.log('Blog archived.');
+        this.getBlog(); 
+      },
+      error: (err) => {
+        console.error('Error archiving blog', err);
+      }
+    });
+  }
+
   onEditClicked(blog: Blog): void {
     this.selectedBlog = blog;
+
+    if (this.isClosed) return;
 
     if(blog.status === 0) {
       this.shouldEdit = true;
@@ -70,6 +94,7 @@ export class BlogDetailsComponent implements OnInit {
 
   saveDescription() {
     if (!this.blog) return;
+    if (this.isClosed) return;
 
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
       next: (updatedBlog) => {
@@ -81,5 +106,161 @@ export class BlogDetailsComponent implements OnInit {
       }
     });
   }
+
+  toggleComments(): void
+  {
+    this.showComments = !this.showComments;
+  }
+
+  private loadComments(id: number): void
+  {
+    this.service.getComments(id).subscribe
+    (
+      {
+        next: (result) => {
+          this.comments = result;
+          this.commentsLoaded = true;
+        },
+        error: (err) => {
+          console.error('Error loading comments', err)
+        }
+      }
+    );
+  }
   
+  showNewComment = false;
+  
+  addComment(): void 
+  {
+    if(!this.newCommentText.trim() || !this.blog) return;
+    if (this.isClosed) return;
+
+    const dto = { text: this.newCommentText.trim() };
+
+    this.service.addComment(this.blog.id, dto).subscribe({
+      next: (created) => {
+        this.comments.push(created);
+        this.newCommentText = '';
+        this.showNewComment = false;
+      },
+
+      error: (err) =>
+      {
+        console.error('Error adding comment', err);
+      }
+    });
+  }
+
+  cancelComment(): void {
+    this.newCommentText = '';
+    this.showNewComment = false;
+  }
+
+  canManageComment(c: Comment): boolean {
+    if (!this.currentUser) return false;
+    if (this.isClosed) return false;
+
+    const isOwner = c.userId === this.currentUser.id;
+
+    const created = new Date(c.createdAt);
+    const now = new Date();
+    const diffMs = now.getTime() - created.getTime();
+    const fifteenMinutesMs = 15 * 60 * 1000;
+
+    const inWindow = diffMs <= fifteenMinutesMs;
+
+    return isOwner && inWindow;
+  }
+
+  startEditComment(index: number): void {
+    this.editingIndex = index;
+    this.editedCommentText = this.comments[index].text;
+  }
+
+  cancelEditComment(): void {
+    this.editingIndex = null;
+    this.editedCommentText = '';
+  }
+
+  saveEditComment(): void {
+    if (!this.blog) return;
+    if (this.editingIndex === null) return;
+
+    const index = this.editingIndex;
+    const text = (this.editedCommentText || '').trim();
+    if (!text) return;
+    const dto = { text };
+
+    this.service.editComment(this.blog.id, index, dto).subscribe({
+      next: (updated) => {
+        this.comments[index].text = updated?.text ?? text;
+        this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
+        this.editingIndex = null;
+        this.editedCommentText = '';
+      },
+      error: (err) => console.error('Error updating comment', err)
+    });
+  }
+
+  onDeleteComment(index: number): void {
+    if (!this.blog) return;
+
+    this.service.deleteComment(this.blog.id, index).subscribe({
+      next: () => {
+        this.comments.splice(index, 1);
+      this.editingIndex = null;
+      },
+      error: (err) => console.error('Error deleting comment', err)
+    });
+  }
+
+  
+
+  loadVotes(): void {
+    if (!this.blog) return;
+    this.service.getVotes(this.blog.id).subscribe({
+      next: v => this.votes = v,
+      error: err => console.error('Error loading votes', err)
+    });
+  }
+
+  onVote(type: 1 | -1): void {
+    if (!this.blog || !this.currentUser || !this.votes) return;
+    if (this.isClosed) return;
+
+    const currentVoteType = this.votes.userVote?.type;
+    if (currentVoteType === type) {
+      this.service.removeVote(this.blog.id).subscribe({
+        next: res => {
+          this.votes = res;
+        },
+        error: (err) => {
+          alert("Error removing vote.");
+        }
+      });
+    } else {
+      this.service.voteBlog(this.blog.id, type).subscribe({
+        next: res => {
+          this.votes = res;
+        },
+        error: (err) => {
+          alert("Error voting.");
+        }
+      });
+    }
+  }
+
+  get isClosed() : boolean
+  {
+    return this.blog?.qualityStatus === BlogQualityStatus.CLOSED;
+  }
+
+  get qualityLabel(): string {
+    switch (this.blog?.qualityStatus) {
+      case BlogQualityStatus.CLOSED: return 'CLOSED (read-only)';
+      case BlogQualityStatus.FAMOUS: return 'FAMOUS';
+      case BlogQualityStatus.ACTIVE: return 'ACTIVE';
+      default: return 'NONE';
+    }
+  }
 }
