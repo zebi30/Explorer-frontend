@@ -30,6 +30,7 @@
             <ng-container *ngIf="user.role === 'author'">
               <button mat-menu-item [routerLink]="['author-tours']">Manage Tours</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/meetups']">Meetups</button>
+              <button mat-menu-item [routerLink]="['/quizzes']">Manage Quizzes</button>
             </ng-container>
             <!-- Tourist Links -->
             <ng-container *ngIf="user.role === 'tourist'">
@@ -38,6 +39,7 @@
               <button mat-menu-item [routerLink]="['problems']">My Problems</button>
               <button mat-menu-item [routerLink]="['clubs']">Clubs</button>
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
+              <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
               <button mat-menu-item [routerLink]="['search-distance']">Search tours (distance)</button>
             </ng-container>
           </mat-menu>

@@ -26,6 +26,9 @@ import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist
 import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
+import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
+
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -62,8 +65,11 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
-  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
+  { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
+  { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] } 
+
+
 ];
 
 @NgModule({
