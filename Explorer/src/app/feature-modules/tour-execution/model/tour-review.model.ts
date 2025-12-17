@@ -7,5 +7,5 @@ export interface TourReview {
     comment: string;
     createdAt?: Date;
     updatedAt?: Date;
-    images?: string[];
+    pictureUrl: string;
 }

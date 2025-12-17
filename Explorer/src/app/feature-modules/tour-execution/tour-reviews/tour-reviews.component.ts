@@ -24,7 +24,8 @@ export class TourReviewsComponent implements OnInit {
 
     reviewForm = new FormGroup({
         rating: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(5)]),
-        comment: new FormControl('', [Validators.required])
+        comment: new FormControl('', [Validators.required]),
+        pictureUrl: new FormControl('')
     });
 
     constructor(
@@ -88,7 +89,7 @@ export class TourReviewsComponent implements OnInit {
     onReviewClick(execution: TourExecutionResultDto): void {
         this.selectedExecution = execution;
         this.editingReview = null;
-        this.reviewForm.reset({ rating: 5, comment: '' });
+        this.reviewForm.reset({ rating: 5, comment: '', pictureUrl: '' });
         this.isEvaluating = true;
     }
 
@@ -97,7 +98,8 @@ export class TourReviewsComponent implements OnInit {
         this.selectedExecution = null;
         this.reviewForm.setValue({
             rating: review.rating,
-            comment: review.comment
+            comment: review.comment,
+            pictureUrl: review.pictureUrl || ''
         });
         this.isEvaluating = true;
     }
@@ -112,6 +114,7 @@ export class TourReviewsComponent implements OnInit {
         if (this.reviewForm.invalid) return;
 
         const formValues = this.reviewForm.value;
+        const pictureUrl = formValues.pictureUrl || '';
 
         if (this.editingReview) {
             // Update
@@ -119,6 +122,7 @@ export class TourReviewsComponent implements OnInit {
                 ...this.editingReview,
                 rating: formValues.rating || 5,
                 comment: formValues.comment || '',
+                pictureUrl: pictureUrl,
                 updatedAt: new Date()
             };
 
@@ -134,6 +138,7 @@ export class TourReviewsComponent implements OnInit {
                 rating: formValues.rating || 5,
                 comment: formValues.comment || '',
                 completedPercent: this.getCompletionPercentage(this.selectedExecution),
+                pictureUrl: pictureUrl,
                 createdAt: new Date()
             };
 
