@@ -23,6 +23,11 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
   private shouldSyncToBackend: boolean = false;
 
   currentImagePreview: SafeUrl | null = null;
+  
+  // Public key points functionality
+  activeTab: 'create' | 'public' = 'create';
+  publicKeyPoints: any[] = [];
+  loadingPublicKeyPoints: boolean = false;
 
   @ViewChild(MapComponent) mapComponent!: MapComponent;
 
@@ -47,6 +52,21 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.loadKeyPoints();
+    this.loadPublicKeyPoints();
+  }
+
+  loadPublicKeyPoints(): void {
+    this.loadingPublicKeyPoints = true;
+    this.publicEntityRequestService.getApprovedKeyPoints().subscribe({
+      next: (keyPoints) => {
+        this.publicKeyPoints = keyPoints;
+        this.loadingPublicKeyPoints = false;
+      },
+      error: (err: any) => {
+        console.error('Failed to load public key points', err);
+        this.loadingPublicKeyPoints = false;
+      }
+    });
   }
   
   ngAfterViewInit(): void {
@@ -172,6 +192,53 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
         }
       }
     });
+  }
+
+  addPublicKeyPointToTour(publicKeyPoint: any): void {
+    const kp: KeyPoint = {
+      name: publicKeyPoint.name,
+      description: publicKeyPoint.description,
+      imagePath: publicKeyPoint.imagePath,
+      secret: publicKeyPoint.secret || '',
+      latitude: publicKeyPoint.latitude,
+      longitude: publicKeyPoint.longitude,
+    };
+
+    this.service.addKeyPoint(this.tourId, kp).subscribe({
+      next: (updatedTour) => {
+        this.keyPoints = updatedTour.keyPoints || [];
+        this.tourDistance = updatedTour.distanceInKm || 0;
+
+        const normalized = this.normalizeDurations(updatedTour);
+        if (normalized.length > 0) {
+            this.tourDurations = normalized;
+            const car = this.tourDurations.find(d => d && (
+                d.travelType === TravelType.CAR || 
+                String(d.travelType).toUpperCase() === 'CAR' || 
+                Number(d.travelType) === Number(TravelType.CAR)
+            ));
+            this.carDurationMinutes = car ? Number(car.minutes) : null;
+        }
+
+        alert('Public key point added to your tour successfully!');
+        
+        if (this.mapComponent) {
+          this.shouldSyncToBackend = true;
+          this.mapComponent.setWaypoints(this.keyPoints);        
+        }
+      },
+      error: (err: any) => {
+        console.error('Failed to add public key point', err);
+        alert('Failed to add public key point to tour. Please try again.');
+      }
+    });
+  }
+
+  switchTab(tab: 'create' | 'public'): void {
+    this.activeTab = tab;
+    if (tab === 'public' && this.publicKeyPoints.length === 0) {
+      this.loadPublicKeyPoints();
+    }
   }
 
   onDistanceChanged(distance: number): void {

@@ -30,6 +30,7 @@
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
               <button mat-menu-item [routerLink]="['author-tours']">Manage Tours</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/facilities']">Manage Facilities</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/meetups']">Meetups</button>
             </ng-container>
             <!-- Tourist Links -->

@@ -56,4 +56,16 @@ export class PublicEntityRequestService {
       { comment }
     );
   }
+
+  getApprovedKeyPoints(): Observable<any[]> {
+    return this.http.get<any[]>(
+      environment.apiHost + 'authoring/public-key-points'
+    );
+  }
+
+  getApprovedFacilities(): Observable<any[]> {
+    return this.http.get<any[]>(
+      environment.apiHost + 'authoring/public-facilities'
+    );
+  }
 }

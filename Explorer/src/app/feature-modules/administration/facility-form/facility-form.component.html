@@ -36,9 +36,6 @@
             </mat-select>
        
         </mat-form-field>
-    <mat-checkbox formControlName="makePublic" *ngIf="!shouldEdit">
-      <span>Request to make this facility public (requires admin approval)</span>
-    </mat-checkbox>
     <button *ngIf="!shouldEdit" color="primary" type="submit" (click)="addFacility()" mat-raised-button [disabled]="facilityForm.invalid">Save</button>
     <button *ngIf="shouldEdit" color="primary" type="submit" (click)="updateFacility()" mat-raised-button [disabled]="facilityForm.invalid">Save</button>
     <button color="warn" type="button" (click)="onCancel()" mat-raised-button>Cancel</button>
