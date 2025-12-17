@@ -3,6 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PublishedToursService } from '../published-tours.service';
 import { PublishedTour } from '../../model/published-tours.model';
 import { KeyPointDto } from '../../model/tourist-tour.dto';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ShoppingCart } from '../../../marketplace/model/shopping-cart.model';
+import { ShoppingCartService } from '../../../marketplace/shopping-cart.service';
+import { Tour } from '../../authoring/model/tour.model';
 
 @Component({
   selector: 'xp-tour-details',
@@ -14,6 +18,7 @@ export class TourDetailsComponent implements OnInit {
   tourDetails: PublishedTour | null = null;
   isLoading = true;
   selectedKeyPoint: KeyPointDto | null = null;
+  shoppingCart: ShoppingCart | null = null;
 
   // mock komentari (dok nema backend)
   comments = [
@@ -26,7 +31,9 @@ export class TourDetailsComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private shoppingCartService: ShoppingCartService, 
+    private snackBar: MatSnackBar 
   ) {}
 
   ngOnInit(): void {
@@ -34,6 +41,9 @@ export class TourDetailsComponent implements OnInit {
     if (id) {
       this.loadTourDetails(id);
     }
+    this.shoppingCartService.cart$.subscribe(cart => {
+      this.shoppingCart = cart;
+    });
   }
 
   loadTourDetails(tourId: number): void {
@@ -91,7 +101,34 @@ export class TourDetailsComponent implements OnInit {
   }
 
   bookTour(): void {
-    console.log('Booking tour:', this.tourDetails?.id);
+    if (this.tourDetails?.id) {
+      if (this.shoppingCart && this.shoppingCart.items.some(item => item.tourId === this.tourDetails!.id)) {
+        this.snackBar.open(
+        'Tura je već u korpi!',
+        'Zatvori',
+        { duration: 3000 }
+        );
+        return;
+      }
+
+      this.shoppingCartService.addToCart(this.tourDetails.id).subscribe({
+        next: () => {
+            this.snackBar.open(
+            'Tura je dodata u korpu!',
+            'Zatvori',
+            { duration: 3000 }
+          );
+        },
+        error: (err: any) => {
+          const errorMessage = err.error && typeof err.error === 'string' ? err.error : 'An unexpected error occurred.';
+          if (errorMessage.includes('Tour is already in the cart.')) {
+            alert('Tura je već u korpi!');
+          } else {
+            alert(`Greška: ${errorMessage}`);
+          }
+        }
+      });
+    }
   }
 
   contactAuthor(): void {
