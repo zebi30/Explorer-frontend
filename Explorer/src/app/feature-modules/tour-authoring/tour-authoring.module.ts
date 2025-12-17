@@ -21,7 +21,9 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
 import { TourKeyPointsComponent } from './authoring/tour-key-points/tour-key-points.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-
+import { PublishedToursComponent } from './published-tours/published-tours.component';
+import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
+import { FormsModule } from '@angular/forms';
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
@@ -35,7 +37,9 @@ const routes: Routes = [
     TourComponent,
     TourFormComponent,
     TourEquipmentComponent,
-    TourKeyPointsComponent
+    TourKeyPointsComponent,
+    PublishedToursComponent,
+    TourDetailsComponent
   ],
   imports: [
     CommonModule,
@@ -52,9 +56,9 @@ const routes: Routes = [
     MatToolbarModule,
     MatSelectModule,
     RouterModule.forChild(routes),
-    SharedModule, 
-    RouterModule.forChild(routes)
-  ],
+    SharedModule,
+    FormsModule
+    ],
   exports: [
     TourComponent,
     TourFormComponent,

@@ -1,6 +1,8 @@
 import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../infrastructure/auth/auth.service'; 
+import { Subscription } from 'rxjs'; 
 
 @Component({
   selector: 'xp-home',
@@ -26,13 +28,20 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   activeSlide: number = 0;
   private slideInterval: any;
   isFabVisible: boolean = false;
-
+  private userSubscription: Subscription; 
+  currentUserRole: string = ''; 
+  
   @HostListener('window:scroll', [])
   onWindowScroll(): void {
     this.isFabVisible = window.scrollY > 0;
   }
 
-  heroSlides = [
+  heroSlides: any[] = [];
+  ngOnInit(): void {
+    this.userSubscription = this.authService.user$.subscribe(user => {
+      this.currentUserRole = user.role;
+      
+      this.heroSlides = [
     {
       video: 'assets/main.mp4',
       title: 'Your Adventure Starts Here',
@@ -45,9 +54,17 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       title: 'Create Unforgettable Journeys',
       subtitle: 'Design tours that inspire travelers and showcase the beauty of your favorite places.',
       cta: 'See Author Tours',
-      ctaLink: '/author-tours'
-    }
+      ctaLink: this.currentUserRole.toLowerCase() === 'author' ? '/author-tours' : '/published-tours'    }
   ];
+
+  
+    });
+    
+    this.authService.checkIfUserExists();
+    
+    this.startSlideShow();
+    this.onWindowScroll();
+  }
 
   tours = [
     {
@@ -92,18 +109,18 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   ];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router,  private authService: AuthService) {}
 
-  ngOnInit(): void {
-    this.startSlideShow();
-    this.onWindowScroll();
-  }
+ 
 
   ngOnDestroy(): void {
-    if (this.slideInterval) {
-      clearInterval(this.slideInterval);
-    }
+  if (this.slideInterval) {
+    clearInterval(this.slideInterval);
   }
+  if (this.userSubscription) {
+    this.userSubscription.unsubscribe();
+  }
+}
 
   ngAfterViewInit(): void {
     if (this.videoElement) {
@@ -238,6 +255,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       this.changeSlide(1, false);
     }, 10000);
   }
+  
 
   resetSlideShow(): void {
     this.startSlideShow();
