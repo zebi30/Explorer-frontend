@@ -26,6 +26,7 @@ import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist
 import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { ClubDetailsComponent } from 'src/app/feature-modules/stakeholders/club-details/club-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -43,6 +44,7 @@ const routes: Routes = [
   { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },

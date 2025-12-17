@@ -34,7 +34,6 @@ import { ProblemMessagingModule } from './feature-modules/problem-messaging/prob
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
-    StakeholdersModule,
     HttpClientModule,
     ProblemMessagingModule,
     MarkdownModule.forRoot()
