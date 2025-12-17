@@ -85,11 +85,15 @@ export class TourComponent implements OnInit {
   }
 
   confirmTour(t: Tour): void {
-    t.status = TourStatus.Confirmed;
-    this.service.updateTour(t).subscribe({
-        next: (res) => { console.log('Confirmation success', res); this.getTours();},
-        error: (err) => { console.error('Confirmation failed', err); }
-      });
+    this.service.publishTour(t).subscribe({
+      next: () => { 
+        this.getTours();
+      },
+      error: (err) => { 
+        console.error('Publish failed:', err);
+        alert('Failed to publish tour. Check requirements:\n- At least 2 Key Points\n- Valid Name, Description, Tags, Price');
+      }
+    });
   }
 
   isAuthor(t: Tour): boolean {

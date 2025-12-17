@@ -13,20 +13,15 @@
   <div class="info-section">
 
     <h3>Key Points</h3>
-    
-    <span class="distance-badge" *ngIf="tourDistance > 0">
+
+    <span class="distance-badge">
         <mat-icon>straighten</mat-icon> 
         {{ tourDistance | number:'1.1-2' }} km
     </span>
+    
     <span class="distance-badge" *ngIf="carDurationMinutes !== null">
-
-
         <mat-icon>directions_car</mat-icon>
-
-
         {{ carDurationMinutes }} minutes
-
-
     </span>
 
     <div class="points-list" *ngIf="keyPoints.length > 0; else noPoints">
@@ -35,7 +30,7 @@
                 <strong>{{ i + 1 }}. {{ kp.name }}</strong>
             </div>
             <p class="small-desc">{{ kp.description }}</p>
-            <img *ngIf="kp.imagePath" [src]="kp.imagePath" alt="{{ kp.name }}" class="point-img">
+            <img *ngIf="kp.imagePath" [src]="getImagePath(kp.imagePath)" alt="{{ kp.name }}" class="point-img">
         </div>
     </div>
 
@@ -53,7 +48,7 @@
             
             <mat-form-field appearance="outline">
                 <mat-label>Name</mat-label>
-                <input matInput formControlName="name" placeholder="e.g. Start point">
+                <input matInput formControlName="name">
                 <mat-error *ngIf="keyPointForm.get('name')?.hasError('required')">Name is required</mat-error>
             </mat-form-field>
 
@@ -63,25 +58,40 @@
                 <mat-error *ngIf="keyPointForm.get('description')?.hasError('required')">Description is required</mat-error>
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
-                <mat-label>Image URL</mat-label>
-                <input matInput formControlName="imagePath" placeholder="http://...">
-                <mat-error *ngIf="keyPointForm.get('imagePath')?.hasError('required')">Image is required</mat-error>
-            </mat-form-field>
+            <div class="image-upload-container" style="margin-bottom: 15px;">
+                <div class="upload-btn-wrapper">
+                    <button mat-stroked-button type="button" (click)="fileInput.click()">
+                        <mat-icon>add_photo_alternate</mat-icon> 
+                        Choose Image
+                    </button>
+                    <input hidden #fileInput type="file" (change)="onFileSelected($event)" accept="image/*">
+                </div>
+
+                <div *ngIf="currentImagePreview" style="margin-top: 10px;">
+                    <img [src]="currentImagePreview" alt="Selected image" 
+                         style="max-height: 200px; max-width: 100%; border-radius: 4px; border: 1px solid #ccc;">
+                </div>
+
+                <input type="hidden" formControlName="imagePath">
+                <mat-error *ngIf="keyPointForm.get('imagePath')?.invalid && keyPointForm.get('imagePath')?.touched" style="font-size: 75%; margin-top: 5px; color: #f44336;">
+                    Image is required
+                </mat-error>
+            </div>
 
             <mat-form-field appearance="outline">
                 <mat-label>Secret</mat-label>
-                <textarea matInput formControlName="secret" rows="2" placeholder="Unlocked upon arrival..."></textarea>
+                <textarea matInput formControlName="secret" rows="2"></textarea>
                 <mat-error *ngIf="keyPointForm.get('secret')?.hasError('required')">Secret is required</mat-error>
             </mat-form-field>
 
             <div class="coords">
-                <mat-icon>my_location</mat-icon>
-                <span>
-                    Lat: {{ keyPointForm.value.latitude | number:'1.4-4' }}, 
-                    Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
-                </span>
+                Lat: {{ keyPointForm.value.latitude | number:'1.4-4' }}, 
+                Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
             </div>
+
+            <mat-checkbox formControlName="makePublic" style="margin-bottom: 16px;">
+                <span style="font-size: 14px;">Request to make this key point public (requires admin approval)</span>
+            </mat-checkbox>
 
             <div class="buttons">
                 <button mat-stroked-button color="warn" type="button" (click)="isFormVisible = false">Cancel</button>
