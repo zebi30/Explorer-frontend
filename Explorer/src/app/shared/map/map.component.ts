@@ -16,6 +16,9 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
   private markers: L.Marker[] = [];
   private routePolyline: L.Polyline | undefined;
+  private resizeObserver: ResizeObserver | undefined;
+  private windowResizeHandler: (() => void) | undefined;
+  private invalidateTimeouts: number[] = [];
 
   @Input() center: L.LatLngExpression = [45.2396, 19.8227];
   @Input() zoom: number = 13;
@@ -42,10 +45,27 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     L.Marker.prototype.options.icon = DefaultIcon;
 
     this.initMap();
+
+    // Leaflet often initializes before the container has its final size in SPA layouts.
+    // Scheduling invalidateSize fixes the "blank map until F5" issue.
+    this.scheduleInvalidateSize();
+    this.observeContainerSize();
   }
 
   ngOnDestroy(): void {
     // Remove listeners and map instance to avoid Leaflet re-init errors on remount.
+    // Also clear observers/timeouts so they don't fire after navigation.
+    this.invalidateTimeouts.forEach(id => clearTimeout(id));
+    this.invalidateTimeouts = [];
+    if (this.windowResizeHandler) {
+      window.removeEventListener('resize', this.windowResizeHandler);
+      this.windowResizeHandler = undefined;
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = undefined;
+    }
+
     if (this.map) {
       this.map.off();
       this.map.remove();
@@ -85,6 +105,34 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     if (this.routeStart && this.routeEnd && this.mapboxKey) {
       this.setRoute(this.routeStart, this.routeEnd);
     }
+  }
+
+  private scheduleInvalidateSize(): void {
+    if (!this.map) return;
+
+    // 1) After Leaflet finishes its own initialization.
+    this.map.whenReady(() => this.map?.invalidateSize());
+
+    // 2) After Angular/Material completes layout; multiple ticks are often needed.
+    const invalidate = () => this.map?.invalidateSize();
+    requestAnimationFrame(invalidate);
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 0));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 100));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 300));
+  }
+
+  private observeContainerSize(): void {
+    if (!this.map) return;
+
+    // If the map container changes size (e.g., route change, flex reflow), reflow Leaflet.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+      this.resizeObserver.observe(this.map.getContainer());
+    }
+
+    // Also handle window resizes; keep a reference so we can remove it on destroy.
+    this.windowResizeHandler = () => this.map?.invalidateSize();
+    window.addEventListener('resize', this.windowResizeHandler);
   }
 
   registerOnClick(): void {

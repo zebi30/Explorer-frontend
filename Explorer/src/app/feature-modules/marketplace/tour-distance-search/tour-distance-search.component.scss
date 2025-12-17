@@ -82,6 +82,13 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
+.map-panel app-map {
+  /* Ensure Leaflet gets a non-zero height on first navigation (100% heights can resolve to 0). */
+  display: block;
+  height: 100%;
+  min-height: 360px;
+}
+
 .status {
   margin-top: 8px;
   color: #374151;
