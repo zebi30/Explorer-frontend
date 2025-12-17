@@ -7,7 +7,7 @@
     <div class="hero-text" [@heroTextFade]="activeSlide">
       <h1 class="h1">{{ currentSlide.title }}</h1>
       <p class="p-lg">{{ currentSlide.subtitle }}</p>
-      <button class="btn-primary" [routerLink]="[currentSlide.ctaLink]">{{ currentSlide.cta }}</button>
+      <button class="btn-primary" [routerLink]="currentSlide.ctaLink">{{ currentSlide.cta }}</button>
     </div>
     <button class="hero-arrow right" (click)="changeSlide(1)" aria-label="Next slide">
       <mat-icon>chevron_right</mat-icon>
