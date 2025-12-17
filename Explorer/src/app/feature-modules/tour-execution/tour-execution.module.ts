@@ -19,6 +19,9 @@ import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment
 import { RouterModule } from '@angular/router';
 import { TourStartComponent } from './tour-start/tour-start.component';
 import { TourReviewsComponent } from './tour-reviews/tour-reviews.component';
+import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
+import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
+import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
 
 
 @NgModule({
@@ -31,7 +34,9 @@ import { TourReviewsComponent } from './tour-reviews/tour-reviews.component';
     ProblemFormComponent,
     PositionSimulatorComponent,
     TourStartComponent,
-    TourReviewsComponent
+    TourReviewsComponent,
+    TouristQuizListComponent,
+    TouristQuizSolveComponent
   ],
   imports: [
     CommonModule,
@@ -44,7 +49,8 @@ import { TourReviewsComponent } from './tour-reviews/tour-reviews.component';
     MatButtonModule,
     MaterialModule,
     ReactiveFormsModule,
-    SharedModule
+    SharedModule,
+    ProblemMessagingModule
   ],
   exports: [
     TouristEquipmentComponent,

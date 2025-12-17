@@ -3,7 +3,7 @@
   
   <div class="blog-header">
     <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }}</p>
+    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }} by: {{ blog.username }}</p>
   </div>
 
   <div class="blog-description" *ngIf="!(blog.status === 0 && shouldEdit)">
@@ -38,19 +38,25 @@
   </div>
 
   <div class="footer-row">
-    <div class="engagement">
-      <button mat-icon-button>
+    <div class="engagement" *ngIf="votes">
+      <button mat-icon-button
+          (click)="onVote(1)"
+          [disabled]="!currentUser"
+          [ngStyle]="{'color': votes.userVote?.type === 1 ? '#F17520' : ''}">
         <mat-icon>thumb_up</mat-icon>
       </button>
-      <span class="count">0</span>
-      <button mat-icon-button>
+      <span class="count">{{ votes.upvotes }}</span>
+      <button mat-icon-button
+          (click)="onVote(-1)"
+          [disabled]="!currentUser"
+          [ngStyle]="{'color': votes.userVote?.type === -1 ? '#F17520' : ''}">
         <mat-icon>thumb_down</mat-icon>
       </button>
 
-      <button mat-icon-button>
+      <button mat-icon-button (click)="toggleComments()">
         <mat-icon>chat_bubble</mat-icon>
       </button>
-      <span class="count">0</span>
+      <span class="count">{{ comments.length || 0 }}</span>
 
       <button mat-icon-button>
         <mat-icon>star</mat-icon>
@@ -58,7 +64,7 @@
 
       <div class="blog-status">
         <span *ngIf="blog.status === 0">Draft</span>
-        <span *ngIf="blog.status === 2">Archived by {{blog.userId}}</span>
+        <span *ngIf="blog.status === 2">Archived by {{blog.username}}</span>
       </div>    
     </div>
 
@@ -76,6 +82,70 @@
       </button>
     </div>
   </div>
+
+  <div *ngIf="showComments" class="comments-section">
+      <div *ngIf="comments.length > 0; else noComments">
+        <div>
+          <div class="comment" *ngFor="let c of comments; let i = index">
+            <div class="comment-header">
+              <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
+                ·
+              <span> created {{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
+
+              <span *ngIf="c.lastUpdatedAt">
+                · <span class="comment-edited">
+                    last modified {{ c.lastUpdatedAt | date:'dd.MM.yyyy, HH:mm' }}
+                  </span>
+              </span>
+
+              <span *ngIf="canManageComment(c)" class="comment-header-actions">
+                <button mat-icon-button (click)="startEditComment(i)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="onDeleteComment(i)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </span>
+            </div>
+
+            <ng-container *ngIf="editingIndex === i; else viewComment">
+              <textarea
+                [(ngModel)]="editedCommentText"
+                rows="3"
+                class="comment-edit-textarea"
+              ></textarea>
+              <div class="comment-edit-actions">
+                <button class="btn-primary" (click)="saveEditComment()">Save</button>
+                <button type="button" class="btn-secondary" (click)="cancelEditComment()">Cancel</button>
+              </div>
+            </ng-container>
+              <ng-template #viewComment>
+                <p>{{ c.text }}</p>
+              </ng-template>
+            </div>
+          </div>
+          
+        </div>
+
+      <ng-template #noComments>
+        <p>Be the first one to leave a comment...</p>
+      </ng-template>
+
+      <div *ngIf="currentUser" class="new-comment">
+        <div class="comment-input-wrapper">
+          <textarea
+            [(ngModel)] = "newCommentText"
+            name = "newCommentText"
+            rows="3"
+            placeholder="Write a comment..."
+          ></textarea>
+          <div class="comment-action">
+            <button class="btn-primary" (click)="addComment()">Add</button>
+            <button class="btn-secondary" type="button" (click)="cancelComment()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
 </div>
 
