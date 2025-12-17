@@ -27,7 +27,7 @@ export class PublicEntityRequestService {
 
   getRequestById(id: number): Observable<PublicEntityRequest> {
     return this.http.get<PublicEntityRequest>(
-      environment.apiHost + `authoring/public-entity-requests/${id}`
+      environment.apiHost + `admin/public-requests/${id}`
     );
   }
 
@@ -39,7 +39,33 @@ export class PublicEntityRequestService {
 
   getPendingRequests(): Observable<PublicEntityRequest[]> {
     return this.http.get<PublicEntityRequest[]>(
-      environment.apiHost + 'authoring/public-entity-requests/pending'
+      environment.apiHost + 'admin/public-requests/pending'
+    );
+  }
+
+  approveRequest(id: number): Observable<PublicEntityRequest> {
+    return this.http.post<PublicEntityRequest>(
+      environment.apiHost + `admin/public-requests/${id}/approve`,
+      {}
+    );
+  }
+
+  rejectRequest(id: number, comment: string): Observable<PublicEntityRequest> {
+    return this.http.post<PublicEntityRequest>(
+      environment.apiHost + `admin/public-requests/${id}/reject`,
+      { comment }
+    );
+  }
+
+  getApprovedKeyPoints(): Observable<any[]> {
+    return this.http.get<any[]>(
+      environment.apiHost + 'authoring/public-key-points'
+    );
+  }
+
+  getApprovedFacilities(): Observable<any[]> {
+    return this.http.get<any[]>(
+      environment.apiHost + 'authoring/public-facilities'
     );
   }
 }

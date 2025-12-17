@@ -26,6 +26,8 @@ import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist
 import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { AdminRequestListComponent } from 'src/app/feature-modules/administration/admin-request-list/admin-request-list.component';
+import { AdminRequestDetailsComponent } from 'src/app/feature-modules/administration/admin-request-details/admin-request-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -63,6 +65,8 @@ const routes: Routes = [
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
 ];
 
