@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common'; 
-import { HttpClientModule } from '@angular/common/http'; 
-import { TourExecutionRoutingModule } from './tour-execution-routing.module'; 
-import { JournalListComponent } from './journal/journal-list/journal-list.component'; 
-import { JournalFormComponent } from './journal/journal-form/journal-form.component'; 
-import { FormsModule } from '@angular/forms'; 
+import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { TourExecutionRoutingModule } from './tour-execution-routing.module';
+import { JournalListComponent } from './journal/journal-list/journal-list.component';
+import { JournalFormComponent } from './journal/journal-form/journal-form.component';
+import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +18,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { TouristEquipmentComponent } from './tourist-equipment/tourist-equipment.component';
 import { RouterModule } from '@angular/router';
 import { TourStartComponent } from './tour-start/tour-start.component';
+import { TourReviewsComponent } from './tour-reviews/tour-reviews.component';
 
 
 @NgModule({
@@ -29,7 +30,8 @@ import { TourStartComponent } from './tour-start/tour-start.component';
     ProblemListComponent,
     ProblemFormComponent,
     PositionSimulatorComponent,
-    TourStartComponent
+    TourStartComponent,
+    TourReviewsComponent
   ],
   imports: [
     CommonModule,
