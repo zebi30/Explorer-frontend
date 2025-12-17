@@ -6,6 +6,8 @@ import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { User } from 'src/app/infrastructure/auth/model/user.model';
 
 @Component({
   selector: 'xp-blog-details',
@@ -13,20 +15,31 @@ import { BlogQualityStatus } from '../model/blog-quality-status.enum';
   styleUrls: ['./blog-details.component.css']
 })
 export class BlogDetailsComponent implements OnInit {
-  blog: Blog;
-  selectedBlog: Blog;
+  blog: Blog | null = null;
+  selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   shouldEdit: boolean = false;
   apiRoot = environment.apiRoot;
   currentUser: User | null = null;
   isEditingDescription = false;
   editedDescription = "";
-  shouldEdit = false;
+  votes: VoteResponse | null = null;
+  comments: Comment[] = [];
+  commentsLoaded = false;
+  showComments = false;
+  editingIndex: number | null = null;
+  editedCommentText = '';
+  newCommentText = '';
 
-  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router) { }
+  constructor(
+    private route: ActivatedRoute,
+    private service: BlogService,
+    private router: Router,
+    private authService: AuthService
+  ) { }
 
   ngOnInit(): void {
-    this.authService.user$.subscribe(user => this.currentUser = user);
+    this.authService.user$.subscribe((user: User) => this.currentUser = user);
     this.getBlog();
   }
 
@@ -61,6 +74,7 @@ export class BlogDetailsComponent implements OnInit {
 
   archiveBlog(id: number): void {
     if (this.isClosed) return;
+    if (!this.blog) return;
 
     if (this.blog.status !== 1) {
       console.error('Only posted blogs can be archived.');
@@ -114,18 +128,15 @@ export class BlogDetailsComponent implements OnInit {
 
   private loadComments(id: number): void
   {
-    this.service.getComments(id).subscribe
-    (
-      {
-        next: (result) => {
-          this.comments = result;
-          this.commentsLoaded = true;
-        },
-        error: (err) => {
-          console.error('Error loading comments', err)
-        }
+    this.service.getComments(id).subscribe({
+      next: (result: Comment[]) => {
+        this.comments = result ?? [];
+        this.commentsLoaded = true;
+      },
+      error: (err: any) => {
+        console.error('Error loading comments', err);
       }
-    );
+    });
   }
   
   showNewComment = false;
@@ -138,13 +149,13 @@ export class BlogDetailsComponent implements OnInit {
     const dto = { text: this.newCommentText.trim() };
 
     this.service.addComment(this.blog.id, dto).subscribe({
-      next: (created) => {
+      next: (created: Comment) => {
         this.comments.push(created);
         this.newCommentText = '';
         this.showNewComment = false;
       },
 
-      error: (err) =>
+      error: (err: any) =>
       {
         console.error('Error adding comment', err);
       }
@@ -190,27 +201,31 @@ export class BlogDetailsComponent implements OnInit {
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
     const dto = { text };
+    const commentId = this.comments[index]?.id;
+    if (!commentId) return;
 
-    this.service.editComment(this.blog.id, index, dto).subscribe({
-      next: (updated) => {
+    this.service.editComment(this.blog.id, commentId, dto).subscribe({
+      next: (updated: Comment) => {
         this.comments[index].text = updated?.text ?? text;
         this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
         this.editingIndex = null;
         this.editedCommentText = '';
       },
-      error: (err) => console.error('Error updating comment', err)
+      error: (err: any) => console.error('Error updating comment', err)
     });
   }
 
   onDeleteComment(index: number): void {
     if (!this.blog) return;
+    const commentId = this.comments[index]?.id;
+    if (!commentId) return;
 
-    this.service.deleteComment(this.blog.id, index).subscribe({
+    this.service.deleteComment(this.blog.id, commentId).subscribe({
       next: () => {
         this.comments.splice(index, 1);
       this.editingIndex = null;
       },
-      error: (err) => console.error('Error deleting comment', err)
+      error: (err: any) => console.error('Error deleting comment', err)
     });
   }
 
@@ -219,8 +234,8 @@ export class BlogDetailsComponent implements OnInit {
   loadVotes(): void {
     if (!this.blog) return;
     this.service.getVotes(this.blog.id).subscribe({
-      next: v => this.votes = v,
-      error: err => console.error('Error loading votes', err)
+      next: (v: VoteResponse) => this.votes = v,
+      error: (err: any) => console.error('Error loading votes', err)
     });
   }
 
@@ -231,19 +246,19 @@ export class BlogDetailsComponent implements OnInit {
     const currentVoteType = this.votes.userVote?.type;
     if (currentVoteType === type) {
       this.service.removeVote(this.blog.id).subscribe({
-        next: res => {
+        next: (res: VoteResponse) => {
           this.votes = res;
         },
-        error: (err) => {
+        error: (err: any) => {
           alert("Error removing vote.");
         }
       });
     } else {
       this.service.voteBlog(this.blog.id, type).subscribe({
-        next: res => {
+        next: (res: VoteResponse) => {
           this.votes = res;
         },
-        error: (err) => {
+        error: (err: any) => {
           alert("Error voting.");
         }
       });

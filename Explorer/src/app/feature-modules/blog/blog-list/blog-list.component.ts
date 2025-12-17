@@ -4,6 +4,7 @@ import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
+import { User } from 'src/app/infrastructure/auth/model/user.model';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -16,9 +17,10 @@ interface BlogWithVotes extends Blog {
 })
 export class BlogListComponent implements OnInit {
   blog: BlogWithVotes[] = [];
-  selectedBlog: Blog;
+  selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
+  selectedQuality: string | null = null;
 
   constructor(private service: BlogService, private router: Router) { }
 
@@ -74,7 +76,7 @@ export class BlogListComponent implements OnInit {
     });
   }
 
-  filterByQuality() {
+  filterByQuality(): void {
     if (!this.selectedQuality) {
         this.getAllBlogs();
         return;
@@ -94,5 +96,5 @@ export class BlogListComponent implements OnInit {
     }
 
     this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
-    }
+  }
 }
