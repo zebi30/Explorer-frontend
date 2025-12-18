@@ -5,17 +5,21 @@ import { NavbarComponent } from './navbar/navbar.component';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
+import { MatBadgeModule } from '@angular/material/badge';
+import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 
 @NgModule({
   declarations: [
     HomeComponent,
-    NavbarComponent
+    NavbarComponent,
+    NotificationBellComponent
   ],
   imports: [
     CommonModule,
     MaterialModule,
     RouterModule,
-    SharedModule
+    SharedModule,
+    MatBadgeModule
   ],
   exports: [
     NavbarComponent,

@@ -2,6 +2,7 @@ import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/
 import { MapService } from './map.service';
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
+import { TravelType } from '../../feature-modules/tour-authoring/authoring/model/tour.model';
 
 @Component({
   selector: 'app-map',
@@ -13,6 +14,9 @@ export class MapComponent implements AfterViewInit {
   private routeControl: any;
   private positionMarker: L.Marker | undefined;
 
+  private markers: L.Marker[] = [];
+  private routePolyline: L.Polyline | undefined;
+
   @Input() center: L.LatLngExpression = [45.2396, 19.8227];
   @Input() zoom: number = 13;
   @Input() singleMarkerMode: boolean = false;
@@ -23,6 +27,8 @@ export class MapComponent implements AfterViewInit {
   @Output() mapClick = new EventEmitter<{ lat: number; lng: number }>();
   @Output() addressFound = new EventEmitter<string>();
   @Output() searchResults = new EventEmitter<any[]>();
+  @Output() tourDistanceChanged = new EventEmitter<number>();
+  @Output() tourDurationsCalculated = new EventEmitter<{ travelType:TravelType, minutes: number }[]>();
 
   constructor(private mapService: MapService) {}
 
@@ -80,9 +86,7 @@ export class MapComponent implements AfterViewInit {
           this.positionMarker.removeFrom(this.map!);
         }
         this.positionMarker = new L.Marker([lat, lng]).addTo(this.map!);
-      } else {
-        new L.Marker([lat, lng]).addTo(this.map!);
-      }
+      } 
     });
   }
 
@@ -136,5 +140,134 @@ export class MapComponent implements AfterViewInit {
       const km = (route.totalDistance / 1000).toFixed(2);
       const min = Math.round(route.totalTime / 60);
     });
+  }
+ setWaypoints(waypoints: any[]): void {
+    if (!this.map) return;
+
+    this.markers.forEach(marker => marker.removeFrom(this.map!));
+    this.markers = [];
+
+    if (this.routePolyline) {
+      this.routePolyline.removeFrom(this.map);
+      this.routePolyline = undefined;
+    }
+
+    if (this.routeControl) {
+      this.map.removeControl(this.routeControl);
+      this.routeControl = undefined;
+    }
+
+    if (waypoints.length < 2) {
+      this.tourDistanceChanged.emit(0);
+      waypoints.forEach(wp => {
+        const latLng = L.latLng(wp.latitude, wp.longitude);
+        const marker = L.marker(latLng).addTo(this.map!);
+        marker.bindPopup(`<b>${wp.name}</b><br>${wp.description}`);
+        this.markers.push(marker);
+      });
+      return;
+    }
+
+    const latLngs: L.LatLng[] = [];
+    waypoints.forEach(wp => {
+        const latLng = L.latLng(wp.latitude, wp.longitude);
+        latLngs.push(latLng);
+        const marker = L.marker(latLng).addTo(this.map!);
+        marker.bindPopup(`<b>${wp.name}</b><br>${wp.description}`);
+        this.markers.push(marker);
+    });
+
+    let router;
+    if (this.mapboxKey) {
+      router = L.Routing.mapbox(this.mapboxKey, { profile: 'mapbox/driving' });
+    } else {
+      router = (L.Routing as any).osrmv1({
+        serviceUrl: 'https://routing.openstreetmap.de/routed-car/route/v1',
+        profile: 'driving',
+        timeout: 30000 
+      });
+    }
+
+    this.routeControl = L.Routing.control({
+      waypoints: latLngs,
+      router: router,
+      lineOptions: { 
+        styles: [{ color: 'blue', opacity: 0.6, weight: 4 }], 
+        extendToWaypoints: false,
+        missingRouteTolerance: 0  
+      },
+      fitSelectedRoutes: true,
+      show: false, 
+      addWaypoints: false,
+      routeWhileDragging: false,
+      createMarker: function() { return null; }
+    } as any).addTo(this.map);
+
+    this.routeControl.on('routesfound', (e: any) => {
+      const routes = e.routes;
+      const summary = routes[0].summary;
+      const distanceKm = summary.totalDistance / 1000;
+   
+      this.tourDistanceChanged.emit(distanceKm);
+
+      try { this.calculateDurations(); } catch (_) {}
+    });
+
+    this.routeControl.on('routingerror', (e: any) => {
+        console.warn('OSRM routing failed, switching to straight line.', e);
+  
+        this.routePolyline = L.polyline(latLngs, { color: 'red', weight: 3 }).addTo(this.map!);
+        this.map!.fitBounds(this.routePolyline.getBounds());
+
+        let totalDist = 0;
+        for (let i = 0; i < latLngs.length - 1; i++) {
+            totalDist += latLngs[i].distanceTo(latLngs[i+1]);
+        }
+        this.tourDistanceChanged.emit(totalDist / 1000);
+    });
+
+    setTimeout(() => this.map?.invalidateSize(), 100);
+  }
+
+  private travelTypes: { mode: TravelType, profile: string }[] = [
+    { mode: TravelType.CAR, profile: 'driving' }
+  ];
+
+   calculateDurations(): void {
+    if (!this.map || this.markers.length < 2) return;
+    const latLngs = this.markers.map(m => m.getLatLng());
+    const coords = latLngs.map(ll => `${ll.lng},${ll.lat}`).join(';');
+    const results: { travelType: TravelType, minutes: number }[] = [];
+
+    const queryProfile = async (profile: string) => {
+      try {
+        let url = '';
+        if (this.mapboxKey) {
+            const mbProfile = profile === 'driving' ? 'mapbox/driving' : 'mapbox/walking';
+            url = `https://api.mapbox.com/directions/v5/${mbProfile}/${coords}?alternatives=false&geometries=geojson&overview=false&access_token=${this.mapboxKey}`;
+        } else {
+            url = `https://router.project-osrm.org/route/v1/${profile}/${coords}?overview=false`;
+        }
+
+        const res = await fetch(url);
+        if (!res.ok) return undefined;
+        const json = await res.json();
+        if (!json.routes || json.routes.length === 0) return undefined;
+        return Math.round(json.routes[0].duration / 60);
+      } catch (_) {
+        return undefined;
+      }
+    };
+
+    Promise.all(this.travelTypes.map(async tt => {
+      const minutes = await queryProfile(tt.profile);
+      return { mode: tt.mode, minutes };
+    })).then(list => {
+      list.forEach(item => {
+        if (item.minutes !== undefined) results.push({ travelType: item.mode, minutes: item.minutes });
+      });
+      console.log('Calculated durations', results);
+      this.tourDurationsCalculated.emit(results);
+    }).catch(() => this.tourDurationsCalculated.emit(results));
   }
 }

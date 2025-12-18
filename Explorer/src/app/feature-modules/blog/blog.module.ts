@@ -2,24 +2,27 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BlogListComponent } from './blog-list/blog-list.component';
 import { BlogDetailsComponent } from './blog-details/blog-details.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { BlogFormComponent } from './blog-form/blog-form.component';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
 import { MarkdownModule } from 'ngx-markdown';
+import { BlogCreationComponent } from './blog-creation/blog-creation/blog-creation.component';
 
 @NgModule({
   declarations: [
     BlogListComponent,
     BlogDetailsComponent,
-    BlogFormComponent
+    BlogFormComponent,
+    BlogCreationComponent
   ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
     RouterModule,    
     MaterialModule,
-    MarkdownModule.forChild()
+    MarkdownModule.forChild(),
+    FormsModule
   ],
   exports: [
     BlogListComponent,

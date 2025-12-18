@@ -42,3 +42,114 @@
     border-radius: 5px;
     box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }
+
+.engagement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blog-status {
+  margin-left: 10px;
+  font-size: 0.85rem;
+  color: gray;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.form-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-primary {
+    height: 35px;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px 12px;
+}
+
+.edit-description-box {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.edit-description-box textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  resize: vertical;
+  padding-bottom: 50px;
+}
+
+.edit-buttons {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;  
+  display: flex;
+  gap: 8px;
+}
+
+.last-modified {
+  text-align: right;
+  font-size: 0.85rem;
+  color: gray;
+  margin-top: 10px;
+}
+
+.comments-wrapper {
+  margin-top: 24px;
+}
+
+.comment-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.comment-input-wrapper textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 12px;
+  padding-bottom: 52px;  
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.comment-header {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.comment {
+  margin-bottom: 12px;
+}
+
+.new-comment {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.btn-secondary {
+  height: 35px;
+  font-size: 15px;
+  text-align: center;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;  
+}
+
+.comment-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}

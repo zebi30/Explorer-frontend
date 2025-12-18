@@ -1,0 +1,31 @@
+<div class="success-dialog">
+  <div class="success-header">
+    <mat-icon class="success-icon">check_circle</mat-icon>
+    <h2>Purchase Successful!</h2>
+  </div>
+
+  <div class="success-content">
+    <p class="success-message">Your tours have been purchased successfully. You can now access and activate them.</p>
+    
+    <div class="purchased-tours">
+      <h3>Purchased Tours:</h3>
+      <ul class="tour-list">
+        <li *ngFor="let token of data.tokens" class="tour-item">
+          <mat-icon>tour</mat-icon>
+          <span>{{ token.tourName || 'Tour #' + token.tourId }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="total-paid">
+      <strong>Total Paid:</strong> {{ data.totalPrice | currency:'USD':'symbol':'1.2-2' }}
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <button mat-raised-button color="primary" (click)="close()">
+      <mat-icon>done</mat-icon>
+      Close
+    </button>
+  </div>
+</div>

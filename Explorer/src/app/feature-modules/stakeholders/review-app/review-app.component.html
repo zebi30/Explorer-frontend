@@ -11,7 +11,7 @@
       Rating must be between 1 and 5.
     </div>
     <div class="form-row">
-      <label for="comment">Comment (optional):</label>
+      <label for="comment">Comment:</label>
       <textarea id="comment" rows="3" [(ngModel)]="comment"></textarea>
     </div>
     <button mat-raised-button color="primary" (click)="create()" [disabled]="!isRatingValid()">Save rating</button>
