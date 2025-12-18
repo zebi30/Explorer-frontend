@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
+import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
 @Component({
   selector: 'xp-blog-details',
@@ -56,6 +57,8 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   deleteBlog(id: number): void {
+    if (this.isClosed) return;
+
     this.service.deleteBlog(id).subscribe({
       next: () => {
         this.router.navigate(['/blog']);
@@ -67,6 +70,8 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   archiveBlog(id: number): void {
+    if (this.isClosed) return;
+
     if (this.blog.status !== 1) {
       console.error('Only posted blogs can be archived.');
       return;
@@ -86,6 +91,8 @@ export class BlogDetailsComponent implements OnInit {
   onEditClicked(blog: Blog): void {
     this.selectedBlog = blog;
 
+    if (this.isClosed) return;
+
     if(blog.status === 0) {
       this.shouldEdit = true;
     } 
@@ -97,6 +104,7 @@ export class BlogDetailsComponent implements OnInit {
 
   saveDescription() {
     if (!this.blog) return;
+    if (this.isClosed) return;
 
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
       next: (updatedBlog) => {
@@ -130,9 +138,12 @@ export class BlogDetailsComponent implements OnInit {
     );
   }
   
+  showNewComment = false;
+  
   addComment(): void 
   {
     if(!this.newCommentText.trim() || !this.blog) return;
+    if (this.isClosed) return;
 
     const dto = { text: this.newCommentText.trim() };
 
@@ -140,6 +151,7 @@ export class BlogDetailsComponent implements OnInit {
       next: (created) => {
         this.comments.push(created);
         this.newCommentText = '';
+        this.showNewComment = false;
       },
 
       error: (err) =>
@@ -151,10 +163,12 @@ export class BlogDetailsComponent implements OnInit {
 
   cancelComment(): void {
     this.newCommentText = '';
+    this.showNewComment = false;
   }
 
   canManageComment(c: Comment): boolean {
     if (!this.currentUser) return false;
+    if (this.isClosed) return false;
 
     const isOwner = c.userId === this.currentUser.id;
 
@@ -209,6 +223,9 @@ export class BlogDetailsComponent implements OnInit {
       error: (err) => console.error('Error deleting comment', err)
     });
   }
+
+  
+
   loadVotes(): void {
     if (!this.blog) return;
     this.service.getVotes(this.blog.id).subscribe({
@@ -219,6 +236,7 @@ export class BlogDetailsComponent implements OnInit {
 
   onVote(type: 1 | -1): void {
     if (!this.blog || !this.currentUser || !this.votes) return;
+    if (this.isClosed) return;
 
     const currentVoteType = this.votes.userVote?.type;
     if (currentVoteType === type) {
@@ -239,6 +257,20 @@ export class BlogDetailsComponent implements OnInit {
           alert("Error voting.");
         }
       });
+    }
+  }
+
+  get isClosed() : boolean
+  {
+    return this.blog?.qualityStatus === BlogQualityStatus.CLOSED;
+  }
+
+  get qualityLabel(): string {
+    switch (this.blog?.qualityStatus) {
+      case BlogQualityStatus.CLOSED: return 'CLOSED (read-only)';
+      case BlogQualityStatus.FAMOUS: return 'FAMOUS';
+      case BlogQualityStatus.ACTIVE: return 'ACTIVE';
+      default: return 'NONE';
     }
   }
 }

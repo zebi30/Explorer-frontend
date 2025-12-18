@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
+import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -91,13 +92,19 @@ export class BlogListComponent implements OnInit {
         return;
     }
 
-  this.service.getBlogsByQuality(this.selectedQuality).subscribe({
-      next: (res) => {
-          this.blog = res;
-      },
-      error: (err) => {
-          console.error('Error fetching filtered blogs', err);
-        }
-    });
-  }
+    let selectedEnum: BlogQualityStatus;
+
+    switch(this.selectedQuality.toLowerCase()) {
+      case 'active':
+        selectedEnum = BlogQualityStatus.ACTIVE;
+        break;
+      case 'famous':
+        selectedEnum = BlogQualityStatus.FAMOUS;
+        break;
+      default:
+        selectedEnum = BlogQualityStatus.NONE;
+    }
+
+    this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
+    }
 }
