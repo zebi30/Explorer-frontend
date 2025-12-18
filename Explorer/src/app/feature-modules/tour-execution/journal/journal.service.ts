@@ -38,5 +38,10 @@ export class JournalService {
     deleteJournal(journalId: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${journalId}`);
     }
+    
+    searchJournals(query: string): Observable<Journal[]> {
+    return this.http.get<Journal[]>(`${this.apiUrl}/search/${query}`);
+    }
+
 
 }

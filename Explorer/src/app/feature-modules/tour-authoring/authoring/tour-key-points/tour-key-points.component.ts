@@ -150,7 +150,8 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
                 String(d.travelType).toUpperCase() === 'CAR' || 
                 Number(d.travelType) === Number(TravelType.CAR)
             ));
-            this.carDurationMinutes = car ? Number(car.minutes) : null;
+
+            this.carDurationMinutes = car ? Number(car.minutes) : this.carDurationMinutes;
         }
 
         // Ako je označeno da se napravi javnim, kreiraj zahtev

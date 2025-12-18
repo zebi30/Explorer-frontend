@@ -28,6 +28,9 @@ import { AuthorFacilityComponent } from './author-facility/author-facility.compo
 import { AuthorFacilityFormComponent } from './author-facility-form/author-facility-form.component';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatCardModule } from '@angular/material/card';
+import { PublishedToursComponent } from './published-tours/published-tours.component';
+import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
+import { FormsModule } from '@angular/forms';
 
 
 const routes: Routes = [
@@ -47,6 +50,8 @@ const routes: Routes = [
     TourKeyPointsComponent,
     AuthorFacilityComponent,
     AuthorFacilityFormComponent
+    PublishedToursComponent,
+    TourDetailsComponent
   ],
   imports: [
     CommonModule,
@@ -67,8 +72,9 @@ const routes: Routes = [
     MatCardModule,
     RouterModule.forChild(routes),
     ProblemMessagingModule,
-    SharedModule
-  ],
+    SharedModule,
+    FormsModule
+    ],
   exports: [
     TourComponent,
     TourFormComponent,

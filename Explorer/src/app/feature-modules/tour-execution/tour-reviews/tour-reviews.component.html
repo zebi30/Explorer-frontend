@@ -1,0 +1,77 @@
+<div class="reviews-container">
+    <h2>My Reviews</h2>
+
+    <div class="lists-container">
+        <!-- Tours available for review -->
+        <div class="list-section">
+            <h3>Tours to Review</h3>
+            <div *ngIf="toursToReview.length === 0" class="no-items">
+                <p>No tours available for review.</p>
+            </div>
+            <div class="tour-card" *ngFor="let execution of toursToReview">
+                <div class="tour-info">
+                    <h4>Tour ID: {{execution.tourId}}</h4>
+                    <p>Last Activity: {{execution.lastActivity | date}}</p>
+                    <p>Progress: {{getCompletionPercentage(execution)}}%</p>
+                </div>
+                <button mat-raised-button color="primary" (click)="onReviewClick(execution)">Leave a Review</button>
+            </div>
+        </div>
+
+        <!-- Already reviewed tours -->
+        <div class="list-section">
+            <h3>My Past Reviews</h3>
+            <div *ngIf="reviews.length === 0" class="no-items">
+                <p>You haven't written any reviews yet.</p>
+            </div>
+            <div class="review-card" *ngFor="let review of reviews">
+                <div class="review-header">
+                    <div class="review-header-left">
+                        <span class="rating">Rating: {{review.rating}}/5</span>
+                        <span class="completed-percent" *ngIf="review.completedPercent"> •
+                            {{review.completedPercent}}%</span>
+                    </div>
+                    <span class="date">{{review.createdAt | date}}</span>
+                </div>
+                <p class="comment">{{review.comment}}</p>
+                <div class="review-images" *ngIf="review.pictureUrl">
+                    <img [src]="review.pictureUrl" alt="Review image" class="review-img">
+                </div>
+                <div class="actions">
+                    <button mat-stroked-button color="accent" (click)="onEditClick(review)">Edit</button>
+                    <!-- <button mat-icon-button color="warn" (click)="deleteReview(review.id!)"><mat-icon>delete</mat-icon></button> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Form Modal (Simple implementation inline or strictly conditional) -->
+<div class="review-form-overlay" *ngIf="isEvaluating">
+    <div class="review-form">
+        <h3>{{ editingReview ? 'Edit Review' : 'Write a Review' }}</h3>
+
+        <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+            <div class="form-field">
+                <label>Rating (1-5)</label>
+                <input type="number" formControlName="rating" min="1" max="5">
+            </div>
+
+            <div class="form-field">
+                <label>Comment</label>
+                <textarea formControlName="comment" rows="4"></textarea>
+            </div>
+
+            <!-- Image upload placeholder -->
+            <div class="form-field">
+                <label>Image URL</label>
+                <input type="text" formControlName="pictureUrl" placeholder="http://example.com/image.jpg">
+            </div>
+
+            <div class="form-actions">
+                <button type="button" mat-button (click)="cancelReview()">Cancel</button>
+                <button type="submit" mat-raised-button color="primary" [disabled]="!reviewForm.valid">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
