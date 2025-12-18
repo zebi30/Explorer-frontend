@@ -31,7 +31,6 @@ import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/ava
 import { TourReviewsComponent } from 'src/app/feature-modules/tour-execution/tour-reviews/tour-reviews.component';
 import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
-
 import { PublishedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from 'src/app/feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 
@@ -78,7 +77,8 @@ const routes: Routes = [
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
-  { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] } 
+  { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] }
 
 
 ];
