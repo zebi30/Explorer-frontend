@@ -51,9 +51,26 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       });
     });
     
-    // For now, we assume clicking a notification should take you
-    // to the page where you can see problems.
-    this.router.navigate(['/problems']);
+    // Route based on notification content or type
+    this.navigateBasedOnNotification(notification);
     this.showNotifications = false;
+  }
+
+  private navigateBasedOnNotification(notification: NotificationDto): void {
+    const content = notification.content.toLowerCase();
+
+    // Check if it's about public entity request (key point/facility approval/rejection)
+    if (content.includes('public') && (content.includes('approved') || content.includes('rejected'))) {
+      // Navigate to the tour form for the specific tour using referenceId
+      this.router.navigate(['/author-tours/form', notification.referenceId]);
+    }
+    // Check if it's about problems
+    else if (content.includes('problem')) {
+      this.router.navigate(['/problems']);
+    }
+    // Default: go to profile or problems page
+    else {
+      this.router.navigate(['/problems']);
+    }
   }
 }

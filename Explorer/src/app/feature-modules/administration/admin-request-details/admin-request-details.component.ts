@@ -59,22 +59,10 @@ export class AdminRequestDetailsComponent implements OnInit {
   loadEntityDetails(): void {
     if (!this.request) return;
 
-    if (this.request.entityType === EntityType.KeyPoint) {
-      this.tourAuthoringService.getKeyPoint(this.request.entityId).subscribe({
-        next: (keyPoint) => {
-          this.keyPoint = keyPoint;
-          this.isLoading = false;
-        },
-        error: (error) => {
-          console.error('Error loading key point:', error);
-          this.isLoading = false;
-        }
-      });
-    } else if (this.request.entityType === EntityType.Facility) {
-      // Load facility details - you'll need to add this method to your service
-      // For now, we'll just mark as loaded
-      this.isLoading = false;
-    }
+    // KeyPoint and Facility details are not loaded separately
+    // Admin only needs to see the request information
+    // The actual entity details can be added later if backend provides endpoints
+    this.isLoading = false;
   }
 
   approveRequest(): void {

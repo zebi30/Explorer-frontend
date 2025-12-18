@@ -131,9 +131,5 @@ export class TourAuthoringService {
     return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
   }
 
-  getKeyPoint(id: number): Observable<KeyPoint> {
-    return this.http.get<KeyPoint>(environment.apiHost + 'authoring/key-points/' + id);
-  }
-
 }
 
