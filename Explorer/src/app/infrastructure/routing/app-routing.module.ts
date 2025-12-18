@@ -74,7 +74,7 @@ const routes: Routes = [
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
   { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
   { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
-  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] }
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },

@@ -49,7 +49,7 @@ const routes: Routes = [
     TourEquipmentComponent,
     TourKeyPointsComponent,
     AuthorFacilityComponent,
-    AuthorFacilityFormComponent
+    AuthorFacilityFormComponent,
     PublishedToursComponent,
     TourDetailsComponent
   ],
@@ -73,7 +73,7 @@ const routes: Routes = [
     RouterModule.forChild(routes),
     ProblemMessagingModule,
     SharedModule,
-    FormsModule
+    FormsModule,
     ],
   exports: [
     TourComponent,
