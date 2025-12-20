@@ -19,23 +19,18 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
 
 
 getPublishedTours(): Observable<PublishedTour[]> {
-  return this.http.get<any[]>(`${this.baseUrl}/published`)
+  return this.http.get<any>(`${this.baseUrl}/published`)
     .pipe(
-      map(dtos => {
-        console.log(' Backend response (published tours):', dtos);
-        console.log(' Number of tours:', dtos.length);
+      map(response => {
+        // Backend može vratiti ili array ili PagedResults objekat
+        const dtos = Array.isArray(response) ? response : (response.results || []);
         
-        if (dtos.length > 0) {
-          console.log(' First tour structure:', dtos[0]);
-          console.log(' First tour keys:', Object.keys(dtos[0]));
-        }
-        
-        return dtos.map((dto, index) => {
+        return dtos.map((dto: any) => {
           // Ako nema firstKeyPoint, uzmi prvi iz keyPoints liste
           const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
           
           return {
-            id: dto.id ?? dto.tourId ?? dto.Id ?? index + 1,
+            id: dto.id,
             name: dto.name || 'Unknown Tour',
             description: dto.description || '',
             difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
