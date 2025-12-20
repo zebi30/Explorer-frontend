@@ -39,7 +39,7 @@ export class PublishedToursComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error: any) => {
-        console.error(error);
+        console.error('Error loading tours:', error);
         this.errorMessage = 'Failed to load tours.';
         this.isLoading = false;
       }
