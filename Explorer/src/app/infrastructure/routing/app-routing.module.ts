@@ -23,6 +23,8 @@ import { MonumentsMapComponent } from 'src/app/feature-modules/administration/mo
 import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
+import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
+
 import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';

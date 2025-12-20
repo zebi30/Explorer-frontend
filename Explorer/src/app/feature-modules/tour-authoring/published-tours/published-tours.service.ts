@@ -15,47 +15,40 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
 
   constructor(private http: HttpClient) { }
 
-  private resolveImagePath(imagePath?: string | null): string {
-  if (!imagePath) {
-    return 'assets/picture.jpg';
-  }
-
-  try {
-    const parsed = JSON.parse(imagePath);
-    if (parsed?.url) {
-      return parsed.url;
-    }
-  } catch {
-    // nije JSON string → nastavljamo
-  }
-
-  if (imagePath.startsWith('http')) {
-    return imagePath;
-  }
-
-  return 'assets/picture.jpg';
-}
-
   // GET /api/tourist/tours/published
+
+
 getPublishedTours(): Observable<PublishedTour[]> {
-  return this.http.get<TouristTourDto[]>(`${this.baseUrl}/published`)
+  return this.http.get<any[]>(`${this.baseUrl}/published`)
     .pipe(
       map(dtos => {
+        console.log(' Backend response (published tours):', dtos);
+        console.log(' Number of tours:', dtos.length);
         
-        return dtos.map((dto, idx) => ({
-          id: idx + 1,
-          name: dto.name,
-          description: dto.description,
-          difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
-          tags: dto.tags || [],
-          price: dto.price,
-          distance: dto.distanceInKm || 0,
-          duration: (dto.duration?.length ? dto.duration.reduce((sum, d) => sum + d.minutes, 0) : 0),
-          firstKeyPoint: dto.firstKeyPoint || null,
-          imageUrl: this.resolveImagePath(dto.keyPoints?.[0]?.imagePath),
-          authorName: 'Anonymous',
-          publishedDate: new Date().toISOString()
-        }));
+        if (dtos.length > 0) {
+          console.log(' First tour structure:', dtos[0]);
+          console.log(' First tour keys:', Object.keys(dtos[0]));
+        }
+        
+        return dtos.map((dto, index) => {
+          // Ako nema firstKeyPoint, uzmi prvi iz keyPoints liste
+          const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
+          
+          return {
+            id: dto.id ?? dto.tourId ?? dto.Id ?? index + 1,
+            name: dto.name || 'Unknown Tour',
+            description: dto.description || '',
+            difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
+            tags: dto.tags || [],
+            price: dto.price || 0,
+            distance: dto.distanceInKm || 0,
+            duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
+            firstKeyPoint: firstKp || null,
+            imageUrl: '', // placeholder
+            authorName: 'Anonymous', // placeholder
+            publishedDate: new Date().toISOString() // placeholder
+          };
+        });
       })
     );
 }

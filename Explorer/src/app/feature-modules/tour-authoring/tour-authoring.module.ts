@@ -60,6 +60,8 @@ const routes: Routes = [
     MatToolbarModule,
     MatSelectModule,
     RouterModule.forChild(routes),
+    SharedModule,
+    FormsModule,
     ProblemMessagingModule,
     SharedModule,
     FormsModule

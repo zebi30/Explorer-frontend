@@ -9,11 +9,11 @@ import { environment } from 'src/env/environment';
   providedIn: 'root'
 })
 export class MarketplaceService {
-  private readonly tourApi = `${environment.apiHost}marketplace/tours`;
+  private readonly tourApi = `${environment.apiHost}tourist/tours`;
 
   constructor(private http: HttpClient) { }
 
   getTours(page: number, pageSize: number): Observable<PagedResults<Tour>> {
-    return this.http.get<PagedResults<Tour>>(`${this.tourApi}?page=${page}&pageSize=${pageSize}`);
+    return this.http.get<PagedResults<Tour>>(`${this.tourApi}/available?page=${page}&pageSize=${pageSize}`);
   }
 }
