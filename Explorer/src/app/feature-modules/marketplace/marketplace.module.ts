@@ -10,7 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { HttpClientModule } from '@angular/common/http';
 import { MatDialogModule } from '@angular/material/dialog';
 import { AdministrationModule } from '../administration/administration.module';
-
+import { AvailableToursComponent } from './available-tours/available-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
@@ -19,7 +19,7 @@ import { CheckoutSuccessComponent } from './checkout-success/checkout-success.co
   declarations: [
     TouristMapComponent,
     ShoppingCartComponent,
-    ShoppingCartComponent,
+    AvailableToursComponent,
     CheckoutSuccessComponent
   ],
   imports: [

@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 export class JournalListComponent implements OnInit {
   
   journals: Journal[] = [];
+  searchTerm: string = '';
 
   
   constructor(private journalService: JournalService,private router: Router) { } 
@@ -53,4 +54,23 @@ export class JournalListComponent implements OnInit {
       this.router.navigate(['/tour-execution/my-journals/edit', journalId]);
     }
   }
+  search() {
+  if (!this.searchTerm) {
+    this.loadJournals();
+    return;
+  }
+
+  this.journalService.searchJournals(this.searchTerm).subscribe(
+    data => this.journals = data,
+    error => console.error(error)
+  );
+}
+onSearchChange() {
+  if (!this.searchTerm) {
+    this.loadJournals();
+  } else {
+    this.search();
+  }
+}
+
 }

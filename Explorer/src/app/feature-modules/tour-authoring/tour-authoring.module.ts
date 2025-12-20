@@ -27,6 +27,7 @@ import { PublishedToursComponent } from './published-tours/published-tours.compo
 import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
 import { FormsModule } from '@angular/forms';
 
+
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
 ];
@@ -62,9 +63,9 @@ const routes: Routes = [
     SharedModule,
     FormsModule,
     ProblemMessagingModule,
-    SharedModule, 
-    RouterModule.forChild(routes)
-  ],
+    SharedModule,
+    FormsModule
+    ],
   exports: [
     TourComponent,
     TourFormComponent,
