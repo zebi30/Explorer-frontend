@@ -1,5 +1,11 @@
 <div class="shopping-cart-container">
-    <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
+
+    <div *ngIf="isLoading" class="cart-loading">
+        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+        <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
         <mat-card-header class="card-header">
             <mat-card-title class="card-title">Your Shopping Cart</mat-card-title>
         </mat-card-header>
@@ -11,7 +17,7 @@
                         <div class="item-name">{{ item.tourName }}</div>
                         <div class="item-price">Price: {{ item.price | currency:'USD':'symbol':'1.2-2' }}</div>
                     </div>
-                    <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete">
+                    <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete" [disabled]="isRemovingItemId === item.tourId">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
@@ -42,4 +48,7 @@
             <p class="empty-text">Looks like you haven't added any tours yet. Start exploring and add some exciting adventures to your cart!</p>
         </mat-card-content>
     </mat-card>
+
+    </ng-container>
+
 </div>

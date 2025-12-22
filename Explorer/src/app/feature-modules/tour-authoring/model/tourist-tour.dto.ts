@@ -6,7 +6,7 @@ export interface KeyPointDto {
   latitude?: number;
   longitude?: number;
   order?: number;
-  imagePath?: string;       // opcionalno, ako budeš kasnije koristila slike
+  imageUrl?: string;       // opcionalno, ako budeš kasnije koristila slike
 }
 
 

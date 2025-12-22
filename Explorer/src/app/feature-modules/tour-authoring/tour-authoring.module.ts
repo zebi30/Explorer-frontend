@@ -71,6 +71,8 @@ const routes: Routes = [
     MatCheckboxModule,
     MatCardModule,
     RouterModule.forChild(routes),
+    SharedModule,
+    FormsModule,
     ProblemMessagingModule,
     SharedModule,
     FormsModule,
