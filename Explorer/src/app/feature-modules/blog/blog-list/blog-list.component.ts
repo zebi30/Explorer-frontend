@@ -109,8 +109,16 @@ export class BlogListComponent implements OnInit {
   }
 
   goToUserProfile(userId: number, event: Event): void {
-      event.stopPropagation();
-      this.router.navigate(['/stakeholders/user-profile', userId]);
+    if (!this.currentUser) {
+        this.router.navigate(['/stakeholders/user-profile', userId]);
+        return;
+    }
+
+    if (userId === this.currentUser.id) {
+        this.router.navigate(['/profile']); 
+    } else {
+        this.router.navigate(['/stakeholders/user-profile', userId]);
+    }
   }
 
 }
