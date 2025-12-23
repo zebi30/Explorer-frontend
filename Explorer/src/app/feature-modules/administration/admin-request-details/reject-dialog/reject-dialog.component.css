@@ -1,0 +1,12 @@
+.full-width {
+  width: 100%;
+}
+
+mat-dialog-content {
+  min-width: 400px;
+}
+
+mat-dialog-content p {
+  margin-bottom: 16px;
+  color: #666;
+}
