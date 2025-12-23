@@ -1,0 +1,18 @@
+<div style="padding: 20px; border: 1px solid #ccc; margin: 20px; border-radius: 8px;">
+    <div style="margin-bottom: 20px;">
+        <p><strong>Followers:</strong> {{ followersCount }}</p>
+        <p><strong>Following:</strong> {{ followingCount }}</p>
+    </div>
+
+    <button *ngIf="!isFollowing" 
+            (click)="onFollow()" 
+            style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; cursor: pointer;">
+        Follow
+    </button>
+
+    <button *ngIf="isFollowing" 
+            (click)="onUnfollow()" 
+            style="background-color: #f44336; color: white; padding: 10px 20px; border: none; cursor: pointer;">
+        Unfollow
+    </button>
+</div>

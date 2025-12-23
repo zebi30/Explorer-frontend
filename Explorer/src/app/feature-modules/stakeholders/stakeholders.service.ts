@@ -5,6 +5,7 @@ import { UserProfileDto } from './model/user-profile.model';
 import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Club } from './model/club.model';
+import { UserDto } from './user-model';
 
 @Injectable({
   providedIn: 'root'
@@ -49,4 +50,17 @@ export class StakeholdersService {
   getFollowingCount(userId: number): Observable<number> {
     return this.http.get<number>(environment.apiHost + `following/following-count/${userId}`);
   }
+
+  follow(followedId: number): Observable<any> {
+    return this.http.post(environment.apiHost + `following/follow/${followedId}`, {});
+  }
+
+  unfollow(followedId: number): Observable<any> {
+    return this.http.delete(environment.apiHost + `following/unfollow/${followedId}`);
+  }
+
+  checkIfFollowing(followedId: number): Observable<boolean> {
+    return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
+  }
+
 }

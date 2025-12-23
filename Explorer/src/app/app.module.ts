@@ -19,7 +19,7 @@ import { ProblemMessagingModule } from './feature-modules/problem-messaging/prob
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
   ],
   imports: [
     BrowserModule,
