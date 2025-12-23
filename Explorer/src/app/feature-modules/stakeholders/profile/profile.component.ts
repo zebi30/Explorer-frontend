@@ -12,6 +12,8 @@ export class ProfileComponent implements OnInit {
   
   profile: UserProfileDto;
   isEditing: boolean = false;
+  followersCount: number = 0;
+  followingCount: number = 0;
 
   constructor(
     private stakeholdersService: StakeholdersService,
@@ -26,6 +28,7 @@ export class ProfileComponent implements OnInit {
     this.stakeholdersService.getProfile().subscribe({
       next: (profile: UserProfileDto) => {
         this.profile = profile;
+        this.loadStats(this.profile.userId);
       },
       error: (err) => {
         console.error('Failed to get profile', err);
@@ -77,6 +80,16 @@ export class ProfileComponent implements OnInit {
           duration: 3000,
         });
       }
+    });
+  }
+
+  loadStats(userId: number): void {
+    this.stakeholdersService.getFollowersCount(userId).subscribe(count => {
+      this.followersCount = count;
+    });
+
+    this.stakeholdersService.getFollowingCount(userId).subscribe(count => {
+      this.followingCount = count;
     });
   }
 }

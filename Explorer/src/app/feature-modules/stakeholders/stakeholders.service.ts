@@ -41,4 +41,12 @@ export class StakeholdersService {
     formData.append('file', file);
     return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
+
+  getFollowersCount(userId: number): Observable<number> {
+    return this.http.get<number>(environment.apiHost + `following/followers-count/${userId}`);
+  }
+
+  getFollowingCount(userId: number): Observable<number> {
+    return this.http.get<number>(environment.apiHost + `following/following-count/${userId}`);
+  }
 }
