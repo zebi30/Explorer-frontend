@@ -47,9 +47,13 @@
                         </button>
 
                         <div class="blog-status">
-                            <span *ngIf="b.status === 0">Draft by {{b.username}}</span>
-                            <span *ngIf="b.status === 1">Posted by {{b.username}}</span>
-                            <span *ngIf="b.status === 2">Archived by {{b.username}}</span>
+                            <span *ngIf="b.status === 0">Draft by </span>
+                            <span *ngIf="b.status === 1">Posted by </span>
+                            <span *ngIf="b.status === 2">Archived by </span>
+                            
+                            <strong class="author-link" (click)="goToUserProfile(b.userId, $event)">
+                                {{b.username}}
+                            </strong>
                         </div>
                     </div>
                 </div>
