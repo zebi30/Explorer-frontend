@@ -1,4 +1,24 @@
 <div class="tourist-map-container">
+  <div class="toolbar">
+    <input
+      type="text"
+      placeholder="Search..."
+      [value]="query"
+      (input)="onQueryChange($event)"
+    />
+    <select [value]="entityType" (change)="onEntityTypeChange($event)">
+      <option value="">All</option>
+      <option value="Facility">Facilities</option>
+      <option value="KeyPoint">Key Points</option>
+    </select>
+    <select *ngIf="entityType === 'Facility'" [value]="facilityType" (change)="onFacilityTypeChange($event)">
+      <option value="">All facility types</option>
+      <option value="0">Toilet</option>
+      <option value="1">Restaurant</option>
+      <option value="2">Parking</option>
+      <option value="3">Other</option>
+    </select>
+  </div>
   <div class="map-wrapper">
     <app-map
       #mapRef
@@ -13,6 +33,9 @@
     </div>
     <div class="legend-item">
       <span class="dot facility"></span> Facilities
+    </div>
+    <div class="legend-item">
+      <span class="dot keypoint"></span> Key Points
     </div>
   </div>
 </div>

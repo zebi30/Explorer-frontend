@@ -5,8 +5,13 @@
       Create Journal
     </button>
     
-    
-    <input type="text" placeholder="Search by name or location..." class="search-input">
+    <input 
+  type="text" 
+  placeholder="Search by name or location..." 
+  class="search-input"
+  [(ngModel)]="searchTerm"
+  (input)="onSearchChange()"
+>
   </div>
 
   <h2>My Journals ({{ journals.length }})</h2>

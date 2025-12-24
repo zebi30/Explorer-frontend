@@ -23,11 +23,19 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
 import { TourKeyPointsComponent } from './authoring/tour-key-points/tour-key-points.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthorFacilityComponent } from './author-facility/author-facility.component';
+import { AuthorFacilityFormComponent } from './author-facility-form/author-facility-form.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatCardModule } from '@angular/material/card';
+import { PublishedToursComponent } from './published-tours/published-tours.component';
+import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
+import { FormsModule } from '@angular/forms';
 
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
+  { path: 'facilities', component: AuthorFacilityComponent },
 ];
 
 @NgModule({
@@ -39,7 +47,11 @@ const routes: Routes = [
     TourFormComponent,
     AuthorProblemListComponent,
     TourEquipmentComponent,
-    TourKeyPointsComponent
+    TourKeyPointsComponent,
+    AuthorFacilityComponent,
+    AuthorFacilityFormComponent,
+    PublishedToursComponent,
+    TourDetailsComponent
   ],
   imports: [
     CommonModule,
@@ -55,11 +67,16 @@ const routes: Routes = [
     MatButtonModule,
     MatToolbarModule,
     MatSelectModule,
+    MatProgressSpinnerModule,
+    MatCheckboxModule,
+    MatCardModule,
     RouterModule.forChild(routes),
+    SharedModule,
+    FormsModule,
     ProblemMessagingModule,
-    SharedModule, 
-    RouterModule.forChild(routes)
-  ],
+    SharedModule,
+    FormsModule,
+    ],
   exports: [
     TourComponent,
     TourFormComponent,

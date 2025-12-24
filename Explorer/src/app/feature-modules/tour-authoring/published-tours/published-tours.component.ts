@@ -1,0 +1,118 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { PublishedToursService } from './published-tours.service';
+import { PublishedTour } from '../model/published-tours.model';
+
+@Component({
+  selector: 'xp-published-tours',
+  templateUrl: './published-tours.component.html',
+  styleUrls: ['./published-tours.component.css']
+})
+export class PublishedToursComponent implements OnInit {
+
+  publishedTours: PublishedTour[] = [];
+  filteredTours: PublishedTour[] = [];
+  isLoading = true;
+  errorMessage = '';
+
+  selectedDifficulty = 'all';
+  selectedPriceRange = 'all';
+  searchQuery = '';
+ 
+
+  constructor(
+    private router: Router,
+    private publishedToursService: PublishedToursService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadPublishedTours();
+  }
+
+  loadPublishedTours(): void {
+    this.isLoading = true;
+
+    this.publishedToursService.getPublishedTours().subscribe({
+      next: (tours: PublishedTour[]) => {
+        this.publishedTours = tours;
+        this.filteredTours = [...tours];
+        this.isLoading = false;
+      },
+      error: (error: any) => {
+        console.error('Error loading tours:', error);
+        this.errorMessage = 'Failed to load tours.';
+        this.isLoading = false;
+      }
+    });
+  }
+
+ applyFilters(): void {
+  this.filteredTours = this.publishedTours.filter(tour => {
+    const matchesDifficulty =
+      this.selectedDifficulty === 'all' ||
+      tour.difficulty.toLowerCase() === this.selectedDifficulty;
+
+    const matchesPrice =
+      this.selectedPriceRange === 'all' ||
+      this.checkPriceRange(tour.price, this.selectedPriceRange);
+
+    const matchesSearch =
+      !this.searchQuery ||
+      tour.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+      tour.description.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+      tour.tags.some(tag =>
+        tag.toLowerCase().includes(this.searchQuery.toLowerCase())
+      );
+
+    return matchesDifficulty && matchesPrice && matchesSearch;
+  });
+}
+
+
+
+
+
+  checkPriceRange(price: number, range: string): boolean {
+    switch (range) {
+      case 'budget': return price < 50;
+      case 'medium': return price >= 50 && price < 100;
+      case 'premium': return price >= 100;
+      default: return true;
+    }
+  }
+
+  onDifficultyChange(value: string): void {
+    this.selectedDifficulty = value;
+    this.applyFilters();
+  }
+
+  onPriceRangeChange(value: string): void {
+    this.selectedPriceRange = value;
+    this.applyFilters();
+  }
+
+  onSearchChange(): void {
+    this.applyFilters();
+  }
+
+  openTourDetails(tourId: number): void {
+    this.router.navigate(['/published-tours', tourId]);
+  }
+
+  formatDuration(minutes: number): string {
+    if (minutes < 60) return `${minutes} min`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m ? `${h}h ${m}min` : `${h}h`;
+  }
+
+  getDifficultyColor(difficulty: string): string {
+  switch (difficulty.toLowerCase()) {
+    case 'easy': return '#34d399';       // zeleno
+    case 'moderate': return '#fbbf24';   // žuto
+    case 'challenging': return '#f87171'; // crveno
+    default: return '#94a3b8';            // sivo
+  }
+}
+
+}

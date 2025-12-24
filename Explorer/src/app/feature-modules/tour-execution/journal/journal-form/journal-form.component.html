@@ -20,11 +20,13 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width-input">
-            <mat-label>Travel Date *</mat-label>
-            <input matInput type="date" required 
-                   name="travelDate" 
-                   [(ngModel)]="journal.travelDate">
-        </mat-form-field>
+    <mat-label>Status *</mat-label>
+    <mat-select [(value)]="journal.status">
+        <mat-option value="Draft">Draft</mat-option>
+        <mat-option value="Published">Published</mat-option>
+    </mat-select>
+</mat-form-field>
+
 
         <div class="form-actions">
             <button mat-raised-button color="primary" type="submit" [disabled]="!journalForm.valid">

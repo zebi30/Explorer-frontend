@@ -1,0 +1,180 @@
+<div class="published-tours-page">
+  <!-- Hero Header -->
+  <section class="tours-hero">
+    <div class="container">
+      <div class="hero-content">
+        <p class="eyebrow">Curated by Local Experts</p>
+        <h1 class="h1">Published Tours</h1>
+        <p class="p-lg">Explore unique tours created by passionate travelers and local guides</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters Section -->
+  <section class="filters-section">
+    <div class="container">
+      <div class="filters-wrapper">
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input 
+            type="text" 
+            placeholder="Search tours, destinations, tags..." 
+            [(ngModel)]="searchQuery"
+            (input)="onSearchChange()"
+          />
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Difficulty:</label>
+          <div class="filter-buttons">
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDifficulty === 'all'"
+              (click)="onDifficultyChange('all')">
+              All
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDifficulty === 'easy'"
+              (click)="onDifficultyChange('easy')">
+              Easy
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDifficulty === 'moderate'"
+              (click)="onDifficultyChange('moderate')">
+              Moderate
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDifficulty === 'challenging'"
+              (click)="onDifficultyChange('challenging')">
+              Challenging
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Price:</label>
+          <div class="filter-buttons">
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedPriceRange === 'all'"
+              (click)="onPriceRangeChange('all')">
+              All
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedPriceRange === 'budget'"
+              (click)="onPriceRangeChange('budget')">
+              < €50
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedPriceRange === 'medium'"
+              (click)="onPriceRangeChange('medium')">
+              €50-€100
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedPriceRange === 'premium'"
+              (click)="onPriceRangeChange('premium')">
+              > €100
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tours Grid -->
+  <section class="tours-listing">
+    <div class="container">
+      <div class="results-header">
+        <p class="p">{{ filteredTours.length }} tours found</p>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-state">
+        <mat-icon class="spinning">refresh</mat-icon>
+        <p class="p">Loading tours...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="!isLoading && errorMessage" class="error-state">
+        <mat-icon>error_outline</mat-icon>
+        <h3 class="h3">Oops! Something went wrong</h3>
+        <p class="p">{{ errorMessage }}</p>
+        <button class="btn-primary" (click)="loadPublishedTours()">Try Again</button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading && !errorMessage && filteredTours.length === 0" class="empty-state">
+        <mat-icon>explore_off</mat-icon>
+        <h3 class="h3">No tours found</h3>
+        <p class="p">Try adjusting your filters or search query</p>
+      </div>
+
+      <!-- Tours Grid -->
+      <div *ngIf="!isLoading && !errorMessage && filteredTours.length > 0" class="tours-grid">
+        <article 
+          *ngFor="let tour of filteredTours" 
+          class="tour-card-detailed"
+          (click)="openTourDetails(tour.id)">
+          
+          <div class="tour-image-wrapper">
+            <img [src]="tour.imageUrl" [alt]="tour.name" loading="lazy" />
+            <div class="tour-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
+              {{ tour.difficulty }}
+            </div>
+            <button class="wishlist-btn" (click)="$event.stopPropagation()">
+              <mat-icon>favorite_border</mat-icon>
+            </button>
+          </div>
+
+          <div class="tour-card-body">
+            <div class="tour-tags">
+              <span class="tag" *ngFor="let tag of tour.tags">{{ tag }}</span>
+            </div>
+
+            <h3 class="h3 tour-title">{{ tour.name }}</h3>
+            <p class="p tour-description">{{ tour.description }}</p>
+
+            <div class="tour-keypoint">
+              <mat-icon class="keypoint-icon">location_on</mat-icon>
+              <div>
+                <p class="keypoint-label">Starting point</p>
+                <p class="keypoint-name">{{ tour.firstKeyPoint.name || 'Not specified' }}</p>
+              </div>
+            </div>
+
+            <div class="tour-meta">
+              <div class="meta-item">
+                <mat-icon>straighten</mat-icon>
+                <span>{{ tour.distance }} km</span>
+              </div>
+              <div class="meta-item">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ formatDuration(tour.duration) }}</span>
+              </div>
+            </div>
+
+            <div class="tour-footer">
+              <div class="author-info">
+                <div class="author-avatar"></div>
+                <div>
+                  <p class="author-name">{{ tour.authorName || 'Anonymous' }}</p>
+                  <p class="author-date">{{ tour.publishedDate | date: 'MMM d, y' }}</p>
+                </div>
+              </div>
+              <div class="tour-price">
+                <span class="price-label">From</span>
+                <span class="price-amount">€{{ tour.price }}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
