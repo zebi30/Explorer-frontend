@@ -10,7 +10,7 @@ export interface PublicEntityDto {
     keyPoints: KeyPoint[];
 }
 
-export type EntityType = '' | 'Facility' | 'KeyPoint';
+export type EntityType = '' | 'Facility' | 'KeyPoint' | 'Challenge';
 
 export interface PublicEntitySearchParams {
     minLon: number;

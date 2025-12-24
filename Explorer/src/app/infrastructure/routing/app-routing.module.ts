@@ -24,6 +24,7 @@ import { PositionSimulatorComponent } from '../../feature-modules/tour-execution
 import { AdminMapComponent } from '../../feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from '../../feature-modules/marketplace/tourist-map/tourist-map.component';
 import { AdminProblemListComponent } from '../../feature-modules/administration/admin-problem-list/admin-problem-list.component';
+import { ManageChallengesComponent } from '../../feature-modules/encounters/manage-challenges/manage-challenges.component';
 import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
@@ -74,6 +75,7 @@ const routes: Routes = [
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
   { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
   { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
