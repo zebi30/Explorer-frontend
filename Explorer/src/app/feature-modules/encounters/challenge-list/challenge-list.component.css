@@ -1,0 +1,43 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+th {
+  background: #f5f5f5;
+}
+
+.actions { margin: 12px 0; }
+.message { color: var(--color-primary); }
+.panel { margin-top: 12px; }
+
+/* Improve spacing and layout for action buttons in the table */
+td .btn-outline-slide,
+td .btn-secondary,
+td .btn-primary {
+  margin-right: 10px;
+  margin-bottom: 6px;
+}
+
+td .btn-outline-slide:last-child,
+td .btn-secondary:last-child,
+td .btn-primary:last-child {
+  margin-right: 0;
+}
+
+/* Make action cell content aligned and give buttons room */
+td.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Slightly larger click targets */
+td button {
+  padding: 10px 18px;
+  border-radius: 8px;
+}

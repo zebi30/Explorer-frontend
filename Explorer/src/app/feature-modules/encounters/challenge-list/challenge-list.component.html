@@ -1,0 +1,53 @@
+<div class="container">
+  <div class="flex-between" style="margin:12px 0;">
+    <h3 class="h3">Challenges</h3>
+    <button class="btn-primary" (click)="openCreate()">Add new challenge</button>
+  </div>
+
+  <div *ngIf="message" class="message card" style="margin-bottom:12px;padding:12px;">{{ message }}</div>
+
+  <div *ngIf="loading">Loading...</div>
+  <div *ngIf="error">{{ error }}</div>
+
+  <table *ngIf="!loading && !error" class="card">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>XP</th>
+      <th>Status</th>
+      <th>Type</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let challenge of challenges">
+      <td>{{ challenge.title }}</td>
+      <td>{{ challenge.description }}</td>
+      <td>{{ challenge.xp }}</td>
+      <td>{{ challenge.status }}</td>
+      <td>{{ challenge.type }}</td>
+      <td class="actions-cell">
+        <button class="btn-outline-slide" (click)="openDetails(challenge)">Details</button>
+        <button class="btn-secondary" (click)="openEdit(challenge)">Edit</button>
+        <button class="btn-secondary" (click)="onDelete(challenge.id)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+  </table>
+
+  <!-- Forma za dodavanje / izmenu -->
+  <div *ngIf="creating || editing" class="panel card" style="margin-top:12px;padding:16px;">
+    <h3 *ngIf="creating">Add challenge</h3>
+    <h3 *ngIf="editing">Edit challenge</h3>
+    <app-challenge-form [challenge]="selectedChallenge" (save)="onSave($event)" (cancel)="closePanels()"></app-challenge-form>
+  </div>
+
+  <!-- Detalji -->
+  <div *ngIf="showingDetails" class="panel card" style="margin-top:12px;padding:16px;">
+    <button class="btn-secondary" (click)="closePanels()">Close</button>
+    <app-challenge-details [challengeId]="selectedChallenge?.id"></app-challenge-details>
+  </div>
+
+</div>
+
