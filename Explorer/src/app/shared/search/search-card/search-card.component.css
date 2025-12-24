@@ -1,0 +1,73 @@
+/* Themed search card styles */
+:host { display: block; }
+.search-card{
+  display:flex;
+  gap:16px;
+  padding:16px;
+  border-radius:12px;
+  margin-bottom:16px;
+  align-items:flex-start;
+  background: var(--color-bg);
+  box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+  border: 1px solid rgba(15,39,66,0.04);
+  font-family: var(--font-main);
+}
+
+.search-card .thumb{
+  width:96px;
+  height:96px;
+  flex:0 0 96px;
+  border-radius:8px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f8fafc;
+}
+
+.search-card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+.search-card .thumb .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9}
+.search-card .thumb .placeholder.user{background:linear-gradient(180deg, rgba(25,118,210,0.06), rgba(25,118,210,0.03))}
+.search-card .thumb .placeholder mat-icon{font-size:44px;width:44px;height:44px;display:block;color:var(--color-primary)}
+.search-card .thumb .placeholder img{width:100%;height:100%;object-fit:cover}
+
+.search-card .info{flex:1;min-width:0}
+.search-card .info .title{font-family:var(--font-main);font-size:18px;color:var(--color-primary);text-decoration:none;display:block}
+.search-card .info .meta{
+  font-size:12px;
+  color:#ffffff;
+  margin-top:6px;
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:999px;
+  background:var(--color-tertiary);
+  font-weight:600;
+  height:24px;
+  line-height:1;
+}
+
+.search-card .info .meta.eyebrow.small,
+.search-card .info .meta.eyebrow,
+.search-card .info .meta.small {
+  color: #ffffff;
+}
+.search-card .info .desc{margin-top:8px;color:#475569;font-size:14px;line-height:1.4}
+.search-card{display:flex;gap:12px;padding:12px;border:1px solid #e0e0e0;border-radius:6px;margin-bottom:12px;align-items:flex-start}
+.search-card .thumb{width:96px;height:96px;flex:0 0 96px;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f5f5f5}
+.search-card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.search-card .thumb .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f5f5f5}
+.search-card .thumb .placeholder.user{background:#e8f0ff}
+.search-card .thumb .placeholder mat-icon{
+	font-size:56px;
+	width:56px;
+	height:56px;
+	line-height:56px;
+	display:block;
+	color:#1976d2;
+}
+.search-card .thumb .placeholder img{width:100%;height:100%;object-fit:cover}
+.search-card .info .title{font-weight:600;color:rgba(0,0,0,0.87);text-decoration:none}
+.search-card .info .meta{font-size:12px;color:rgba(0,0,0,0.54);margin-top:4px}
+.search-card .info .desc{margin-top:8px;color:rgba(0,0,0,0.7)}

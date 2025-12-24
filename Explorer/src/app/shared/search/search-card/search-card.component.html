@@ -1,0 +1,18 @@
+<div class="search-card">
+  <div class="thumb">
+    <ng-container *ngIf="item.photo; else placeholderTpl">
+      <img [src]="item.photo" alt="{{ item.title }}" />
+    </ng-container>
+    <ng-template #placeholderTpl>
+      <div class="placeholder" [class.user]="item.type === 2">
+        <mat-icon *ngIf="item.type === 2">person</mat-icon>
+        <img *ngIf="item.type !== 2" [src]="getPlaceholder(item.type)" alt="placeholder" />
+      </div>
+    </ng-template>
+  </div>
+  <div class="info">
+    <a [routerLink]="item.url" class="title h3">{{ item.title }}</a>
+    <div class="meta eyebrow small">{{ getTypeLabel(item.type) }}</div>
+    <p class="desc p">{{ item.description }}</p>
+  </div>
+</div>

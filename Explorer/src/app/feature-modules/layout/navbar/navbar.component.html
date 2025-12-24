@@ -59,6 +59,9 @@
 
         <!-- Logged-in user profile menu -->
         <ng-container *ngIf="user && user.username !== ''">
+          <a mat-icon-button [routerLink]="['/search']" class="search-button">
+            <mat-icon>search</mat-icon>
+          </a>
           <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
             <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}"
               matBadgeColor="warn">shopping_cart</mat-icon>
