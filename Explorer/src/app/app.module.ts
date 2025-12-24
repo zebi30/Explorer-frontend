@@ -16,6 +16,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
+import { EncountersModule } from './feature-modules/encounters/encounters.module';
 
 @NgModule({
   declarations: [
@@ -37,6 +38,7 @@ import { ProblemMessagingModule } from './feature-modules/problem-messaging/prob
     StakeholdersModule,
     HttpClientModule,
     ProblemMessagingModule,
+    EncountersModule,
     MarkdownModule.forRoot()
   ],
   providers: [
