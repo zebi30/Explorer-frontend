@@ -106,5 +106,19 @@ export class BlogListComponent implements OnInit {
     }
 
     this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
+  }
+
+  goToUserProfile(userId: number, event: Event): void {
+    if (!this.currentUser) {
+        this.router.navigate(['/stakeholders/user-profile', userId]);
+        return;
     }
+
+    if (userId === this.currentUser.id) {
+        this.router.navigate(['/profile']); 
+    } else {
+        this.router.navigate(['/stakeholders/user-profile', userId]);
+    }
+  }
+
 }

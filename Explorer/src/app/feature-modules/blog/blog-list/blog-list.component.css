@@ -105,3 +105,19 @@ p {
     text-align: center;
     padding: 4px 12px;
 }
+
+.author-link {
+    cursor: pointer;
+    color: #3f51b5;
+    transition: 0.2s;
+}
+
+.author-link:hover {
+    text-decoration: underline;
+    color: #283593;
+}
+
+.blog-status strong {
+    position: relative;
+    z-index: 10;
+}
