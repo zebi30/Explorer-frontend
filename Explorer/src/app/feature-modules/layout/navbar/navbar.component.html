@@ -21,6 +21,9 @@
           <mat-menu #dashboardMenu="matMenu">
             <!-- Admin Links -->
             <ng-container *ngIf="user.role === 'administrator'">
+              
+              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Challenges</button>
+              
               <button mat-menu-item [routerLink]="['manage-accounts']">Manage Accounts</button>
               <button mat-menu-item [routerLink]="['equipment']">Manage Equipment</button>
               <button mat-menu-item [routerLink]="['facility']">Manage Facilities</button>
