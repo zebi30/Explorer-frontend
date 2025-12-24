@@ -1,4 +1,4 @@
-<div class="search-card">
+<a [routerLink]="item.url" class="search-card-link search-card">
   <div class="thumb">
     <ng-container *ngIf="item.photo; else placeholderTpl">
       <img [src]="item.photo" alt="{{ item.title }}" />
@@ -11,8 +11,8 @@
     </ng-template>
   </div>
   <div class="info">
-    <a [routerLink]="item.url" class="title h3">{{ item.title }}</a>
+    <span class="title h3">{{ item.title }}</span>
     <div class="meta eyebrow small">{{ getTypeLabel(item.type) }}</div>
     <p class="desc p">{{ item.description }}</p>
   </div>
-</div>
+</a>
