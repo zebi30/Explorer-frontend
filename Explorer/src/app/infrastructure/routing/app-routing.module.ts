@@ -35,6 +35,7 @@ import { TouristQuizListComponent } from '../../feature-modules/tour-execution/q
 import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
 import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -59,6 +60,7 @@ const routes: Routes = [
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'tour-planner', component: TourPlannerComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
