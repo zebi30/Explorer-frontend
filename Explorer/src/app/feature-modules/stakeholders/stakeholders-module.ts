@@ -9,6 +9,9 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ClubComponent } from './club/club.component';
 import { ClubFormComponent } from './club-form/club-form.component';
+import { ClubDetailsComponent } from './club-details/club-details.component';
+import { ClubPostListComponent } from './club-post-list/club-post-list.component';
+import { ClubPostFormComponent } from './club-post-form/club-post-form.component';
 
 @NgModule({
   declarations: [
@@ -17,7 +20,10 @@ import { ClubFormComponent } from './club-form/club-form.component';
     ReviewAppAdminComponent,
     ProfileComponent,
     ClubComponent,
-    ClubFormComponent
+    ClubFormComponent,
+    ClubDetailsComponent,
+    ClubPostListComponent,
+    ClubPostFormComponent
   ],
   imports: [
     CommonModule,
