@@ -3,14 +3,194 @@
   min-height: calc(100vh - 64px);
 }
 
-.calendar-wrapper {
-  height: calc(100vh - 64px);
-  padding: 72px;
-  box-sizing: border-box;
+.planner-page {
+  min-height: calc(100vh - 64px);
+  background: #f7f9fc;
 }
 
-.calendar-container {
-  width: 70%;
-  margin-left: 30%;
-  height: 100%;
+.planner-hero {
+  position: relative;
+  padding: 56px 0 36px;
+  overflow: hidden;
+  background: linear-gradient(120deg, #0f2742 0%, #1f3a53 55%, #2b4a6a 100%);
+  color: #ffffff;
+}
+
+.planner-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.12), transparent 55%),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08), transparent 45%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.planner-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.planner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.planner-hero .h1 {
+  color: #ffffff;
+  font-size: var(--text-xl);
+  max-width: 720px;
+  margin-bottom: 10px;
+}
+
+.planner-subtitle {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 560px;
+}
+
+.planner-body {
+  padding: 32px 0 72px;
+}
+
+.planner-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e3e9f3;
+  box-shadow: 0 18px 40px rgba(15, 39, 66, 0.12);
+  padding: 24px;
+}
+
+.planner-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.planner-muted {
+  color: #6b7280;
+  margin-top: 6px;
+}
+
+.calendar-shell {
+  min-height: 640px;
+}
+
+:host ::ng-deep .fc {
+  background: var(--calendar-bg);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--calendar-border);
+  box-sizing: border-box;
+  --fc-border-color: var(--calendar-border);
+  --fc-page-bg-color: var(--calendar-bg);
+  --fc-today-bg-color: var(--calendar-today-bg);
+  --fc-event-bg-color: var(--calendar-event-bg);
+  --fc-event-border-color: var(--calendar-event-bg);
+  --fc-event-text-color: var(--calendar-event-text);
+}
+
+:host ::ng-deep .fc .fc-scrollgrid {
+  min-height: 560px;
+}
+
+:host ::ng-deep .fc .fc-toolbar-title {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  font-size: 22px;
+}
+
+:host ::ng-deep .fc .fc-button {
+  background: var(--calendar-header-bg);
+  border: 1px solid var(--calendar-border);
+  color: var(--color-primary);
+  text-transform: capitalize;
+  box-shadow: none;
+}
+
+:host ::ng-deep .fc .fc-button-primary:not(:disabled):hover {
+  background: var(--calendar-accent);
+  border-color: var(--calendar-accent);
+  color: #ffffff;
+}
+
+:host ::ng-deep .fc .fc-button-primary:disabled {
+  opacity: 0.6;
+}
+
+:host ::ng-deep .fc .fc-col-header-cell {
+  background: var(--calendar-header-bg);
+  font-weight: 600;
+}
+
+:host ::ng-deep .fc .fc-daygrid-event,
+:host ::ng-deep .fc .fc-timegrid-event {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+:host ::ng-deep .fc .fc-daygrid-event-harness,
+:host ::ng-deep .fc .fc-timegrid-event-harness {
+  margin: 4px 0;
+}
+
+:host ::ng-deep .event-card {
+  background: var(--calendar-event-bg);
+  color: var(--calendar-event-text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:host ::ng-deep .event-title {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+:host ::ng-deep .event-dates {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+@media (max-width: 1024px) {
+  .planner-hero {
+    padding: 44px 0 32px;
+  }
+
+  .planner-card {
+    padding: 18px;
+  }
+
+  .calendar-shell {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 720px) {
+  .planner-hero .h1 {
+    font-size: 36px;
+  }
+
+  .planner-subtitle {
+    font-size: 16px;
+  }
+
+  .planner-body {
+    padding: 24px 0 56px;
+  }
 }
