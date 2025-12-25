@@ -31,6 +31,16 @@ body {
   --text-lg: 32px;    /* podnaslov */
   --text-md: 24px;    /* tekst */
   --text-sm: 20px;    /* manji tekst */
+
+  /* Calendar theme */
+  --calendar-bg: #f7f9fc;
+  --calendar-border: #d9e2ef;
+  --calendar-header-bg: #ffffff;
+  --calendar-today-bg: #fff4e9;
+  --calendar-event-bg: #1f3a53;
+  --calendar-event-text: #ffffff;
+  --calendar-event-muted: #e6edf6;
+  --calendar-accent: #f17520;
 }
 
 /* Reset osnovnih stvari */

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { CalendarOptions, EventContentArg, EventInput } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -15,14 +15,16 @@ export class TourPlannerComponent implements OnInit {
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
-    height: '100%',
+    height: 'auto',
+    contentHeight: 560,
     expandRows: true,
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
       right: 'dayGridMonth,timeGridWeek,timeGridDay'
     },
-    events: []
+    events: [],
+    eventContent: (arg) => this.renderEventContent(arg)
   };
 
   constructor(private tourPlannerService: TourPlannerService) {}
@@ -42,7 +44,37 @@ export class TourPlannerComponent implements OnInit {
       title: `Tour ${item.tourId}`,
       start: item.startDate,
       end: item.endDate,
-      allDay: true
+      allDay: true,
+      extendedProps: {
+        tourId: item.tourId
+      }
     };
+  }
+
+  private renderEventContent(arg: EventContentArg): { html: string } {
+    const tourId = arg.event.extendedProps['tourId'] ?? arg.event.title;
+    const dateRange = this.formatDateRange(arg.event.start, arg.event.end);
+    const title = `Tour ${tourId}`;
+
+    return {
+      html: `
+        <div class="event-card">
+          <div class="event-title">${title}</div>
+          <div class="event-dates">${dateRange}</div>
+        </div>
+      `
+    };
+  }
+
+  private formatDateRange(start: Date | null, end: Date | null): string {
+    if (!start) return '';
+    const startText = this.formatDate(start);
+    const endText = end ? this.formatDate(end) : '';
+    if (!endText || startText === endText) return startText;
+    return `${startText} - ${endText}`;
+  }
+
+  private formatDate(date: Date): string {
+    return date.toLocaleDateString();
   }
 }

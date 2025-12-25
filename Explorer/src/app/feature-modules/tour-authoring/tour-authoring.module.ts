@@ -33,6 +33,7 @@ import { TourDetailsComponent } from './published-tours/tour-details/tour-detail
 import { FormsModule } from '@angular/forms';
 import { TourPlannerComponent } from './tour-planner/tour-planner.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { EventCardComponent } from './tour-planner/event-card/event-card.component';
 
 
 const routes: Routes = [
@@ -54,7 +55,8 @@ const routes: Routes = [
     AuthorFacilityFormComponent,
     PublishedToursComponent,
     TourDetailsComponent,
-    TourPlannerComponent
+    TourPlannerComponent,
+    EventCardComponent
   ],
   imports: [
     CommonModule,

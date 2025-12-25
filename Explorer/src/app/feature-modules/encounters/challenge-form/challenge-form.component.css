@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.form-container {
+  max-width: 40rem;
+  margin: 0.5rem 0;
+  font-family: var(--font-main);
+  color: var(--color-primary);
+}
+
+.tour-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.btn-primary[mat-raised-button] {
+  background-color: var(--color-tertiary);
+  color: white;
+}
+
+.btn-secondary[mat-stroked-button] {
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+}
