@@ -36,6 +36,7 @@ import { TouristQuizListComponent } from '../../feature-modules/tour-execution/q
 import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
 import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -53,6 +54,7 @@ const routes: Routes = [
   { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },

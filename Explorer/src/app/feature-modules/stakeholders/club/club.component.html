@@ -20,7 +20,7 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let club of clubs">
-                        <td>{{club.name}}</td>
+                        <td class="club-name-cell"><a [routerLink]="['/clubs', club.id]">{{club.name}}</a></td>
                         <td>{{club.description}}</td>
                         <td>
                             <button mat-icon-button color="primary" (click)="onEditClicked(club)" [disabled]="!isOwner(club.ownerId)">

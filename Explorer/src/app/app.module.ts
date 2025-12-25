@@ -35,7 +35,6 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
-    StakeholdersModule,
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
