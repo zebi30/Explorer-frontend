@@ -3,9 +3,11 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Blog } from '../model/blog.model';
 import { BlogService } from '../blog.service';
 import { BlogStatus } from '../model/blog-status.enum';
+import { BlogLocation } from '../model/blog-location.model';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { debounceTime, switchMap } from 'rxjs/operators';
+import { environment } from 'src/env/environment';
 
 interface ContentBlock {
   type: 'text' | 'image';
@@ -30,6 +32,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
   cityOptions: any[] = [];
   private latitude!: number;
   private longitude!: number;
+  selectedCityOption: BlogLocation | null = null;
 
   contentBlocks: ContentBlock[] = [{ type: 'text', content: '', id: this.generateId() }];
   showPreview = false;
@@ -63,55 +66,71 @@ export class BlogFormComponent implements OnInit, OnChanges {
     if(this.shouldEdit && this.blog) {
       this.blogForm.patchValue({
         title: this.blog.title,
-        city: this.blog.location?.city,
-        country: this.blog.location?.country,
-        region: this.blog.location?.region
+        city: this.blog.location?.city || '',
+        country: this.blog.location?.country || '',
+        region: this.blog.location?.region || ''
       });
 
       if (this.blog.location) {
         this.latitude = this.blog.location.latitude;
         this.longitude = this.blog.location.longitude;
+        this.selectedCityOption = {
+          city: this.blog.location.city,
+          country: this.blog.location.country,
+          region: this.blog.location.region,
+          latitude: this.blog.location.latitude,
+          longitude: this.blog.location.longitude
+        };
       }
 
       this.parseExistingContent(this.blog.description);
+
+      if (this.blog.images && this.blog.images.length > 0) {
+        this.blog.images.forEach(imageUrl => {
+          const fullUrl = imageUrl.startsWith('http') ? imageUrl : `${environment.apiRoot}${imageUrl}`;
+          this.contentBlocks.push({
+            type: 'image',
+            content: fullUrl,
+            id: this.generateId()
+          });
+        });
+      }
     }
+    setTimeout(() => {
+      this.contentBlocks.forEach(block => {
+        if (block.type === 'text') {
+          const el = document.getElementById('editor-' + block.id);
+          if (el) el.innerHTML = block.content || '';
+        }
+      });
+    });
   }
 
   private parseExistingContent(description: string): void {
     try {
       const parsed = JSON.parse(description);
+
       if (Array.isArray(parsed)) {
-        this.contentBlocks = parsed.map(block => ({
-          ...block,
-          id: this.generateId()
-        }));
-        setTimeout(() => {
-          this.contentBlocks.forEach(block => {
-            if (block.type === 'text') {
-              const editor = document.getElementById('editor-' + block.id);
-              if (editor) {
-                editor.innerHTML = block.content;
-              }
-            }
-          });
-        }, 0);
+        this.contentBlocks = parsed
+          .filter(block => block.type === 'text')
+          .map(block => ({
+            type: 'text',
+            content: block.content || '',
+            id: this.generateId()
+          }));
       } else {
-        this.contentBlocks = [{ type: 'text', content: description, id: this.generateId() }];
-        setTimeout(() => {
-          const editor = document.getElementById('editor-' + this.contentBlocks[0].id);
-          if (editor) {
-            editor.innerHTML = description;
-          }
-        }, 0);
+        this.contentBlocks = [{
+          type: 'text',
+          content: description,
+          id: this.generateId()
+        }];
       }
     } catch {
-      this.contentBlocks = [{ type: 'text', content: description, id: this.generateId() }];
-      setTimeout(() => {
-        const editor = document.getElementById('editor-' + this.contentBlocks[0].id);
-        if (editor) {
-          editor.innerHTML = description;
-        }
-      }, 0);
+      this.contentBlocks = [{
+        type: 'text',
+        content: description,
+        id: this.generateId()
+      }];
     }
   }
 
@@ -139,12 +158,15 @@ export class BlogFormComponent implements OnInit, OnChanges {
     this.initializeForm();
   }
 
-  onCitySelected(option: any): void {
+  onCitySelected(option: BlogLocation): void {
+    this.selectedCityOption = option;
+
     this.blogForm.patchValue({
       city: option.city,
       country: option.country,
       region: option.region
     });
+
     this.latitude = option.latitude;
     this.longitude = option.longitude;
   }
@@ -226,20 +248,33 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   private buildLocationPayload() {
+    if (!this.selectedCityOption) {
+      return JSON.stringify({
+        city: '',
+        country: '',
+        region: '',
+        latitude: 0,
+        longitude: 0
+      });
+    }
+    
     return JSON.stringify({
-      city: this.blogForm.value.city,
-      country: this.blogForm.value.country,
-      region: this.blogForm.value.region,
-      latitude: this.latitude,
-      longitude: this.longitude
+      city: this.selectedCityOption.city,
+      country: this.selectedCityOption.country,
+      region: this.selectedCityOption.region,
+      latitude: this.selectedCityOption.latitude,
+      longitude: this.selectedCityOption.longitude
     });
   }
 
   private buildDescriptionPayload(): string {
-    return JSON.stringify(this.contentBlocks.map(block => ({
-      type: block.type,
-      content: block.type === 'text' ? block.content : 'IMAGE_PLACEHOLDER'
-    })));
+    return JSON.stringify(this.contentBlocks
+      .filter(block => block.type === 'text')
+      .map(block => ({
+        type: 'text',
+        content: block.content
+      }))
+    );
   }
 
   addBlog(status: BlogStatus): void {
@@ -266,11 +301,24 @@ export class BlogFormComponent implements OnInit, OnChanges {
     });
   }
 
+  private syncEditorsToBlocks(): void {
+    this.contentBlocks.forEach(block => {
+      if (block.type === 'text') {
+        const editor = document.getElementById('editor-' + block.id);
+        if (editor) {
+          block.content = editor.innerHTML;
+        }
+      }
+    });
+  }
+
   updateBlog(): void {
     if (!this.blog) {
       console.error("No blog to update!");
       return;
     }
+
+    this.syncEditorsToBlocks();
 
     const blogFormData = new FormData();
     blogFormData.append("title", this.blogForm.value.title || this.blog.title);
@@ -325,6 +373,10 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   cancel(): void {
-    this.router.navigate(['/blog']);
+    if (this.shouldEdit && this.blog) {
+      this.blogUpdated.emit();
+    } else {
+      this.router.navigate(['/blog']);
+    }
   }
 }
