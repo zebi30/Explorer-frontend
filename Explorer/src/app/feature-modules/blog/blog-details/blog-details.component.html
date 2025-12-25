@@ -88,32 +88,50 @@
         <div>
           <div class="comment" *ngFor="let c of comments; let i = index">
             <div class="comment-header">
-              <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
-                ·
-              <span> created {{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
-
-              <span *ngIf="c.lastUpdatedAt">
-                · <span class="comment-edited">
-                    last modified {{ c.lastUpdatedAt | date:'dd.MM.yyyy, HH:mm' }}
-                  </span>
-              </span>
-
-              <span *ngIf="canManageComment(c)" class="comment-header-actions">
-                <button mat-icon-button (click)="startEditComment(i)">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button color="warn" (click)="onDeleteComment(i)">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </span>
+              <div class="comment-header-left">
+                <img
+                  *ngIf="c.authorProfilePicture; else noAvatar"
+                  class="comment-avatar"
+                  [src]="c.authorProfilePicture"
+                  [alt]="(c.authorName || ('User' + c.userId)) + ' avatar'"
+                  referrerpolicy="no-referrer"
+                />
+                <ng-template #noAvatar>
+                  <div class="comment-avatar-fallback">
+                    <mat-icon>account_circle</mat-icon>
+                  </div>
+                </ng-template>
+                <div class="comment-meta">
+                  <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
+                </div>
+              </div>
+            
+              <div class="comment-header-actions">
+                <div *ngIf="canManageComment(c)">
+                  <button mat-icon-button (click)="startEditComment(i)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="onDeleteComment(i)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+                <span *ngIf="!c.lastUpdatedAt; else modified">
+                  created {{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}
+                </span>
+                <ng-template #modified>
+                  last modified {{ c.lastUpdatedAt | date:'dd.MM.yyyy, HH:mm' }}
+                </ng-template>
+              </div>
             </div>
 
             <ng-container *ngIf="editingIndex === i; else viewComment">
-              <textarea
-                [(ngModel)]="editedCommentText"
-                rows="3"
-                class="comment-edit-textarea"
-              ></textarea>
+              <div class="comment-wrapper">
+                <textarea
+                  [(ngModel)]="editedCommentText"
+                  rows="3"
+                ></textarea>
+              </div>
+              
               <div class="comment-edit-actions">
                 <button class="btn-primary" (click)="saveEditComment()">Save</button>
                 <button type="button" class="btn-secondary" (click)="cancelEditComment()">Cancel</button>
@@ -135,8 +153,18 @@
         This blog is closed. It is read-only: voting and commenting are disabled.
       </div>
 
-      <div *ngIf="currentUser && !isClosed" class="new-comment">
-        <div class="comment-input-wrapper">
+      <div class="write-comment-wrapper">
+        <button
+          *ngIf="currentUser && !isClosed && !showNewComment"
+          class="btn-primary write-comment-btn"
+          type="button"
+          (click)="showNewComment = true">
+          Write a comment
+        </button>
+      </div>
+
+      <div *ngIf="currentUser && !isClosed && showNewComment" class="new-comment">
+        <div class="comment-wrapper">
           <textarea
             [(ngModel)] = "newCommentText"
             name = "newCommentText"

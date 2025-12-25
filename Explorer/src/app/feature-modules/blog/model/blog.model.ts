@@ -20,6 +20,7 @@ export interface Comment {
     text: string;
     userId: number;
     authorName: string;
+    authorProfilePicture: string;
     createdAt: string;
     lastUpdatedAt?: string;
 }

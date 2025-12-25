@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog, Comment } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
-import { environment } from 'src/env/environment';
+import { environment } from 'src/env/environment'
 import { Router } from '@angular/router'; 
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { AuthService } from '../../../infrastructure/auth/auth.service';
+import { User } from '../../../infrastructure/auth/model/user.model';
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
