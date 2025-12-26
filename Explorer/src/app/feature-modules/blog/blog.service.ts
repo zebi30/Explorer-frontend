@@ -65,19 +65,19 @@ export class BlogService {
     );
   }
 
-  editComment(id: number, commentId: number, dto: { text: string }): Observable<Comment>
+  editComment(id: number, createdAt: string, dto: { text: string }): Observable<void>
   {
-    return this.http.put<Comment>
+    return this.http.put<void>
     (
-      environment.apiHost + `blogs/${id}/comments/${commentId}`, dto
+      environment.apiHost + `blogs/${id}/comments`, {createdAt, text: dto.text }
     );
   }
 
-  deleteComment(id: number, commentId: number): Observable<Comment>
+  deleteComment(id: number, createdAt: string): Observable<void>
   {
-    return this.http.delete<Comment>
+    return this.http.delete<void>
     (
-      environment.apiHost + `blogs/${id}/comments/${commentId}`
+      environment.apiHost + `blogs/${id}/comments`, {params: {createdAt} }
     );
   }
 

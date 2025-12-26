@@ -30,6 +30,7 @@ export class BlogDetailsComponent implements OnInit {
   newCommentText = '';
   editingIndex: number | null = null;
   editedCommentText = '';
+  editingCreatedAt: string | null = null;
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -120,6 +121,10 @@ export class BlogDetailsComponent implements OnInit {
   toggleComments(): void
   {
     this.showComments = !this.showComments;
+
+    if (this.showComments && this.blog && !this.commentsLoaded) {
+      this.loadComments(this.blog.id);
+    }
   }
 
   private loadComments(id: number): void
@@ -148,10 +153,11 @@ export class BlogDetailsComponent implements OnInit {
     const dto = { text: this.newCommentText.trim() };
 
     this.service.addComment(this.blog.id, dto).subscribe({
-      next: (created) => {
-        this.comments.push(created);
+      next: () => {
         this.newCommentText = '';
         this.showNewComment = false;
+        this.commentsLoaded = false;      
+        this.loadComments(this.blog!.id);
       },
 
       error: (err) =>
@@ -183,28 +189,34 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   startEditComment(index: number): void {
+    const c = this.comments[index];
     this.editingIndex = index;
-    this.editedCommentText = this.comments[index].text;
+    this.editingCreatedAt = c.createdAt;
+    this.editedCommentText = c.text;
   }
 
   cancelEditComment(): void {
     this.editingIndex = null;
+    this.editingCreatedAt = null;
     this.editedCommentText = '';
   }
 
   saveEditComment(): void {
     if (!this.blog) return;
-    if (this.editingIndex === null) return;
+    if (this.editingIndex === null || !this.editingCreatedAt) return;
 
     const index = this.editingIndex;
+    const createdAt = this.editingCreatedAt;
+
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
     const dto = { text };
 
-    this.service.editComment(this.blog.id, index, dto).subscribe({
-      next: (updated) => {
-        this.comments[index].text = updated?.text ?? text;
-        this.comments[index].lastUpdatedAt = updated?.lastUpdatedAt ?? new Date().toISOString();
+    this.service.editComment(this.blog.id, createdAt, dto).subscribe({
+      next: () => {
+        this.comments[index].text = text;
+        this.comments[index].lastUpdatedAt = new Date().toISOString();
+        this.editingCreatedAt = null;
         this.editingIndex = null;
         this.editedCommentText = '';
       },
@@ -215,10 +227,13 @@ export class BlogDetailsComponent implements OnInit {
   onDeleteComment(index: number): void {
     if (!this.blog) return;
 
-    this.service.deleteComment(this.blog.id, index).subscribe({
+    const createdAt = this.comments[index].createdAt;
+
+    this.service.deleteComment(this.blog.id, createdAt).subscribe({
       next: () => {
         this.comments.splice(index, 1);
-      this.editingIndex = null;
+        this.editingIndex = null;
+        this.editingCreatedAt = null;
       },
       error: (err) => console.error('Error deleting comment', err)
     });
