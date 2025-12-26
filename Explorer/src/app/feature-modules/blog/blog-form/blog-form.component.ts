@@ -85,16 +85,15 @@ export class BlogFormComponent implements OnInit, OnChanges {
 
       this.parseExistingContent(this.blog.description);
 
-      if (this.blog.images && this.blog.images.length > 0) {
+      const hasImagesInBlocks = this.contentBlocks.some(b => b.type === 'image');
+      if (!hasImagesInBlocks && this.blog.images && this.blog.images.length > 0) {
         this.blog.images.forEach(imageUrl => {
           const fullUrl = imageUrl.startsWith('http') ? imageUrl : `${environment.apiRoot}${imageUrl}`;
-          this.contentBlocks.push({
-            type: 'image',
-            content: fullUrl,
-            id: this.generateId()
-          });
+          this.contentBlocks.push({ type: 'image', content: fullUrl, id: this.generateId() });
         });
       }
+    } else {
+      this.contentBlocks = [{ type: 'text', content: '', id: this.generateId() }];
     }
     setTimeout(() => {
       this.contentBlocks.forEach(block => {
@@ -111,26 +110,23 @@ export class BlogFormComponent implements OnInit, OnChanges {
       const parsed = JSON.parse(description);
 
       if (Array.isArray(parsed)) {
-        this.contentBlocks = parsed
-          .filter(block => block.type === 'text')
-          .map(block => ({
-            type: 'text',
-            content: block.content || '',
+        this.contentBlocks = parsed.map(block => {
+          let finalContent = block.content || '';
+          if (block.type === 'image' && finalContent && !finalContent.startsWith('data:') && !finalContent.startsWith('http')) {
+            finalContent = `${environment.apiRoot}${finalContent}`;
+          }
+
+          return {
+            type: block.type,
+            content: finalContent,
             id: this.generateId()
-          }));
+          };
+        });
       } else {
-        this.contentBlocks = [{
-          type: 'text',
-          content: description,
-          id: this.generateId()
-        }];
+        this.contentBlocks = [{ type: 'text', content: description, id: this.generateId() }];
       }
     } catch {
-      this.contentBlocks = [{
-        type: 'text',
-        content: description,
-        id: this.generateId()
-      }];
+      this.contentBlocks = [{ type: 'text', content: description, id: this.generateId() }];
     }
   }
 
@@ -257,7 +253,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
         longitude: 0
       });
     }
-    
+
     return JSON.stringify({
       city: this.selectedCityOption.city,
       country: this.selectedCityOption.country,
@@ -268,13 +264,29 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   private buildDescriptionPayload(): string {
-    return JSON.stringify(this.contentBlocks
-      .filter(block => block.type === 'text')
-      .map(block => ({
+    return JSON.stringify(this.contentBlocks.map(block => {
+      if (block.type === 'image') {
+        const relativePath = block.content.replace(environment.apiRoot, '');
+        return {
+          type: 'image',
+          content: relativePath 
+        };
+      }
+      return {
         type: 'text',
         content: block.content
-      }))
-    );
+      };
+    }));
+  }
+
+  private appendLocationToFormData(formData: FormData) {
+    if (!this.selectedCityOption) return;
+
+    formData.append("city", this.selectedCityOption.city);
+    formData.append("country", this.selectedCityOption.country);
+    formData.append("region", this.selectedCityOption.region || '');
+    formData.append("latitude", this.selectedCityOption.latitude.toString());
+    formData.append("longitude", this.selectedCityOption.longitude.toString());
   }
 
   addBlog(status: BlogStatus): void {
@@ -282,7 +294,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     formData.append("title", this.blogForm.value.title || "");
     formData.append("description", this.buildDescriptionPayload());
     formData.append("status", status.toString());
-    formData.append("location", this.buildLocationPayload());
+    this.appendLocationToFormData(formData);
 
     this.contentBlocks.forEach((block) => {
       if (block.type === 'image' && block.file) {
@@ -324,7 +336,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     blogFormData.append("title", this.blogForm.value.title || this.blog.title);
     blogFormData.append("description", this.buildDescriptionPayload());
     blogFormData.append("status", this.blog.status.toString());
-    blogFormData.append("location", this.buildLocationPayload());
+    this.appendLocationToFormData(blogFormData);
     
     this.contentBlocks.forEach((block) => {
       if (block.type === 'image' && block.file) {
@@ -353,7 +365,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     blogFormData.append("title", this.blogForm.value.title || this.blog.title);
     blogFormData.append("description", this.buildDescriptionPayload());
     blogFormData.append("status", "1");
-    blogFormData.append("location", this.buildLocationPayload());
+    this.appendLocationToFormData(blogFormData);
 
     this.contentBlocks.forEach((block) => {
       if (block.type === 'image' && block.file) {
