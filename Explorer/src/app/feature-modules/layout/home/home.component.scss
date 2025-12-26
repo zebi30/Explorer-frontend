@@ -16,9 +16,14 @@
 .footer-links li { margin: 6px 0; }
 .footer-links a { color: #e2e8f0; text-decoration: none; }
 .footer-links a:hover { text-decoration: underline; }
+.footer-links .disabled-link {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: default;
+}
 
 .social-row { display: flex; gap: 8px; margin-top: 8px; }
-.social-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid #1e3a5f; background: #122f4f; color: #e2e8f0; }
+.social-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid #1e3a5f; background: #122f4f; color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; }
 .social-btn:hover { background: #163655; }
 .footer-meta { margin-top: 12px; }
 
@@ -792,4 +797,93 @@
   line-height: 1.2;
   text-align: left;
   color: #ffffff;
+}
+
+.actions-section {
+  padding: 48px 0;
+  background: #0b1d33;
+  color: #e2e8f0;
+}
+
+.actions-header {
+  margin-bottom: 16px;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cta-buttons,
+.auth-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.quick-action-card {
+  text-align: left;
+  border-radius: 12px;
+  padding: 16px;
+  background: #0f2742;
+  color: #e2e8f0;
+  border: 1px solid #1e3a5f;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.quick-action-card:hover {
+  transform: translateY(-2px);
+  border-color: #3296ff;
+}
+
+.state-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  margin-top: 16px;
+}
+
+.state-card p {
+  margin: 0;
+}
+
+.loading-state {
+  gap: 16px;
+}
+
+.error-state {
+  border-color: #ef4444;
+  background: #fff1f2;
+}
+
+.empty-state {
+  background: #eef2f7;
+}
+
+.tour-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.blogs-wrapper .like-btn {
+  cursor: pointer;
 }
