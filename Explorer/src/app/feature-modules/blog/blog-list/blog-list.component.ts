@@ -137,7 +137,21 @@ if (this.currentTab === 'Explore') {
 }
 
 getFollowingBlogs(): void {
-
+  this.service.getFollowingBlogs().subscribe({
+        next: (result: Blog[]) => {
+            this.blog = result;
+            
+            this.loadAllVotes();
+            this.blog.forEach(b => {
+                this.service.getComments(b.id!).subscribe(cs => {
+                    this.commentCounts[b.id!] = cs.length;
+                });
+            });
+        },
+        error: (err) => {
+            console.error('Error loading followers blogs.', err);
+        }
+    });
 }
 
 }

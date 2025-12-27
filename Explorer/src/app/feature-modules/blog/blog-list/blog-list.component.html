@@ -26,6 +26,29 @@
         <mat-tab label="My Posts"></mat-tab>
     </mat-tab-group>
 
+<div class="blog-following-container" *ngIf="currentTab === 'Following'">
+        <div class="following-centered-wrapper" *ngFor="let b of blog">
+            <div class="blog-card following-card" (click)="onBlogClicked(b)">
+                <div class="card-image">
+                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+                </div>
+                <div class="card-user-info">
+                    <div class="user-details">
+                        <img class="user-avatar" [src]="b.authorProfilePicture ? b.authorProfilePicture : 'assets/images/default-avatar.png'" alt="avatar">
+                        <span class="username">{{ b.username }}</span>
+                    </div>
+                    <span class="date">{{ b.createdAt | date: 'dd.MM.yyyy' }}</span>
+                </div>
+                <h3 class="card-title">{{ b.title }}</h3>
+                <p class="card-description">{{ removeMarkdown(b.description) | slice:0:200 }}...</p>
+                <div class="card-footer">
+                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="blog-grid" *ngIf="currentTab === 'My Posts'">
         <ng-container *ngFor="let b of blog">
                 <div class="blog-card" *ngIf="currentTab === 'My Posts'" (click)="onBlogClicked(b)">
@@ -64,15 +87,12 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="blog-row" *ngIf="currentTab !== 'My Posts' && (b.status !== 0 || b.userId === currentUser?.id)" (click)="onBlogClicked(b)">
-                </div>
         </ng-container>
     </div>
 
     <div class="blog-list">
         <ng-container *ngFor="let b of blog">
-            <ng-container *ngIf="currentTab !== 'My Posts'">
+            <ng-container *ngIf="currentTab == 'Explore'">
                 <div class="blog-row" *ngIf="b.status !== 0 || b.userId === currentUser?.id" (click)="onBlogClicked(b)">
                     <div class="blog-main">
                         <div class="title">{{ b.title }}</div>
