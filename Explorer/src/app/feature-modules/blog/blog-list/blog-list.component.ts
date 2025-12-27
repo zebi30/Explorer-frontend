@@ -6,6 +6,7 @@ import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
+import { environment } from 'src/env/environment';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -24,7 +25,9 @@ export class BlogListComponent implements OnInit {
   commentCounts: { [blogId: number]: number } = {};
   blogs: Blog[] = [];
   selectedQuality: string = '';
-
+  currentTab: string = 'Explore';
+  apiRoot = environment.apiRoot;
+  
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
@@ -122,18 +125,14 @@ export class BlogListComponent implements OnInit {
   }
 
   onTabChange(event: any): void {
-    const tabLabel = event.tab.textLabel;
+    this.currentTab = event.tab.textLabel;
 
-    switch (tabLabel) {
-        case 'Explore':
-            this.getAllBlogs();
-            break;
-        case 'Following':
-            this.getFollowingBlogs();
-            break;
-        case 'My Posts':
-            this.getUsersBlogs();
-            break;
+if (this.currentTab === 'Explore') {
+        this.getAllBlogs();
+    } else if (this.currentTab === 'Following') {
+        this.getFollowingBlogs();
+    } else if (this.currentTab === 'My Posts') {
+        this.getUsersBlogs();
     }
 }
 

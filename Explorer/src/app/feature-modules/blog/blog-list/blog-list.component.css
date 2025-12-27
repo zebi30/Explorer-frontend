@@ -121,3 +121,95 @@ p {
     margin: 20px 0;
     color: #333;
 }
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+}
+
+.blog-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.blog-card:hover {
+    transform: translateY(-5px);
+}
+
+.card-image img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-user-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+}
+
+.user-details {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+}
+
+.username {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.date {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+.card-title {
+    padding: 0 15px;
+    margin: 5px 0;
+    font-size: 1.2rem;
+    color: #222;
+}
+
+.card-description {
+    padding: 0 15px;
+    font-size: 0.9rem;
+    color: #555;
+    flex-grow: 1;
+}
+
+.card-footer {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    border-top: 1px solid #eee;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #666;
+}
+
+.stat mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}

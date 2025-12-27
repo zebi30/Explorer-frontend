@@ -13,6 +13,7 @@ export interface Blog {
     comments?: Comment[];
     username: string;
     qualityStatus: BlogQualityStatus;
+    authorProfilePicture : string;
 }
 
 export interface Comment {
