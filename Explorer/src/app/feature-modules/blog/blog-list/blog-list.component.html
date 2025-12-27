@@ -1,15 +1,7 @@
 <div class="blog">
     <div class="blog-header">
         <div class="header-left">
-            <h2>Blogs</h2>
-
-            <button mat-icon-button (click)="getUsersBlogs()">
-                <mat-icon>person</mat-icon>
-            </button>
-
-            <button mat-icon-button (click)="getAllBlogs()">
-                <mat-icon>public</mat-icon>
-            </button>
+            <h1 class="main-title">Blogs</h1>
         </div>
 
         <mat-form-field appearance="fill" style="width: 150px; margin-left: 10px;">
@@ -25,7 +17,14 @@
             Create a blog
         </button>
     </div>
+
     <hr>
+
+    <mat-tab-group (selectedTabChange)="onTabChange($event)" class="blog-tabs">
+        <mat-tab label="Explore"></mat-tab>
+        <mat-tab label="Following"></mat-tab>
+        <mat-tab label="My Posts"></mat-tab>
+    </mat-tab-group>
 
     <div class="blog-list">
         <ng-container *ngFor="let b of blog">

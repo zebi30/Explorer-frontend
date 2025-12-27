@@ -14,14 +14,7 @@
     display: flex;
     justify-content: space-between;
     padding-right: 20px;
-    align-content: center;
-}
-
-.header-left {
-    display: flex;
-    gap: 10px;
     align-items: center;
-
 }
 
 p {
@@ -120,4 +113,11 @@ p {
 .blog-status strong {
     position: relative;
     z-index: 10;
+}
+
+.main-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 20px 0;
+    color: #333;
 }

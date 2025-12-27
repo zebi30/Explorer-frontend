@@ -121,4 +121,24 @@ export class BlogListComponent implements OnInit {
     }
   }
 
+  onTabChange(event: any): void {
+    const tabLabel = event.tab.textLabel;
+
+    switch (tabLabel) {
+        case 'Explore':
+            this.getAllBlogs();
+            break;
+        case 'Following':
+            this.getFollowingBlogs();
+            break;
+        case 'My Posts':
+            this.getUsersBlogs();
+            break;
+    }
+}
+
+getFollowingBlogs(): void {
+
+}
+
 }
