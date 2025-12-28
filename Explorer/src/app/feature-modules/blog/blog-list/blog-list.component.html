@@ -156,3 +156,46 @@
         <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>
     </div>
 </div>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-col">
+      <h4 class="h4">Explorer</h4>
+      <p class="p">Plan and enjoy unique tours, discover hidden gems, and share experiences with the community.</p>
+      <div class="footer-meta p-sm">© {{ currentYear }} Explorer. All rights reserved.</div>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Tours</h5>
+      <ul class="footer-links">
+        <li><a routerLink="/author-tours">Author Tours</a></li>
+        <li><a routerLink="/blog">Blogs</a></li>
+        <li><a routerLink="/my-equipment">My Equipment</a></li>
+        <li><a routerLink="/clubs">Clubs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Support</h5>
+      <ul class="footer-links">
+        <li><a href="#" aria-disabled="true">Help Center</a></li>
+        <li><a href="#" aria-disabled="true">Safety & Privacy</a></li>
+        <li><a href="#" aria-disabled="true">Terms</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 class="h5">Stay in Touch</h5>
+      <div class="social-row">
+        <button class="social-btn" aria-label="Facebook"><mat-icon>facebook</mat-icon></button>
+        <button class="social-btn" aria-label="Instagram"><mat-icon>photo_camera</mat-icon></button>
+        <button class="social-btn" aria-label="X"><mat-icon>close</mat-icon></button>
+        <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
+      </div>
+      <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
+    </div>
+    <div class="footer-col footer-top-col">
+      <button class="footer-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
+        <mat-icon>north</mat-icon>
+        <span>TO TOP</span>
+      </button>
+    </div>
+  </div>
+</footer>

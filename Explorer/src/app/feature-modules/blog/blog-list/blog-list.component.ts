@@ -29,6 +29,7 @@ export class BlogListComponent implements OnInit {
   apiRoot = environment.apiRoot;
   topPicks: any[] = [];
   latestStories: any[] = [];
+  currentYear: number = new Date().getFullYear();
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -175,6 +176,10 @@ export class BlogListComponent implements OnInit {
         .sort((a, b) => {
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         });
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
 }
