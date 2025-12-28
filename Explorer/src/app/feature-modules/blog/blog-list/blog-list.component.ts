@@ -30,6 +30,9 @@ export class BlogListComponent implements OnInit {
   topPicks: any[] = [];
   latestStories: any[] = [];
   currentYear: number = new Date().getFullYear();
+  totalCount: number = 0;
+  pageSize: number = 6;
+  pageIndex: number = 0;
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -171,15 +174,22 @@ export class BlogListComponent implements OnInit {
     this.topPicks = [...this.blog]
         .sort((a: any, b: any) => (b.votes?.upvotes || 0) - (a.votes?.upvotes || 0))
         .slice(0, 3);
-    
+
     this.latestStories = this.blog
         .sort((a, b) => {
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         });
+
+    this.totalCount = this.latestStories.length;
   }
 
   scrollToTop(): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  onPageChange(event: any): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
   }
 
 }

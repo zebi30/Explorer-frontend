@@ -325,9 +325,11 @@ p {
 
 .explore-latest-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 15px;
-    padding-right: 20px;
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 30px;
+    padding: 0 10%; 
+    margin: 40px auto;
+    max-width: 1450px;
 }
 
 .full-width {
@@ -429,4 +431,16 @@ p {
 }
 @media (max-width: 640px) {
   .footer-grid { grid-template-columns: 1fr; }
+}
+
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 40px 0;
+    padding-bottom: 20px;
+}
+
+.blog-paginator {
+    background: transparent;
+    font-family: inherit;
 }

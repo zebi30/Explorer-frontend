@@ -9,6 +9,7 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { MarkdownModule } from 'ngx-markdown';
 import { BlogCreationComponent } from './blog-creation/blog-creation/blog-creation.component';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatPaginatorModule } from '@angular/material/paginator';
 
 @NgModule({
   declarations: [
@@ -24,7 +25,8 @@ import { MatTabsModule } from '@angular/material/tabs';
     MaterialModule,
     MarkdownModule.forChild(),
     FormsModule,
-    MatTabsModule
+    MatTabsModule,
+    MatPaginatorModule
   ],
   exports: [
     BlogListComponent,
