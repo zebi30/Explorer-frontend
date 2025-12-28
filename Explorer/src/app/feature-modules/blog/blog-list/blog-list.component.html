@@ -26,7 +26,63 @@
         <mat-tab label="My Posts"></mat-tab>
     </mat-tab-group>
 
-<div class="blog-following-container" *ngIf="currentTab === 'Following'">
+    <div *ngIf="currentTab === 'Explore'">
+        <div class="top-picks-container">
+            <h2 class="section-subtitle">Top Picks</h2>
+            <div class="blog-list-simple">
+                <div class="blog-row mini-row" *ngFor="let b of blog | slice:0:3" (click)="onBlogClicked(b)">
+                    <div class="blog-main">
+                        <div class="title">{{ b.title }}</div>
+                        <div class="description">{{ removeMarkdown(b.description) | slice:0:85 }}...</div>
+                        
+                        <div class="engagement top-picks-engagement">
+                            <span class="count">
+                                Written by 
+                                <strong class="author-link" (click)="goToUserProfile(b.userId, $event)">
+                                    {{b.username}}
+                                </strong>
+                            </span>
+                            <div class="stat-mini">
+                                <mat-icon>thumb_up</mat-icon> 
+                                <span>{{ b.votes?.upvotes || 0 }}</span>
+                            </div>
+
+                            <div class="stat-mini">
+                                <mat-icon>chat_bubble</mat-icon> 
+                                <span>{{ commentCounts[b.id!] || 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <div class="explore-latest-grid">
+            <h2 class="section-subtitle full-width">Latest Stories</h2>
+            <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
+                <div class="card-image">
+                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+                </div>
+                <div class="card-user-info">
+                    <div class="user-details">
+                        <img class="user-avatar" [src]="b.authorProfilePicture || 'assets/images/default-avatar.png'" alt="avatar">
+                        <span class="username">{{ b.username }}</span>
+                        <span class="date-text"> {{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
+                    </div>
+                </div>
+                <h3 class="card-title">{{ b.title }}</h3>
+                <p class="card-description">{{ removeMarkdown(b.description) | slice:0:40 }}...</p>
+                <div class="card-footer">
+                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="blog-following-container" *ngIf="currentTab === 'Following'">
         <div class="following-centered-wrapper" *ngFor="let b of blog">
             <div class="blog-card following-card" (click)="onBlogClicked(b)">
                 <div class="card-image">
@@ -37,7 +93,7 @@
                         <img class="user-avatar" [src]="b.authorProfilePicture ? b.authorProfilePicture : 'assets/images/default-avatar.png'" alt="avatar">
                         <span class="username">{{ b.username }}</span>
                     </div>
-                    <span class="date">{{ b.createdAt | date: 'dd.MM.yyyy' }}</span>
+                    <span class="date">{{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
                 </div>
                 <h3 class="card-title">{{ b.title }}</h3>
                 <p class="card-description">{{ removeMarkdown(b.description) | slice:0:200 }}...</p>
@@ -69,7 +125,7 @@
                                  alt="avatar">
                             <span class="username">{{ b.username }}</span>
                         </div>
-                        <span class="date">{{ b.createdAt | date: 'dd.MM.yyyy' }}</span>
+                        <span class="date">{{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
                     </div>
 
                     <h3 class="card-title">{{ b.title }}</h3>
@@ -90,45 +146,6 @@
         </ng-container>
     </div>
 
-    <div class="blog-list">
-        <ng-container *ngFor="let b of blog">
-            <ng-container *ngIf="currentTab == 'Explore'">
-                <div class="blog-row" *ngIf="b.status !== 0 || b.userId === currentUser?.id" (click)="onBlogClicked(b)">
-                    <div class="blog-main">
-                        <div class="title">{{ b.title }}</div>
-                        <div class="description">{{ removeMarkdown(b.description) }}</div>
-
-                        <div class="engagement">
-                            <mat-icon class="icon-display">thumb_up</mat-icon>
-                            <span class="count">{{ b.votes?.upvotes || 0 }}</span>
-
-                            <button mat-icon-button>
-                                <mat-icon>chat_bubble</mat-icon>
-                            </button>
-
-                            <button mat-icon-button>
-                                <mat-icon>star</mat-icon>
-                            </button>
-
-                            <div class="blog-status">
-                                <span *ngIf="b.status === 0">Draft by </span>
-                                <span *ngIf="b.status === 1">Posted by </span>
-                                <span *ngIf="b.status === 2">Archived by </span>
-                                
-                                <strong class="author-link" (click)="goToUserProfile(b.userId, $event)">
-                                    {{b.username}}
-                                </strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="created-at">
-                        {{ b.createdAt | date: 'dd.MM.yyyy, HH:mm' }}
-                    </div>
-                </div>
-            </ng-container>
-        </ng-container>
-    </div>
     <div>
         <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>
     </div>
