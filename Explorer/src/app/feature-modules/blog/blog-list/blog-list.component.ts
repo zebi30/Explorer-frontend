@@ -28,6 +28,7 @@ export class BlogListComponent implements OnInit {
   currentTab: string = 'Explore';
   apiRoot = environment.apiRoot;
   topPicks: any[] = [];
+  latestStories: any[] = [];
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -167,12 +168,13 @@ export class BlogListComponent implements OnInit {
     if (!this.blog) return;
     
     this.topPicks = [...this.blog]
-        .sort((a: any, b: any) => {
-            const upvotesA = a.votes?.upvotes || 0;
-            const upvotesB = b.votes?.upvotes || 0;
-            return upvotesB - upvotesA;
-        })
+        .sort((a: any, b: any) => (b.votes?.upvotes || 0) - (a.votes?.upvotes || 0))
         .slice(0, 3);
+    
+    this.latestStories = this.blog
+        .sort((a, b) => {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
   }
 
 }

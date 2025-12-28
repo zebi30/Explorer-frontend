@@ -61,7 +61,7 @@
 
         <div class="explore-latest-grid">
             <h2 class="section-subtitle full-width">Latest Stories</h2>
-            <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
+            <div class="blog-card explore-card" *ngFor="let b of latestStories" (click)="onBlogClicked(b)">
                 <div class="card-image">
                     <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
                 </div>
