@@ -27,7 +27,8 @@ export class BlogListComponent implements OnInit {
   selectedQuality: string = '';
   currentTab: string = 'Explore';
   apiRoot = environment.apiRoot;
-  
+  topPicks: any[] = [];
+
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
@@ -67,6 +68,7 @@ export class BlogListComponent implements OnInit {
       next: (result: Blog[]) => {
         this.blog = result;
         this.loadAllVotes();
+
         this.blog.forEach(b => {
           this.service.getComments(b.id).subscribe(cs => {
             this.commentCounts[b.id] = cs.length;
@@ -79,10 +81,17 @@ export class BlogListComponent implements OnInit {
   }
 
   loadAllVotes(): void {
+    let loadedCount = 0;
     this.blog.forEach(b => {
       if (b.id) {
         this.service.getVotes(b.id).subscribe({
-          next: v => b.votes = v,
+          next: v => {
+            b.votes = v;
+            loadedCount++;
+            if (loadedCount === this.blog.length) {
+              this.updateTopPicks();
+            }
+          },
           error: err => console.error('Error loading votes', err)
         });
       }
@@ -127,31 +136,43 @@ export class BlogListComponent implements OnInit {
   onTabChange(event: any): void {
     this.currentTab = event.tab.textLabel;
 
-if (this.currentTab === 'Explore') {
-        this.getAllBlogs();
-    } else if (this.currentTab === 'Following') {
-        this.getFollowingBlogs();
-    } else if (this.currentTab === 'My Posts') {
-        this.getUsersBlogs();
-    }
-}
-
-getFollowingBlogs(): void {
-  this.service.getFollowingBlogs().subscribe({
-        next: (result: Blog[]) => {
-            this.blog = result;
-            
-            this.loadAllVotes();
-            this.blog.forEach(b => {
-                this.service.getComments(b.id!).subscribe(cs => {
-                    this.commentCounts[b.id!] = cs.length;
-                });
-            });
-        },
-        error: (err) => {
-            console.error('Error loading followers blogs.', err);
+    if (this.currentTab === 'Explore') {
+            this.getAllBlogs();
+        } else if (this.currentTab === 'Following') {
+            this.getFollowingBlogs();
+        } else if (this.currentTab === 'My Posts') {
+            this.getUsersBlogs();
         }
+  }
+
+  getFollowingBlogs(): void {
+    this.service.getFollowingBlogs().subscribe({
+          next: (result: Blog[]) => {
+              this.blog = result;
+              
+              this.loadAllVotes();
+              this.blog.forEach(b => {
+                  this.service.getComments(b.id!).subscribe(cs => {
+                      this.commentCounts[b.id!] = cs.length;
+                  });
+              });
+          },
+          error: (err) => {
+              console.error('Error loading followers blogs.', err);
+          }
     });
-}
+  }
+
+  updateTopPicks(): void {
+    if (!this.blog) return;
+    
+    this.topPicks = [...this.blog]
+        .sort((a: any, b: any) => {
+            const upvotesA = a.votes?.upvotes || 0;
+            const upvotesB = b.votes?.upvotes || 0;
+            return upvotesB - upvotesA;
+        })
+        .slice(0, 3);
+  }
 
 }

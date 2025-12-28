@@ -30,7 +30,7 @@
         <div class="top-picks-container">
             <h2 class="section-subtitle">Top Picks</h2>
             <div class="blog-list-simple">
-                <div class="blog-row mini-row" *ngFor="let b of blog | slice:0:3" (click)="onBlogClicked(b)">
+                <div class="blog-row mini-row" *ngFor="let b of topPicks" (click)="onBlogClicked(b)">
                     <div class="blog-main">
                         <div class="title">{{ b.title }}</div>
                         <div class="description">{{ removeMarkdown(b.description) | slice:0:85 }}...</div>
