@@ -455,3 +455,16 @@
     background: transparent;
     font-family: inherit;
 }
+
+.blog-status span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-right: 8px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}

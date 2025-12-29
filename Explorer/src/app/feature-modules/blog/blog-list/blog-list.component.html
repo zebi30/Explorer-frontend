@@ -60,36 +60,36 @@
         <hr class="section-divider">
 
         <div class="explore-latest-grid">
-    <h2 class="section-subtitle full-width">Latest Stories</h2>
-    
-    <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
-        <div class="card-image-minimal">
-            <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
-        </div>
+            <h2 class="section-subtitle full-width">Latest Stories</h2>
+            
+            <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
+                <div class="card-image-minimal">
+                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+                </div>
 
-        <div class="card-content-minimal">
-            <div class="meta-info">
-                Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
-            </div>
+                <div class="card-content-minimal">
+                    <div class="meta-info">
+                        Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                    </div>
 
-            <h3 class="card-title-centered">{{ b.title }}</h3>
+                    <h3 class="card-title-centered">{{ b.title }}</h3>
 
-            <p class="card-description-centered">
-                {{ removeMarkdown(b.description) | slice:0:150 }}...
-            </p>
+                    <p class="card-description-centered">
+                        {{ removeMarkdown(b.description) | slice:0:150 }}...
+                    </p>
 
-            <div class="card-footer-minimal">
-                <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                    <div class="card-footer-minimal">
+                        <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                        <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
 
-                <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
-                    <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
-                    <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                        <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
+                            <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
+                            <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                        </div>
+                    </div>
+                </div>
                 </div>
             </div>
-        </div>
-        </div>
-    </div>
 
         <div class="pagination-wrapper">
             <mat-paginator 
@@ -126,44 +126,40 @@
     </div>
 
     <div class="blog-grid" *ngIf="currentTab === 'My Posts'">
-        <ng-container *ngFor="let b of blog">
-                <div class="blog-card" *ngIf="currentTab === 'My Posts'" (click)="onBlogClicked(b)">
-                    <div class="card-image">
-                        <img *ngIf="b.images && b.images.length > 0" 
-                            [src]="apiRoot + b.images[0]" 
-                            alt="Blog image">
-                            
-                        <img *ngIf="!b.images || b.images.length === 0" 
-                            src="assets/images/default-blog.jpg" 
-                            alt="Default blog image">
-                    </div>
+        <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
+            
+            <div class="card-image-minimal">
+                <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+            </div>
 
-                    <div class="card-user-info">
-                        <div class="user-details">
-                            <img class="user-avatar" 
-                                 [src]="b.authorProfilePicture ? (b.authorProfilePicture) : 'assets/images/default-avatar.png'" 
-                                 alt="avatar">
-                            <span class="username">{{ b.username }}</span>
+            <div class="card-content-minimal">
+                <div class="meta-info">
+                    Created on {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                </div>
+
+                <h3 class="card-title-centered">{{ b.title }}</h3>
+
+                <p class="card-description-centered">
+                    {{ removeMarkdown(b.description) | slice:0:150 }}...
+                </p>
+
+                <div class="card-footer-minimal">
+                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+
+                    <div class="status-indicator">
+                        <div class="blog-status">
+                            <span *ngIf="b.status === 0">DRAFT</span>
+                            <span *ngIf="b.status === 1">PUBLISHED</span>
+                            <span *ngIf="b.status === 2">ARCHIVED</span>
                         </div>
-                        <span class="date">{{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
-                    </div>
-
-                    <h3 class="card-title">{{ b.title }}</h3>
-
-                    <p class="card-description">{{ removeMarkdown(b.description) | slice:0:100 }}...</p>
-
-                    <div class="card-footer">
-                        <div class="stat">
-                            <mat-icon>thumb_up</mat-icon>
-                            <span>{{ b.votes?.upvotes || 0 }}</span>
-                        </div>
-                        <div class="stat">
-                            <mat-icon>chat_bubble</mat-icon>
-                            <span>{{ commentCounts[b.id!] || 0 }}</span>
-                        </div>
+                        
+                        <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
+                        <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
                     </div>
                 </div>
-        </ng-container>
+            </div>
+        </div>
     </div>
 
     <div>
