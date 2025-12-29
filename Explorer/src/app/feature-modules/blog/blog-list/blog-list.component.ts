@@ -104,25 +104,31 @@ export class BlogListComponent implements OnInit {
   }
 
   filterByQuality() {
-    if (!this.selectedQuality) {
-        this.getAllBlogs();
-        return;
-    }
+      let filteredResults = [...this.blog];
 
-    let selectedEnum: BlogQualityStatus;
+      if (this.selectedQuality) {
+          let selectedEnum: BlogQualityStatus;
 
-    switch(this.selectedQuality.toLowerCase()) {
-      case 'active':
-        selectedEnum = BlogQualityStatus.ACTIVE;
-        break;
-      case 'famous':
-        selectedEnum = BlogQualityStatus.FAMOUS;
-        break;
-      default:
-        selectedEnum = BlogQualityStatus.NONE;
-    }
+          switch(this.selectedQuality.toLowerCase()) {
+              case 'active':
+                  selectedEnum = BlogQualityStatus.ACTIVE;
+                  break;
+              case 'famous':
+                  selectedEnum = BlogQualityStatus.FAMOUS;
+                  break;
+              default:
+                  selectedEnum = BlogQualityStatus.NONE;
+          }
 
-    this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
+          filteredResults = filteredResults.filter(b => b.qualityStatus === selectedEnum);
+      }
+
+      this.latestStories = filteredResults.sort((a, b) => {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+
+      this.totalCount = this.latestStories.length;
+      this.pageIndex = 0; 
   }
 
   goToUserProfile(userId: number, event: Event): void {

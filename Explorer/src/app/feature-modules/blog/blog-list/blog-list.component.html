@@ -4,17 +4,9 @@
             <h1 class="main-title">Blogs</h1>
         </div>
 
-        <mat-form-field appearance="fill" style="width: 150px; margin-left: 10px;">
-            <mat-label>Filter by quality</mat-label>
-            <mat-select [(value)]="selectedQuality" (selectionChange)="filterByQuality()">
-                <mat-option value="">No filter</mat-option>
-                <mat-option value="Active">Active</mat-option>
-                <mat-option value="Famous">Famous</mat-option>
-            </mat-select>
-        </mat-form-field>
-
         <button class="btn-primary" (click)="onAddClicked()">
-            Create a blog
+            <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add</mat-icon>
+            <span>Create a blog</span>
         </button>
     </div>
 
@@ -60,8 +52,19 @@
         <hr class="section-divider">
 
         <div class="explore-latest-grid">
-            <h2 class="section-subtitle full-width">Latest Stories</h2>
-            
+            <div class="section-header-row full-width">
+                <h2 class="section-subtitle">Latest Stories</h2>
+                    
+                <mat-form-field appearance="outline" class="filter-field">
+                    <mat-label>Filter by quality</mat-label>
+                    <mat-select [(value)]="selectedQuality" (selectionChange)="filterByQuality()">
+                        <mat-option value="">No filter</mat-option>
+                        <mat-option value="Active">Active</mat-option>
+                        <mat-option value="Famous">Famous</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
             <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
                 <div class="card-image-minimal">
                     <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
@@ -123,42 +126,63 @@
                 </div>
             </div>
         </div>
+        <div class="pagination-wrapper">
+            <mat-paginator 
+                [length]="totalCount"
+                [pageSize]="pageSize"
+                [pageSizeOptions]="[6, 12, 18]"
+                (page)="onPageChange($event)"
+                class="blog-paginator">
+            </mat-paginator>
+        </div>
     </div>
 
-    <div class="blog-grid" *ngIf="currentTab === 'My Posts'">
-        <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
-            
-            <div class="card-image-minimal">
-                <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
-            </div>
-
-            <div class="card-content-minimal">
-                <div class="meta-info">
-                    Created on {{ b.createdAt | date: 'd. MMMM yyyy' }}
-                </div>
-
-                <h3 class="card-title-centered">{{ b.title }}</h3>
-
-                <p class="card-description-centered">
-                    {{ removeMarkdown(b.description) | slice:0:150 }}...
-                </p>
-
-                <div class="card-footer-minimal">
-                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
-
-                    <div class="status-indicator">
-                        <div class="blog-status">
-                            <span *ngIf="b.status === 0">DRAFT</span>
-                            <span *ngIf="b.status === 1">PUBLISHED</span>
-                            <span *ngIf="b.status === 2">ARCHIVED</span>
-                        </div>
+    <div *ngIf="currentTab === 'My Posts'">
+        <div class="blog-grid">
+            <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
                         
-                        <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
-                        <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                        <div class="card-image-minimal">
+                            <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+                        </div>
+
+                        <div class="card-content-minimal">
+                            <div class="meta-info">
+                                Created on {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                            </div>
+
+                            <h3 class="card-title-centered">{{ b.title }}</h3>
+
+                            <p class="card-description-centered">
+                                {{ removeMarkdown(b.description) | slice:0:150 }}...
+                            </p>
+
+                            <div class="card-footer-minimal">
+                                <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                                <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+
+                                <div class="status-indicator">
+                                    <div class="blog-status">
+                                        <span *ngIf="b.status === 0">DRAFT</span>
+                                        <span *ngIf="b.status === 1">PUBLISHED</span>
+                                        <span *ngIf="b.status === 2">ARCHIVED</span>
+                                    </div>
+                                    
+                                    <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
+                                    <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                            </div>
                     </div>
                 </div>
             </div>
+        </div>
+        
+        <div class="pagination-wrapper">
+            <mat-paginator 
+                [length]="totalCount"
+                [pageSize]="pageSize"
+                [pageSizeOptions]="[6, 12, 18]"
+                (page)="onPageChange($event)"
+                class="blog-paginator">
+            </mat-paginator>
         </div>
     </div>
 
