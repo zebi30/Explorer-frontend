@@ -1,0 +1,111 @@
+<div class="tourist-encounters-container">
+  <!-- Profile Summary -->
+  <div class="profile-summary" *ngIf="profile">
+    <div class="level-info">
+      <span class="level-badge">Lvl {{ profile.level }}</span>
+      <span class="xp-text">{{ profile.currentXP }} XP</span>
+    </div>
+    <div class="progress-mini">
+      <div
+        class="progress-bar-mini"
+        [style.width.%]="
+          (profile.xpProgressInCurrentLevel / profile.xpNeededForNextLevel) *
+          100
+        "
+      ></div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Loading encounters...</div>
+
+  <div class="error" *ngIf="error">
+    {{ error }}
+    <button (click)="loadData()">Retry</button>
+  </div>
+
+  <!-- Encounters List -->
+  <div class="encounters-list" *ngIf="!loading && !error">
+    <h2>Available Encounters</h2>
+
+    <div class="encounters-grid">
+      <div
+        class="encounter-card"
+        *ngFor="let challenge of availableChallenges"
+        [class.completed]="isCompleted(challenge.id!)"
+        [class.nearby]="isNearby(challenge)"
+        (click)="selectChallenge(challenge)"
+      >
+        <div class="encounter-header">
+          <h3>{{ challenge.title }}</h3>
+          <span class="xp-badge">+{{ challenge.xp }} XP</span>
+        </div>
+
+        <p class="encounter-description">{{ challenge.description }}</p>
+
+        <div class="encounter-footer">
+          <span class="distance-badge">{{ getDistanceText(challenge) }}</span>
+          <span class="type-badge">{{ challenge.type }}</span>
+          <span class="status-badge" *ngIf="isCompleted(challenge.id!)">
+            ✓ Completed
+          </span>
+          <span class="status-badge nearby-badge" *ngIf="!isCompleted(challenge.id!) && isNearby(challenge)">
+            📍 Nearby
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-encounters" *ngIf="availableChallenges.length === 0">
+      <p>No active encounters available at the moment.</p>
+      <p>Check back later for new challenges!</p>
+    </div>
+  </div>
+
+  <!-- Challenge Details Modal -->
+  <div class="modal-overlay" *ngIf="selectedChallenge" (click)="closeDetails()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="close-button" (click)="closeDetails()">×</button>
+
+      <h2>{{ selectedChallenge.title }}</h2>
+      <p class="challenge-xp">Reward: {{ selectedChallenge.xp }} XP</p>
+
+      <div class="challenge-details">
+        <h3>What to do:</h3>
+        <p>{{ selectedChallenge.description }}</p>
+
+        <div class="location-info">
+          <p><strong>Type:</strong> {{ selectedChallenge.type }}</p>
+          <p><strong>Distance:</strong> {{ getDistanceText(selectedChallenge) }}</p>
+        </div>
+      </div>
+
+      <div class="completion-message" *ngIf="completionMessage" [class.success]="completionMessage.includes('earned')">
+        {{ completionMessage }}
+      </div>
+
+      <div class="action-buttons">
+        <button
+          class="complete-button"
+          *ngIf="!isCompleted(selectedChallenge.id!)"
+          [disabled]="!canComplete(selectedChallenge)"
+          (click)="completeChallenge()"
+        >
+          <span *ngIf="!isCompleting">✓ I Completed This Challenge</span>
+          <span *ngIf="isCompleting">Completing...</span>
+        </button>
+
+        <p class="warning" *ngIf="!isCompleted(selectedChallenge.id!) && !isNearby(selectedChallenge)">
+          You need to be within 50 meters to complete this encounter.
+        </p>
+
+        <p class="info" *ngIf="isCompleted(selectedChallenge.id!)">
+          You have already completed this encounter.
+        </p>
+
+        <p class="info" *ngIf="!currentLocation">
+          Enable location services to check proximity.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
