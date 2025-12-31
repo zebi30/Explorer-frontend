@@ -25,6 +25,10 @@ import { AdminMapComponent } from '../../feature-modules/administration/admin-ma
 import { TouristMapComponent } from '../../feature-modules/marketplace/tourist-map/tourist-map.component';
 import { AdminProblemListComponent } from '../../feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { ManageChallengesComponent } from '../../feature-modules/encounters/manage-challenges/manage-challenges.component';
+import { TouristProfileComponent } from '../../feature-modules/encounters/tourist-profile/tourist-profile.component';
+import { TouristEncountersComponent } from '../../feature-modules/encounters/tourist-encounters/tourist-encounters.component';
+import { TouristChallengeFormComponent } from '../../feature-modules/encounters/tourist-challenge-form/tourist-challenge-form.component';
+import { AdminChallengeApprovalComponent } from '../../feature-modules/encounters/admin-challenge-approval/admin-challenge-approval.component';
 import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
@@ -76,6 +80,15 @@ const routes: Routes = [
   { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
   { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
   { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
+  
+  // Tourist Encounter Routes
+  { path: 'encounters/profile', component: TouristProfileComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'encounters/available', component: TouristEncountersComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'encounters/create', component: TouristChallengeFormComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  
+  // Admin Encounter Routes
+  { path: 'admin/encounters/approvals', component: AdminChallengeApprovalComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
+  
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
