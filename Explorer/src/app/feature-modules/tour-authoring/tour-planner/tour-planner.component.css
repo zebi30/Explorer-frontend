@@ -86,6 +86,17 @@
   min-height: 640px;
 }
 
+.planner-content {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.planner-sidebar-slot {
+  min-width: 0;
+}
+
 :host ::ng-deep .fc {
   background: var(--calendar-bg);
   border-radius: 16px;
@@ -174,6 +185,10 @@
 
   .planner-card {
     padding: 18px;
+  }
+
+  .planner-content {
+    grid-template-columns: 1fr;
   }
 
   .calendar-shell {

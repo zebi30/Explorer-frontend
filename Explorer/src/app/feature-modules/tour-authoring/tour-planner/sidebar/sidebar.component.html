@@ -1,0 +1,22 @@
+<aside class="planner-sidebar">
+  <div class="planner-sidebar-header">
+    <h3 class="h4">Izvor podataka</h3>
+    <p class="p planner-sidebar-subtitle">Prevuci kupljenu turu u kalendar.</p>
+  </div>
+
+  <div class="planner-sidebar-list" #sidebarList>
+    <div *ngIf="isLoading" class="planner-sidebar-state">Ucitavanje...</div>
+    <div *ngIf="!isLoading && tours.length === 0" class="planner-sidebar-state">
+      Nema kupljenih tura.
+    </div>
+    <div
+      *ngFor="let tour of tours"
+      class="planner-sidebar-item"
+      [attr.data-tour-id]="tour.tourId"
+      [attr.data-tour-name]="tour.tourName"
+    >
+      <div class="planner-sidebar-title">{{ tour.tourName }}</div>
+      <div class="planner-sidebar-meta">#{{ tour.tourId }}</div>
+    </div>
+  </div>
+</aside>

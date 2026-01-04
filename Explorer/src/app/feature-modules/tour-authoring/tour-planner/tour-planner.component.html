@@ -18,8 +18,13 @@
             <p class="p planner-muted">All scheduled tours, styled to match the Explorer look.</p>
           </div>
         </div>
-        <div class="calendar-shell">
-          <full-calendar [options]="calendarOptions"></full-calendar>
+        <div class="planner-content">
+          <div class="planner-sidebar-slot">
+            <xp-tour-planner-sidebar></xp-tour-planner-sidebar>
+          </div>
+          <div class="calendar-shell">
+            <full-calendar [options]="calendarOptions"></full-calendar>
+          </div>
         </div>
       </div>
     </div>

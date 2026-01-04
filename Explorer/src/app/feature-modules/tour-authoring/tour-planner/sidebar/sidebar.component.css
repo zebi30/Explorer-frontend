@@ -1,0 +1,73 @@
+.planner-sidebar {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid #e3e9f3;
+  background: #f5f7fb;
+  box-shadow: 0 10px 24px rgba(15, 39, 66, 0.1);
+}
+
+.planner-sidebar-header .h4 {
+  margin-bottom: 6px;
+}
+
+.planner-sidebar-subtitle {
+  color: #6b7280;
+}
+
+.planner-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.planner-sidebar-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d8e1ef;
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.planner-sidebar-item:active {
+  cursor: grabbing;
+}
+
+.planner-sidebar-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 39, 66, 0.12);
+}
+
+.planner-sidebar-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #111827;
+}
+
+.planner-sidebar-meta {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.planner-sidebar-state {
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px dashed #d8e1ef;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+@media (max-width: 1024px) {
+  .planner-sidebar {
+    position: static;
+  }
+}

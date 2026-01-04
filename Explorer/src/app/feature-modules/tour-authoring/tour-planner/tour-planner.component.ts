@@ -18,6 +18,7 @@ export class TourPlannerComponent implements OnInit {
     height: 'auto',
     contentHeight: 560,
     expandRows: true,
+    droppable: true,
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
