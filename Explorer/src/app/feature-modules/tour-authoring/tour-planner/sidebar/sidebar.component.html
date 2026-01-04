@@ -1,13 +1,13 @@
 <aside class="planner-sidebar">
   <div class="planner-sidebar-header">
-    <h3 class="h4">Izvor podataka</h3>
-    <p class="p planner-sidebar-subtitle">Prevuci kupljenu turu u kalendar.</p>
+    <h3 class="h4">Data source</h3>
+    <p class="p planner-sidebar-subtitle">Drag a purchased tour into the calendar.</p>
   </div>
 
   <div class="planner-sidebar-list" #sidebarList>
-    <div *ngIf="isLoading" class="planner-sidebar-state">Ucitavanje...</div>
+    <div *ngIf="isLoading" class="planner-sidebar-state">Loading...</div>
     <div *ngIf="!isLoading && tours.length === 0" class="planner-sidebar-state">
-      Nema kupljenih tura.
+      No purchased tours.
     </div>
     <div
       *ngFor="let tour of tours"
@@ -18,5 +18,15 @@
       <div class="planner-sidebar-title">{{ tour.tourName }}</div>
       <div class="planner-sidebar-meta">#{{ tour.tourId }}</div>
     </div>
+  </div>
+
+  <div class="planner-sidebar-pagination">
+    <button type="button" class="planner-sidebar-button" (click)="goToPrevious()" [disabled]="currentPage <= 1">
+      Previous
+    </button>
+    <span class="planner-sidebar-page">Page {{ currentPage }} / {{ totalPages }}</span>
+    <button type="button" class="planner-sidebar-button" (click)="goToNext()" [disabled]="currentPage >= totalPages">
+      Next
+    </button>
   </div>
 </aside>
