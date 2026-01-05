@@ -203,16 +203,16 @@ export class BlogDetailsComponent implements OnInit {
 
   saveEditComment(): void {
     if (!this.blog) return;
-    if (this.editingIndex === null || !this.editingCreatedAt) return;
+    if (this.editingIndex === null) return;
 
     const index = this.editingIndex;
-    const createdAt = this.editingCreatedAt;
+    const commentId = this.comments[index].id;
 
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
     const dto = { text };
 
-    this.service.editComment(this.blog.id, createdAt, dto).subscribe({
+    this.service.editComment(this.blog.id, commentId, dto).subscribe({
       next: () => {
         this.comments[index].text = text;
         this.comments[index].lastUpdatedAt = new Date().toISOString();
@@ -227,9 +227,7 @@ export class BlogDetailsComponent implements OnInit {
   onDeleteComment(index: number): void {
     if (!this.blog) return;
 
-    const createdAt = this.comments[index].createdAt;
-
-    this.service.deleteComment(this.blog.id, createdAt).subscribe({
+    this.service.deleteComment(this.blog.id, this.comments[index].id).subscribe({
       next: () => {
         this.comments.splice(index, 1);
         this.editingIndex = null;
@@ -288,4 +286,24 @@ export class BlogDetailsComponent implements OnInit {
       default: return 'NONE';
     }
   }
+
+  toggleLike(index: number): void {  
+    if (!this.blog || this.isClosed) return;
+
+    const c = this.comments[index];
+
+    this.service.toggleCommentLike(this.blog.id, c.id).subscribe({
+      next: (res) => {
+        c.isLikedByMe = res.liked;
+        c.likeCount = res.count;
+      },
+      error: (err) => console.error('Error toggling like', err)
+    });
+  }
+
+  canReportComment(c: Comment): boolean {
+    return !!this.currentUser && c.userId !== this.currentUser.id;
+  }
+
+  onReportComment(index: number) { }
 }

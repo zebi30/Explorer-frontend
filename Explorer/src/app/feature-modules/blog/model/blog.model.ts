@@ -23,4 +23,7 @@ export interface Comment {
     authorProfilePicture: string;
     createdAt: string;
     lastUpdatedAt?: string;
+    likeCount: number;
+    isLikedByMe: boolean;
+    isReportedByMe: boolean;
 }

@@ -107,20 +107,58 @@
               </div>
             
               <div class="comment-header-actions">
-                <div *ngIf="canManageComment(c)">
-                  <button mat-icon-button (click)="startEditComment(i)">
-                    <mat-icon>edit</mat-icon>
+                <div class="like-wrapper">
+                  <button
+                    mat-icon-button
+                    class="icon-btn"
+                    (click)="toggleLike(i)"
+                    [disabled]="isClosed"
+                    matTooltip="Like">
+                    <mat-icon class="comment-action-icon">
+                      {{ c.isLikedByMe ? 'favorite' : 'favorite_border' }}
+                    </mat-icon>
                   </button>
-                  <button mat-icon-button color="warn" (click)="onDeleteComment(i)">
-                    <mat-icon>delete</mat-icon>
-                  </button>
+
+                  <span class="like-count" *ngIf="c.likeCount >= 0">{{ c.likeCount }}</span>
                 </div>
-                <span *ngIf="!c.lastUpdatedAt; else modified">
-                  created {{ c.createdAt | date:'dd.MM.yyyy, HH:mm' }}
+
+                <button
+                  mat-icon-button
+                  class="icon-btn"
+                  [matMenuTriggerFor]="commentMenu"
+                  matTooltip="More">
+                  <mat-icon class="comment-action-icon">more_vert</mat-icon>
+                </button>
+
+                <mat-menu #commentMenu="matMenu">
+                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="startEditComment(i)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Edit</span>
+                  </button>
+
+                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="onDeleteComment(i)">
+                    <mat-icon>delete</mat-icon>
+                    <span>Delete</span>
+                  </button>
+
+                  <button
+                    mat-menu-item
+                    *ngIf="canReportComment(c)"
+                    (click)="onReportComment(i)"
+                    [disabled]="c.isReportedByMe">
+                    <mat-icon>flag</mat-icon>
+                    <span>{{ c.isReportedByMe ? 'Reported' : 'Report' }}</span>
+                  </button>
+                </mat-menu>
+
+                <span class="comment-date">
+                  <span class="comment-date-label">
+                    {{ c.lastUpdatedAt ? 'modified' : 'created' }}
+                  </span>
+                  <span class="comment-date-value">
+                    {{ (c.lastUpdatedAt || c.createdAt) | date:'dd.MM.yyyy, HH:mm' }}
+                  </span>
                 </span>
-                <ng-template #modified>
-                  modified {{ c.lastUpdatedAt | date:'dd.MM.yyyy, HH:mm' }}
-                </ng-template>
               </div>
             </div>
 

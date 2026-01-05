@@ -107,11 +107,8 @@
   margin-top: 24px;
 }
 
-.comments-wrapper {
-  margin-top: 24px;
-}
-
 .comment-wrapper {
+  margin-top: 24px;
   position: relative;
   width: 100%;
 }
@@ -144,13 +141,6 @@
   display: flex;
   gap: 5px;
   flex-direction: column;
-}
-
-.comment-header-actions {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px;
-  flex: 0 0 auto;
 }
 
 .comment {
@@ -197,4 +187,66 @@
   padding-top: 24px;
   padding-bottom: 48px;
 
+}
+
+.comment-header-actions{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.comment-header-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;  
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.comment-header-actions .comment-action-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+
+.comment-header-actions .like-count {
+  font-size: 13px;
+  line-height: 20px;
+  min-width: 10px;
+  text-align: left;
+}
+
+.like-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;   
+  width: 52px;      
+}
+
+.like-count {
+  width: 16px;            
+  text-align: right;      
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.comment-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.comment-date-label {
+  width: 62px;          
+  text-align: right;    
+}
+
+.comment-date-value {
+  text-align: left;
 }

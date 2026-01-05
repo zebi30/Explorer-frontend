@@ -65,19 +65,19 @@ export class BlogService {
     );
   }
 
-  editComment(id: number, createdAt: string, dto: { text: string }): Observable<void>
+  editComment(id: number, commentId: number, dto: { text: string }): Observable<void>
   {
     return this.http.put<void>
     (
-      environment.apiHost + `blogs/${id}/comments`, {createdAt, text: dto.text }
+      environment.apiHost + `blogs/${id}/comments/${commentId}`, dto
     );
   }
 
-  deleteComment(id: number, createdAt: string): Observable<void>
+  deleteComment(id: number, commentId: number): Observable<void>
   {
     return this.http.delete<void>
     (
-      environment.apiHost + `blogs/${id}/comments`, {params: {createdAt} }
+      environment.apiHost + `blogs/${id}/comments/${commentId}`
     );
   }
 
@@ -100,5 +100,12 @@ export class BlogService {
 
   getBlogsByQuality(status: string) {
     return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
+  }
+
+  toggleCommentLike(blogId: number, commentId: number): Observable<{ liked: boolean; count: number }> {
+    return this.http.post<{ liked: boolean; count: number }>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/like`,
+      null
+    );
   }
 }
