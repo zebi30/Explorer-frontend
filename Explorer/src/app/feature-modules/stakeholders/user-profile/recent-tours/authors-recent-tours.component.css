@@ -1,0 +1,10 @@
+.recent-tours { padding: 12px 0; }
+.recent-label { font-weight: 700; margin-bottom: 8px; color: #123150; }
+.tour-list { display: flex; gap: 12px; flex-wrap: wrap; }
+.tour-card { width: 200px; border: 1px solid #eef2f7; border-radius: 10px; overflow: hidden; background: #fff; }
+.tour-image { height: 110px; background-size: cover; background-position: center; }
+.tour-meta { padding: 8px; }
+.tour-name { font-weight: 700; font-size: 14px; }
+.tour-author { font-size: 12px; color: #6b7280; }
+.tour-desc { font-size: 13px; color: #475569; margin-top: 6px; line-height: 1.2; max-height: 3.6em; overflow: hidden; }
+.tour-info { font-size: 12px; color: #9aa6b6; margin-top: 8px; }

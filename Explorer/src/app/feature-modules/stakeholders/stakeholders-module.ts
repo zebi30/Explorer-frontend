@@ -10,6 +10,8 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ClubComponent } from './club/club.component';
 import { ClubFormComponent } from './club-form/club-form.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
+import { AuthorsRecentToursComponent } from './user-profile/recent-tours/authors-recent-tours.component';
+import { TouristsRecentToursComponent } from './user-profile/recent-tours/tourists-recent-tours.component';
 import { ClubDetailsComponent } from './club-details/club-details.component';
 import { ClubPostListComponent } from './club-post-list/club-post-list.component';
 import { ClubPostFormComponent } from './club-post-form/club-post-form.component';
@@ -23,6 +25,8 @@ import { ClubPostFormComponent } from './club-post-form/club-post-form.component
     ClubComponent,
     ClubFormComponent,
     UserProfileComponent,
+    AuthorsRecentToursComponent,
+    TouristsRecentToursComponent,
     ClubDetailsComponent,
     ClubPostListComponent,
     ClubPostFormComponent

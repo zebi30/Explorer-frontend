@@ -1,0 +1,17 @@
+<div class="recent-tours">
+
+  <div *ngIf="loading" class="muted">Loading tours...</div>
+  <div *ngIf="!loading && tours.length === 0" class="muted">No recent tours available.</div>
+
+  <div class="tour-list">
+    <div class="tour-card" *ngFor="let t of tours">
+      <div class="tour-image" [style.backgroundImage]="'url(' + (t.imageUrl || '/assets/tours/Veneciji.jfif') + ')'">
+      </div>
+      <div class="tour-meta">
+        <div class="tour-name">{{ t.name }}</div>
+        <div class="tour-author">By: {{ t.authorName || t.authorUsername || 'Unknown' }}</div>
+        <div class="tour-info">{{ t.distance }} km · {{ t.duration }} min</div>
+      </div>
+    </div>
+  </div>
+</div>

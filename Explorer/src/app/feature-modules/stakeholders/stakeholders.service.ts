@@ -8,6 +8,7 @@ import { Club } from './model/club.model';
 import { UserDto } from './user-model';
 import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
 import { ClubPost, ResourceType } from './model/club-post.model';
+import { Tour } from '../tour-authoring/authoring/model/tour.model';
 
 @Injectable({
   providedIn: 'root'
@@ -19,6 +20,14 @@ export class StakeholdersService {
     return this.http.get<UserProfileDto>(environment.apiHost + 'profile');
   }
 
+  getUsersProfile(userId: number): Observable<UserProfileDto> {
+    return this.http.get<UserProfileDto>(environment.apiHost + `profile/${userId}`);
+  }
+
+  getUser(userId: number): Observable<UserDto> {
+    return this.http.get<UserDto>(environment.apiHost + `users/${userId}`);
+  }
+
   updateProfile(profile: UserProfileDto): Observable<UserProfileDto> {
     return this.http.put<UserProfileDto>(environment.apiHost + 'profile', profile);
   }
@@ -26,6 +35,17 @@ export class StakeholdersService {
   getProfilePosts(page: number, pageSize: number): Observable<PagedResults<ProfilePost>> {
     return this.http.get<PagedResults<ProfilePost>>(environment.apiHost + 'profile/posts', {
       params: { page, pageSize }
+    });
+  }
+  getUsersProfilePosts(page: number, pageSize: number, userId: number): Observable<PagedResults<ProfilePost>> {
+    return this.http.get<PagedResults<ProfilePost>>(environment.apiHost + `profile/posts/${userId}`, {
+      params: { page, pageSize }
+    });
+  }
+
+  getAuthorsRecentTours(userId: number): Observable<Tour[]> {
+    return this.http.get<Tour[]>(environment.apiHost + `recent-tours/author/${userId}`, {
+      params: { limit: 4 }
     });
   }
 
