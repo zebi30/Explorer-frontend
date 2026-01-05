@@ -1,0 +1,51 @@
+<div id="facility">
+    <h2>My Facilities</h2>
+    <button mat-raised-button color="primary" (click)="onAddClicked()" *ngIf="!shouldRenderFacilityForm">
+        <mat-icon>add</mat-icon> Add New Facility
+    </button>
+    <hr>
+    <div id="facility-details">
+        <div *ngIf="!shouldRenderFacilityForm">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Longitude</th>
+                        <th>Latitude</th>
+                        <th>Type</th>
+                        <th>Comment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let f of facilities">
+                        <td>{{f.name}}</td>
+                        <td>{{f.longitude}}</td>
+                        <td>{{f.latitude}}</td>
+                        <td>{{ FacilityType[f.type] || 'Unknown' }}</td>
+                        <td>{{f.comment}}</td>
+                        <td>
+                            <button color="primary" (click)="onEditClicked(f)" mat-icon-button>
+                                <mat-icon>edit</mat-icon>
+                            </button>
+                            <button color="accent" (click)="deleteFacility(f.id || 0)" mat-icon-button>
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div *ngIf="facilities.length === 0" class="no-facilities">
+                <p>No facilities found. Create your first facility!</p>
+            </div>
+        </div>
+        <div *ngIf="shouldRenderFacilityForm">
+            <xp-author-facility-form 
+                [facility]="selectedFacility!" 
+                [shouldEdit]="shouldEdit"
+                (facilityUpdated)="onFacilityUpdated()"
+                (cancel)="onFormCancel()">
+            </xp-author-facility-form>
+        </div>
+    </div>
+</div>

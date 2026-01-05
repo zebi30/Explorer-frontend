@@ -6,6 +6,8 @@ import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Club } from './model/club.model';
 import { UserDto } from './user-model';
+import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
+import { ClubPost, ResourceType } from './model/club-post.model';
 
 @Injectable({
   providedIn: 'root'
@@ -21,9 +23,31 @@ export class StakeholdersService {
     return this.http.put<UserProfileDto>(environment.apiHost + 'profile', profile);
   }
 
- getClubs(): Observable<Club[]> {
-  return this.http.get<Club[]>(environment.apiHost + 'community/clubs');
-}
+  getProfilePosts(page: number, pageSize: number): Observable<PagedResults<ProfilePost>> {
+    return this.http.get<PagedResults<ProfilePost>>(environment.apiHost + 'profile/posts', {
+      params: { page, pageSize }
+    });
+  }
+
+  createProfilePost(payload: ProfilePostCommand): Observable<ProfilePost> {
+    return this.http.post<ProfilePost>(environment.apiHost + 'profile/posts', payload);
+  }
+
+  updateProfilePost(id: number, payload: ProfilePostCommand): Observable<ProfilePost> {
+    return this.http.put<ProfilePost>(`${environment.apiHost}profile/posts/${id}`, payload);
+  }
+
+  deleteProfilePost(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}profile/posts/${id}`);
+  }
+
+  getClubs(): Observable<Club[]> {
+    return this.http.get<Club[]>(environment.apiHost + 'community/clubs');
+  }
+
+  getClub(id: number): Observable<Club> {
+    return this.http.get<Club>(environment.apiHost + 'community/clubs/' + id);
+  }
 
   deleteClub(id: number): Observable<Club> {
     return this.http.delete<Club>(environment.apiHost + 'community/clubs/' + id);
@@ -35,6 +59,22 @@ export class StakeholdersService {
 
   updateClub(club: Club): Observable<Club> {
     return this.http.put<Club>(environment.apiHost + 'community/clubs/' + club.id, club);
+  }
+
+  getClubPosts(clubId: number): Observable<ClubPost[]> {
+    return this.http.get<ClubPost[]>(`${environment.apiHost}community/clubs/${clubId}/posts`);
+  }
+
+  createClubPost(clubId: number, post: ClubPost): Observable<ClubPost> {
+    return this.http.post<ClubPost>(`${environment.apiHost}community/clubs/${clubId}/posts`, post);
+  }
+
+  updateClubPost(clubId: number, postId: number, post: ClubPost): Observable<ClubPost> {
+    return this.http.put<ClubPost>(`${environment.apiHost}community/clubs/${clubId}/posts/${postId}`, post);
+  }
+
+  deleteClubPost(clubId: number, postId: number): Observable<any> {
+    return this.http.delete<any>(`${environment.apiHost}community/clubs/${clubId}/posts/${postId}`);
   }
 
   uploadImage(file: File): Observable<{url: string}> {

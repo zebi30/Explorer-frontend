@@ -22,10 +22,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AdminMapComponent } from './admin-map/admin-map.component';
 import { AdminProblemListComponent } from './admin-problem-list/admin-problem-list.component';
+import { AdminRequestListComponent } from './admin-request-list/admin-request-list.component';
+import { AdminRequestDetailsComponent } from './admin-request-details/admin-request-details.component';
+import { RejectDialogComponent } from './admin-request-details/reject-dialog/reject-dialog.component';
 
 @NgModule({
   declarations: [
@@ -41,7 +46,10 @@ import { AdminProblemListComponent } from './admin-problem-list/admin-problem-li
     EditMonumentComponent,
     MonumentsMapComponent,
     AdminMapComponent,
-    AdminProblemListComponent
+    AdminProblemListComponent,
+    AdminRequestListComponent,
+    AdminRequestDetailsComponent,
+    RejectDialogComponent
   ],
   imports: [
     CommonModule,
@@ -63,6 +71,8 @@ import { AdminProblemListComponent } from './admin-problem-list/admin-problem-li
     MatSnackBarModule,
     MatSelectModule,
     MatOptionModule,
+    MatCardModule,
+    MatDialogModule,
     SharedModule
   ],
   exports: [
@@ -70,7 +80,9 @@ import { AdminProblemListComponent } from './admin-problem-list/admin-problem-li
     EquipmentFormComponent,
     AnnualAwardsComponent,
     AdminMapComponent,
-    AdminProblemListComponent
+    AdminProblemListComponent,
+    AdminRequestListComponent,
+    AdminRequestDetailsComponent
   ]
 })
 export class AdministrationModule { }

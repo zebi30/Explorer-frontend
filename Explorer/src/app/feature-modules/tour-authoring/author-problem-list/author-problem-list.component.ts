@@ -18,6 +18,7 @@ export class AuthorProblemListComponent implements OnInit {
   selectedProblemId: number | null = null;
   selectedProblem!: Problem;
   user: User;
+  initialProblemId: number | null = null;
 
   constructor(
     private service: AuthorProblemService, // Use AuthorProblemService
@@ -28,6 +29,11 @@ export class AuthorProblemListComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.user = user;
+    });
+
+    this.route.queryParamMap.subscribe(params => {
+      const problemId = params.get('problemId');
+      this.initialProblemId = problemId ? +problemId : null;
     });
 
     this.route.paramMap.subscribe(params => {
@@ -42,6 +48,7 @@ export class AuthorProblemListComponent implements OnInit {
     this.service.getProblemsForAuthor().subscribe({ // Call the new service method
       next: (result: Problem[]) => {
         this.problems = result.filter(p => p.tourId === this.tourId);
+        this.selectInitialProblemIfPresent();
       },
       error: (err) => console.error('Error loading author problems', err)
     });
@@ -66,6 +73,13 @@ export class AuthorProblemListComponent implements OnInit {
     if (found) this.selectedProblem = found;
   }
 
+  private selectInitialProblemIfPresent(): void {
+    if (!this.initialProblemId) return;
+    const found = this.problems.find(p => p.id === this.initialProblemId);
+    if (found) {
+      this.selectedProblemId = found.id || null;
+      this.selectedProblem = found;
+    }
+    this.initialProblemId = null;
   }
-
-  
+}

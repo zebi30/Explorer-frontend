@@ -8,6 +8,7 @@ import { RegistrationComponent } from '../auth/registration/registration.compone
 import { FacilityComponent } from '../../feature-modules/administration/facility/facility.component';
 import { ReviewAppComponent } from '../../feature-modules/stakeholders/review-app/review-app.component';
 import { ReviewAppAdminComponent } from '../../feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
 import { ClubComponent } from '../../feature-modules/stakeholders/club/club.component';
 import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-list.component';
@@ -23,10 +24,14 @@ import { MonumentsMapComponent } from '../../feature-modules/administration/monu
 import { PositionSimulatorComponent } from '../../feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from '../../feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from '../../feature-modules/marketplace/tourist-map/tourist-map.component';
-import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
 import { AdminProblemListComponent } from '../../feature-modules/administration/admin-problem-list/admin-problem-list.component';
+import { ManageChallengesComponent } from '../../feature-modules/encounters/manage-challenges/manage-challenges.component';
 import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
+import { AdminRequestDetailsComponent } from '../../feature-modules/administration/admin-request-details/admin-request-details.component';
+import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
+
 import { AvailableToursComponent } from '../../feature-modules/marketplace/available-tours/available-tours.component';
 import { TourReviewsComponent } from '../../feature-modules/tour-execution/tour-reviews/tour-reviews.component';
 import { TouristQuizListComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
@@ -34,6 +39,7 @@ import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/
 import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 import { SearchComponent } from '../../shared/search/search.component';
+import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -51,6 +57,7 @@ const routes: Routes = [
   { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
@@ -70,6 +77,11 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'search', component: SearchComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
