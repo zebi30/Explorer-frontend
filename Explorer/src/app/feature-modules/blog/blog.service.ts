@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Blog, Comment } from './model/blog.model';
+import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
 import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
@@ -106,6 +106,20 @@ export class BlogService {
     return this.http.post<{ liked: boolean; count: number }>(
       `${environment.apiHost}blogs/${blogId}/comments/${commentId}/like`,
       null
+    );
+  }
+
+  reportComment(blogId: number, commentId: number, dto: CommentReportCreate)
+  {
+    return this.http.post<void>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/report`, dto
+    );
+  }
+
+  getReportStatus(blogId: number, commentId: number)
+  {
+    return this.http.get<CommentReportStatus>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/report/status`
     );
   }
 }

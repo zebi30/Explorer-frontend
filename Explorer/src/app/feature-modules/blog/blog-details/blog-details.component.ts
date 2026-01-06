@@ -8,6 +8,8 @@ import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { User } from '../../../infrastructure/auth/model/user.model';
 import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
+import { ReportReason } from '../model/comment-report-status.enum';
+import { CommentReportCreate } from '../model/blog.model';
 
 @Component({
   selector: 'xp-blog-details',
@@ -31,6 +33,12 @@ export class BlogDetailsComponent implements OnInit {
   editingIndex: number | null = null;
   editedCommentText = '';
   editingCreatedAt: string | null = null;
+
+  reportingIndex: number | null = null;
+  reportReason: ReportReason = ReportReason.SPAM;
+  reportInfo = '';
+
+  ReportReason = ReportReason;
 
   constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
@@ -135,6 +143,24 @@ export class BlogDetailsComponent implements OnInit {
         next: (result) => {
           this.comments = result;
           this.commentsLoaded = true;
+
+          if (!this.currentUser) {
+            this.comments.forEach(c => {
+              c.isReportedByMe = false;
+            });
+            return;
+          }
+
+          this.comments.forEach(c => {
+            this.service.getReportStatus(id, c.id).subscribe({
+              next: (status) => {
+                c.isReportedByMe = status.alreadyReported; 
+              },
+              error: () => {
+                c.isReportedByMe = false;
+              }
+            });
+          });
         },
         error: (err) => {
           console.error('Error loading comments', err)
@@ -305,5 +331,39 @@ export class BlogDetailsComponent implements OnInit {
     return !!this.currentUser && c.userId !== this.currentUser.id;
   }
 
-  onReportComment(index: number) { }
+  onReportComment(index: number): void {
+    if (!this.blog || !this.currentUser) return;
+
+    const c = this.comments[index];
+    if (c.isReportedByMe) return;
+    if (c.userId === this.currentUser.id) return;
+
+    this.reportingIndex = index;
+    this.reportReason = ReportReason.SPAM;
+    this.reportInfo = '';
+   }
+
+   cancelReport(): void {
+    this.reportingIndex = null;
+    this.reportInfo = '';
+    this.reportReason = ReportReason.SPAM;
+  }
+
+  submitReport(): void {
+    if (this.reportingIndex === null || !this.blog) return;
+
+    const c = this.comments[this.reportingIndex];
+    const dto: CommentReportCreate = {
+      reason: this.reportReason,
+      additionalInfo: (this.reportInfo || '').trim() || undefined
+    };
+
+    this.service.reportComment(this.blog.id, c.id, dto).subscribe({
+      next: () => {
+        c.isReportedByMe = true;
+        this.cancelReport();
+      },
+      error: (err) => console.error('Error reporting comment', err)
+    });
+  }
 }

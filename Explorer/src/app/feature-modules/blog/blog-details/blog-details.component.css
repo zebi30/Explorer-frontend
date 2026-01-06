@@ -186,7 +186,29 @@
   text-align: right;
   padding-top: 24px;
   padding-bottom: 48px;
+}
 
+.write-comment-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 12px 22px;
+  font-size: var(--text-sm);
+  font-family: var(--font-main);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(241, 117, 32, 0.25); /* var(--color-tertiary) glow */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.write-comment-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(241, 117, 32, 0.35);
+}
+
+.write-comment-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(241, 117, 32, 0.25);
 }
 
 .comment-header-actions{
@@ -249,4 +271,70 @@
 
 .comment-date-value {
   text-align: left;
+}
+
+.report-panel {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(172, 200, 229, 0.22); 
+  border: 1px solid rgba(31, 58, 83, 0.12); 
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  font-family: var(--font-main);
+   margin-left: 44px;
+}
+
+.report-panel mat-label,
+.report-panel .mat-mdc-form-field,
+.report-panel .mat-mdc-select,
+.report-panel textarea {
+  font-family: var(--font-main) !important;
+}
+
+.report-panel .mat-mdc-form-field {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.report-panel textarea {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.report-actions .mat-mdc-raised-button,
+.report-actions .mat-mdc-outlined-button,
+.report-actions .mat-mdc-button {
+  border-radius: 8px !important;
+  font-family: var(--font-main) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.report-actions .mat-mdc-raised-button.mat-warn {
+  background: var(--color-tertiary) !important;
+  color: #fff !important;
+}
+
+.report-actions .mat-mdc-raised-button.mat-warn:hover {
+  background: #cf5f0c !important;
+}
+
+.report-actions .mat-mdc-outlined-button {
+  border-color: rgba(31, 58, 83, 0.25) !important;
+  color: var(--color-primary) !important;
+}
+
+.comment {
+  border-radius: 14px;
+}
+
+.reported {
+  color: var(--color-tertiary);
+  font-weight: 600;
 }

@@ -178,13 +178,37 @@
               <ng-template #viewComment>
                 <p>{{ c.text }}</p>
               </ng-template>
+
+              <div *ngIf="reportingIndex === i" class="report-panel">
+                <mat-form-field appearance="fill" style="width: 100%">
+                  <mat-label>Reason</mat-label>
+                  <mat-select [(ngModel)]="reportReason">
+                    <mat-option [value]="ReportReason.SPAM">Spam</mat-option>
+                    <mat-option [value]="ReportReason.HATESPEECH">Hate speech</mat-option>
+                    <mat-option [value]="ReportReason.HARASSMENT">Harassment</mat-option>
+                    <mat-option [value]="ReportReason.VIOLENCE">Violence</mat-option>
+                    <mat-option [value]="ReportReason.MISINFORMATION">Misinformation</mat-option>
+                    <mat-option [value]="ReportReason.OTHER">Other</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" style="width: 100%">
+                  <mat-label>Additional info (optional)</mat-label>
+                  <textarea matInput rows="3" [(ngModel)]="reportInfo"></textarea>
+                </mat-form-field>
+
+                <div class="report-actions">
+                  <button mat-stroked-button type="button" (click)="cancelReport()">Cancel</button>
+                  <button mat-raised-button color="warn" type="button" (click)="submitReport()">Send report</button>
+                </div>
+              </div>
             </div>
           </div>
           
         </div>
 
       <ng-template #noComments>
-        <p>Be the first one to leave a comment...</p>
+        <p class="blog-text p">Be the first one to leave a comment...</p>
       </ng-template>
 
       <div class="read-only-warning" *ngIf="isClosed">

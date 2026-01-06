@@ -1,5 +1,6 @@
 import { BlogStatus } from "./blog-status.enum";
 import { BlogQualityStatus } from "./blog-quality-status.enum";
+import { ReportReason } from "./comment-report-status.enum";
 
 export interface Blog {
     id: number;
@@ -26,4 +27,13 @@ export interface Comment {
     likeCount: number;
     isLikedByMe: boolean;
     isReportedByMe: boolean;
+}
+
+export interface CommentReportCreate {
+    reason: ReportReason;
+    additionalInfo?: string;
+}
+
+export interface CommentReportStatus {
+    alreadyReported: boolean;
 }
