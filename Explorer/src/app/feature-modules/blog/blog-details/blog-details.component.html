@@ -1,4 +1,11 @@
-<div class="blog-details-container" *ngIf="blog">
+<div *ngIf="shouldEditPublished && blog">
+  <xp-blog-form 
+    [blog]="blog" 
+    [shouldEdit]="true"
+    (blogUpdated)="onBlogUpdated()">
+  </xp-blog-form>
+</div>
+<div class="blog-details-container" *ngIf="blog && !shouldEditPublished">
   <hr>
   
   <div class="blog-header">
@@ -27,7 +34,8 @@
   <div *ngIf="blog.status === 0 && shouldEdit">
     <xp-blog-form 
       [blog]="blog" 
-      [shouldEdit]="true">
+      [shouldEdit]="true"
+      (blogUpdated)="onBlogUpdated()">
     </xp-blog-form>
   </div>
 
