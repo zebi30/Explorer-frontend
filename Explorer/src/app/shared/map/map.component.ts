@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, Input, Output, EventEmitter, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { MapService } from './map.service';
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
@@ -32,6 +32,9 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   @Output() searchResults = new EventEmitter<any[]>();
   @Output() tourDistanceChanged = new EventEmitter<number>();
   @Output() tourDurationsCalculated = new EventEmitter<{ travelType:TravelType, minutes: number }[]>();
+  @Output() mapReady = new EventEmitter<L.Map>();
+
+  @ViewChild('mapEl', { static: false }) mapEl?: ElementRef<HTMLDivElement>;
 
   constructor(private mapService: MapService) {}
 
@@ -78,14 +81,10 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   }
 
   private initMap(): void {
-    // Defensive reset in case Leaflet already attached to this container.
-    const existing = L.DomUtil.get('map') as any;
-    if (existing && existing._leaflet_id) {
-      existing._leaflet_id = undefined;
-    }
     if (this.map) return; // Prevent double init during re-renders.
+    if (!this.mapEl?.nativeElement) return;
 
-    this.map = L.map('map', {
+    this.map = L.map(this.mapEl.nativeElement, {
       center: this.center,
       zoom: this.zoom,
     });
@@ -101,6 +100,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     );
     tiles.addTo(this.map);
     this.registerOnClick();
+    this.map.whenReady(() => this.mapReady.emit(this.map!));
 
     if (this.routeStart && this.routeEnd && this.mapboxKey) {
       this.setRoute(this.routeStart, this.routeEnd);
@@ -118,6 +118,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     requestAnimationFrame(invalidate);
     this.invalidateTimeouts.push(window.setTimeout(invalidate, 0));
     this.invalidateTimeouts.push(window.setTimeout(invalidate, 100));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 200));
     this.invalidateTimeouts.push(window.setTimeout(invalidate, 300));
   }
 
