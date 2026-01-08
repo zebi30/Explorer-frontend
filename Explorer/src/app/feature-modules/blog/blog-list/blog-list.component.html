@@ -1,12 +1,12 @@
 <div class="blog">
     <div class="blog-header">
         <div class="header-left">
-            <h1 class="main-title">Blogs</h1>
+            <h1 class="main-title">Stories</h1>
         </div>
 
         <button class="btn-primary" (click)="onAddClicked()">
             <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add</mat-icon>
-            <span>Create a blog</span>
+            <span>Create a post</span>
         </button>
     </div>
 
@@ -25,7 +25,7 @@
                 <div class="blog-row mini-row" *ngFor="let b of topPicks" (click)="onBlogClicked(b)">
                     <div class="blog-main">
                         <div class="title">{{ b.title }}</div>
-                        <div class="description">{{ removeMarkdown(b.description) | slice:0:85 }}...</div>
+                        <div class="description">{{ removeMarkdown(b.description) | slice:0:120 }}...</div>
                         
                         <div class="engagement top-picks-engagement">
                             <span class="count">

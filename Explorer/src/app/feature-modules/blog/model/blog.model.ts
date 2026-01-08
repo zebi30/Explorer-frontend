@@ -1,5 +1,6 @@
 import { BlogStatus } from "./blog-status.enum";
 import { BlogQualityStatus } from "./blog-quality-status.enum";
+import { BlogLocation } from "./blog-location.model";
 
 export interface Blog {
     id: number;
@@ -14,6 +15,7 @@ export interface Blog {
     username: string;
     qualityStatus: BlogQualityStatus;
     authorProfilePicture : string;
+    location?: BlogLocation;
 }
 
 export interface Comment {

@@ -10,6 +10,9 @@ import { MarkdownModule } from 'ngx-markdown';
 import { BlogCreationComponent } from './blog-creation/blog-creation/blog-creation.component';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
 @NgModule({
   declarations: [
@@ -26,7 +29,10 @@ import { MatPaginatorModule } from '@angular/material/paginator';
     MarkdownModule.forChild(),
     FormsModule,
     MatTabsModule,
-    MatPaginatorModule
+    MatPaginatorModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule
   ],
   exports: [
     BlogListComponent,
