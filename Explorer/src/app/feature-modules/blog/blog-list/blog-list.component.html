@@ -24,7 +24,13 @@
             <div class="blog-list-simple">
                 <div class="blog-row mini-row" *ngFor="let b of topPicks" (click)="onBlogClicked(b)">
                     <div class="blog-main">
-                        <div class="title">{{ b.title }}</div>
+                        <div class="title-row">
+                            <div class="title">{{ b.title }}</div>
+                            <div class="location" *ngIf="b.location">
+                            <mat-icon class="location-icon">location_on</mat-icon>
+                            <span>{{ b.location.city }}, {{ b.location.country }}</span>
+                            </div>
+                        </div>
                         <div class="description">{{ parseBlogText(b.description) | slice:0:120 }}...</div>
                         
                         <div class="engagement top-picks-engagement">
@@ -72,10 +78,20 @@
 
                 <div class="card-content-minimal">
                     <div class="meta-info">
-                        Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                        <div class="author-date">
+                            Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                        </div>
+
+                        <div class="blog-location" *ngIf="b.location">
+                            {{ b.location.city }}, {{ b.location.country }}
+                        </div>
                     </div>
 
                     <h3 class="card-title-centered">{{ b.title }}</h3>
+
+                    <p class="card-description-centered">
+                    {{ parseBlogText(b.description) | slice:0:120 }}...
+                    </p>
 
                     <p class="card-description-centered">
                         {{ parseBlogText(b.description) | slice:0:120 }}...
@@ -108,8 +124,12 @@
     <div class="blog-following-container" *ngIf="currentTab === 'Following'">
         <div class="following-centered-wrapper" *ngFor="let b of blog">
             <div class="blog-card following-card" (click)="onBlogClicked(b)">
+                <div class="blog-location-top-right" *ngIf="b.location">
+                    {{ b.location.city }}, {{ b.location.country }}
+                </div>
+
                 <div class="card-image">
-                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/images/default-blog.jpg'" alt="Blog image">
+                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
                 </div>
                 <div class="card-user-info">
                     <div class="user-details">
@@ -146,9 +166,15 @@
                         </div>
 
                         <div class="card-content-minimal">
-                            <div class="meta-info">
-                                Created on {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                        <div class="meta-info">
+                            <div class="author-date">
+                                Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
                             </div>
+
+                            <div class="blog-location" *ngIf="b.location">
+                                {{ b.location.city }}, {{ b.location.country }}
+                            </div>
+                        </div>
 
                             <h3 class="card-title-centered">{{ b.title }}</h3>
 

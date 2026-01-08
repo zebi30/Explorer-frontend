@@ -7,6 +7,7 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { environment } from 'src/env/environment';
+import { BlogLocation } from '../model/blog-location.model';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
