@@ -60,14 +60,6 @@ export class BlogListComponent implements OnInit {
     this.router.navigate(['/blog/create']);
   }
 
-  removeMarkdown(text: string): string {
-    return text
-      .replace(/\*\*(.*?)\*\*/g, '$1')  
-      .replace(/\*(.*?)\*/g, '$1')     
-      .replace(/`(.*?)`/g, '$1')       
-      .replace(/\[(.*?)\]\(.*?\)/g, '$1'); 
-  }
-
   getAllBlogs(): void {
     this.service.getAllBlogs().subscribe({
       next: (result: Blog[]) => {
@@ -196,6 +188,27 @@ export class BlogListComponent implements OnInit {
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+  }
+
+  parseBlogText(description: string): string {
+    try {
+      const blocks = JSON.parse(description);
+
+      if (!Array.isArray(blocks)) return description;
+
+      return blocks
+        .filter(b => b.type === 'text')
+        .map(b => this.stripHtmlTags(b.content))
+        .join(' ');
+    } catch {
+      return description; 
+    }
+  }
+
+  stripHtmlTags(html: string): string {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
   }
 
 }
