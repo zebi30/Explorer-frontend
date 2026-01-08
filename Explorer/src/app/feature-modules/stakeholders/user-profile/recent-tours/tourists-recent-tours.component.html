@@ -9,8 +9,9 @@
       </div>
       <div class="tour-meta">
         <div class="tour-name">{{ t.name }}</div>
-        <div class="tour-author">By: {{ t.authorName || t.authorUsername || 'Unknown' }}</div>
-        <div class="tour-info">{{ t.distance }} km · {{ t.duration }} min</div>
+        <div class="tour-description">{{ t.description }}</div>
+        <div class="tour-progress">Progress: {{ t.progressPercentage }}%</div>
+        <div class="tour-last-activity">Last activity: {{ t.lastActivity | date:'mediumDate' }}</div>
       </div>
     </div>
   </div>

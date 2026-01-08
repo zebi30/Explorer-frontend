@@ -29,7 +29,6 @@ export class UserProfileComponent implements OnInit {
     { label: 'Blog', value: ProfileResourceType.Blog }
   ];
   ProfileResourceType = ProfileResourceType;
-  // role-based flags for recent tours section
   userDto: UserDto | null = null;
   showAuthorRecentTours = false;
   showTouristRecentTours = false;

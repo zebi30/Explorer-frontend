@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { UserProfileDto } from './model/user-profile.model';
 import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
@@ -9,6 +10,7 @@ import { UserDto } from './user-model';
 import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
 import { ClubPost, ResourceType } from './model/club-post.model';
 import { Tour } from '../tour-authoring/authoring/model/tour.model';
+import { RecentTourExecution } from '../tour-execution/model/tour-execution.model';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +49,29 @@ export class StakeholdersService {
     return this.http.get<Tour[]>(environment.apiHost + `recent-tours/author/${userId}`, {
       params: { limit: 4 }
     });
+  }
+
+  getTouristsRecentTours(userId: number): Observable<RecentTourExecution[]> {
+    return this.http.get<any[]>(environment.apiHost + `recent-tours/tourist/${userId}`, {
+      params: { limit: 4 }
+    }).pipe(map((items: any[]) => (items || []).map(i => {
+      const imageRaw = i?.firstKeyPoint?.imagePath ?? '';
+      let imageUrl: string | null = null;
+      if (imageRaw) {
+        let s = String(imageRaw).trim();
+        try {
+          const parsed = JSON.parse(s);
+          if (parsed && (parsed.url || parsed.image_url)) {
+            s = parsed.url || parsed.image_url;
+          }
+        } catch (_) {
+        }
+        s = s.replace(/^\{"url":\"?/, '').replace(/\"?\}$/, '').replace(/^\"|\"$/g, '').trim();
+        if (s) imageUrl = s;
+      }
+      const out: RecentTourExecution = Object.assign({}, i, { imageUrl });
+      return out;
+    })));
   }
 
   createProfilePost(payload: ProfilePostCommand): Observable<ProfilePost> {
