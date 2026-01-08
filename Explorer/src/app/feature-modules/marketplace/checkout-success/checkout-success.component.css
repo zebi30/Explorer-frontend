@@ -1,0 +1,91 @@
+.success-dialog {
+  padding: 20px;
+  max-width: 500px;
+}
+
+.success-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #4caf50;
+}
+
+.success-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #4caf50;
+}
+
+.success-header h2 {
+  margin: 0;
+  color: #4caf50;
+  font-size: 24px;
+}
+
+.success-content {
+  margin: 20px 0;
+}
+
+.success-message {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.purchased-tours {
+  margin: 20px 0;
+}
+
+.purchased-tours h3 {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.tour-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tour-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.tour-item mat-icon {
+  color: #3f51b5;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.total-paid {
+  margin-top: 20px;
+  padding: 15px;
+  background: #e8f5e9;
+  border-radius: 4px;
+  font-size: 18px;
+  text-align: center;
+  color: #2e7d32;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.dialog-actions button {
+  min-width: 120px;
+}

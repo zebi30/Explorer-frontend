@@ -7,13 +7,14 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { TouristEquipment } from './model/tourist-equipment.model';
 import { Problem, ProblemResolutionFeedback } from './model/problem.model';
 import { TouristPosition } from './model/tourist-position.model';
+import { TourExecution, TourExecutionStart, TourExecutionStartResultDto, TourExecutionResultDto } from './model/tour-execution.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TourExecutionService {
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
   // Equipment
   getAllEquipment(): Observable<PagedResults<Equipment>> {
     return this.http.get<PagedResults<Equipment>>(
@@ -81,8 +82,64 @@ export class TourExecutionService {
   //Position simulator (za mape) 
   addTouristPosition(position: TouristPosition): Observable<TouristPosition> {
     return this.http.post<TouristPosition>(
-      environment.apiHost + 'tourist/position',
+      environment.apiHost + 'tourist/simulator/position',
       position
+    );
+  }
+
+  getTouristPosition(): Observable<TouristPosition> {
+    return this.http.get<TouristPosition>(
+      environment.apiHost + 'tourist/simulator/position'
+    );
+  }
+
+  // Tour Execution
+  startTour(tourExecutionStart: TourExecutionStart): Observable<TourExecutionStartResultDto> {
+    return this.http.post<TourExecutionStartResultDto>(
+      environment.apiHost + 'tours/execution/start',
+      tourExecutionStart
+    );
+  }
+
+  getActiveTourExecution(tourId?: number): Observable<TourExecutionStartResultDto | null> {
+    let url = environment.apiHost + 'tours/execution/active';
+    if (tourId !== undefined && tourId !== null) {
+      url += `?tourId=${tourId}`;
+    }
+    return this.http.get<TourExecutionStartResultDto | null>(url);
+  }
+
+  completeTour(executionId: number): Observable<TourExecutionResultDto> {
+    return this.http.put<TourExecutionResultDto>(
+      environment.apiHost + `tours/execution/${executionId}/complete`,
+      {}
+    );
+  }
+
+  abandonTour(executionId: number): Observable<TourExecutionResultDto> {
+    return this.http.put<TourExecutionResultDto>(
+      environment.apiHost + `tours/execution/${executionId}/abandon`,
+      {}
+    );
+  }
+
+  // Progress Tracking (Osoba 2)
+  checkProgress(executionId: number, dto: { latitude: number, longitude: number }): Observable<any> {
+    return this.http.post<any>(
+      environment.apiHost + `tours/execution/${executionId}/check-progress`,
+      dto
+    );
+  }
+
+  getUnlockedSecrets(executionId: number): Observable<any> {
+    return this.http.get<any>(
+      environment.apiHost + `tours/execution/${executionId}/unlocked-secrets`
+    );
+  }
+
+  getExecutions(): Observable<TourExecutionResultDto[]> {
+    return this.http.get<TourExecutionResultDto[]>(
+      environment.apiHost + 'tours/execution/all'
     );
   }
 }

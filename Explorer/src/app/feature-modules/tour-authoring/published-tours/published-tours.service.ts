@@ -19,22 +19,32 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
 
 
 getPublishedTours(): Observable<PublishedTour[]> {
-  return this.http.get<TouristTourDto[]>(`${this.baseUrl}/published`)
+  return this.http.get<any>(`${this.baseUrl}/published`)
     .pipe(
-      map(dtos => dtos.map((dto, idx) => ({
-        id: idx + 1,
-        name: dto.name,
-        description: dto.description,
-        difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
-        tags: dto.tags || [],
-        price: dto.price,
-        distance: dto.distanceInKm || 0,
-        duration: (dto.duration?.length ? dto.duration.reduce((sum, d) => sum + d.minutes, 0) : 0),
-        firstKeyPoint: dto.firstKeyPoint || null,
-        imageUrl: '', // placeholder
-        authorName: 'Anonymous', // placeholder
-        publishedDate: new Date().toISOString() // placeholder
-      })))
+      map(response => {
+        // Backend može vratiti ili array ili PagedResults objekat
+        const dtos = Array.isArray(response) ? response : (response.results || []);
+        
+        return dtos.map((dto: any) => {
+          // Ako nema firstKeyPoint, uzmi prvi iz keyPoints liste
+          const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
+          
+          return {
+            id: dto.id,
+            name: dto.name || 'Unknown Tour',
+            description: dto.description || '',
+            difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
+            tags: dto.tags || [],
+            price: dto.price || 0,
+            distance: dto.distanceInKm || 0,
+            duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
+            firstKeyPoint: firstKp || null,
+            imageUrl: '', // placeholder
+            authorName: 'Anonymous', // placeholder
+            publishedDate: new Date().toISOString() // placeholder
+          };
+        });
+      })
     );
 }
   

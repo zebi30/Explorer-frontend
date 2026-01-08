@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
@@ -20,16 +22,19 @@ export class BlogListComponent implements OnInit {
   selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
-  selectedQuality: string | null = null;
+  commentCounts: { [blogId: number]: number } = {};
+  blogs: Blog[] = [];
+  selectedQuality: string = '';
 
-  constructor(private service: BlogService, private router: Router) { }
+  constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
-    this.getBlog();
+    this.authService.user$.subscribe(user => this.currentUser = user);
+    this.getAllBlogs();
   }
 
-  getBlog(): void {
-    this.service.getUserBlogs().subscribe({
+  getUsersBlogs(): void {
+    this.service.getUsersBlogs().subscribe({
       next: (result: Blog[]) => {
         this.blog = result;
         this.loadAllVotes();
@@ -44,7 +49,7 @@ export class BlogListComponent implements OnInit {
   }
 
   onAddClicked(): void {
-    this.shouldRenderBlogForm = true;
+    this.router.navigate(['/blog/create']);
   }
 
   removeMarkdown(text: string): string {
@@ -96,5 +101,5 @@ export class BlogListComponent implements OnInit {
     }
 
     this.blog = this.blog.filter(b => b.qualityStatus === selectedEnum);
-  }
+    }
 }

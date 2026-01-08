@@ -11,7 +11,9 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatListModule } from '@angular/material/list';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatBadgeModule } from '@angular/material/badge';
+import { MatCardModule } from '@angular/material/card';
 
 @NgModule({
   declarations: [],
@@ -28,7 +30,9 @@ import { MatBadgeModule } from '@angular/material/badge';
     MatCheckboxModule,
     MatListModule,
     MatMenuModule,
-    MatBadgeModule
+    MatProgressSpinnerModule,
+    MatBadgeModule,
+    MatCardModule
   ],
   exports: [
     MatToolbarModule,
@@ -42,7 +46,9 @@ import { MatBadgeModule } from '@angular/material/badge';
     MatCheckboxModule,
     MatListModule,
     MatMenuModule,
-    MatBadgeModule
+    MatProgressSpinnerModule,
+    MatBadgeModule,
+    MatCardModule
   ]
 })
 export class MaterialModule { }

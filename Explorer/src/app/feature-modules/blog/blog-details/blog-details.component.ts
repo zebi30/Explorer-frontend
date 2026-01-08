@@ -4,10 +4,10 @@ import { Blog, Comment } from '../model/blog.model';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from 'src/env/environment';
 import { Router } from '@angular/router'; 
-import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
-import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
+import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
+import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 
 @Component({
   selector: 'xp-blog-details',
@@ -15,10 +15,8 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
   styleUrls: ['./blog-details.component.css']
 })
 export class BlogDetailsComponent implements OnInit {
-  blog: Blog | null = null;
-  selectedBlog: Blog = {} as Blog;
-  shouldRenderBlogForm: boolean = false;
-  shouldEdit: boolean = false;
+  blog: Blog;
+  selectedBlog: Blog;
   apiRoot = environment.apiRoot;
   currentUser: User | null = null;
   isEditingDescription = false;
@@ -29,18 +27,14 @@ export class BlogDetailsComponent implements OnInit {
   showComments = false;
   editingIndex: number | null = null;
   editedCommentText = '';
-  newCommentText = '';
 
-  constructor(
-    private route: ActivatedRoute,
-    private service: BlogService,
-    private router: Router,
-    private authService: AuthService
-  ) { }
+  constructor(private route: ActivatedRoute, private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
-    this.authService.user$.subscribe((user: User) => this.currentUser = user);
-    this.getBlog();
+    this.authService.user$.subscribe(user => {
+      this.currentUser = user;
+      this.getBlog(); 
+    });
   }
 
   getBlog(): void {

@@ -1,0 +1,65 @@
+.posts-container {
+  margin-top: 20px;
+}
+
+.add-post-section {
+  margin-bottom: 20px;
+}
+
+.form-container {
+  margin-top: 20px;
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.post-card {
+  width: 100%;
+}
+
+.post-avatar {
+  background-image: url('https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png');
+  background-size: cover;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.post-actions button {
+  margin-left: 8px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #888;
+  text-align: center;
+}
+
+.empty-state mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+}
+
+.resource-link {
+    font-size: 14px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    padding: 0 16px 8px;
+}
+
+.resource-link mat-icon {
+    font-size: 18px;
+    margin-right: 8px;
+}
