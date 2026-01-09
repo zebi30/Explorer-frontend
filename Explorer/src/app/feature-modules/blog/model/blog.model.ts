@@ -8,7 +8,6 @@ export interface Blog {
     createdAt: string;
     images: string[];
     userId: number;
-    status: BlogStatus;
     lastModifiedAt?: string;
     comments?: Comment[];
     username: string;

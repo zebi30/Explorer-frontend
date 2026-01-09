@@ -3,7 +3,6 @@ import { BlogService } from '../blog.service';
 import { Blog } from '../model/blog.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { User } from 'src/app/infrastructure/auth/model/user.model';

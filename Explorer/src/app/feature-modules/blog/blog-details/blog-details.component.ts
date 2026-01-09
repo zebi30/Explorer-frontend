@@ -25,6 +25,8 @@ export class BlogDetailsComponent implements OnInit {
   comments: Comment[] = [];
   commentsLoaded = false;
   showComments = false;
+  shouldEdit = false;
+  newCommentText = '';
   editingIndex: number | null = null;
   editedCommentText = '';
 
@@ -105,11 +107,11 @@ export class BlogDetailsComponent implements OnInit {
     if (this.isClosed) return;
 
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
-      next: (updatedBlog) => {
+      next: (updatedBlog: Blog) => {
         this.blog!.description = updatedBlog.description;
         this.isEditingDescription = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error updating description', err);
       }
     });

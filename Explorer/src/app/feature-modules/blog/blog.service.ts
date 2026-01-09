@@ -24,6 +24,10 @@ export class BlogService {
     return this.http.put<Blog>(environment.apiHost + `blogs/${id}`, blogFormData);
   }
 
+  updateBlogDescription(id: number, description: string): Observable<Blog> {
+    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { description });
+  }
+
   getBlogById(id: number): Observable<Blog> {
     return this.http.get<Blog>(environment.apiHost + `blogs/${id}`);
   }

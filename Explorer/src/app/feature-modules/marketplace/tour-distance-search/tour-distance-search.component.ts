@@ -5,7 +5,6 @@ import { catchError, finalize, switchMap, takeUntil } from 'rxjs/operators';
 import * as L from 'leaflet';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { TourService } from '../services/tour.service';
-
 @Component({
   selector: 'xp-tour-distance-search',
   templateUrl: './tour-distance-search.component.html',
