@@ -34,6 +34,7 @@ import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/
 import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 import { SearchComponent } from '../../shared/search/search.component';
+import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -80,7 +81,8 @@ const routes: Routes = [
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
-  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] }
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]}
 
 
 ];

@@ -1,0 +1,98 @@
+<div class="container">
+  <div class="header">
+    <h2>Comment Reports</h2>
+
+    <div class="filters">
+      <label for="status">Status:</label>
+
+      <select id="status" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+        <option [ngValue]="AdminReportStatusDto.OPEN">OPEN</option>
+        <option [ngValue]="AdminReportStatusDto.APPROVED">APPROVED</option>
+        <option [ngValue]="AdminReportStatusDto.DISMISSED">DISMISSED</option>
+      </select>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <div *ngIf="!loading && reports.length === 0" class="empty">
+    No reports found for the selected status.
+  </div>
+
+  <table *ngIf="!loading && reports.length > 0" class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Blog</th>
+        <th>Comment</th>
+        <th>Reporter</th>
+        <th>Reason</th>
+        <th>Additional info</th>
+        <th>Created</th>
+        <th>Status</th>
+        <th>Admin note</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let r of reports">
+        <td>#{{ r.id }}</td>
+        <td>{{ r.blogId }}</td>
+        <td>{{ r.commentId }}</td>
+        <td>{{ r.userId }}</td>
+        <td>{{ r.reason }}</td>
+        <td class="muted">{{ r.additionalInfo || '-' }}</td>
+        <td>{{ r.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+        <td>
+            <span
+                class="badge"
+                [ngClass]="{
+                open: r.reportStatus === AdminReportStatusDto.OPEN,
+                approved: r.reportStatus === AdminReportStatusDto.APPROVED,
+                dismissed: r.reportStatus === AdminReportStatusDto.DISMISSED
+                }"
+            >
+                {{ statusLabel(r.reportStatus) }}
+            </span>
+        </td>
+
+
+        <td>
+          <input
+            type="text"
+            class="note-input"
+            [(ngModel)]="noteByReportId[r.id]"
+            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
+            placeholder="admin note..."
+          />
+        </td>
+
+        <td class="actions">
+          <button
+            class="btn ok"
+            (click)="approve(r)"
+            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
+          >
+            Approve
+          </button>
+
+          <button
+            class="btn no"
+            (click)="dismiss(r)"
+            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
+          >
+            Dismiss
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && total > 0" class="pager">
+    <button class="btn" (click)="prevPage()" [disabled]="page <= 1">← Prev</button>
+    <span>Page {{ page }} / {{ totalPages }}</span>
+    <button class="btn" (click)="nextPage()" [disabled]="page * pageSize >= total">Next →</button>
+  </div>
+</div>

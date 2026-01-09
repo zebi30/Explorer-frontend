@@ -197,7 +197,7 @@
   font-size: var(--text-sm);
   font-family: var(--font-main);
   border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(241, 117, 32, 0.25); /* var(--color-tertiary) glow */
+  box-shadow: 0 6px 18px rgba(241, 117, 32, 0.25); 
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 

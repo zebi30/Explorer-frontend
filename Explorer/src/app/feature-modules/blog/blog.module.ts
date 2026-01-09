@@ -8,13 +8,15 @@ import { BlogFormComponent } from './blog-form/blog-form.component';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
 import { MarkdownModule } from 'ngx-markdown';
 import { BlogCreationComponent } from './blog-creation/blog-creation/blog-creation.component';
+import { AdminCommentReportsComponent } from './comment-report-admin/comment-report-admin.component';
 
 @NgModule({
   declarations: [
     BlogListComponent,
     BlogDetailsComponent,
     BlogFormComponent,
-    BlogCreationComponent
+    BlogCreationComponent,
+    AdminCommentReportsComponent
   ],
   imports: [
     CommonModule,
