@@ -17,6 +17,7 @@ import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { HttpErrorInterceptor } from './infrastructure/error-handling/http-error.interceptor';
 
 @NgModule({
   declarations: [
@@ -44,6 +45,11 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     {
       provide: HTTP_INTERCEPTORS,
       useClass: JwtInterceptor,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpErrorInterceptor,
       multi: true,
     },
   ],

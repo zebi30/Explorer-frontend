@@ -1,15 +1,1 @@
-form {
-    margin-top:150px;
-    display: flex;
-    justify-content: center;
-}
-
-div {
-    width: 400px;
-    display:flex;
-    flex-direction: column;
-}
-
-p {
-    margin-top: 10px;
-}
+/* Layout handled by shared PageShell and app-form utilities. */

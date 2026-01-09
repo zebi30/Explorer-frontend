@@ -1,0 +1,9 @@
+<section class="page-shell">
+  <div class="page-shell__container">
+    <header *ngIf="title || subtitle" class="page-shell__header">
+      <p *ngIf="subtitle" class="page-shell__subtitle">{{ subtitle }}</p>
+      <h1 *ngIf="title" class="page-shell__title">{{ title }}</h1>
+    </header>
+    <ng-content></ng-content>
+  </div>
+</section>

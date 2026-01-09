@@ -7,8 +7,8 @@ html, body {
 body { 
   margin: 0; 
   font-family: 'Montserrat', Roboto, "Helvetica Neue", sans-serif; 
-  background-color: #FFFFFF;
-  color: #1F3A53;
+  background-color: var(--bg);
+  color: var(--text);
   line-height: 1.4;
 }
 
@@ -30,6 +30,54 @@ body {
   --text-lg: 32px;    /* podnaslov */
   --text-md: 24px;    /* tekst */
   --text-sm: 20px;    /* manji tekst */
+
+  /* Theme tokens aligned to Home */
+  --bg: var(--color-bg);
+  --bg-accent: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #e2e8f0;
+  --surface-dark: #0f2742;
+  --surface-dark-2: #122f4f;
+  --surface-dark-3: #163655;
+  --text: var(--color-primary);
+  --text-strong: #0f172a;
+  --text-ink: #1f2937;
+  --text-muted: #4b5563;
+  --text-muted-2: #475569;
+  --text-subtle: #64748b;
+  --text-soft: #9ca3af;
+  --text-slate: #334155;
+  --text-on-dark: #e2e8f0;
+  --text-on-dark-muted: #cbd5e1;
+  --muted-200: #cbd5e1;
+  --text-contrast: #111827;
+  --primary: var(--color-primary);
+  --primary-contrast: #ffffff;
+  --secondary: var(--color-secondary);
+  --accent: var(--color-tertiary);
+  --border: #e5e7eb;
+  --border-dark: #1e3a5f;
+  --danger: #ef4444;
+  --danger-soft: #fee2e2;
+  --avatar-bg: #d1d5db;
+  --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-md: 0 12px 32px rgba(0,0,0,0.12);
+  --shadow-lg: 0 20px 40px rgba(0,0,0,0.18);
+  --shadow-xl: 0 24px 40px rgba(0,0,0,0.16);
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --white-rgb: 255, 255, 255;
+  --black-rgb: 0, 0, 0;
+  --surface-2-rgb: 248, 250, 252;
+  --deep-1-rgb: 15, 23, 42;
+  --deep-2-rgb: 30, 41, 59;
 }
 
 /* Reset osnovnih stvari */
@@ -216,6 +264,108 @@ a:hover {
 
 .gap-10 {
   gap: 10px;
+}
+
+/* --------------------------------------- */
+/* 8. APP UI PRIMITIVES                    */
+/* --------------------------------------- */
+
+.app-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+}
+
+.app-btn {
+  font-family: var(--font-main);
+  font-size: var(--text-sm);
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.app-btn.mat-raised-button,
+.app-btn.mat-mdc-raised-button {
+  background: var(--accent);
+  color: var(--primary-contrast);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.16);
+}
+
+.app-btn.mat-raised-button:hover,
+.app-btn.mat-mdc-raised-button:hover {
+  background: #cf5f0c;
+  transform: translateY(-1px);
+}
+
+.app-btn.mat-raised-button:disabled,
+.app-btn.mat-mdc-raised-button:disabled {
+  background: #f1b07d;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.app-form {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.app-form__card {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.app-form__actions {
+  margin-top: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-form__hint {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+}
+
+.app-form-field {
+  width: 100%;
+}
+
+.app-form .mat-form-field,
+.app-form .mat-mdc-form-field {
+  width: 100%;
+}
+
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.app-table th {
+  background: var(--bg-accent);
+  color: var(--text);
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+}
+
+.app-table td {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+
+.app-table tr:hover td {
+  background: var(--surface-2);
 }
 
 /* --------------------------------------- */
