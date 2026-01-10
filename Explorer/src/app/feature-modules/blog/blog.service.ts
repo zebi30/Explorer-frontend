@@ -101,4 +101,15 @@ export class BlogService {
   getBlogsByQuality(status: string) {
     return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
   }
+
+  getFollowingBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(environment.apiHost + 'blogs/following', {
+      params: {
+        page: 1,     
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
+    );
+  }
 }
