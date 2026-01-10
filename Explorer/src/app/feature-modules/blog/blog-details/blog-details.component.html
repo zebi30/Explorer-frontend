@@ -171,16 +171,16 @@
             </div>
 
             <ng-container *ngIf="editingCommentId === c.id; else viewComment">
-              <div class="comment-wrapper">
-                <textarea
-                  [(ngModel)]="editedCommentText" 
-                  rows="3"
-                ></textarea>
-              </div>
-              
-              <div class="comment-edit-actions">
-                <button class="btn-primary" (click)="saveEditComment()">Save</button>
-                <button type="button" class="btn-secondary" (click)="cancelEditComment()">Cancel</button>
+              <div class="comment-compose-panel">
+                <mat-form-field appearance="fill" class="compose-field">
+                  <mat-label>Edit comment</mat-label>
+                  <textarea matInput rows="4" [(ngModel)]="editedCommentText"></textarea>
+                </mat-form-field>
+
+                <div class="report-actions">
+                  <button mat-stroked-button type="button" (click)="cancelEditComment()">Cancel</button>
+                  <button mat-raised-button color="warn" type="button" (click)="saveEditComment()">Save</button>
+                </div>
               </div>
             </ng-container>
               <ng-template #viewComment>
@@ -234,16 +234,21 @@
       </div>
 
       <div *ngIf="currentUser && !isClosed && showNewComment" class="new-comment">
-        <div class="comment-wrapper">
-          <textarea
-            [(ngModel)] = "newCommentText"
-            name = "newCommentText"
-            rows="3"
-            placeholder="Write a comment..."
-          ></textarea>
-          <div class="comment-action">
-            <button class="btn-primary" (click)="addComment()">Add</button>
-            <button class="btn-secondary" type="button" (click)="cancelComment()">Cancel</button>
+        <div class="comment-compose-panel">
+          <mat-form-field appearance="fill" class="compose-field">
+            <mat-label>Write a comment</mat-label>
+            <textarea
+              matInput
+              rows="4"
+              [(ngModel)]="newCommentText"
+              name="newCommentText"
+              placeholder="Write a comment...">
+            </textarea>
+          </mat-form-field>
+
+          <div class="report-actions">
+            <button mat-stroked-button type="button" (click)="cancelComment()">Cancel</button>
+            <button mat-raised-button color="warn" type="button" (click)="addComment()">Add</button>
           </div>
         </div>
       </div>

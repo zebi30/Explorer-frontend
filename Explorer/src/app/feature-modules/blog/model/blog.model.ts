@@ -1,10 +1,7 @@
 import { BlogStatus } from "./blog-status.enum";
 import { BlogQualityStatus } from "./blog-quality-status.enum";
-<<<<<<< HEAD
 import { ReportReason } from "./comment-report-status.enum";
-=======
 import { BlogLocation } from "./blog-location.model";
->>>>>>> feat/socials
 
 export interface Blog {
     id: number;

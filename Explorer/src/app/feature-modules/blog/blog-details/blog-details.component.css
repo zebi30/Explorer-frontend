@@ -104,11 +104,11 @@
 }
 
 .comments-section {
-  margin-top: 24px;
+  margin-top: 12px;
 }
 
 .comment-wrapper {
-  margin-top: 24px;
+  margin-top: 0;
   position: relative;
   width: 100%;
 }
@@ -121,6 +121,9 @@
   box-sizing: border-box;
   font-family: inherit;
   font-size: 1rem;
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
 .comment-header {
@@ -148,9 +151,7 @@
 }
 
 .new-comment {
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
+  margin-top: 8px;
 }
 
 .comment-avatar,
@@ -184,8 +185,8 @@
 .write-comment-wrapper {
   width: 100%;
   text-align: right;
-  padding-top: 24px;
-  padding-bottom: 48px;
+  padding-top: 7px;
+  padding-bottom: 14px;
 }
 
 .write-comment-btn {
@@ -281,7 +282,7 @@
   border: 1px solid rgba(31, 58, 83, 0.12); 
   box-shadow: 0 4px 16px rgba(0,0,0,0.06);
   font-family: var(--font-main);
-   margin-left: 44px;
+  margin-left: 0;
 }
 
 .report-panel mat-label,
@@ -337,4 +338,37 @@
 .reported {
   color: var(--color-tertiary);
   font-weight: 600;
+}
+
+.comment-compose-panel {
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(172, 200, 229, 0.22);
+  border: 1px solid rgba(31, 58, 83, 0.12);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  font-family: var(--font-main);
+  margin-left: 44px;
+  width: calc(100% - 44px);    
+  max-width: 1380px;            
+  box-sizing: border-box;
+  margin-left: 44px;
+}
+
+.comment-compose-panel .compose-field {
+  width: 100%;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.comment-compose-panel textarea[matInput] {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  min-height: 160px;
+}
+
+.comment-wrapper textarea {
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
