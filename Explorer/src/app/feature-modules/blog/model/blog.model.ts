@@ -27,6 +27,7 @@ export interface Comment {
     likeCount: number;
     isLikedByMe: boolean;
     isReportedByMe: boolean;
+    isHidden: boolean
 }
 
 export interface CommentReportCreate {

@@ -5,7 +5,7 @@
     <div class="filters">
       <label for="status">Status:</label>
 
-      <select id="status" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
+      <select class="status-selected" id="status" [(ngModel)]="selectedStatus" (change)="onStatusChange()">
         <option [ngValue]="AdminReportStatusDto.OPEN">OPEN</option>
         <option [ngValue]="AdminReportStatusDto.APPROVED">APPROVED</option>
         <option [ngValue]="AdminReportStatusDto.DISMISSED">DISMISSED</option>
@@ -23,14 +23,9 @@
   <table *ngIf="!loading && reports.length > 0" class="table">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Blog</th>
-        <th>Comment</th>
-        <th>Reporter</th>
+        <th>Comment author and text</th>
         <th>Reason</th>
-        <th>Additional info</th>
-        <th>Created</th>
-        <th>Status</th>
+        <th>Additional report info</th>
         <th>Admin note</th>
         <th>Actions</th>
       </tr>
@@ -38,53 +33,44 @@
 
     <tbody>
       <tr *ngFor="let r of reports">
-        <td>#{{ r.id }}</td>
-        <td>{{ r.blogId }}</td>
-        <td>{{ r.commentId }}</td>
-        <td>{{ r.userId }}</td>
-        <td>{{ r.reason }}</td>
+        <td class="comment-cell">
+          <div class="comment-author">
+            {{ r.commentAuthorName }}
+          </div>
+          <div
+            class="comment-text"
+            [title]="r.commentText"
+          >
+            {{ r.commentText }}
+          </div>
+        </td>
+        <td>{{ reasonLabel(r.reason) }}</td>
         <td class="muted">{{ r.additionalInfo || '-' }}</td>
-        <td>{{ r.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
         <td>
-            <span
-                class="badge"
-                [ngClass]="{
-                open: r.reportStatus === AdminReportStatusDto.OPEN,
-                approved: r.reportStatus === AdminReportStatusDto.APPROVED,
-                dismissed: r.reportStatus === AdminReportStatusDto.DISMISSED
-                }"
-            >
-                {{ statusLabel(r.reportStatus) }}
+          <ng-container *ngIf="selectedStatus === AdminReportStatusDto.OPEN; else readOnlyNote">
+            <input
+              type="text"
+              class="note-input"
+              [(ngModel)]="noteByReportId[r.id]"
+              placeholder="add note..."
+            />
+          </ng-container>
+          <ng-template #readOnlyNote>
+            <span class="admin-note muted">
+              {{ r.adminNote || '' }}
             </span>
+          </ng-template>
         </td>
-
-
-        <td>
-          <input
-            type="text"
-            class="note-input"
-            [(ngModel)]="noteByReportId[r.id]"
-            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
-            placeholder="admin note..."
-          />
-        </td>
-
         <td class="actions">
-          <button
-            class="btn ok"
-            (click)="approve(r)"
-            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
-          >
-            Approve
-          </button>
+          <ng-container *ngIf="selectedStatus === AdminReportStatusDto.OPEN">
+            <button class="btn ok" (click)="approve(r)">
+              Approve
+            </button>
 
-          <button
-            class="btn no"
-            (click)="dismiss(r)"
-            [disabled]="selectedStatus !== AdminReportStatusDto.OPEN"
-          >
-            Dismiss
-          </button>
+            <button class="btn no" (click)="dismiss(r)">
+              Dismiss
+            </button>
+          </ng-container>
         </td>
       </tr>
     </tbody>

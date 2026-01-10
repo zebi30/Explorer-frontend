@@ -366,4 +366,8 @@ export class BlogDetailsComponent implements OnInit {
       error: (err) => console.error('Error reporting comment', err)
     });
   }
+
+  get visibleComments() {
+    return (this.comments ?? []).filter(c => !c.isHidden);
+  }
 }

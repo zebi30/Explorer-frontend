@@ -56,7 +56,7 @@
       <button mat-icon-button (click)="toggleComments()">
         <mat-icon>chat_bubble</mat-icon>
       </button>
-      <span class="count">{{ comments.length || 0 }}</span>
+      <span class="count">{{ visibleComments.length || 0 }}</span>
 
       <button mat-icon-button>
         <mat-icon>star</mat-icon>
@@ -86,7 +86,7 @@
   <div *ngIf="showComments" class="comments-section">
       <div *ngIf="comments.length > 0; else noComments">
         <div>
-          <div class="comment" *ngFor="let c of comments; let i = index">
+          <div class="comment" *ngFor="let c of visibleComments; let i = index">
             <div class="comment-header">
               <div class="comment-header-left">
                 <img

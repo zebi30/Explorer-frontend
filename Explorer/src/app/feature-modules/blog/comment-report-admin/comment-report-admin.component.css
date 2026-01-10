@@ -29,55 +29,18 @@
 }
 
 .filters {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff, rgba(172, 200, 229, 0.35));
-  border: 1px solid rgba(31, 58, 83, 0.14);
-  box-shadow: 0 6px 18px rgba(31, 58, 83, 0.10);
+  font-family: var(--font-main, 'Montserrat', sans-serif);
+  font-size: 16px;
 }
 
-.filters label {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(31, 58, 83, 0.75);
-}
-
-.filters select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
-  padding: 9px 38px 9px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(31, 58, 83, 0.18);
-  background: #fff;
-  color: var(--color-primary, #1F3A53);
-  font-size: 14px;
-  font-weight: 700;
-  outline: none;
-  cursor: pointer;
-
-  background-image:
-    linear-gradient(45deg, transparent 50%, rgba(31, 58, 83, 0.75) 50%),
-    linear-gradient(135deg, rgba(31, 58, 83, 0.75) 50%, transparent 50%),
-    linear-gradient(to right, transparent, transparent);
-  background-position:
-    calc(100% - 18px) 50%,
-    calc(100% - 12px) 50%,
-    0 0;
-  background-size:
-    6px 6px,
-    6px 6px,
-    100% 100%;
-  background-repeat: no-repeat;
-}
-
-.filters select:focus {
-  border-color: rgba(241, 117, 32, 0.55);
-  box-shadow: 0 0 0 3px rgba(241, 117, 32, 0.18);
+.status-selected {
+  font-family: var(--font-main, 'Montserrat', sans-serif);
+  padding: 3px;
+  margin: 3px;
+  border-color: #1F3A53;
+  border-width: 2px;
+  color: #1F3A53;
+  border-radius: 7px;
 }
 
 .error,
@@ -205,9 +168,7 @@
 }
 
 .note-input:disabled {
-  background: rgba(172, 200, 229, 0.18);
-  border-color: rgba(31, 58, 83, 0.10);
-  color: rgba(31, 58, 83, 0.65);
+  background: none;
 }
 
 .actions {

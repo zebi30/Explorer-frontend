@@ -32,6 +32,11 @@ export interface CommentReportDto {
   reviewedAt?: string;
   reviewerId?: number;
   adminNote?: string;
+
+  commentAuthorId: number;
+  commentAuthorName: string;
+  commentText: string;
+  commentCreatedAt: string;
 }
 
 export interface CommentReportReviewDto {

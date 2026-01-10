@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AdminCommentReportsService } from '../comment-report-admin.service';
 import { CommentReportDto } from '../model/comment-report-admin.model';
-import { AdminReportStatusDto } from '../model/comment-report-admin.model';
+import { AdminReportStatusDto, ReportTypeDto } from '../model/comment-report-admin.model';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -105,4 +105,23 @@ export class AdminCommentReportsComponent implements OnInit {
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.total / this.pageSize));
   }
+
+  reasonLabel(reason: ReportTypeDto): string {
+  switch (reason) {
+    case ReportTypeDto.SPAM:
+      return 'Spam';
+    case ReportTypeDto.HATESPEECH:
+      return 'Hate speech';
+    case ReportTypeDto.HARASSMENT:
+      return 'Harassment';
+    case ReportTypeDto.VIOLENCE:
+      return 'Violence';
+    case ReportTypeDto.MISINFORMATION:
+      return 'Misinformation';
+    case ReportTypeDto.OTHER:
+      return 'Other';
+    default:
+      return 'Unknown';
+  }
+}
 }
