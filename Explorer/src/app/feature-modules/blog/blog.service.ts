@@ -101,7 +101,7 @@ export class BlogService {
   getBlogsByQuality(status: string) {
     return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
   }
-
+  
   toggleCommentLike(blogId: number, commentId: number): Observable<{ liked: boolean; count: number }> {
     return this.http.post<{ liked: boolean; count: number }>(
       `${environment.apiHost}blogs/${blogId}/comments/${commentId}/like`,
@@ -120,6 +120,17 @@ export class BlogService {
   {
     return this.http.get<CommentReportStatus>(
       `${environment.apiHost}blogs/${blogId}/comments/${commentId}/report/status`
+    );
+  }
+
+  getFollowingBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(environment.apiHost + 'blogs/following', {
+      params: {
+        page: 1,     
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
     );
   }
 }

@@ -21,6 +21,9 @@
           <mat-menu #dashboardMenu="matMenu">
             <!-- Admin Links -->
             <ng-container *ngIf="user.role === 'administrator'">
+              
+              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Challenges</button>
+              
               <button mat-menu-item [routerLink]="['manage-accounts']">Manage Accounts</button>
               <button mat-menu-item [routerLink]="['equipment']">Manage Equipment</button>
               <button mat-menu-item [routerLink]="['facility']">Manage Facilities</button>
@@ -30,10 +33,12 @@
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
               <button mat-menu-item [routerLink]="['admin/comment-reports']">Manage Comments</button>
+              <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
               <button mat-menu-item [routerLink]="['author-tours']">Manage Tours</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/facilities']">Manage Facilities</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/meetups']">Meetups</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Manage Quizzes</button>
             </ng-container>

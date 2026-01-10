@@ -9,6 +9,8 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { MarkdownModule } from 'ngx-markdown';
 import { BlogCreationComponent } from './blog-creation/blog-creation/blog-creation.component';
 import { AdminCommentReportsComponent } from './comment-report-admin/comment-report-admin.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -28,6 +30,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     MaterialModule,
     MarkdownModule.forChild(),
     FormsModule,
+    MatTabsModule,
+    MatPaginatorModule,
     MatFormFieldModule,
     MatInputModule,
     MatAutocompleteModule

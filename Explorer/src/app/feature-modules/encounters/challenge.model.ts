@@ -1,0 +1,10 @@
+export interface ChallengeDto {
+  id?: number;
+  title: string;
+  description: string;
+  longitude: number;
+  latitude: number;
+  xp: number;
+  status: 'Draft' | 'Active' | 'Archived';
+  type: 'Social' | 'Location' | 'Misc';
+}

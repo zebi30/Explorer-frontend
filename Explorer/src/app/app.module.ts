@@ -17,6 +17,7 @@ import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
+import { EncountersModule } from './feature-modules/encounters/encounters.module';
 
 @NgModule({
   declarations: [
@@ -35,9 +36,9 @@ import { AdminCommentReportsComponent } from './feature-modules/blog/comment-rep
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
-    StakeholdersModule,
     HttpClientModule,
     ProblemMessagingModule,
+    EncountersModule,
     MarkdownModule.forRoot({ loader: HttpClient })
   ],
   providers: [

@@ -15,6 +15,7 @@ export interface Blog {
     comments?: Comment[];
     username: string;
     qualityStatus: BlogQualityStatus;
+    authorProfilePicture : string;
     location?: BlogLocation;
 }
 

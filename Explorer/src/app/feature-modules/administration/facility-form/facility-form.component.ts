@@ -14,7 +14,9 @@ export class FacilityFormComponent implements OnChanges{
   @Input() facility: Facility;
   @Input() shouldEdit: boolean = false;
 
-  constructor(private service: FacilityService) {}
+  constructor(
+    private service: FacilityService
+  ) {}
   ngOnChanges(): void {
       this.facilityForm.reset();
       if(this.shouldEdit) {
@@ -40,7 +42,9 @@ export class FacilityFormComponent implements OnChanges{
       type: Number(this.facilityForm.value.type) as FacilityType || FacilityType.Other,
     };
     this.service.addFacility(facility).subscribe({
-      next: () => { this.facilityUpdated.emit(); }
+      next: () => {
+        this.facilityUpdated.emit();
+      }
     });
   }
 
