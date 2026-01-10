@@ -1,18 +1,93 @@
-<div style="padding: 20px; border: 1px solid #ccc; margin: 20px; border-radius: 8px;">
-    <div style="margin-bottom: 20px;">
-        <p><strong>Followers:</strong> {{ followersCount }}</p>
-        <p><strong>Following:</strong> {{ followingCount }}</p>
+<div *ngIf="profile" class="page-shell">
+    <div class="gradient-banner"></div>
+    <div class="profile-shell">
+        <section class="card profile-card">
+            <div class="profile-top">
+                <div class="avatar-wrap large">
+                    <ng-container *ngIf="profile.profilePicture; else noPic">
+                        <img [src]="profile.profilePicture" [alt]="profile.name + ' ' + profile.surname" class="profile-image">
+                    </ng-container>
+                    <ng-template #noPic>
+                        <mat-icon class="profile-image placeholder-icon" aria-hidden="false" aria-label="User avatar">account_circle</mat-icon>
+                    </ng-template>
+                </div>
+                <div class="profile-meta">
+                    <div class="meta-row">
+                        <div>
+                            <p class="eyebrow">User profile</p>
+                            <h2 class="title">{{ profile.name }} {{ profile.surname }}</h2>
+                            <div class="header-right stats-container">
+                                <div class="stat-item">
+                                    <span class="stat-label">Following: </span>
+                                    <span class="stat-value">{{ followingCount || 0 }}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Followers: </span>
+                                    <span class="stat-value">{{ followersCount || 0 }}</span>
+                                </div>
+                            </div>
+                            <p class="muted quote">{{ profile.quote || '' }}</p>
+                        </div>
+                            <div class="meta-actions">
+                                <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
+                                <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+                                <button *ngIf="!isFollowing" mat-stroked-button color="primary" (click)="onFollow()">Follow</button>
+                                <button *ngIf="isFollowing" mat-stroked-button color="warn" (click)="onUnfollow()">Unfollow</button>
+                            </div>
+                    </div>
+
+                    <div class="bio-inline">
+                        <p class="eyebrow small muted">About</p>
+                        <p class="p">{{ profile.biography || 'This user has not added a biography.' }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="card posts-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow small muted">Profile feed</p>
+                </div>
+            </div>
+
+            <div *ngIf="postsLoading" class="muted">Loading posts...</div>
+            <div *ngIf="!postsLoading && posts.length === 0" class="muted">No posts yet.</div>
+
+            <div class="post-card" *ngFor="let post of posts">
+                <div class="post-meta">
+                    <div class="meta-left">
+                        <span class="dot"></span>
+                        <span>{{ post.createdAt | date:'short' }}</span>
+                        <span *ngIf="post.resourceType !== null && post.resourceType !== undefined" class="badge">
+                            {{ post.resourceType === ProfileResourceType.Tour ? 'Tour' : 'Blog' }} #{{ post.resourceId }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="post-body">
+                    <p>{{ post.text }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card recent-tours-card">
+            <div class="section-header">
+                <div>
+                    <p class="eyebrow small muted">Recent tours</p>
+                </div>
+            </div>
+
+            <div>
+                <xp-authors-recent-tours *ngIf="showAuthorRecentTours" [userId]="userId"></xp-authors-recent-tours>
+                <xp-tourists-recent-tours *ngIf="showTouristRecentTours" [userId]="userId"></xp-tourists-recent-tours>
+                <div *ngIf="!showAuthorRecentTours && !showTouristRecentTours" class="muted">No recent tours section for this user role.</div>
+            </div>
+        </section>
     </div>
-
-    <button *ngIf="!isFollowing" 
-            (click)="onFollow()" 
-            style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; cursor: pointer;">
-        Follow
-    </button>
-
-    <button *ngIf="isFollowing" 
-            (click)="onUnfollow()" 
-            style="background-color: #f44336; color: white; padding: 10px 20px; border: none; cursor: pointer;">
-        Unfollow
-    </button>
 </div>
+
+<ng-template #loading>
+    <p>Loading profile...</p>
+</ng-template>

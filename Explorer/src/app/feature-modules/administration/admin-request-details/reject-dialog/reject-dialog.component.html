@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>Reject Request</h2>
+
+<mat-dialog-content>
+  <p>Please provide a reason for rejecting this request. The author will receive this comment.</p>
+  
+  <mat-form-field appearance="fill" class="full-width">
+    <mat-label>Rejection Comment</mat-label>
+    <textarea 
+      matInput 
+      [formControl]="commentControl"
+      rows="5"
+      placeholder="Enter the reason for rejection...">
+    </textarea>
+    <mat-error *ngIf="commentControl.hasError('required')">
+      Comment is required
+    </mat-error>
+    <mat-error *ngIf="commentControl.hasError('minlength')">
+      Comment must be at least 10 characters
+    </mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button 
+    mat-raised-button 
+    color="warn" 
+    (click)="onReject()"
+    [disabled]="commentControl.invalid">
+    Reject Request
+  </button>
+</mat-dialog-actions>
