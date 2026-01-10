@@ -111,7 +111,7 @@
                   <button
                     mat-icon-button
                     class="icon-btn"
-                    (click)="toggleLike(i)"
+                    (click)="toggleLike(c.id)"
                     [disabled]="isClosed"
                     matTooltip="Like">
                     <mat-icon class="comment-action-icon">
@@ -131,12 +131,12 @@
                 </button>
 
                 <mat-menu #commentMenu="matMenu">
-                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="startEditComment(i)">
+                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="startEditComment(c.id)">
                     <mat-icon>edit</mat-icon>
                     <span>Edit</span>
                   </button>
 
-                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="onDeleteComment(i)">
+                  <button mat-menu-item *ngIf="canManageComment(c)" (click)="onDeleteComment(c.id)">
                     <mat-icon>delete</mat-icon>
                     <span>Delete</span>
                   </button>
@@ -144,7 +144,7 @@
                   <button
                     mat-menu-item
                     *ngIf="canReportComment(c)"
-                    (click)="onReportComment(i)"
+                    (click)="onReportComment(c.id)"
                     [disabled]="c.isReportedByMe">
                     <mat-icon>flag</mat-icon>
                     <span>{{ c.isReportedByMe ? 'Reported' : 'Report' }}</span>
@@ -162,10 +162,10 @@
               </div>
             </div>
 
-            <ng-container *ngIf="editingIndex === i; else viewComment">
+            <ng-container *ngIf="editingCommentId === c.id; else viewComment">
               <div class="comment-wrapper">
                 <textarea
-                  [(ngModel)]="editedCommentText"
+                  [(ngModel)]="editedCommentText" 
                   rows="3"
                 ></textarea>
               </div>
@@ -179,7 +179,7 @@
                 <p>{{ c.text }}</p>
               </ng-template>
 
-              <div *ngIf="reportingIndex === i" class="report-panel">
+              <div *ngIf="reportingCommentId === c.id" class="report-panel">
                 <mat-form-field appearance="fill" style="width: 100%">
                   <mat-label>Reason</mat-label>
                   <mat-select [(ngModel)]="reportReason">

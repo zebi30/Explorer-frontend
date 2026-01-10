@@ -30,11 +30,11 @@ export class BlogDetailsComponent implements OnInit {
   showComments = false;
   commentsLoaded = false;
   newCommentText = '';
-  editingIndex: number | null = null;
+  editingCommentId: number | null = null;
   editedCommentText = '';
   editingCreatedAt: string | null = null;
 
-  reportingIndex: number | null = null;
+  reportingCommentId: number | null = null;
   reportReason: ReportReason = ReportReason.SPAM;
   reportInfo = '';
 
@@ -55,7 +55,7 @@ export class BlogDetailsComponent implements OnInit {
       next: (result: Blog) => {
         this.blog = result;
         this.loadComments(this.blog.id);
-        this.editingIndex = null;
+        this.editingCommentId = null;
         this.editedCommentText = '';
         this.loadVotes();
       },
@@ -214,50 +214,64 @@ export class BlogDetailsComponent implements OnInit {
     return isOwner && inWindow;
   }
 
-  startEditComment(index: number): void {
-    const c = this.comments[index];
-    this.editingIndex = index;
+  startEditComment(commentId: number): void {
+    if (this.isClosed) return;
+
+    const c = this.findComment(commentId);
+    if (!c) return;
+    this.editingCommentId = commentId;
     this.editingCreatedAt = c.createdAt;
     this.editedCommentText = c.text;
   }
 
   cancelEditComment(): void {
-    this.editingIndex = null;
+    this.editingCommentId = null;
     this.editingCreatedAt = null;
     this.editedCommentText = '';
   }
 
   saveEditComment(): void {
     if (!this.blog) return;
-    if (this.editingIndex === null) return;
+    if (this.editingCommentId=== null) return;
 
-    const index = this.editingIndex;
-    const commentId = this.comments[index].id;
+    const c = this.findComment(this.editingCommentId);
+    if (!c) return;
 
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
     const dto = { text };
 
-    this.service.editComment(this.blog.id, commentId, dto).subscribe({
+    this.service.editComment(this.blog.id, c.id, dto).subscribe({
       next: () => {
-        this.comments[index].text = text;
-        this.comments[index].lastUpdatedAt = new Date().toISOString();
+        c.text = text;
+        c.lastUpdatedAt = new Date().toISOString();
         this.editingCreatedAt = null;
-        this.editingIndex = null;
+        this.editingCommentId = null;
         this.editedCommentText = '';
       },
       error: (err) => console.error('Error updating comment', err)
     });
   }
 
-  onDeleteComment(index: number): void {
+  onDeleteComment(commentId: number): void {
     if (!this.blog) return;
+    if (this.isClosed) return;
 
-    this.service.deleteComment(this.blog.id, this.comments[index].id).subscribe({
+    this.service.deleteComment(this.blog.id, commentId).subscribe({
       next: () => {
-        this.comments.splice(index, 1);
-        this.editingIndex = null;
-        this.editingCreatedAt = null;
+        this.comments = this.comments.filter(c => c.id !== commentId);
+
+        if (this.editingCommentId === commentId) {
+          this.editingCommentId = null;
+          this.editingCreatedAt = null;
+          this.editedCommentText = '';
+        }
+
+        if (this.reportingCommentId === commentId) {
+          this.reportingCommentId = null;
+          this.reportInfo = '';
+          this.reportReason = ReportReason.SPAM;
+        }
       },
       error: (err) => console.error('Error deleting comment', err)
     });
@@ -313,10 +327,11 @@ export class BlogDetailsComponent implements OnInit {
     }
   }
 
-  toggleLike(index: number): void {  
+  toggleLike(commentId: number): void {  
     if (!this.blog || this.isClosed) return;
 
-    const c = this.comments[index];
+    const c = this.findComment(commentId);
+    if (!c) return;
 
     this.service.toggleCommentLike(this.blog.id, c.id).subscribe({
       next: (res) => {
@@ -331,28 +346,31 @@ export class BlogDetailsComponent implements OnInit {
     return !!this.currentUser && c.userId !== this.currentUser.id;
   }
 
-  onReportComment(index: number): void {
+  onReportComment(commentId: number): void {
     if (!this.blog || !this.currentUser) return;
 
-    const c = this.comments[index];
+    const c = this.comments.find(x => x.id === commentId);
+    if (!c) return;
     if (c.isReportedByMe) return;
     if (c.userId === this.currentUser.id) return;
 
-    this.reportingIndex = index;
+    this.reportingCommentId = commentId;
     this.reportReason = ReportReason.SPAM;
     this.reportInfo = '';
    }
 
    cancelReport(): void {
-    this.reportingIndex = null;
+    this.reportingCommentId = null;
     this.reportInfo = '';
     this.reportReason = ReportReason.SPAM;
   }
 
   submitReport(): void {
-    if (this.reportingIndex === null || !this.blog) return;
+    if (this.reportingCommentId == null || !this.blog) return;
 
-    const c = this.comments[this.reportingIndex];
+    const c = this.comments.find(x => x.id === this.reportingCommentId);
+    if (!c) return;
+
     const dto: CommentReportCreate = {
       reason: this.reportReason,
       additionalInfo: (this.reportInfo || '').trim() || undefined
@@ -370,4 +388,9 @@ export class BlogDetailsComponent implements OnInit {
   get visibleComments() {
     return (this.comments ?? []).filter(c => !c.isHidden);
   }
+
+  private findComment(commentId: number): Comment | undefined {
+    return this.comments.find(x => x.id === commentId);
+  }
 }
+
