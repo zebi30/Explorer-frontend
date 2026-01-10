@@ -24,6 +24,7 @@ export class BlogDetailsComponent implements OnInit {
   isEditingDescription = false;
   editedDescription = "";
   shouldEdit = false;
+  shouldEditPublished = false;
   votes: VoteResponse | null = null;
 
   comments: Comment[] = [];
@@ -104,11 +105,20 @@ export class BlogDetailsComponent implements OnInit {
 
     if(blog.status === 0) {
       this.shouldEdit = true;
+      this.shouldEditPublished = true;
     } 
     else if(blog.status === 1) {
-      this.isEditingDescription = true;
-      this.editedDescription = blog.description;
+      this.shouldEditPublished = true;
+      this.shouldEdit = false;
+      this.isEditingDescription = false;
     }
+  }
+
+  onBlogUpdated(): void {
+    this.shouldEdit = false;
+    this.shouldEditPublished = false;
+    this.isEditingDescription = false;
+    this.getBlog();
   }
 
   saveDescription() {
@@ -276,8 +286,6 @@ export class BlogDetailsComponent implements OnInit {
       error: (err) => console.error('Error deleting comment', err)
     });
   }
-
-  
 
   loadVotes(): void {
     if (!this.blog) return;
