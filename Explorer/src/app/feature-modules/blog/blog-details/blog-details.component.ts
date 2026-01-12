@@ -1,3 +1,4 @@
+import { startWith } from 'rxjs/operators';
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog, Comment } from '../model/blog.model';
@@ -10,6 +11,11 @@ import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { ReportReason } from '../model/comment-report-status.enum';
 import { CommentReportCreate } from '../model/blog.model';
+
+interface ContentBlock {
+  type: 'text' | 'image';
+  content: string;
+}
 
 @Component({
   selector: 'xp-blog-details',
@@ -27,6 +33,7 @@ export class BlogDetailsComponent implements OnInit {
   shouldEditPublished = false;
   votes: VoteResponse | null = null;
 
+  parsedBlocks: ContentBlock[] = [];
   comments: Comment[] = [];
   showComments = false;
   commentsLoaded = false;
@@ -55,6 +62,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.getBlogById(id).subscribe({
       next: (result: Blog) => {
         this.blog = result;
+        this.parseBlogDescription();
         this.loadComments(this.blog.id);
         this.editingCommentId = null;
         this.editedCommentText = '';
@@ -64,6 +72,24 @@ export class BlogDetailsComponent implements OnInit {
         console.error('Blog not found.');
       }
     });
+  }
+
+  private parseBlogDescription(): void {
+    try {
+      const parsed = JSON.parse(this.blog.description);
+      if (Array.isArray(parsed)){
+        this.parsedBlocks = parsed.map(block => {
+          if (block.type === 'image' && block.content && !block.content.startsWith('http') && !block.content.startsWith('data:')) {
+            return { ...block, content: this.apiRoot + block.content };
+          }
+          return block;
+        });
+      } else {
+        this.parsedBlocks = [{ type: 'text', content: this.blog.description }];
+      }
+    } catch{
+      this.parsedBlocks = [{ type: 'text', content: this.blog.description }];
+    }
   }
 
   deleteBlog(id: number): void {
@@ -128,6 +154,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
       next: (updatedBlog) => {
         this.blog!.description = updatedBlog.description;
+        this.parseBlogDescription();
         this.isEditingDescription = false;
       },
       error: (err) => {

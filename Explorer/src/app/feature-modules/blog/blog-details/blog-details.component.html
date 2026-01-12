@@ -5,29 +5,25 @@
     (blogUpdated)="onBlogUpdated()">
   </xp-blog-form>
 </div>
+
 <div class="blog-details-container" *ngIf="blog && !shouldEditPublished">
-  <hr>
   
   <div class="blog-header">
     <h2 class="blog-title">{{ blog.title }}</h2>
-    <p class="blog-date"> Posted on: {{ blog.createdAt | date: 'dd.MM.yyyy, HH:mm' }} by: {{ blog.username }}</p>
+    <div class="blog-location" *ngIf="blog.location && blog.location.city">
+      <mat-icon>location_on</mat-icon>
+      <span>{{ blog.location.city }}, {{ blog.location.country }}</span>
+    </div>
   </div>
 
   <div class="blog-description" *ngIf="!(blog.status === 0 && shouldEdit)">
-      <div *ngIf="!isEditingDescription">
-        <div markdown [data]="blog.description"></div>
-        <div class="last-modified" *ngIf="blog.lastModifiedAt">
-          Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
-        </div>
-      </div>
-
-    <div *ngIf="isEditingDescription" class="edit-description-box">
-      <textarea [(ngModel)]="editedDescription" rows="6"></textarea>
-
-      <div class="edit-buttons">
-        <button class="btn-primary" (click)="saveDescription()">Save</button>
-        <button mat-button (click)="isEditingDescription = false">Cancel</button>
-      </div>
+    <div *ngFor="let block of parsedBlocks" class="content-block">
+      <div *ngIf="block.type === 'text'" [innerHTML]="block.content" class="text-content"></div>
+      <img *ngIf="block.type === 'image'" [src]="block.content" class="content-image" alt="Blog image">
+    </div>
+    
+    <div class="last-modified" *ngIf="blog.lastModifiedAt">
+      Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
     </div>
   </div>
 
@@ -37,12 +33,6 @@
       [shouldEdit]="true"
       (blogUpdated)="onBlogUpdated()">
     </xp-blog-form>
-  </div>
-
-  <div class="blog-images" *ngIf="blog?.images?.length">
-    <div class="images-scroll">
-      <img *ngFor="let img of blog.images" [src]="apiRoot + img" alt="Blog image">
-    </div>
   </div>
 
   <div class="footer-row">
