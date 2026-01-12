@@ -17,6 +17,7 @@ export interface Blog {
     qualityStatus: BlogQualityStatus;
     authorProfilePicture : string;
     location?: BlogLocation;
+    visibleCommentCount?: number;
 }
 
 export interface Comment {
