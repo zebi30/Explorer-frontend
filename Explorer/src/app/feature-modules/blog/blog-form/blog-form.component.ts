@@ -346,8 +346,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
 
     this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: () => {
-        this.blogUpdated.emit(); 
-        this.router.navigate(['/blog']);
+        window.location.href = `/blog/${this.blog!.id}`;
       },
       error: (err) => {
         console.error('Error while updating blog:', err);
@@ -375,8 +374,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     
     this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: () => {
-        this.blogUpdated.emit();
-        this.router.navigate(['/blog']);
+        window.location.href = `/blog/${this.blog!.id}`;
       },
       error: (err) => {
         console.error('Error while publishing blog:', err);

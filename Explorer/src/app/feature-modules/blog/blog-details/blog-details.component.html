@@ -16,7 +16,7 @@
     </div>
   </div>
 
-  <div class="blog-description" *ngIf="!(blog.status === 0 && shouldEdit)">
+  <div class="blog-description">
     <div *ngFor="let block of parsedBlocks" class="content-block">
       <div *ngIf="block.type === 'text'" [innerHTML]="block.content" class="text-content"></div>
       <img *ngIf="block.type === 'image'" [src]="block.content" class="content-image" alt="Blog image">
@@ -25,14 +25,6 @@
     <div class="last-modified" *ngIf="blog.lastModifiedAt">
       Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
     </div>
-  </div>
-
-  <div *ngIf="blog.status === 0 && shouldEdit">
-    <xp-blog-form 
-      [blog]="blog" 
-      [shouldEdit]="true"
-      (blogUpdated)="onBlogUpdated()">
-    </xp-blog-form>
   </div>
 
   <div class="footer-row">
