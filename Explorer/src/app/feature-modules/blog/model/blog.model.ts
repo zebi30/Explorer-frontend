@@ -1,5 +1,6 @@
 import { BlogStatus } from "./blog-status.enum";
 import { BlogQualityStatus } from "./blog-quality-status.enum";
+import { ReportReason } from "./comment-report-status.enum";
 import { BlogLocation } from "./blog-location.model";
 
 export interface Blog {
@@ -16,6 +17,7 @@ export interface Blog {
     qualityStatus: BlogQualityStatus;
     authorProfilePicture : string;
     location?: BlogLocation;
+    visibleCommentCount?: number;
 }
 
 export interface Comment {
@@ -23,6 +25,20 @@ export interface Comment {
     text: string;
     userId: number;
     authorName: string;
+    authorProfilePicture: string;
     createdAt: string;
     lastUpdatedAt?: string;
+    likeCount: number;
+    isLikedByMe: boolean;
+    isReportedByMe: boolean;
+    isHidden: boolean
+}
+
+export interface CommentReportCreate {
+    reason: ReportReason;
+    additionalInfo?: string;
+}
+
+export interface CommentReportStatus {
+    alreadyReported: boolean;
 }

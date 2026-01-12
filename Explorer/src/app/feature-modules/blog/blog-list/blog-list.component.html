@@ -47,7 +47,7 @@
 
                             <div class="stat-mini">
                                 <mat-icon>chat_bubble</mat-icon> 
-                                <span>{{ commentCounts[b.id!] || 0 }}</span>
+                                <span>{{ b.visibleCommentCount || 0 }}</span>
                             </div>
                         </div>
                     </div>
@@ -99,7 +99,7 @@
 
                     <div class="card-footer-minimal">
                         <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                        <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                        <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
 
                         <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
                             <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
@@ -142,7 +142,7 @@
                 <p class="card-description">{{ parseBlogText(b.description) | slice:0:200 }}...</p>
                 <div class="card-footer">
                     <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                    <div class="stat"><mat-icon>chat_bubble</mat-icon><span>{{ b.visibleCommentCount || 0 }}</span></div>
                 </div>
             </div>
         </div>
@@ -184,7 +184,7 @@
 
                             <div class="card-footer-minimal">
                                 <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                                <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ commentCounts[b.id!] || 0 }}</span></div>
+                                <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
 
                                 <div class="status-indicator">
                                     <div class="blog-status">
