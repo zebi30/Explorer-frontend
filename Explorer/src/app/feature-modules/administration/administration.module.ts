@@ -26,6 +26,7 @@ import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.c
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AdminMapComponent } from './admin-map/admin-map.component';
 import { AdminProblemListComponent } from './admin-problem-list/admin-problem-list.component';
+import { AdminWalletComponent } from './admin-wallet/admin-wallet.component';
 
 @NgModule({
   declarations: [
@@ -41,7 +42,8 @@ import { AdminProblemListComponent } from './admin-problem-list/admin-problem-li
     EditMonumentComponent,
     MonumentsMapComponent,
     AdminMapComponent,
-    AdminProblemListComponent
+    AdminProblemListComponent,
+    AdminWalletComponent
   ],
   imports: [
     CommonModule,

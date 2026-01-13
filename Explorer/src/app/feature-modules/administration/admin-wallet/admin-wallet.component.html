@@ -1,0 +1,63 @@
+<section class="admin-wallet-section section">
+  <div class="container admin-wallet-shell">
+    <div class="admin-wallet-card">
+      <div class="admin-wallet-header">
+        <div class="eyebrow">Admin</div>
+        <div class="admin-wallet-title-row">
+          <h2 class="h2">Wallet Top-Up</h2>
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+        <p class="admin-wallet-subtitle">Check current balance and add Adventure Coins.</p>
+      </div>
+
+      <form [formGroup]="topUpForm" class="topup-form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>Tourist ID</mat-label>
+          <input matInput type="number" formControlName="touristId" min="1" />
+          <mat-error *ngIf="topUpForm.get('touristId')?.hasError('required')">
+            Tourist ID is required.
+          </mat-error>
+          <mat-error *ngIf="topUpForm.get('touristId')?.hasError('min')">
+            Tourist ID must be greater than 0.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Amount (AC)</mat-label>
+          <input matInput type="number" formControlName="amount" min="0.01" step="0.01" />
+          <mat-error *ngIf="topUpForm.get('amount')?.hasError('required')">
+            Amount is required.
+          </mat-error>
+          <mat-error *ngIf="topUpForm.get('amount')?.hasError('min')">
+            Amount must be positive.
+          </mat-error>
+        </mat-form-field>
+
+        <div class="topup-actions">
+          <button class="btn-secondary" type="button" (click)="fetchBalance()" [disabled]="isLoadingPreview">
+            <mat-spinner *ngIf="isLoadingPreview" diameter="18"></mat-spinner>
+            <span *ngIf="!isLoadingPreview">Check current balance</span>
+          </button>
+          <button class="btn-primary" type="submit" [disabled]="isSubmitting">
+            <mat-spinner *ngIf="isSubmitting" diameter="18"></mat-spinner>
+            <span *ngIf="!isSubmitting">Top Up</span>
+          </button>
+        </div>
+      </form>
+
+      <div *ngIf="previewWallet" class="topup-result">
+        <div>Current balance for tourist {{ previewWallet.touristId }}</div>
+        <div class="balance">{{ previewWallet.balanceAc | number:'1.0-2' }} AC</div>
+      </div>
+
+      <div *ngIf="wallet" class="topup-result">
+        <div>Wallet updated for tourist {{ wallet.touristId }}</div>
+        <div class="balance">New balance: {{ wallet.balanceAc | number:'1.0-2' }} AC</div>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+    </div>
+  </div>
+</section>
