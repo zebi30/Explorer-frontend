@@ -427,5 +427,38 @@ export class BlogDetailsComponent implements OnInit {
   private findComment(commentId: number): Comment | undefined {
     return this.comments.find(x => x.id === commentId);
   }
+
+  getStatusLabel(): string {
+    switch (this.blog?.status) {
+      case 0: return 'Draft';
+      case 1: return 'Published';
+      case 2: return `Archived by ${this.blog.username}`;
+      default: return 'Unknown';
+    }
+  }
+
+  getStatusClass(): string {
+    switch (this.blog?.status) {
+      case 0: return 'status-draft';
+      case 1: return 'status-published';
+      case 2: return 'status-archived';
+      default: return '';
+    }
+  }
+
+  getQualityClass(): string {
+    switch (this.blog?.qualityStatus) {
+      case BlogQualityStatus.NONE: return 'quality-none';
+      case BlogQualityStatus.ACTIVE: return 'quality-active';
+      case BlogQualityStatus.FAMOUS: return 'quality-famous';
+      case BlogQualityStatus.CLOSED: return 'quality-closed';
+      default: return '';
+    }
+  }
+
+  shouldShowStatusBadge(): boolean {
+    if (!this.blog || !this.currentUser) return false;
+    return this.blog.userId === this.currentUser.id || this.blog.status === 2;
+  }
 }
 

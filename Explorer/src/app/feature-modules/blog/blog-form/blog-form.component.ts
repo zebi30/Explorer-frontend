@@ -384,7 +384,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
 
   cancel(): void {
     if (this.shouldEdit && this.blog) {
-      this.blogUpdated.emit();
+      window.location.href = `/blog/${this.blog.id}`;
     } else {
       this.router.navigate(['/blog']);
     }

@@ -9,7 +9,17 @@
 <div class="blog-details-container" *ngIf="blog && !shouldEditPublished">
   
   <div class="blog-header">
-    <h2 class="blog-title">{{ blog.title }}</h2>
+    <div class="blog-title-row">
+      <h2 class="blog-title">{{ blog.title }}</h2>
+      <div class="status-badges">
+        <span class="status-badge" [ngClass]="getStatusClass()" *ngIf="shouldShowStatusBadge()">
+          {{ getStatusLabel() }}
+        </span>
+        <span class="quality-badge" [ngClass]="getQualityClass()">
+          {{ qualityLabel }}
+        </span>
+      </div>
+    </div>
     <div class="blog-location" *ngIf="blog.location && blog.location.city">
       <mat-icon>location_on</mat-icon>
       <span>{{ blog.location.city }}, {{ blog.location.country }}</span>
@@ -25,6 +35,16 @@
     <div class="last-modified" *ngIf="blog.lastModifiedAt">
       Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
     </div>
+  </div>
+
+  <div *ngIf="isClosed" class="interaction-disabled-notice">
+    <mat-icon>lock</mat-icon>
+    <span>This blog is closed. Voting and commenting are disabled.</span>
+  </div>
+
+  <div *ngIf="!currentUser && !isClosed" class="interaction-disabled-notice login-required">
+    <mat-icon>info</mat-icon>
+    <span>You must be logged in to vote and comment.</span>
   </div>
 
   <div class="footer-row">
@@ -51,11 +71,6 @@
       <button mat-icon-button>
         <mat-icon>star</mat-icon>
       </button>
-
-      <div class="blog-status">
-        <span *ngIf="blog.status === 0">Draft</span>
-        <span *ngIf="blog.status === 2">Archived by {{blog.username}}</span>
-      </div>    
     </div>
 
     <div class="buttons" *ngIf="blog.userId === currentUser?.id">
@@ -102,8 +117,7 @@
                     mat-icon-button
                     class="icon-btn"
                     (click)="toggleLike(c.id)"
-                    [disabled]="isClosed"
-                    matTooltip="Like">
+                    [disabled]="isClosed">
                     <mat-icon class="comment-action-icon">
                       {{ c.isLikedByMe ? 'favorite' : 'favorite_border' }}
                     </mat-icon>
@@ -115,8 +129,7 @@
                 <button
                   mat-icon-button
                   class="icon-btn"
-                  [matMenuTriggerFor]="commentMenu"
-                  matTooltip="More">
+                  [matMenuTriggerFor]="commentMenu">
                   <mat-icon class="comment-action-icon">more_vert</mat-icon>
                 </button>
 
@@ -201,18 +214,23 @@
         <p class="blog-text p">Be the first one to leave a comment...</p>
       </ng-template>
 
-      <div class="read-only-warning" *ngIf="isClosed">
-        This blog is closed. It is read-only: voting and commenting are disabled.
-      </div>
-
-      <div class="write-comment-wrapper">
+      <div *ngIf="currentUser && !isClosed && !showNewComment" class="write-comment-wrapper">
         <button
-          *ngIf="currentUser && !isClosed && !showNewComment"
           class="btn-primary write-comment-btn"
           type="button"
           (click)="showNewComment = true">
           Write a comment
         </button>
+      </div>
+
+      <div *ngIf="!currentUser && showComments" class="comment-disabled-notice">
+        <mat-icon>info</mat-icon>
+        <span>You must be logged in to comment.</span>
+      </div>
+
+      <div *ngIf="currentUser && isClosed && showComments" class="comment-disabled-notice">
+        <mat-icon>lock</mat-icon>
+        <span>Commenting is disabled on closed blogs.</span>
       </div>
 
       <div *ngIf="currentUser && !isClosed && showNewComment" class="new-comment">
