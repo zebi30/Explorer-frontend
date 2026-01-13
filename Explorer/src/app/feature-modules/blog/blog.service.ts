@@ -1,9 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
 import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
+import { BlogLocation } from './model/blog-location.model';
+import { BlogLocationId } from './model/blog-location.model';
 
 @Injectable({
   providedIn: 'root'
@@ -98,8 +100,21 @@ export class BlogService {
     return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
   }
 
-  getBlogsByQuality(status: string) {
-    return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
+  getLocations(): Observable<BlogLocationId[]> {
+    return this.http.get<BlogLocationId[]>(`${environment.apiHost}blog-locations`);
+  }
+
+  getFilteredBlogs(filter: any): Observable<Blog[]> {
+    let params = new HttpParams();
+
+    Object.keys(filter).forEach((k) => {
+      const v = filter[k];
+      if (v !== null && v !== undefined && v !== '') {
+        params = params.set(k, v);
+      }
+    });
+
+    return this.http.get<Blog[]>(`${environment.apiHost}blogs/filter`, { params });
   }
   
   toggleCommentLike(blogId: number, commentId: number): Observable<{ liked: boolean; count: number }> {
