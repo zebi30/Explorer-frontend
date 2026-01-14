@@ -5,6 +5,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../administration/confirm-dialog/confirm-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CheckoutSuccessComponent } from '../checkout-success/checkout-success.component';
+import { WalletService } from '../wallet.service';
+import { Wallet } from 'src/app/shared/model/wallet.model';
 
 @Component({
   selector: 'app-shopping-cart',
@@ -13,14 +15,21 @@ import { CheckoutSuccessComponent } from '../checkout-success/checkout-success.c
 })
 export class ShoppingCartComponent implements OnInit {
   shoppingCart: ShoppingCart | null = null;
+  wallet: Wallet | null = null;
   isLoading = false;
   isRemovingItemId: number | null = null;
   isProcessingCheckout = false;
 
-  constructor(private shoppingCartService: ShoppingCartService, private dialog: MatDialog, private snackBar: MatSnackBar) { }
+  constructor(
+    private shoppingCartService: ShoppingCartService, 
+    private dialog: MatDialog, 
+    private snackBar: MatSnackBar,
+    private walletService: WalletService
+    ) { }
 
   ngOnInit(): void {
     this.getCart();
+    this.getWallet();
   }
 
   getCart(): void {
@@ -38,6 +47,17 @@ export class ShoppingCartComponent implements OnInit {
           'Zatvori',
           { duration: 3000 }
         );
+      }
+    });
+  }
+
+  getWallet(): void {
+    this.walletService.getWallet().subscribe({
+      next: (wallet) => {
+        this.wallet = wallet;
+      },
+      error: (error) => {
+        console.error('Failed to load wallet:', error);
       }
     });
   }
@@ -100,11 +120,20 @@ export class ShoppingCartComponent implements OnInit {
           width: '500px',
           disableClose: false
         });
+        this.getWallet(); 
+        this.snackBar.open(
+          'New tour added to your collection!',
+          'Close',
+          { duration: 3000 }
+        );
       },
       error: (error) => {
         this.isProcessingCheckout = false;
         console.error('Failed to complete checkout:', error);
-        alert('Failed to complete checkout. Please try again.');
+        const errorMessage = error.error?.message || 'Payment failed. Please try again.';
+        this.snackBar.open(errorMessage, 'Close', {
+          duration: 5000,
+        });
       }
     });
   }
