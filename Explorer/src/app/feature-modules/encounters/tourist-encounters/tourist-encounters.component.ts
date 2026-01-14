@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { EncountersService } from '../encounters.service';
 import { ChallengeDto } from '../challenge.model';
 import { EncounterCompletionRequest } from '../model/encounter-responses.model';
@@ -32,21 +33,22 @@ export class TouristEncountersComponent implements OnInit {
     this.error = null;
 
     // Load profile and challenges in parallel
-    Promise.all([
-      this.encountersService.getTouristProfile().toPromise(),
-      this.encountersService.getActiveChallenges().toPromise(),
-    ])
-      .then(([profile, challenges]) => {
-        this.profile = profile!;
-        this.availableChallenges = challenges!.availableChallenges;
-        this.completedChallengeIds = challenges!.completedChallengeIds;
+    forkJoin({
+      profile: this.encountersService.getTouristProfile(),
+      challenges: this.encountersService.getActiveChallenges(),
+    }).subscribe({
+      next: ({ profile, challenges }) => {
+        this.profile = profile;
+        this.availableChallenges = challenges.availableChallenges;
+        this.completedChallengeIds = challenges.completedChallengeIds;
         this.loading = false;
-      })
-      .catch((err) => {
+      },
+      error: (err) => {
         this.error = 'Failed to load data. Please try again later.';
         this.loading = false;
         console.error('Error loading data:', err);
-      });
+      },
+    });
   }
 
   getCurrentLocation(): void {
