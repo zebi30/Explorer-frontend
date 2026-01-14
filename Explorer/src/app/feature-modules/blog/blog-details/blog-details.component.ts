@@ -474,5 +474,16 @@ export class BlogDetailsComponent implements OnInit {
       }
     }, 100);
   }
-}
 
+  goToUserProfile(userId: number): void {
+    if (!this.currentUser) {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+      return;
+    }
+    if (userId === this.currentUser.id) {
+      this.router.navigate(['/profile']); 
+    } else {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+    }
+  }
+}

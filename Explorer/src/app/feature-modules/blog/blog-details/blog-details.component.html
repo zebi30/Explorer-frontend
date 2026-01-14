@@ -20,6 +20,12 @@
         </span>
       </div>
     </div>
+    <div class="blog-author" (click)="goToUserProfile(blog.userId)" style="cursor: pointer; margin-bottom: 10px;">
+      <span class="author-label">Published by: </span>
+      <strong class="author-name">
+        {{ blog.username }}
+      </strong>
+    </div>
     <div class="blog-location" *ngIf="blog.location && blog.location.city">
       <mat-icon>location_on</mat-icon>
       <span>{{ blog.location.city }}, {{ blog.location.country }}</span>
@@ -99,6 +105,7 @@
                   class="comment-avatar"
                   [src]="c.authorProfilePicture"
                   [alt]="(c.authorName || ('User' + c.userId)) + ' avatar'"
+                  (click)="goToUserProfile(c.userId)"
                   referrerpolicy="no-referrer"
                 />
                 <ng-template #noAvatar>
@@ -106,8 +113,12 @@
                     <mat-icon>account_circle</mat-icon>
                   </div>
                 </ng-template>
-                <div class="comment-meta">
-                  <strong>{{ c.authorName || ('User' + c.userId )}}</strong>
+                <div class="comment-meta" 
+                    (click)="goToUserProfile(c.userId)" 
+                    style="cursor: pointer;">
+                  <strong class="author-link">
+                    {{ c.authorName || ('User' + c.userId )}}
+                  </strong>
                 </div>
               </div>
             
