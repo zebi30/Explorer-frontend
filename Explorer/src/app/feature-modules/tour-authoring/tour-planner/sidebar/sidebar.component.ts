@@ -12,6 +12,9 @@ export class SidebarComponent implements AfterViewInit, OnDestroy, OnChanges {
 
   @Input() tours: Tour[] = [];
   
+  pageSize = 5;
+  currentPage = 1;
+
   private draggable?: Draggable;
 
   constructor() {}
@@ -38,10 +41,33 @@ export class SidebarComponent implements AfterViewInit, OnDestroy, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
+    if (changes['tours']) {
+      this.currentPage = 1;
+    }
   }
 
   ngOnDestroy(): void {
     this.draggable?.destroy();
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.tours.length / this.pageSize));
+  }
+
+  get pagedTours(): Tour[] {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    return this.tours.slice(startIndex, startIndex + this.pageSize);
+  }
+
+  previousPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage -= 1;
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage += 1;
+    }
   }
 }

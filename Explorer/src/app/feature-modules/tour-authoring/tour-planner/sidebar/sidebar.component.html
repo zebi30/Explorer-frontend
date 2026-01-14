@@ -11,7 +11,7 @@
     </div>
 
     <div
-      *ngFor="let tour of tours"
+      *ngFor="let tour of pagedTours"
       class="planner-sidebar-item"
       [attr.data-tour-id]="tour.id"
       [attr.data-tour-name]="tour.name"
@@ -24,5 +24,27 @@
         #{{ tour.id }} • {{ tour.difficulty }} • {{ tour.price }}€
       </div>
     </div>
+  </div>
+
+  <div class="planner-sidebar-pagination">
+    <button
+      class="planner-sidebar-button"
+      type="button"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+    >
+      Previous
+    </button>
+    <div class="planner-sidebar-page">
+      Page {{ currentPage }} of {{ totalPages }}
+    </div>
+    <button
+      class="planner-sidebar-button"
+      type="button"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+    >
+      Next
+    </button>
   </div>
 </aside>
