@@ -178,7 +178,14 @@ export class BlogDetailsComponent implements OnInit {
     (
       {
         next: (result) => {
-          this.comments = result;
+          this.comments = result.map(c => {
+            if (!c.authorProfilePicture || c.authorProfilePicture === "") {
+              c.authorProfilePicture = ""; 
+            } else if (!c.authorProfilePicture.startsWith('http')) {
+              c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
+            }
+            return c;
+          });
           this.commentsLoaded = true;
 
           if (!this.currentUser) {

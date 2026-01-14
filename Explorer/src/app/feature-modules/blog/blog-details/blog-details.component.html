@@ -109,7 +109,7 @@
                   referrerpolicy="no-referrer"
                 />
                 <ng-template #noAvatar>
-                  <div class="comment-avatar-fallback">
+                  <div class="comment-avatar-fallback" (click)="goToUserProfile(c.userId)">
                     <mat-icon>account_circle</mat-icon>
                   </div>
                 </ng-template>
