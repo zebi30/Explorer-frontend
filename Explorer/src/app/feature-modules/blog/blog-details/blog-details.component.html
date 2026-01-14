@@ -40,8 +40,13 @@
       <img *ngIf="block.type === 'image'" [src]="block.content" class="content-image" alt="Blog image">
     </div>
     
-    <div class="last-modified" *ngIf="blog.lastModifiedAt">
-      Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy' }}
+    <div class="last-modified" *ngIf="blog">
+      <span *ngIf="blog.lastModifiedAt; else publishedDate">
+        Last modified: {{ blog.lastModifiedAt | date:'dd.MM.yyyy, HH:mm' }}
+      </span>
+      <ng-template #publishedDate>
+        <span>Published: {{ blog.createdAt | date:'dd.MM.yyyy, HH:mm' }}</span>
+      </ng-template>
     </div>
   </div>
 
