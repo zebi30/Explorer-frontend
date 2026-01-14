@@ -240,7 +240,22 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   togglePreview(): void {
+    if (!this.showPreview) {
+      this.syncEditorsToBlocks();
+    }
     this.showPreview = !this.showPreview;
+    if (!this.showPreview) {
+      setTimeout(() => {
+        this.contentBlocks.forEach(block => {
+          if (block.type === 'text') {
+            const el = document.getElementById('editor-' + block.id);
+            if (el) {
+              el.innerHTML = block.content || '';
+            }
+          }
+        });
+      });
+    }
   }
 
   private buildLocationPayload() {
@@ -303,9 +318,9 @@ export class BlogFormComponent implements OnInit, OnChanges {
     });
 
     this.service.addBlog(formData).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.blogUpdated.emit();
-        this.router.navigate(['/blog']);
+        window.location.href = '/blog'; 
       },
       error: (err) => {
         console.error('Error while adding blog:', err);
@@ -346,8 +361,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
 
     this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: () => {
-        this.blogUpdated.emit(); 
-        this.router.navigate(['/blog']);
+        window.location.href = `/blog/${this.blog!.id}`;
       },
       error: (err) => {
         console.error('Error while updating blog:', err);
@@ -375,8 +389,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     
     this.service.updateBlog(this.blog.id, blogFormData).subscribe({
       next: () => {
-        this.blogUpdated.emit();
-        this.router.navigate(['/blog']);
+        window.location.href = `/blog/${this.blog!.id}`;
       },
       error: (err) => {
         console.error('Error while publishing blog:', err);
@@ -386,7 +399,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
 
   cancel(): void {
     if (this.shouldEdit && this.blog) {
-      this.blogUpdated.emit();
+      window.location.href = `/blog/${this.blog.id}`;
     } else {
       this.router.navigate(['/blog']);
     }

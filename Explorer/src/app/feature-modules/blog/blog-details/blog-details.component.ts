@@ -1,3 +1,4 @@
+import { startWith } from 'rxjs/operators';
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
 import { Blog, Comment } from '../model/blog.model';
@@ -10,6 +11,11 @@ import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { ReportReason } from '../model/comment-report-status.enum';
 import { CommentReportCreate } from '../model/blog.model';
+
+interface ContentBlock {
+  type: 'text' | 'image';
+  content: string;
+}
 
 @Component({
   selector: 'xp-blog-details',
@@ -27,6 +33,7 @@ export class BlogDetailsComponent implements OnInit {
   shouldEditPublished = false;
   votes: VoteResponse | null = null;
 
+  parsedBlocks: ContentBlock[] = [];
   comments: Comment[] = [];
   showComments = false;
   commentsLoaded = false;
@@ -55,6 +62,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.getBlogById(id).subscribe({
       next: (result: Blog) => {
         this.blog = result;
+        this.parseBlogDescription();
         this.loadComments(this.blog.id);
         this.editingCommentId = null;
         this.editedCommentText = '';
@@ -64,6 +72,24 @@ export class BlogDetailsComponent implements OnInit {
         console.error('Blog not found.');
       }
     });
+  }
+
+  private parseBlogDescription(): void {
+    try {
+      const parsed = JSON.parse(this.blog.description);
+      if (Array.isArray(parsed)){
+        this.parsedBlocks = parsed.map(block => {
+          if (block.type === 'image' && block.content && !block.content.startsWith('http') && !block.content.startsWith('data:')) {
+            return { ...block, content: this.apiRoot + block.content };
+          }
+          return block;
+        });
+      } else {
+        this.parsedBlocks = [{ type: 'text', content: this.blog.description }];
+      }
+    } catch{
+      this.parsedBlocks = [{ type: 'text', content: this.blog.description }];
+    }
   }
 
   deleteBlog(id: number): void {
@@ -89,12 +115,9 @@ export class BlogDetailsComponent implements OnInit {
     
     this.service.archiveBlog(id).subscribe({
       next: () => {
-        console.log('Blog archived.');
-        this.getBlog(); 
+        window.location.href = `/blog/${id}`;
       },
-      error: (err) => {
-        console.error('Error archiving blog', err);
-      }
+      error: (err) => console.error('Error archiving blog', err)
     });
   }
 
@@ -128,6 +151,7 @@ export class BlogDetailsComponent implements OnInit {
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
       next: (updatedBlog) => {
         this.blog!.description = updatedBlog.description;
+        this.parseBlogDescription();
         this.isEditingDescription = false;
       },
       error: (err) => {
@@ -151,7 +175,14 @@ export class BlogDetailsComponent implements OnInit {
     (
       {
         next: (result) => {
-          this.comments = result;
+          this.comments = result.map(c => {
+            if (!c.authorProfilePicture || c.authorProfilePicture === "") {
+              c.authorProfilePicture = ""; 
+            } else if (!c.authorProfilePicture.startsWith('http')) {
+              c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
+            }
+            return c;
+          });
           this.commentsLoaded = true;
 
           if (!this.currentUser) {
@@ -400,5 +431,63 @@ export class BlogDetailsComponent implements OnInit {
   private findComment(commentId: number): Comment | undefined {
     return this.comments.find(x => x.id === commentId);
   }
-}
 
+  getStatusLabel(): string {
+    switch (this.blog?.status) {
+      case 0: return 'Draft';
+      case 1: return 'Published';
+      case 2: return `Archived`;
+      default: return 'Unknown';
+    }
+  }
+
+  getStatusClass(): string {
+    switch (this.blog?.status) {
+      case 0: return 'status-draft';
+      case 1: return 'status-published';
+      case 2: return 'status-archived';
+      default: return '';
+    }
+  }
+
+  getQualityClass(): string {
+    switch (this.blog?.qualityStatus) {
+      case BlogQualityStatus.NONE: return 'quality-none';
+      case BlogQualityStatus.ACTIVE: return 'quality-active';
+      case BlogQualityStatus.FAMOUS: return 'quality-famous';
+      case BlogQualityStatus.CLOSED: return 'quality-closed';
+      default: return '';
+    }
+  }
+
+  shouldShowStatusBadge(): boolean {
+    if (!this.blog || !this.currentUser) return false;
+    return this.blog.userId === this.currentUser.id || this.blog.status === 2;
+  }
+
+  toggleNewCommentSection(): void {
+    this.showNewComment = true;
+    setTimeout(() => {
+      const element = document.querySelector('.new-comment');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const textarea = element.querySelector('textarea');
+        if (textarea) {
+          (textarea as HTMLElement).focus();
+        }
+      }
+    }, 100);
+  }
+
+  goToUserProfile(userId: number): void {
+    if (!this.currentUser) {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+      return;
+    }
+    if (userId === this.currentUser.id) {
+      this.router.navigate(['/profile']); 
+    } else {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+    }
+  }
+}

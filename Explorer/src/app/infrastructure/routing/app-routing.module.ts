@@ -41,6 +41,7 @@ import { TourDetailsComponent } from '../../feature-modules/tour-authoring/publi
 import { SearchComponent } from '../../shared/search/search.component';
 import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
+import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -94,8 +95,8 @@ const routes: Routes = [
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
-  { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]}
-
+  { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
+  { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] }
 
 ];
 
