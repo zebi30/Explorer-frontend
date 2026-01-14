@@ -1,0 +1,78 @@
+<div class="coupon-list-container">
+  <div class="header">
+    <h2>Moji Kuponi</h2>
+    <button mat-raised-button color="primary" (click)="createCoupon()">
+      <mat-icon>add</mat-icon>
+      Kreiraj Kupon
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && coupons.length === 0" class="no-data">
+    <p>Nema kreiranih kupona. Kreirajte novi kupon za vaše turiste!</p>
+  </div>
+
+  <mat-table [dataSource]="coupons" *ngIf="!loading && coupons.length > 0" class="coupon-table">
+    <!-- Code Column -->
+    <ng-container matColumnDef="code">
+      <mat-header-cell *matHeaderCellDef>Kod Kupona</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">
+        <span class="code-badge">{{ coupon.code }}</span>
+        <button mat-icon-button (click)="copyToClipboard(coupon.code)" matTooltip="Kopiraj kod">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Discount Column -->
+    <ng-container matColumnDef="discount">
+      <mat-header-cell *matHeaderCellDef>Popust</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">{{ coupon.discountPercent }}%</mat-cell>
+    </ng-container>
+
+    <!-- Valid Until Column -->
+    <ng-container matColumnDef="validUntil">
+      <mat-header-cell *matHeaderCellDef>Važeći Do</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">
+        <span [ngClass]="{'expired': isExpired(coupon)}">
+          {{ getValidUntilLabel(coupon) }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Tour Column -->
+    <ng-container matColumnDef="tourId">
+      <mat-header-cell *matHeaderCellDef>Tip Kupona</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">
+        {{ coupon.tourId ? 'Za specifičnu turu' : 'Za sve ture' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Created At Column -->
+    <ng-container matColumnDef="createdAt">
+      <mat-header-cell *matHeaderCellDef>Kreirano</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">
+        {{ coupon.createdAt | date:'dd.MM.yyyy HH:mm' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Actions Column -->
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef>Akcije</mat-header-cell>
+      <mat-cell *matCellDef="let coupon">
+        <button mat-icon-button (click)="editCoupon(coupon)" matTooltip="Uredi">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteCoupon(coupon.id)" matTooltip="Obriši">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
+</div>

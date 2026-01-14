@@ -1,13 +1,44 @@
 <div class="container">
-  <h1>Explore Available Tours</h1>
-  <div class="tour-grid" *ngIf="tours.length > 0; else noTours">
-    <mat-card *ngFor="let tour of tours" class="tour-card">
+  <h1>Dostupne Ture</h1>
+
+  <!-- Filter and Sort Section -->
+  <div class="filters-section">
+    <mat-form-field>
+      <mat-label>Filtriranje</mat-label>
+      <mat-select [(value)]="filterOnSaleOnly" (change)="onFilterChange()">
+        <mat-option [value]="false">Sve Ture</mat-option>
+        <mat-option [value]="true">Samo Na Prodaji</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Sortiranje Po Popustu</mat-label>
+      <mat-select [(value)]="sortByDiscount" (change)="onSortChange(sortByDiscount)">
+        <mat-option value="none">Bez Sortiranja</mat-option>
+        <mat-option value="asc">Manji Popusti Prvo</mat-option>
+        <mat-option value="desc">Veći Popusti Prvo</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="tour-grid" *ngIf="filteredTours.length > 0; else noTours">
+    <mat-card *ngFor="let tour of filteredTours" class="tour-card" [class.on-sale]="isOnSale(tour)">
       <mat-card-header>
         <mat-card-title>{{ tour.name }}</mat-card-title>
-        <mat-card-subtitle>Price: {{ tour.price | currency:'USD' }}</mat-card-subtitle>
+        <mat-card-subtitle *ngIf="isOnSale(tour)" class="sale-badge">
+          🎉 PRODAJA: -{{ getTourDiscount(tour) }}%
+        </mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
         <p>{{ tour.description }}</p>
+        <div class="pricing">
+          <span *ngIf="isOnSale(tour)" class="original-price">
+            ~~{{ tour.price }} AC~~
+          </span>
+          <span class="price" [class.sale-price]="isOnSale(tour)">
+            {{ getDiscountedPrice(tour) }} AC
+          </span>
+        </div>
       </mat-card-content>
       <mat-card-actions>
         <button 
@@ -15,14 +46,14 @@
           color="primary" 
           (click)="addToCart(tour)" 
           [disabled]="!isTourConfirmed(tour)"
-          [matTooltip]="isTourConfirmed(tour) ? 'Add this tour to your cart' : 'This tour is not available for purchase'">
+          [matTooltip]="isTourConfirmed(tour) ? 'Dodaj turu u korpu' : 'Tura nije dostupna'">
           <mat-icon>add_shopping_cart</mat-icon>
-          Add to Cart
+          Dodaj u Korpu
         </button>
       </mat-card-actions>
     </mat-card>
   </div>
   <ng-template #noTours>
-    <p>No tours are available at the moment. Please check back later.</p>
+    <p class="no-tours-message">Nema dostupnih tura. Vratite se kasnije.</p>
   </ng-template>
 </div>

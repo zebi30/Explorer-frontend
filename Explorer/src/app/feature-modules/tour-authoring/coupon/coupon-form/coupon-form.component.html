@@ -1,0 +1,61 @@
+<div class="coupon-form-container">
+  <h2>{{ isEditMode ? 'Uredi Kupon' : 'Kreiraj Novi Kupon' }}</h2>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
+    <div class="form-section">
+      <h3>Popust</h3>
+      
+      <mat-form-field class="full-width">
+        <mat-label>Procenat Popusta (%)</mat-label>
+        <input matInput type="number" formControlName="discountPercent" required min="1" max="100">
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('required')">Popust je obavezan</mat-error>
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('min') || form.get('discountPercent')?.hasError('max')">
+          Popust mora biti između 1 i 100%
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-section">
+      <h3>Tip Kupona</h3>
+      
+      <mat-radio-group [(ngModel)]="couponType" [ngModelOptions]="{standalone: true}" (ngModelChange)="onCouponTypeChange()">
+        <mat-radio-button value="all">Važi za sve moje ture (primenjuje se na najskuplju)</mat-radio-button>
+        <mat-radio-button value="specific">Važi za specifičnu turu</mat-radio-button>
+      </mat-radio-group>
+
+      <mat-form-field class="full-width" *ngIf="couponType === 'specific'">
+        <mat-label>Odaberite Turu</mat-label>
+        <mat-select formControlName="tourId">
+          <mat-option *ngFor="let tour of tours" [value]="tour.id">
+            {{ tour.name }} ({{ tour.price }} AC)
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-section">
+      <h3>Varijabilnost Kupona</h3>
+      
+      <mat-form-field class="full-width">
+        <mat-label>Važeći Do (opciono)</mat-label>
+        <input matInput type="date" formControlName="validUntil">
+        <mat-hint>Ako ne unesete datum, kupon je bez ograničenja</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <div class="info-box" *ngIf="!isEditMode">
+      <p><strong>Napomena:</strong> Kod kupona će biti automatski generisan sistem pri kreiranju kupona.</p>
+    </div>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || submitting">
+        {{ isEditMode ? 'Sačuvaj Izmene' : 'Kreiraj Kupon' }}
+      </button>
+      <button mat-button type="button" (click)="cancel()">Otkaži</button>
+    </div>
+  </form>
+</div>

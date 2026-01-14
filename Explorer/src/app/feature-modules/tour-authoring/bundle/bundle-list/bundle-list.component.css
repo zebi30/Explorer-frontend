@@ -1,0 +1,73 @@
+.bundle-list-container {
+  padding: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 48px 24px;
+  color: #999;
+  font-size: 16px;
+}
+
+.bundle-card {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.bundle-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.bundle-info p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.status-draft {
+  color: #FFA500;
+  font-weight: 500;
+}
+
+.status-published {
+  color: #4CAF50;
+  font-weight: 500;
+}
+
+.status-archived {
+  color: #9E9E9E;
+  font-weight: 500;
+}
+
+mat-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px !important;
+}
+
+mat-card-actions button {
+  margin: 0 !important;
+}

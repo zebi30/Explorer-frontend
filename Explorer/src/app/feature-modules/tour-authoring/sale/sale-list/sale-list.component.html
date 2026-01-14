@@ -1,0 +1,77 @@
+<div class="sale-list-container">
+  <div class="header">
+    <h2>Moje Prodaje Tura</h2>
+    <button mat-raised-button color="primary" (click)="createSale()">
+      <mat-icon>add</mat-icon>
+      Kreiraj Prodaju
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && sales.length === 0" class="no-data">
+    <p>Nema kreiranih prodaja. Kreirajte novu prodaju za vaše ture!</p>
+  </div>
+
+  <mat-table [dataSource]="sales" *ngIf="!loading && sales.length > 0" class="sale-table">
+    <!-- Start Date Column -->
+    <ng-container matColumnDef="startDate">
+      <mat-header-cell *matHeaderCellDef>Početak</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        {{ sale.startDate | date:'dd.MM.yyyy HH:mm' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- End Date Column -->
+    <ng-container matColumnDef="endDate">
+      <mat-header-cell *matHeaderCellDef>Kraj</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        {{ sale.endDate | date:'dd.MM.yyyy HH:mm' }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Discount Column -->
+    <ng-container matColumnDef="discount">
+      <mat-header-cell *matHeaderCellDef>Popust</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        <strong>{{ sale.discountPercent }}%</strong>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Tour Count Column -->
+    <ng-container matColumnDef="tourCount">
+      <mat-header-cell *matHeaderCellDef>Broj Tura</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        {{ sale.tourIds.length }}
+      </mat-cell>
+    </ng-container>
+
+    <!-- Status Column -->
+    <ng-container matColumnDef="status">
+      <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        <span [ngClass]="'status-' + getStatusColor(sale)">
+          {{ getStatusLabel(sale) }}
+        </span>
+      </mat-cell>
+    </ng-container>
+
+    <!-- Actions Column -->
+    <ng-container matColumnDef="actions">
+      <mat-header-cell *matHeaderCellDef>Akcije</mat-header-cell>
+      <mat-cell *matCellDef="let sale">
+        <button mat-icon-button (click)="editSale(sale)" matTooltip="Uredi">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="deleteSale(sale.id)" matTooltip="Obriši">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
+</div>

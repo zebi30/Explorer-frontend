@@ -1,0 +1,46 @@
+<div class="bundles-catalog-container">
+  <div class="header">
+    <h2>Paketi Tura</h2>
+    <p class="subtitle">Odaberite paket tura koji vam se sviđa i kupite sve ture odjednom</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && bundles.length === 0" class="no-data">
+    <p>Nema dostupnih paketa tura. Vratite se kasnije!</p>
+  </div>
+
+  <div class="bundles-grid" *ngIf="!loading && bundles.length > 0">
+    <mat-card *ngFor="let bundle of bundles" class="bundle-card">
+      <mat-card-header>
+        <mat-card-title>{{ bundle.name }}</mat-card-title>
+        <mat-card-subtitle>
+          Autor: ID {{ bundle.authorId }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="bundle-price">
+          <span class="price-label">Cena Paketa:</span>
+          <span class="price-value">{{ bundle.price }} AC</span>
+        </div>
+        
+        <div class="bundle-details">
+          <p><strong>Broj Tura:</strong> {{ bundle.tourIds.length }}</p>
+          <p><strong>Tour IDs:</strong> {{ bundle.tourIds.join(', ') }}</p>
+          <p *ngIf="bundle.publishedAt"><strong>Objavljeno:</strong> {{ bundle.publishedAt | date:'dd.MM.yyyy' }}</p>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button color="accent" (click)="purchaseBundle(bundle)" [disabled]="purchasing">
+          <mat-icon *ngIf="!purchasing">shopping_cart</mat-icon>
+          <mat-spinner *ngIf="purchasing" diameter="20"></mat-spinner>
+          {{ purchasing ? 'Kupujem...' : 'Kupi Paket' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

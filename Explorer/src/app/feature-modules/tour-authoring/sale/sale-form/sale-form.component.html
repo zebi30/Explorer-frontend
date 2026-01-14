@@ -1,0 +1,84 @@
+<div class="sale-form-container">
+  <h2>{{ isEditMode ? 'Uredi Prodaju' : 'Kreiraj Novu Prodaju' }}</h2>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
+    <div class="form-section">
+      <h3>Period Prodaje</h3>
+      
+      <div class="date-range">
+        <mat-form-field>
+          <mat-label>Početak Prodaje</mat-label>
+          <input matInput type="datetime-local" formControlName="startDate" required>
+          <mat-error *ngIf="form.get('startDate')?.hasError('required')">Početak je obavezan</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Kraj Prodaje</mat-label>
+          <input matInput type="datetime-local" formControlName="endDate" required>
+          <mat-error *ngIf="form.get('endDate')?.hasError('required')">Kraj je obavezan</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="duration-info" *ngIf="getDaysRemaining() > 0">
+        <p><strong>Trajanje Prodaje:</strong> {{ getDaysRemaining() }} dana</p>
+        <p class="hint" *ngIf="getDaysRemaining() <= 14">Prodaja može trajati maksimalno 14 dana</p>
+        <p class="error" *ngIf="getDaysRemaining() > 14">⚠️ Prodaja je preduuga! Maksimalno 14 dana</p>
+      </div>
+
+      <mat-error *ngIf="form.hasError('invalidDateRange')">
+        Početak mora biti pre kraja prodaje
+      </mat-error>
+      <mat-error *ngIf="form.hasError('salesDurationExceeded')">
+        Prodaja ne može trajati duže od 2 nedelje (14 dana)
+      </mat-error>
+    </div>
+
+    <div class="form-section">
+      <h3>Procenat Popusta</h3>
+      
+      <mat-form-field class="full-width">
+        <mat-label>Popust (%)</mat-label>
+        <input matInput type="number" formControlName="discountPercent" required min="1" max="100">
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('required')">Popust je obavezan</mat-error>
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('min') || form.get('discountPercent')?.hasError('max')">
+          Popust mora biti između 1 i 100%
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-section">
+      <h3>Odaberite Ture za Prodaju</h3>
+      <p class="hint">Prodaja mora sadržati najmanje jednu turu</p>
+      
+      <div class="tour-list">
+        <mat-card *ngFor="let tour of tours" class="tour-item">
+          <mat-card-header>
+            <mat-card-title>{{ tour.name }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p *ngIf="tour.description">{{ tour.description | slice:0:100 }}...</p>
+            <p *ngIf="tour.price"><strong>Cena:</strong> {{ tour.price }} AC</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <mat-checkbox 
+              [checked]="isTourSelected(tour.id!)"
+              (change)="onTourSelectionChange(tour.id!, $event.checked)">
+              Uključi u prodaju
+            </mat-checkbox>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || submitting">
+        {{ isEditMode ? 'Sačuvaj Izmene' : 'Kreiraj Prodaju' }}
+      </button>
+      <button mat-button type="button" (click)="cancel()">Otkaži</button>
+    </div>
+  </form>
+</div>
