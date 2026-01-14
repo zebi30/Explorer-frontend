@@ -86,6 +86,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     this.marketplaceService.getMarketplaceTours(1, 100).subscribe(pagedResult => {
       this.allTours = pagedResult.results;
       this.filterAvailableTours();
+      this.updateCalendarEvents();
     });
   }
 
