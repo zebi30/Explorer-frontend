@@ -14,13 +14,46 @@ import { ActiveSocialEncounterComponent } from './social-encounter/active-social
 import { SocialEncounterCompletionComponent } from './social-encounter/social-encounter-completion/social-encounter-completion.component';
 import { SocialEncounterFormComponent } from './social-encounter/social-encounter-form/social-encounter-form.component';
 import { ManageSocialEncountersComponent } from './manage-social-encounters/manage-social-encounters.component';
-import { TouristChallengeCreateComponent } from './social-encounter/tourist-challenge-create/tourist-challenge-create.component';
+import { TouristChallengeCreateComponent } from './social-encounter/tourist-challenge-create/tourist-challenge-create.component';import { TouristProfileComponent } from './tourist-profile/tourist-profile.component';
+import { TouristEncountersComponent } from './tourist-encounters/tourist-encounters.component';
+import { TouristChallengeFormComponent } from './tourist-challenge-form/tourist-challenge-form.component';
+import { AdminChallengeApprovalComponent } from './admin-challenge-approval/admin-challenge-approval.component';
+
 @NgModule({
-  declarations: [ChallengeListComponent, ChallengeDetailsComponent, ChallengeFormComponent, ChallengeMapComponent, ManageChallengesComponent, SocialEncounterMapComponent, ActiveSocialEncounterComponent, SocialEncounterCompletionComponent,  SocialEncounterMapComponent,
-    SocialEncounterFormComponent, ManageSocialEncountersComponent,TouristChallengeCreateComponent   ],
+  declarations: [
+    ChallengeListComponent,
+    ChallengeDetailsComponent,
+    ChallengeFormComponent,
+    ChallengeMapComponent,
+    ManageChallengesComponent,
+    TouristProfileComponent,
+    TouristEncountersComponent,
+    TouristChallengeFormComponent,
+    AdminChallengeApprovalComponent,
+    SocialEncounterMapComponent, 
+    ActiveSocialEncounterComponent, 
+    SocialEncounterCompletionComponent, 
+     SocialEncounterMapComponent,
+    SocialEncounterFormComponent,
+     ManageSocialEncountersComponent,
+     TouristChallengeCreateComponent  
+  ],
   imports: [CommonModule, ReactiveFormsModule, SharedModule, MaterialModule],
-  exports: [ChallengeListComponent, ChallengeDetailsComponent, ChallengeFormComponent, ChallengeMapComponent, ManageChallengesComponent,SocialEncounterMapComponent,
+  exports: [
+    ChallengeListComponent,
+    ChallengeDetailsComponent,
+    ChallengeFormComponent,
+    ChallengeMapComponent,
+    ManageChallengesComponent,
+    TouristProfileComponent,
+    TouristEncountersComponent,
+    TouristChallengeFormComponent,
+    AdminChallengeApprovalComponent,
+    ManageChallengesComponent,
+    SocialEncounterMapComponent,
     ActiveSocialEncounterComponent,
-    SocialEncounterCompletionComponent]
+    SocialEncounterCompletionComponent
+  ],
 })
 export class EncountersModule {}
+

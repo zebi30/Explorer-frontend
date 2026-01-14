@@ -1,0 +1,153 @@
+<div class="tourist-challenge-form-container">
+  <div class="loading" *ngIf="loading">Loading...</div>
+
+  <div class="form-card" *ngIf="!loading && profile?.canCreateEncounters">
+    <h2>Create Your Own Encounter</h2>
+    <p class="subtitle">
+      Design a challenge for other explorers! Your submission will be reviewed
+      by an administrator.
+    </p>
+
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <div class="error-message" *ngIf="error && profile?.canCreateEncounters">
+      {{ error }}
+    </div>
+
+    <form [formGroup]="challengeForm" (ngSubmit)="onSubmit()">
+      <!-- Title -->
+      <div class="form-group">
+        <label for="title">Challenge Title *</label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          placeholder="e.g., Parkour Jump Challenge"
+        />
+        <div
+          class="validation-error"
+          *ngIf="challengeForm.get('title')?.invalid && challengeForm.get('title')?.touched"
+        >
+          Title must be between 3 and 100 characters.
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="4"
+          placeholder="Describe what participants need to do..."
+        ></textarea>
+        <div
+          class="validation-error"
+          *ngIf="challengeForm.get('description')?.invalid && challengeForm.get('description')?.touched"
+        >
+          Description must be between 10 and 500 characters.
+        </div>
+      </div>
+
+      <!-- Type -->
+      <div class="form-group">
+        <label for="type">Challenge Type *</label>
+        <select id="type" formControlName="type">
+          <option value="Misc">Misc</option>
+          <option value="Location">Location</option>
+          <option value="Social">Social</option>
+        </select>
+      </div>
+
+      <!-- XP Reward -->
+      <div class="form-group">
+        <label for="xp">XP Reward *</label>
+        <input
+          type="number"
+          id="xp"
+          formControlName="xp"
+          min="10"
+          max="200"
+          step="10"
+        />
+        <div
+          class="validation-error"
+          *ngIf="challengeForm.get('xp')?.invalid && challengeForm.get('xp')?.touched"
+        >
+          XP must be between 10 and 200.
+        </div>
+        <p class="help-text">Suggested: Easy (25-50), Medium (75-100), Hard (125-200)</p>
+      </div>
+
+      <!-- Location -->
+      <div class="location-section">
+        <h3>Challenge Location</h3>
+        <button
+          type="button"
+          class="location-button"
+          (click)="useCurrentLocation()"
+          [disabled]="!currentLocation"
+        >
+          Use Current Location
+        </button>
+
+        <div class="location-inputs">
+          <div class="form-group half">
+            <label for="latitude">Latitude *</label>
+            <input
+              type="number"
+              id="latitude"
+              formControlName="latitude"
+              step="0.000001"
+              placeholder="45.267"
+            />
+          </div>
+
+          <div class="form-group half">
+            <label for="longitude">Longitude *</label>
+            <input
+              type="number"
+              id="longitude"
+              formControlName="longitude"
+              step="0.000001"
+              placeholder="19.845"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="challengeForm.invalid || submitting"
+        >
+          <span *ngIf="!submitting">Submit for Review</span>
+          <span *ngIf="submitting">Submitting...</span>
+        </button>
+      </div>
+
+      <p class="info-text">
+        * Your challenge will be reviewed by an administrator before it becomes
+        active. You'll be notified once it's approved.
+      </p>
+    </form>
+  </div>
+
+  <!-- Not Eligible Message -->
+  <div class="not-eligible" *ngIf="!loading && !profile?.canCreateEncounters">
+    <div class="icon">🔒</div>
+    <h2>Level 10 Required</h2>
+    <p *ngIf="profile">
+      You are currently Level {{ profile.level }}. Reach Level 10 to unlock the
+      ability to create your own encounters!
+    </p>
+    <p class="progress-text" *ngIf="profile">
+      Keep completing challenges to level up! You need
+      {{ profile.xpRequiredForNextLevel }} more XP to reach the next level.
+    </p>
+  </div>
+</div>
