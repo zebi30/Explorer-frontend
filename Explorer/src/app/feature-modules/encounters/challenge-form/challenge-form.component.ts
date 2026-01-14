@@ -11,6 +11,8 @@ export class ChallengeFormComponent implements OnInit {
   @Input() challenge?: ChallengeDto;
   @Output() save = new EventEmitter<ChallengeDto>();
   @Output() cancel = new EventEmitter<void>();
+  @Input() hideFields: string[] = [];
+
   form!: FormGroup;
   errorMessage: string | null = null;
 

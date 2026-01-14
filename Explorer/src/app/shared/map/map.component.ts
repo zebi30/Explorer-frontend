@@ -228,7 +228,39 @@ export class MapComponent implements AfterViewInit {
 
     setTimeout(() => this.map?.invalidateSize(), 100);
   }
+// 👇 DODAJ OVU NOVU METODU (posle setWaypoints metode)
+setSimpleMarkers(markers: any[]): void {
+  if (!this.map) return;
 
+  // Ukloni stare markere (samo ove custom, ne diraj waypoint markere)
+  this.markers.forEach(marker => marker.removeFrom(this.map!));
+  this.markers = [];
+
+  // Dodaj nove markere BEZ rutiranja
+  markers.forEach(m => {
+    const latLng = L.latLng(m.latitude, m.longitude);
+    const marker = L.marker(latLng).addTo(this.map!);
+    marker.bindPopup(`<b>${m.name}</b><br>${m.description || ''}`);
+    this.markers.push(marker);
+
+    // Dodaj krug za radius (ako postoji)
+    if (m.radius) {
+      L.circle([m.latitude, m.longitude], {
+        radius: m.radius,
+        color: m.isInRadius ? '#4caf50' : '#f44336',
+        fillColor: m.isInRadius ? '#4caf50' : '#f44336',
+        fillOpacity: 0.15,
+        weight: 2
+      }).addTo(this.map!);
+    }
+  });
+
+  // Fituj mapu da prikaže sve markere
+  if (this.markers.length > 0) {
+    const group = L.featureGroup(this.markers);
+    this.map!.fitBounds(group.getBounds().pad(0.1));
+  }
+}
   private travelTypes: { mode: TravelType, profile: string }[] = [
     { mode: TravelType.CAR, profile: 'driving' }
   ];

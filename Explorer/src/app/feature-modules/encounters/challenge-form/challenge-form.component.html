@@ -29,14 +29,16 @@
     </mat-form-field>
 
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-      <mat-form-field appearance="fill" style="min-width:160px;">
-        <mat-label>Status</mat-label>
-        <mat-select formControlName="status">
-          <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
-        </mat-select>
-      </mat-form-field>
+      <mat-form-field *ngIf="!hideFields.includes('status')" appearance="fill" style="min-width:160px;">
+      <mat-label>Status</mat-label>
+      <mat-select formControlName="status">
+        <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-      <mat-form-field appearance="fill" style="min-width:160px;">
+
+      <!-- Type polje će biti sakriveno ako je hideFields prosleđen -->
+      <mat-form-field *ngIf="!hideFields.includes('type')" appearance="fill" style="min-width:160px;">
         <mat-label>Type</mat-label>
         <mat-select formControlName="type">
           <mat-option *ngFor="let t of typeOptions" [value]="t">{{ t }}</mat-option>

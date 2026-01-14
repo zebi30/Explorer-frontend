@@ -33,6 +33,8 @@
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
               <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
+              <button mat-menu-item [routerLink]="['manage-social-encounters']">Manage Encounter</button>
+
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
@@ -50,6 +52,7 @@
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
               <button mat-menu-item [routerLink]="['tour-reviews']">My Reviews</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
+              <button mat-menu-item [routerLink]="['/social-encounters']">Start Challenges </button>
             </ng-container>
           </mat-menu>
         </ng-container>

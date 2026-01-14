@@ -34,4 +34,24 @@ export class EncountersService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  createByTourist(challenge: ChallengeDto): Observable<ChallengeDto> {
+    return this.http.post<ChallengeDto>(`${this.apiUrl}/create-by-tourist`, challenge);
+  }
+
+  
+  getPendingApproval(): Observable<ChallengeDto[]> {
+    return this.http.get<ChallengeDto[]>(`${this.apiUrl}/pending-approval`);
+  }
+
+  
+  approveChallenge(id: number): Observable<ChallengeDto> {
+    return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}/approve`, {});
+  }
+
+  
+  rejectChallenge(id: number): Observable<ChallengeDto> {
+    return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}/reject`, {});
+  }
 }
+

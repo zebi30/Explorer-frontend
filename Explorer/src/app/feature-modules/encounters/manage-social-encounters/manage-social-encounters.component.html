@@ -1,0 +1,126 @@
+<div class="container">
+  <div class="card" style="padding: 16px;">
+    
+    <!-- Header -->
+    <div class="flex-between" style="margin-bottom: 16px;">
+      <h2 class="h2">Manage Social Encounters & Challenges</h2>
+      <button class="btn-primary" (click)="onAdd()">
+        + Add Social Encounter
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'social'"
+        (click)="switchTab('social')">
+        👥 Social Encounters
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'pending'"
+        (click)="switchTab('pending')">
+        ⏳ Pending Approval
+        <span *ngIf="pendingChallenges.length > 0" class="badge">{{ pendingChallenges.length }}</span>
+      </button>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="message" class="message card" style="margin-bottom: 12px; padding: 12px; background: #e8f5e9; color: #2e7d32;">
+      ✓ {{ message }}
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="error card" style="margin-bottom: 12px; padding: 12px; background: #fee; color: #c33;">
+      ⚠️ {{ error }}
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" style="text-align: center; padding: 2rem;">
+      Loading...
+    </div>
+
+    <!-- Social Encounters Tab -->
+    <div *ngIf="activeTab === 'social' && !loading">
+      <table class="card">
+        <thead>
+          <tr>
+            <th>Challenge</th>
+            <th>Required People</th>
+            <th>Radius (m)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let encounter of socialEncounters">
+            <td>{{ encounter.challengeName || 'Challenge #' + encounter.challengeId }}</td>
+            <td>{{ encounter.requiredPeople }}</td>
+            <td>{{ encounter.radiusMeters }}</td>
+            <td class="actions-cell">
+              <button class="btn-outline-slide" (click)="onEdit(encounter)">Edit</button>
+              <button class="btn-secondary" (click)="onDelete(encounter.id!)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="socialEncounters.length === 0">
+            <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+              No Social Encounters configured yet. Click "Add Social Encounter" to create one.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pending Challenges Tab -->
+    <div *ngIf="activeTab === 'pending' && !loading">
+      <div *ngIf="pendingChallenges.length === 0" class="empty-state">
+        <div style="font-size: 48px; margin-bottom: 16px;">✓</div>
+        <h3>No Pending Challenges</h3>
+        <p>All tourist-created challenges have been reviewed.</p>
+      </div>
+
+      <div *ngIf="pendingChallenges.length > 0" class="challenges-grid">
+        <div *ngFor="let challenge of pendingChallenges" class="challenge-card card">
+          
+          <div class="challenge-header">
+            <div>
+              <h3 class="challenge-title">{{ challenge.title }}</h3>
+              <span class="type-badge" [style.background-color]="getTypeColor(challenge.type)">
+                {{ challenge.type }}
+              </span>
+            </div>
+            <div class="xp-badge">
+              ⭐ {{ challenge.xp }} XP
+            </div>
+          </div>
+
+          <p class="challenge-description">{{ challenge.description }}</p>
+
+          <div class="challenge-details">
+            <div class="detail-item">
+              <span class="detail-label">📍 Location:</span>
+              <span class="detail-value">{{ challenge.latitude }}, {{ challenge.longitude }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">📊 Status:</span>
+              <span class="detail-value status-draft">{{ challenge.status }}</span>
+            </div>
+            <div class="detail-item" *ngIf="challenge">
+              <span class="detail-label">👤 Created by:</span>
+              <span class="detail-value">Tourist</span>
+            </div>
+          </div>
+
+          <div class="challenge-actions">
+            <button class="btn-success" (click)="onApprove(challenge)">
+              ✓ Approve
+            </button>
+            <button class="btn-danger" (click)="onReject(challenge)">
+              ✗ Reject
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
