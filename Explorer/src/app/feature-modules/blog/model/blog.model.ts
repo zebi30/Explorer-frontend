@@ -42,3 +42,14 @@ export interface CommentReportCreate {
 export interface CommentReportStatus {
     alreadyReported: boolean;
 }
+
+export enum BlogSortBy {
+  CREATEDAT = 0,
+  SCORE = 1,
+  COMMENTCOUNT = 2
+}
+
+export enum SortDirection {
+  ASC = 0,
+  DESC = 1
+}

@@ -48,7 +48,7 @@ export class AdminCommentReportsComponent implements OnInit {
         },
         error: (err) => {
           console.error(err);
-          this.error = err?.error?.message ?? 'Greška pri učitavanju prijava.';
+          this.error = err?.error?.message ?? 'Error with loading reports.';
         }
     });
   }
@@ -71,7 +71,7 @@ export class AdminCommentReportsComponent implements OnInit {
         this.total = Math.max(0, this.total - 1);
       },
       error: (err) => {
-        this.error = err?.error?.message ?? 'Greška pri approve.';
+        this.error = err?.error?.message ?? 'Error with approve.';
       }
     });
   }
@@ -85,7 +85,7 @@ export class AdminCommentReportsComponent implements OnInit {
         this.total = Math.max(0, this.total - 1);
       },
       error: (err) => {
-        this.error = err?.error?.message ?? 'Greška pri dismiss.';
+        this.error = err?.error?.message ?? 'Error with dismiss.';
       }
     });
   }

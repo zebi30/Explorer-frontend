@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { BlogService } from '../blog.service';
-import { Blog } from '../model/blog.model';
+import { Blog, BlogSortBy, SortDirection } from '../model/blog.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { environment } from 'src/env/environment';
-import { BlogLocation } from '../model/blog-location.model';
+import { BlogLocationId, BlogLocation } from '../model/blog-location.model';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -34,12 +34,30 @@ export class BlogListComponent implements OnInit {
   totalCount: number = 0;
   pageSize: number = 6;
   pageIndex: number = 0;
+  blogFilter = {
+    QualityStatus: null as BlogQualityStatus | null,
+    LocationId: null as number | null,
+    MinComments: null as number | null,
+    MinScore: null as number | null,
+    SortBy: BlogSortBy.CREATEDAT,
+    SortDirection: SortDirection.DESC
+  };
+  BlogQualityStatus = BlogQualityStatus;
+  BlogSortBy = BlogSortBy;
+  SortDirection = SortDirection;
+  locations: BlogLocationId[] = [];
 
   constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.authService.user$.subscribe(user => this.currentUser = user);
     this.getAllBlogs();
+
+    this.service.getLocations().subscribe({
+      next: (res: BlogLocationId[]) => this.locations = res,
+      error: (err: any) => console.error('Error loading locations', err)
+    });
+    
   }
 
   getUsersBlogs(): void {
@@ -90,32 +108,37 @@ export class BlogListComponent implements OnInit {
     });
   }
 
-  filterByQuality() {
-      let filteredResults = [...this.blog];
+  applyFilters(): void {
+    const params: any = {};
 
-      if (this.selectedQuality) {
-          let selectedEnum: BlogQualityStatus;
-
-          switch(this.selectedQuality.toLowerCase()) {
-              case 'active':
-                  selectedEnum = BlogQualityStatus.ACTIVE;
-                  break;
-              case 'famous':
-                  selectedEnum = BlogQualityStatus.FAMOUS;
-                  break;
-              default:
-                  selectedEnum = BlogQualityStatus.NONE;
-          }
-
-          filteredResults = filteredResults.filter(b => b.qualityStatus === selectedEnum);
+    Object.entries(this.blogFilter).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        params[key] = value;
       }
+    });
 
-      this.latestStories = filteredResults.sort((a, b) => {
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      });
+    this.service.getFilteredBlogs(params).subscribe({
+      next: (res) => {
 
-      this.totalCount = this.latestStories.length;
-      this.pageIndex = 0; 
+        this.latestStories = res;
+        this.totalCount = res.length;
+        this.pageIndex = 0;
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  clearFilters(): void {
+    this.blogFilter = {
+      QualityStatus: null,
+      LocationId: null,
+      MinComments: null,
+      MinScore: null,
+      SortBy: BlogSortBy.CREATEDAT,
+      SortDirection: SortDirection.ASC
+    };
+
+    this.applyFilters();
   }
 
   goToUserProfile(userId: number, event: Event): void {
