@@ -27,6 +27,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     expandRows: true,
     droppable: true, 
     editable: true,  
+    eventResizableFromStart: true,
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
