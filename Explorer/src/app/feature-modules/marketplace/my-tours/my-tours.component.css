@@ -1,0 +1,93 @@
+.tours-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.card h3 {
+  margin-bottom: 8px;
+}
+
+.card p {
+  margin-bottom: 8px;
+}
+
+.tour-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 18px;
+}
+
+.tour-card-left {
+  flex: 1 1 100%;
+}
+
+.tour-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-meta {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0 0;
+  color: #2b3f4f;
+}
+
+.tour-meta li { margin-bottom: 6px; }
+
+.price {
+  font-weight: 900;
+  font-size: 20px;
+  color: var(--color-primary);
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+.start-btn { padding: 10px 22px; border-radius: 8px; }
+
+@media (max-width: 680px) {
+  .tour-card { flex-direction: column; align-items: stretch; }
+  .tour-card-right { flex-direction: row; justify-content: space-between; }
+}
+
+/* Title bigger than description */
+.tour-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.tour-desc {
+  font-size: 14px;
+  color: #324a5b;
+  margin-bottom: 12px;
+}
+
+/* Footer with centered START button */
+.tour-card-footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.start-btn {
+  min-width: 160px;
+  display: inline-block;
+  text-align: center;
+  margin: 0 auto;
+}
+
+@media (max-width: 680px) {
+  .tour-card { flex-direction: column; align-items: stretch; }
+  .tour-header { flex-direction: column; align-items: flex-start; }
+  .price { margin-top: 8px; }
+}

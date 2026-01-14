@@ -33,6 +33,7 @@ import { AdminRequestDetailsComponent } from '../../feature-modules/administrati
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
 
 import { AvailableToursComponent } from '../../feature-modules/marketplace/available-tours/available-tours.component';
+import { MyToursComponent } from '../../feature-modules/marketplace/my-tours/my-tours.component';
 import { TourReviewsComponent } from '../../feature-modules/tour-execution/tour-reviews/tour-reviews.component';
 import { TouristQuizListComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
@@ -88,6 +89,7 @@ const routes: Routes = [
   { path: 'search', component: SearchComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'my-tours', component: MyToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
