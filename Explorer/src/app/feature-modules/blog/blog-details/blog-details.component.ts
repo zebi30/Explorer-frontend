@@ -460,5 +460,19 @@ export class BlogDetailsComponent implements OnInit {
     if (!this.blog || !this.currentUser) return false;
     return this.blog.userId === this.currentUser.id || this.blog.status === 2;
   }
+
+  toggleNewCommentSection(): void {
+    this.showNewComment = true;
+    setTimeout(() => {
+      const element = document.querySelector('.new-comment');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const textarea = element.querySelector('textarea');
+        if (textarea) {
+          (textarea as HTMLElement).focus();
+        }
+      }
+    }, 100);
+  }
 }
 

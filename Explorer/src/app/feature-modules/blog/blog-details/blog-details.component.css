@@ -411,16 +411,17 @@
 }
 
 .comment-compose-panel {
-    margin-top: 8px;
+    margin-top: 12px;
     padding: 16px;
     border-radius: 14px;
     background: rgba(172, 200, 229, 0.22);
     border: 1px solid rgba(31, 58, 83, 0.12);
     box-shadow: 0 4px 16px rgba(0,0,0,0.06);
     font-family: 'Montserrat', sans-serif;
-    margin-left: 44px;
-    width: calc(100% - 44px);    
-    max-width: 1380px;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     box-sizing: border-box;
 }
 
