@@ -1,0 +1,32 @@
+<div class="planner-page">
+  <section class="planner-hero">
+    <div class="container planner-hero-content">
+      <span class="planner-badge">Tour Planner</span>
+      <h1 class="h1">Plan your next adventure</h1>
+      <p class="p planner-subtitle">
+        Organize tours in a visual calendar. Drag tours from the sidebar when it is available.
+      </p>
+    </div>
+  </section>
+
+  <section class="planner-body">
+    <div class="container">
+      <div class="planner-card">
+        <div class="planner-card-header">
+          <div>
+            <h2 class="h3">Your calendar</h2>
+            <p class="p planner-muted">All scheduled tours, styled to match the Explorer look.</p>
+          </div>
+        </div>
+        <div class="planner-content">
+          <div class="planner-sidebar-slot">
+            <xp-tour-planner-sidebar [tours]="availableTours"></xp-tour-planner-sidebar>
+          </div>
+          <div class="calendar-shell">
+            <full-calendar [options]="calendarOptions"></full-calendar>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

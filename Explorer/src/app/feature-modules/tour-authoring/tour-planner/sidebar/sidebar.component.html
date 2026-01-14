@@ -1,0 +1,50 @@
+<aside class="planner-sidebar">
+  <div class="planner-sidebar-header">
+    <h3 class="h4">Data source</h3>
+    <p class="p planner-sidebar-subtitle">Drag a purchased tour into the calendar.</p>
+  </div>
+
+  <div class="planner-sidebar-list" #sidebarList style="overflow-y: auto; max-height: 500px;">
+    
+    <div *ngIf="tours.length === 0" class="planner-sidebar-state">
+      No available tours to schedule.
+    </div>
+
+    <div
+      *ngFor="let tour of pagedTours"
+      class="planner-sidebar-item"
+      [attr.data-tour-id]="tour.tourId"
+      [attr.data-tour-name]="tour.name"
+      [attr.data-tour-price]="tour.price"
+    >
+
+      <div class="planner-sidebar-title">{{ tour.name }}</div>
+
+      <div class="planner-sidebar-meta">
+        {{ tour.price }} $
+      </div>
+    </div>
+  </div>
+
+  <div class="planner-sidebar-pagination">
+    <button
+      class="planner-sidebar-button"
+      type="button"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+    >
+      Previous
+    </button>
+    <div class="planner-sidebar-page">
+      Page {{ currentPage }} of {{ totalPages }}
+    </div>
+    <button
+      class="planner-sidebar-button"
+      type="button"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+    >
+      Next
+    </button>
+  </div>
+</aside>
