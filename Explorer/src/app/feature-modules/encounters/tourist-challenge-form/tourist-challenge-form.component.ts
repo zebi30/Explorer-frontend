@@ -83,7 +83,8 @@ export class TouristChallengeFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.challengeForm.invalid || !this.profile?.canCreateEncounters) {
+    if (this.challengeForm.invalid || !this.profile?.canCreateEncounters || (this.profile?.level ?? 0) < 10) {
+      this.error = 'You must be at least Level 10 to create encounters.';
       return;
     }
 

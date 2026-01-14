@@ -9,7 +9,6 @@ export interface TouristXpProfile {
   currentXP: number;
   level: number;
   xpProgressInCurrentLevel: number;
-  xpNeededForNextLevel: number;
   xpRequiredForNextLevel: number;
   canCreateEncounters: boolean;
   levelUpHistory: LevelUpHistoryEntry[];
