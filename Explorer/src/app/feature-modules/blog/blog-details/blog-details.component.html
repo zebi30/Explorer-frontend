@@ -20,15 +20,17 @@
         </span>
       </div>
     </div>
-    <div class="blog-author" (click)="goToUserProfile(blog.userId)" style="cursor: pointer; margin-bottom: 10px;">
-      <span class="author-label">Published by: </span>
-      <strong class="author-name">
-        {{ blog.username }}
-      </strong>
-    </div>
-    <div class="blog-location" *ngIf="blog.location && blog.location.city">
-      <mat-icon>location_on</mat-icon>
-      <span>{{ blog.location.city }}, {{ blog.location.country }}</span>
+    <div class="blog-meta-info">
+      <div class="blog-author" (click)="goToUserProfile(blog.userId)">
+        <mat-icon>person</mat-icon>
+        <span class="author-label">Published by:</span>
+        <strong class="author-name">{{ blog.username }}</strong>
+      </div>
+
+      <div class="blog-location" *ngIf="blog.location && blog.location.city">
+        <mat-icon>location_on</mat-icon>
+        <span>{{ blog.location.city }}, {{ blog.location.country }}</span>
+      </div>
     </div>
   </div>
 
@@ -80,15 +82,26 @@
     </div>
 
     <div class="buttons" *ngIf="blog.userId === currentUser?.id">
-      <button *ngIf="blog.status === 1 || blog.status === 0" color="primary" (click)="onEditClicked(blog)" [disabled]="isClosed" mat-icon-button>
+      <button *ngIf="blog.status === 1 || blog.status === 0" 
+              class="icon-only-btn edit-icon" 
+              (click)="onEditClicked(blog)" 
+              [disabled]="isClosed" 
+              mat-icon-button>
         <mat-icon>edit</mat-icon>
       </button>
 
-      <button color="warn" (click)="deleteBlog(blog.id || 0)" [disabled]="isClosed" mat-icon-button>
-        <mat-icon>delete</mat-icon>
+      <button class="icon-only-btn delete-icon" 
+              (click)="deleteBlog(blog.id || 0)" 
+              [disabled]="isClosed" 
+              mat-icon-button>
+        <mat-icon>delete_outline</mat-icon>
       </button>
 
-      <button *ngIf="blog.status === 1" color="accent" (click)="archiveBlog(blog.id || 0)" [disabled]="isClosed" mat-icon-button>
+      <button *ngIf="blog.status === 1" 
+              class="icon-only-btn archive-icon" 
+              (click)="archiveBlog(blog.id || 0)" 
+              [disabled]="isClosed" 
+              mat-icon-button>
         <mat-icon>archive</mat-icon>
       </button>
     </div>

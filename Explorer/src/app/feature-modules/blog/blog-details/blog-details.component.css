@@ -28,14 +28,14 @@
     align-items: center;
     gap: 8px;
     color: #F17520;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
 }
 
 .blog-location mat-icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
 }
 
 .blog-description {
@@ -162,6 +162,46 @@
 .buttons {
     display: flex;
     gap: 8px;
+}
+
+.icon-only-btn {
+    background: none !important;
+    transition: transform 0.2s ease, color 0.2s ease !important;
+}
+
+.icon-only-btn mat-icon {
+    font-size: 24px;
+}
+
+.edit-icon {
+    color: #1F3A53;
+}
+
+.edit-icon:hover:not(:disabled) {
+    color: #4a90e2 !important;
+    transform: scale(1.15);
+}
+
+.delete-icon {
+    color: #1F3A53;
+}
+
+.delete-icon:hover:not(:disabled) {
+    color: #e53935 !important;
+    transform: scale(1.15);
+}
+
+.archive-icon {
+    color: #1F3A53;
+}
+
+.archive-icon:hover:not(:disabled) {
+    color: #F17520 !important;
+    transform: scale(1.15);
+}
+
+.icon-only-btn:disabled {
+    opacity: 0.3;
 }
 
 .buttons button {
@@ -592,4 +632,29 @@
 
 .author-name:hover {
     color: #F17520;
+}
+
+.blog-meta-info {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.blog-author {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: #666;
+    font-size: 15px;
+    transition: color 0.2s;
+}
+
+.blog-author mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #1F3A53;
 }
