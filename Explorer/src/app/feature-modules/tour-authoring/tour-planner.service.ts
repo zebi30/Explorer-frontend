@@ -15,4 +15,20 @@ export class TourPlannerService {
   getAllForUser(): Observable<TourPlannerItem[]> {
     return this.http.get<TourPlannerItem[]>(this.baseUrl);
   }
+  create(tourId: number, startDate: Date, endDate: Date): Observable<TourPlannerItem> {
+    return this.http.post<TourPlannerItem>(this.baseUrl, {
+      tourId: tourId,
+      startDate: startDate,
+      endDate: endDate
+    });
+  }
+    update(id: number, startDate: Date, endDate: Date): Observable<TourPlannerItem> {
+    return this.http.put<TourPlannerItem>(`${this.baseUrl}/${id}`, {
+      startDate: startDate,
+      endDate: endDate
+    });
+  }
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
 }
