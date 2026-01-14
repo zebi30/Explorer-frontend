@@ -13,7 +13,7 @@
     <div
       *ngFor="let tour of pagedTours"
       class="planner-sidebar-item"
-      [attr.data-tour-id]="tour.id"
+      [attr.data-tour-id]="tour.tourId"
       [attr.data-tour-name]="tour.name"
       [attr.data-tour-price]="tour.price"
     >
@@ -21,7 +21,7 @@
       <div class="planner-sidebar-title">{{ tour.name }}</div>
 
       <div class="planner-sidebar-meta">
-        #{{ tour.id }} • {{ tour.difficulty }} • {{ tour.price }}€
+        #{{ tour.tourId }} - {{ tour.price }}
       </div>
     </div>
   </div>

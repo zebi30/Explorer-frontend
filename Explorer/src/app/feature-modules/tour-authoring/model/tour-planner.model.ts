@@ -5,3 +5,9 @@ export interface TourPlannerItem {
   startDate: string;
   endDate: string;
 }
+
+export interface PlannerTour {
+  tourId: number;
+  name: string;
+  price: number;
+}

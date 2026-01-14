@@ -4,9 +4,9 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { TourPlannerService } from '../tour-planner.service';
-import { TourPlannerItem } from '../model/tour-planner.model';
-import { MarketplaceService } from '../../marketplace/marketplace.service'; 
-import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model'; 
+import { TourPlannerItem, PlannerTour } from '../model/tour-planner.model';
+import { PurchasedToursService } from '../purchased-tours.service';
+import { PurchasedTour } from '../model/purchased-tour.model';
 
 @Component({
   selector: 'xp-tour-planner',
@@ -16,8 +16,8 @@ import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tou
 export class TourPlannerComponent implements OnInit, AfterViewInit {
  
   scheduledTours: TourPlannerItem[] = [];
-  availableTours: Tour[] = []; 
-  allTours: Tour[] = []; 
+  purchasedTours: PurchasedTour[] = [];
+  availableTours: PlannerTour[] = [];
 
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
@@ -54,8 +54,8 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   };
 
   constructor(
-    private tourPlannerService: TourPlannerService, 
-    private marketplaceService: MarketplaceService
+    private tourPlannerService: TourPlannerService,
+    private purchasedToursService: PurchasedToursService
   ) {}
 
   ngOnInit(): void {
@@ -78,13 +78,13 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     this.tourPlannerService.getAllForUser().subscribe(items => {
       this.scheduledTours = items;
       this.updateCalendarEvents();
-      this.loadAvailableTours();
+      this.loadPurchasedTours();
     });
   }
 
-  loadAvailableTours() {
-    this.marketplaceService.getMarketplaceTours(1, 100).subscribe(pagedResult => {
-      this.allTours = pagedResult.results;
+  loadPurchasedTours(): void {
+    this.purchasedToursService.getPurchasedTours(1, 100).subscribe(pagedResult => {
+      this.purchasedTours = pagedResult.results;
       this.filterAvailableTours();
       this.updateCalendarEvents();
     });
@@ -152,21 +152,23 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     };
   }
 
-  private filterAvailableTours() {
-    const scheduledIds = this.scheduledTours.map(t => t.tourId);
-    this.availableTours = this.allTours.filter(t => !scheduledIds.includes(t.id || 0));
+  private filterAvailableTours(): void {
+    const scheduledIds = new Set(this.scheduledTours.map(t => t.tourId));
+    this.availableTours = this.purchasedTours
+      .filter(t => !scheduledIds.has(t.tourId))
+      .map(t => ({ tourId: t.tourId, name: t.tourName, price: t.price }));
   }
 
   getTourName(tourId: number): string {
-    const found = this.allTours.find(t => t.id === tourId);
-    return found ? found.name : `Tour ${tourId}`;
+    const found = this.purchasedTours.find(t => t.tourId === tourId);
+    return found ? found.tourName : `Tour ${tourId}`;
   }
 
-  getEventData(tour: Tour): string {
+  getEventData(tour: PlannerTour): string {
     return JSON.stringify({
-      title: tour.name, 
-      id: null, 
-      extendedProps: { tourId: tour.id, price: tour.price }
+      title: tour.name,
+      id: null,
+      extendedProps: { tourId: tour.tourId, price: tour.price }
     });
   }
 

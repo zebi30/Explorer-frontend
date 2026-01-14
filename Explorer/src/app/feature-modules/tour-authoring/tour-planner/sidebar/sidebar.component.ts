@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild, SimpleChanges } from '@angular/core';
 import { Draggable } from '@fullcalendar/interaction';
-import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model'; 
+import { PlannerTour } from 'src/app/feature-modules/tour-authoring/model/tour-planner.model';
 
 @Component({
   selector: 'xp-tour-planner-sidebar',
@@ -10,7 +10,7 @@ import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tou
 export class SidebarComponent implements AfterViewInit, OnDestroy, OnChanges {
   @ViewChild('sidebarList') sidebarList?: ElementRef<HTMLDivElement>;
 
-  @Input() tours: Tour[] = [];
+  @Input() tours: PlannerTour[] = [];
   
   pageSize = 5;
   currentPage = 1;
@@ -54,7 +54,7 @@ export class SidebarComponent implements AfterViewInit, OnDestroy, OnChanges {
     return Math.max(1, Math.ceil(this.tours.length / this.pageSize));
   }
 
-  get pagedTours(): Tour[] {
+  get pagedTours(): PlannerTour[] {
     const startIndex = (this.currentPage - 1) * this.pageSize;
     return this.tours.slice(startIndex, startIndex + this.pageSize);
   }
