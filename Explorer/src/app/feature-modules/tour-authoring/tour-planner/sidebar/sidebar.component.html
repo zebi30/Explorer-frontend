@@ -4,29 +4,25 @@
     <p class="p planner-sidebar-subtitle">Drag a purchased tour into the calendar.</p>
   </div>
 
-  <div class="planner-sidebar-list" #sidebarList>
-    <div *ngIf="isLoading" class="planner-sidebar-state">Loading...</div>
-    <div *ngIf="!isLoading && tours.length === 0" class="planner-sidebar-state">
-      No purchased tours.
+  <div class="planner-sidebar-list" #sidebarList style="overflow-y: auto; max-height: 500px;">
+    
+    <div *ngIf="tours.length === 0" class="planner-sidebar-state">
+      No available tours to schedule.
     </div>
+
     <div
       *ngFor="let tour of tours"
       class="planner-sidebar-item"
-      [attr.data-tour-id]="tour.tourId"
-      [attr.data-tour-name]="tour.tourName"
+      [attr.data-tour-id]="tour.id"
+      [attr.data-tour-name]="tour.name"
+      [attr.data-tour-price]="tour.price"
     >
-      <div class="planner-sidebar-title">{{ tour.tourName }}</div>
-      <div class="planner-sidebar-meta">#{{ tour.tourId }}</div>
-    </div>
-  </div>
 
-  <div class="planner-sidebar-pagination">
-    <button type="button" class="planner-sidebar-button" (click)="goToPrevious()" [disabled]="currentPage <= 1">
-      Previous
-    </button>
-    <span class="planner-sidebar-page">Page {{ currentPage }} / {{ totalPages }}</span>
-    <button type="button" class="planner-sidebar-button" (click)="goToNext()" [disabled]="currentPage >= totalPages">
-      Next
-    </button>
+      <div class="planner-sidebar-title">{{ tour.name }}</div>
+
+      <div class="planner-sidebar-meta">
+        #{{ tour.id }} • {{ tour.difficulty }} • {{ tour.price }}€
+      </div>
+    </div>
   </div>
 </aside>
