@@ -32,6 +32,7 @@
               <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
+              <button mat-menu-item [routerLink]="['admin/comment-reports']">Manage Comments</button>
               <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
             </ng-container>
             <!-- Author Links -->
@@ -64,6 +65,9 @@
 
         <!-- Logged-in user profile menu -->
         <ng-container *ngIf="user && user.username !== ''">
+          <a mat-icon-button [routerLink]="['/search']" class="search-button">
+            <mat-icon>search</mat-icon>
+          </a>
           <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
             <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}"
               matBadgeColor="warn">shopping_cart</mat-icon>
