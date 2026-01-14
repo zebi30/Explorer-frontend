@@ -115,12 +115,9 @@ export class BlogDetailsComponent implements OnInit {
     
     this.service.archiveBlog(id).subscribe({
       next: () => {
-        console.log('Blog archived.');
-        this.getBlog(); 
+        window.location.href = `/blog/${id}`;
       },
-      error: (err) => {
-        console.error('Error archiving blog', err);
-      }
+      error: (err) => console.error('Error archiving blog', err)
     });
   }
 
@@ -439,7 +436,7 @@ export class BlogDetailsComponent implements OnInit {
     switch (this.blog?.status) {
       case 0: return 'Draft';
       case 1: return 'Published';
-      case 2: return `Archived by ${this.blog.username}`;
+      case 2: return `Archived`;
       default: return 'Unknown';
     }
   }

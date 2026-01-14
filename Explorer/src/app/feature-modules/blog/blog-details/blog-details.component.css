@@ -45,6 +45,10 @@
     padding: 40px;
     border: 2px solid #ACC8E5;
     margin-bottom: 24px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: pre-wrap;
 }
 
 .content-block {
@@ -63,6 +67,10 @@
     -moz-user-select: none;
     -ms-user-select: none;
     padding: 0 20px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
 }
 
 .text-content h1 {
@@ -657,4 +665,17 @@
     width: 18px;
     height: 18px;
     color: #1F3A53;
+}
+
+.comment p, .viewComment p {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.content-image {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }

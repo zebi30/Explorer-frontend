@@ -318,9 +318,9 @@ export class BlogFormComponent implements OnInit, OnChanges {
     });
 
     this.service.addBlog(formData).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.blogUpdated.emit();
-        this.router.navigate(['/blog']);
+        window.location.href = '/blog'; 
       },
       error: (err) => {
         console.error('Error while adding blog:', err);
