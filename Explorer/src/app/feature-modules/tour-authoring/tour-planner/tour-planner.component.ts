@@ -34,7 +34,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     },
     events: [],
     eventContent: (arg) => this.renderEventContent(arg),
-
+ 
     eventReceive: (info) => {
       this.handleEventReceive(info);
     },
@@ -45,6 +45,10 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
     eventResize: (info) => {
       this.handleEventChange(info);
+    },
+
+    eventClick: (info) => {
+      this.handleEventClick(info);
     }
   };
 
@@ -70,22 +74,11 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   }
 
   loadData(): void {
-    this.marketplaceService.getMarketplaceTours(0, 100).subscribe(pagedResult => {
-      this.allTours = pagedResult.results;
- 
-      this.loadScheduledTours();
-    });
-  }
-  loadScheduledTours() {
     this.tourPlannerService.getAllForUser().subscribe(items => {
       this.scheduledTours = items;
-      this.refreshView();
+      this.updateCalendarEvents();
+      this.loadAvailableTours();
     });
-  }
-
-   refreshView() {
-    this.updateCalendarEvents();
-    this.filterAvailableTours();
   }
 
   loadAvailableTours() {
@@ -98,15 +91,14 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   handleEventReceive(info: any) {
     const event = info.event;
     const tourId = event.extendedProps['tourId'];
-  
     const start = event.start;
     const end = event.end || event.start; 
 
     this.tourPlannerService.create(tourId, start, end).subscribe({
       next: (newItem) => {
         event.setProp('id', newItem.id.toString());
-        event.setProp('title', this.getTourName(tourId));
-
+        event.setProp('title', this.getTourName(tourId)); 
+        
         this.scheduledTours.push(newItem);
         this.filterAvailableTours(); 
       },
@@ -124,9 +116,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     const end = event.end || event.start; 
 
     this.tourPlannerService.update(plannerId, start, end).subscribe({
-        next: () => {
-            console.log('Termin uspešno ažuriran!');
-        },
+        next: () => { console.log('Termin uspešno ažuriran!'); },
         error: (err) => {
             console.error('Greška pri ažuriranju:', err);
             info.revert(); 
@@ -134,41 +124,51 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     });
   }
 
+  handleEventClick(info: any) {
+    const event = info.event;
+    const plannerId = parseInt(event.id);
+
+    if (confirm('Are you sure you want to remove this tour from the schedule?')) {
+      this.tourPlannerService.delete(plannerId).subscribe({
+        next: () => {
+          event.remove();
+
+          this.scheduledTours = this.scheduledTours.filter(t => t.id !== plannerId);
+
+          this.filterAvailableTours();
+        },
+        error: (err) => console.error('Failed to delete', err)
+      });
+    }
+  }
+
   private updateCalendarEvents() {
     const events = this.scheduledTours.map(item => this.mapItemToEvent(item));
     this.calendarOptions = {
       ...this.calendarOptions,
-      events: events
+      events
     };
   }
 
   private filterAvailableTours() {
     const scheduledIds = this.scheduledTours.map(t => t.tourId);
-     this.availableTours = this.allTours.filter(t => {
-        return !scheduledIds.includes(Number(t.id));
-    })
+    this.availableTours = this.allTours.filter(t => !scheduledIds.includes(t.id || 0));
+  }
+
+  getTourName(tourId: number): string {
+    const found = this.allTours.find(t => t.id === tourId);
+    return found ? found.name : `Tour ${tourId}`;
   }
 
   getEventData(tour: Tour): string {
     return JSON.stringify({
       title: tour.name, 
       id: null, 
-      extendedProps: { 
-        tourId: tour.id,
-        price: tour.price 
-      }
+      extendedProps: { tourId: tour.id, price: tour.price }
     });
   }
 
-  getTourName(tourId: number): string {
-      const found = this.allTours.find(t => t.id === tourId);
-      return found ? found.name : `Tour ${tourId}`;
-  }
-
   private mapItemToEvent(item: TourPlannerItem): EventInput {
-    const foundTour = this.allTours.find(t => t.id === item.tourId);
-    const title = foundTour ? foundTour.name : `Tour ${item.tourId}`;
-
     return {
       id: item.id.toString(), 
       title: this.getTourName(item.tourId), 
@@ -184,7 +184,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   private renderEventContent(arg: EventContentArg): { html: string } {
     const tourId = arg.event.extendedProps['tourId'] ?? arg.event.title;
     const dateRange = this.formatDateRange(arg.event.start, arg.event.end);
-    const title = this.getTourName(tourId);
+    const title = this.getTourName(tourId); 
 
     return {
       html: `
