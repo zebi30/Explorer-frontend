@@ -240,7 +240,22 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   togglePreview(): void {
+    if (!this.showPreview) {
+      this.syncEditorsToBlocks();
+    }
     this.showPreview = !this.showPreview;
+    if (!this.showPreview) {
+      setTimeout(() => {
+        this.contentBlocks.forEach(block => {
+          if (block.type === 'text') {
+            const el = document.getElementById('editor-' + block.id);
+            if (el) {
+              el.innerHTML = block.content || '';
+            }
+          }
+        });
+      });
+    }
   }
 
   private buildLocationPayload() {
