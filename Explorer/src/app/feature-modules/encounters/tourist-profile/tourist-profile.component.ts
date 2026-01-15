@@ -38,7 +38,7 @@ export class TouristProfileComponent implements OnInit {
     if (!this.profile) return 0;
     return (
       (this.profile.xpProgressInCurrentLevel /
-        this.profile.xpNeededForNextLevel) *
+        this.profile.xpRequiredForNextLevel) *
       100
     );
   }

@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service'; 
+import { SocialEncounterService } from '../../encounters/social-encounter/social-encounter.service';
+import { TouristXpProfileDto } from '../../encounters/social-encounter/social-encounter.model';
 
 @Component({
   selector: 'xp-profile',
@@ -12,14 +16,48 @@ export class ProfileComponent implements OnInit {
   
   profile: UserProfileDto;
   isEditing: boolean = false;
+  xpProfile?: TouristXpProfileDto; 
+  isTourist = false;
 
   constructor(
     private stakeholdersService: StakeholdersService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private socialEncounterService: SocialEncounterService, 
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.getProfile();
+    
+    this.authService.user$.subscribe(user => {
+      if (user?.role === 'tourist') {
+        this.isTourist = true;
+        this.loadXpProfile();
+      }
+    });
+  }
+
+  loadXpProfile(): void {
+    this.socialEncounterService.getProfile().subscribe({
+      next: (xpProfile) => {
+        this.xpProfile = xpProfile;
+        console.log('XP Profile loaded:', xpProfile);
+      },
+      error: (err) => {
+        console.error('Failed to load XP profile', err);
+      }
+    });
+  }
+
+  formatDate(timestamp: string): string {
+    return new Date(timestamp).toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 
   getProfile(): void {
@@ -78,5 +116,17 @@ export class ProfileComponent implements OnInit {
         });
       }
     });
+  }
+
+  onCreateChallenge(): void {
+    if (!this.xpProfile?.canCreateEncounters) {
+      this.snackBar.open('You need to reach level 10 to create challenges!', 'Close', {
+        duration: 3000,
+      });
+      return;
+    }
+    
+    // Navigate to challenge creation
+    this.router.navigate(['/tourist/create-challenge']);
   }
 }

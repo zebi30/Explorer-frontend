@@ -40,6 +40,11 @@ import { TouristQuizListComponent } from '../../feature-modules/tour-execution/q
 import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
 import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
 import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+import { SocialEncounterMapComponent } from '../../feature-modules/encounters/social-encounter/social-encounter-map/social-encounter-map.component';
+import { ActiveSocialEncounterComponent } from '../../feature-modules//encounters/social-encounter/active-social-encounter/active-social-encounter.component';
+import { SocialEncounterFormComponent } from 'src/app/feature-modules/encounters/social-encounter/social-encounter-form/social-encounter-form.component';
+import { ManageSocialEncountersComponent } from 'src/app/feature-modules/encounters/manage-social-encounters/manage-social-encounters.component';
+import { TouristChallengeCreateComponent } from 'src/app/feature-modules/encounters/social-encounter/tourist-challenge-create/tourist-challenge-create.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -99,9 +104,28 @@ const routes: Routes = [
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
-  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] }
-
-
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'all-encounters',component: SocialEncounterMapComponent},
+  { path: 'social-encounter/:id', component: ActiveSocialEncounterComponent },
+  { path: 'administrator/social-encounters', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
+  { 
+    path: 'manage-social-encounters', 
+    component: ManageSocialEncountersComponent,
+    canActivate: [AuthGuard],
+    data: { roles: ['administrator'] }
+  },
+  { 
+    path: 'administrator/social-encounters/:id', 
+    component: SocialEncounterFormComponent,
+    canActivate: [AuthGuard],
+    data: { roles: ['administrator'] }
+  },
+{
+  path: 'tourist/create-challenge',
+  component: TouristChallengeCreateComponent,
+  canActivate: [AuthGuard], 
+  data: { role: 'tourist' } 
+}
 ];
 
 @NgModule({

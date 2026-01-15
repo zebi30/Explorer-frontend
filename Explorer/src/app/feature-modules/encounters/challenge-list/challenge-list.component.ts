@@ -9,6 +9,7 @@ import { ChallengeDto } from '../challenge.model';
 })
 export class ChallengeListComponent implements OnInit {
   @Input() admin = false;
+  @Input() filterType?: string;
   challenges: ChallengeDto[] = [];
   loading = false;
   error = '';
@@ -31,7 +32,12 @@ export class ChallengeListComponent implements OnInit {
       this.encountersService.getAllAdmin().subscribe({
         next: (data) => {
           console.log('fetchChallenges (admin) returned', data?.length, data);
-          this.challenges = data;
+          // Filter by type if filterType is provided
+          if (this.filterType) {
+            this.challenges = data.filter(c => c.type === this.filterType);
+          } else {
+            this.challenges = data;
+          }
           this.loading = false;
         },
         error: (err) => {

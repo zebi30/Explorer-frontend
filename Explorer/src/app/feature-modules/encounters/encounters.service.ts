@@ -45,6 +45,7 @@ export class EncountersService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
+  
   // ====== Tourist XP Profile ======
 
   getTouristProfile(): Observable<TouristXpProfile> {
@@ -97,3 +98,4 @@ export class EncountersService {
     return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}/reject`, {});
   }
 }
+

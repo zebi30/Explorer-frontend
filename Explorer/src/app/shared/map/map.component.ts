@@ -228,7 +228,59 @@ export class MapComponent implements AfterViewInit {
 
     setTimeout(() => this.map?.invalidateSize(), 100);
   }
+// 👇 DODAJ OVU NOVU METODU (posle setWaypoints metode)
+setSimpleMarkers(markers: any[]): void {
+  if (!this.map) return;
 
+  // Ukloni stare markere (samo ove custom, ne diraj waypoint markere)
+  this.markers.forEach(marker => marker.removeFrom(this.map!));
+  this.markers = [];
+
+  // Definiši ikone za različite tipove
+  const getMarkerIcon = (type: string) => {
+    const iconColors: { [key: string]: string } = {
+      'Social': 'blue',
+      'Misc': 'orange',
+      'Location': 'green'
+    };
+    const color = iconColors[type] || 'red';
+    
+    return L.icon({
+      iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+  };
+
+  // Dodaj nove markere BEZ rutiranja
+  markers.forEach(m => {
+    const latLng = L.latLng(m.latitude, m.longitude);
+    const markerIcon = m.type ? getMarkerIcon(m.type) : undefined;
+    const marker = L.marker(latLng, markerIcon ? { icon: markerIcon } : {}).addTo(this.map!);
+    marker.bindPopup(`<b>${m.name}</b><br>${m.description || ''}`);
+    this.markers.push(marker);
+
+    // Dodaj krug za radius (ako postoji)
+    if (m.radius) {
+      L.circle([m.latitude, m.longitude], {
+        radius: m.radius,
+        color: m.isInRadius ? '#4caf50' : '#f44336',
+        fillColor: m.isInRadius ? '#4caf50' : '#f44336',
+        fillOpacity: 0.15,
+        weight: 2
+      }).addTo(this.map!);
+    }
+  });
+
+  // Fituj mapu da prikaže sve markere
+  if (this.markers.length > 0) {
+    const group = L.featureGroup(this.markers);
+    this.map!.fitBounds(group.getBounds().pad(0.1));
+  }
+}
   private travelTypes: { mode: TravelType, profile: string }[] = [
     { mode: TravelType.CAR, profile: 'driving' }
   ];

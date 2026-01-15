@@ -1,8 +1,5 @@
 <div class="admin-approval-container">
-  <h2>Pending Challenge Approvals</h2>
-  <p class="subtitle">Review and approve challenges created by tourists</p>
-
-  <div class="loading" *ngIf="loading">Loading pending challenges...</div>
+  <div class="loading" *ngIf="loading">Loading pending encounters...</div>
 
   <div class="error" *ngIf="error">
     {{ error }}
@@ -70,7 +67,7 @@
     </div>
 
     <div class="empty-state" *ngIf="pendingChallenges.length === 0">
-      <p>There are no pending challenges to review at the moment.</p>
+      <p>There are no pending encounters to review at the moment.</p>
     </div>
   </div>
 </div>

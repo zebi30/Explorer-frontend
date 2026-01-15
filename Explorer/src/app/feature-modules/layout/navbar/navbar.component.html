@@ -22,10 +22,8 @@
             <!-- Admin Links -->
             <ng-container *ngIf="user.role === 'administrator'">
               
-              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Challenges</button>
-              <button mat-menu-item [routerLink]="['admin/encounters/approvals']">
-                Approve Tourist Encounters
-              </button>
+              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Encounters</button>
+
               
               <button mat-menu-item [routerLink]="['manage-accounts']">Manage Accounts</button>
               <button mat-menu-item [routerLink]="['equipment']">Manage Equipment</button>
@@ -36,6 +34,8 @@
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
               <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
+              <button mat-menu-item [routerLink]="['manage-social-encounters']">Social Encounter</button>
+
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
@@ -54,6 +54,7 @@
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
               <button mat-menu-item [routerLink]="['tour-reviews']">My Reviews</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
+              <button mat-menu-item [routerLink]="['/all-encounters']">Start Encounters</button>
             </ng-container>
           </mat-menu>
         </ng-container>
@@ -79,13 +80,6 @@
           </button>
           <mat-menu #userMenu="matMenu">
             <button mat-menu-item [routerLink]="['/stakeholders/profile']">Profile</button>
-            
-            <!-- Tourist XP Profile -->
-            <ng-container *ngIf="user.role === 'tourist'">
-              <mat-divider></mat-divider>
-              <button mat-menu-item [routerLink]="['encounters/profile']">My XP & Level</button>
-            </ng-container>
-            
             <mat-divider></mat-divider>
             <button *ngIf="user.role !== 'administrator'" mat-menu-item [routerLink]="['app-review']">Rate App</button>
             <button mat-menu-item (click)="onLogout()">Logout</button>
