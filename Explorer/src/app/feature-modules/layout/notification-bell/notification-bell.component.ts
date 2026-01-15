@@ -51,9 +51,10 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       });
     });
     
-    // For now, we assume clicking a notification should take you
-    // to the page where you can see problems.
-    this.router.navigate(['/problems']);
+    const destination = notification.content?.includes('Adventure Coin')
+      ? '/wallet'
+      : '/problems';
+    this.router.navigate([destination]);
     this.showNotifications = false;
   }
 }

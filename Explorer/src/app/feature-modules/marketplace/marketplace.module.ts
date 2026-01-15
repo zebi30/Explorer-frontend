@@ -14,13 +14,15 @@ import { AvailableToursComponent } from './available-tours/available-tours.compo
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
+import { WalletComponent } from './wallet/wallet.component';
 
 @NgModule({
   declarations: [
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
-    CheckoutSuccessComponent
+    CheckoutSuccessComponent,
+    WalletComponent
   ],
   imports: [
     CommonModule,
