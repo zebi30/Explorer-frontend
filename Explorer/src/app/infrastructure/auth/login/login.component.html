@@ -1,16 +1,22 @@
-<form [formGroup]="loginForm" (ngSubmit)="login()">
-    <div>
-        <mat-form-field>
-            <mat-label>Username</mat-label>
-            <input matInput formControlName="username" type="text"/>
-        </mat-form-field>
-        <mat-form-field>
-            <mat-label>Password</mat-label>
-            <input matInput formControlName="password" type="password"/>
-        </mat-form-field>
-    <button color="primary" type="submit" mat-raised-button>Login</button>
-    <p>Don't have an account yet?<a href="/register">Sign Up</a></p>
-    </div>
-</form>
+<div class="login-page">
+    <video #loginVideo class="login-video" autoplay loop muted playsinline>
+        <source src="assets/login.mp4" type="video/mp4" />
+    </video>
+    <div class="login-overlay"></div>
+    <form class="login-form" [formGroup]="loginForm" (ngSubmit)="login()">
+        <div class="form-card">
+            <mat-form-field>
+                <mat-label>Username</mat-label>
+                <input matInput formControlName="username" type="text"/>
+            </mat-form-field>
+            <mat-form-field>
+                <mat-label>Password</mat-label>
+                <input matInput formControlName="password" type="password"/>
+            </mat-form-field>
+            <button color="primary" type="submit" mat-raised-button>Login</button>
+            <p>Don't have an account yet?<a href="/register">Sign Up</a></p>
+        </div>
+    </form>
+</div>
 
 
