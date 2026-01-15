@@ -1,0 +1,70 @@
+<div class="requests-container">
+  <div class="header">
+    <h2>Public Entity Requests</h2>
+    <button mat-raised-button color="primary" (click)="loadRequests()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <div class="filters">
+    <mat-form-field appearance="fill">
+      <mat-label>Filter by Type</mat-label>
+      <mat-select [(value)]="filterType" (selectionChange)="onFilterChange()">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="keypoint">Key Points</mat-option>
+        <mat-option value="facility">Facilities</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>Sort by</mat-label>
+      <mat-select [(value)]="sortBy" (selectionChange)="onSortChange()">
+        <mat-option value="date">Date (Newest First)</mat-option>
+        <mat-option value="type">Type</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div class="requests-list" *ngIf="!isLoading">
+    <div class="request-card" *ngFor="let request of filteredRequests" (click)="viewRequestDetails(request)">
+      <div class="card-header">
+        <div class="type-badge" [ngClass]="request.entityType === EntityType.KeyPoint ? 'badge-keypoint' : 'badge-facility'">
+          {{ getEntityTypeName(request.entityType) }}
+        </div>
+        <div class="date">{{ formatDate(request.requestedAt) }}</div>
+      </div>
+      
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">Request ID:</span>
+          <span class="value">#{{ request.id }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Entity ID:</span>
+          <span class="value">#{{ request.entityId }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Author ID:</span>
+          <span class="value">#{{ request.authorId }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button mat-raised-button color="primary">
+          View Details
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredRequests.length === 0">
+      <mat-icon>inbox</mat-icon>
+      <p>No pending requests found</p>
+    </div>
+  </div>
+</div>

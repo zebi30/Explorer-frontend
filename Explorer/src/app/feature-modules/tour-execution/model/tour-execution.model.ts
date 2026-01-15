@@ -113,3 +113,29 @@ export interface SecretDto {
   secret: string;
   unlockedAt: string;
 } 
+
+export interface RecentTourExecution {
+  tourExecutionId: number;
+  tourId: number;
+  tourName: string;
+  tourDescription?: string | null;
+  touristId: number;
+  status: 'active' | 'completed' | 'abandoned' | string;
+  startTime: string;
+  endTime?: string | null;
+  lastActivity: string;
+  progressPercentage: number;
+  firstKeyPoint?: {
+    id: number;
+    tourId: number;
+    name: string;
+    description?: string;
+    latitude: number;
+    longitude: number;
+    imagePath?: string;
+    secret?: string;
+    isPublic?: boolean;
+    publicRequestId?: any | null;
+  } | null;
+  imageUrl?: string | null;
+}

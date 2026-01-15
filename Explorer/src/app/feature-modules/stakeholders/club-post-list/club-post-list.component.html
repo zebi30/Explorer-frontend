@@ -1,0 +1,59 @@
+<div class="posts-container">
+  <div class="add-post-section">
+    <button *ngIf="!shouldRenderClubPostForm" mat-flat-button color="primary" (click)="onAddClicked()">
+      <mat-icon>add_comment</mat-icon>
+      Create New Post
+    </button>
+
+    <div *ngIf="shouldRenderClubPostForm" class="form-container">
+      <xp-club-post-form
+        [clubId]="clubId"
+        [post]="selectedPost"
+        [shouldEdit]="shouldEdit"
+        (postUpdated)="onPostUpdated()"
+        (cancelEdit)="shouldRenderClubPostForm = false"
+      ></xp-club-post-form>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div *ngIf="clubPosts.length > 0; else noPosts" class="post-list">
+    <mat-card *ngFor="let post of clubPosts" class="post-card">
+      <mat-card-header>
+        <div mat-card-avatar class="post-avatar"></div>
+        <mat-card-title>Author: {{ post.authorId }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ post.updatedAt ? (post.updatedAt | date:'medium') : (post.createdAt | date:'medium') }}
+          <span *ngIf="post.updatedAt">(edited)</span>
+        </mat-card-subtitle>
+        <span class="spacer"></span>
+        <div class="post-actions" *ngIf="isAuthor(post.authorId) || isClubOwner()">
+          <button mat-icon-button (click)="onEditClicked(post)" *ngIf="isAuthor(post.authorId)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="onDeleteClicked(post.id!)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <p>{{ post.text }}</p>
+      </mat-card-content>
+      <mat-card-actions *ngIf="post.resourceId">
+        <p class="resource-link">
+          <mat-icon>link</mat-icon>
+          Resource: {{ ResourceTypeEnum[post.resourceType!] }} - ID: {{ post.resourceId }}
+        </p>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <ng-template #noPosts>
+    <div class="empty-state">
+      <mat-icon>forum</mat-icon>
+      <p>No posts in this club yet. Be the first to share something!</p>
+    </div>
+  </ng-template>
+</div>
+
