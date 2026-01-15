@@ -9,7 +9,7 @@ import { Coupon, CreateCouponDto } from './model/coupon.model';
   providedIn: 'root'
 })
 export class CouponService {
-  private readonly baseUrl = `${environment.apiHost}marketplace/coupons`;
+  private readonly baseUrl = `${environment.apiHost}author/coupons`;
   private couponsSubject = new BehaviorSubject<Coupon[]>([]);
   coupons$ = this.couponsSubject.asObservable();
 
@@ -48,7 +48,7 @@ export class CouponService {
   }
 
   getByAuthor(authorId: number): Observable<Coupon[]> {
-    return this.http.get<Coupon[]>(`${this.baseUrl}/author/${authorId}`).pipe(
+    return this.http.get<Coupon[]>(`${this.baseUrl}/by-author/${authorId}`).pipe(
       tap(coupons => this.couponsSubject.next(coupons)),
       catchError(this.handleError)
     );

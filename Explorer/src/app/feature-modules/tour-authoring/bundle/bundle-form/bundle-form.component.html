@@ -1,5 +1,5 @@
 <div class="bundle-form-container">
-  <h2>{{ isEditMode ? 'Uredi Paket Tura' : 'Kreiraj Novi Paket Tura' }}</h2>
+  <h2>{{ isEditMode ? 'Edit Tour Bundle' : 'Create New Tour Bundle' }}</h2>
 
   <div *ngIf="loading" class="loading">
     <mat-spinner></mat-spinner>
@@ -7,42 +7,46 @@
 
   <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
     <mat-form-field class="full-width">
-      <mat-label>Naziv Paketa</mat-label>
+      <mat-label>Bundle Name</mat-label>
       <input matInput formControlName="name" required>
-      <mat-error *ngIf="form.get('name')?.hasError('required')">Naziv je obavezan</mat-error>
-      <mat-error *ngIf="form.get('name')?.hasError('minlength')">Naziv mora imati najmanje 3 karaktera</mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('minlength')">Name must be at least 3 characters</mat-error>
     </mat-form-field>
 
     <mat-form-field class="full-width">
-      <mat-label>Cena Paketa (AC)</mat-label>
+      <mat-label>Bundle Price (AC)</mat-label>
       <input matInput type="number" formControlName="price" required min="0">
-      <mat-error *ngIf="form.get('price')?.hasError('required')">Cena je obavezna</mat-error>
-      <mat-error *ngIf="form.get('price')?.hasError('min')">Cena ne može biti negativna</mat-error>
+      <mat-error *ngIf="form.get('price')?.hasError('required')">Price is required</mat-error>
+      <mat-error *ngIf="form.get('price')?.hasError('min')">Price cannot be negative</mat-error>
     </mat-form-field>
 
     <div class="total-price-info">
-      <p><strong>Ukupna Cena Svih Tura u Paketu:</strong> {{ totalToursPrice }} AC</p>
-      <p class="hint">Sugeruje se da cena paketa bude manja od ukupne cene pojedinačnih tura</p>
+      <p><strong>Total Price of All Tours in Bundle:</strong> {{ totalToursPrice }} AC</p>
+      <p class="hint">Bundle price should be lower than the total price of individual tours</p>
     </div>
 
     <div class="tours-selection">
-      <h3>Odaberite Ture za Paket</h3>
-      <p class="hint">Paket mora sadržati najmanje jednu turu</p>
+      <h3>Select Tours for Bundle</h3>
+      <p class="hint">Bundle must contain at least one tour</p>
       
-      <div class="tour-list">
+      <div *ngIf="tours.length === 0" class="no-tours">
+        <p>You don't have any tours. Create a tour first to make a bundle!</p>
+      </div>
+      
+      <div class="tour-list" *ngIf="tours.length > 0">
         <mat-card *ngFor="let tour of tours" class="tour-item">
           <mat-card-header>
             <mat-card-title>{{ tour.name }}</mat-card-title>
           </mat-card-header>
           <mat-card-content>
             <p *ngIf="tour.description">{{ tour.description | slice:0:100 }}...</p>
-            <p *ngIf="tour.price"><strong>Cena:</strong> {{ tour.price }} AC</p>
+            <p *ngIf="tour.price"><strong>Price:</strong> {{ tour.price }} AC</p>
           </mat-card-content>
           <mat-card-actions>
             <mat-checkbox 
               [checked]="isTourSelected(tour.id!)"
               (change)="onTourSelectionChange(tour.id!, $any($event))">
-              Uključi u paket
+              Include in bundle
             </mat-checkbox>
           </mat-card-actions>
         </mat-card>
@@ -50,10 +54,11 @@
     </div>
 
     <div class="form-actions">
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || submitting">
-        {{ isEditMode ? 'Sačuvaj Izmene' : 'Kreiraj Paket' }}
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || submitting || selectedTours.length === 0">
+        {{ isEditMode ? 'Save Changes' : 'Create Bundle' }}
       </button>
-      <button mat-button type="button" (click)="cancel()">Otkaži</button>
+      <button mat-button type="button" (click)="cancel()">Cancel</button>
+      <p *ngIf="selectedTours.length === 0" class="error-hint">You must select at least one tour!</p>
     </div>
   </form>
 </div>

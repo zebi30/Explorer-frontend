@@ -60,7 +60,7 @@ export class ShoppingCartService {
   }
 
   purchaseBundle(bundleId: number): Observable<any> {
-    return this.http.post<any>(`${this.baseRoute}/purchase-bundle`, { bundleId }).pipe(
+    return this.http.post<any>(`${this.baseRoute}/purchase-bundle/${bundleId}`, {}).pipe(
       catchError(this.handleError)
     );
   }

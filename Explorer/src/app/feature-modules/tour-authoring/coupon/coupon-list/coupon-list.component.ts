@@ -42,11 +42,11 @@ export class CouponListComponent implements OnInit {
   }
 
   createCoupon(): void {
-    this.router.navigate(['/author/coupons/new']);
+    this.router.navigate(['/tour-authoring/coupons/new']);
   }
 
   editCoupon(coupon: Coupon): void {
-    this.router.navigate(['/author/coupons', coupon.id, 'edit']);
+    this.router.navigate(['/tour-authoring/coupons', coupon.id, 'edit']);
   }
 
   deleteCoupon(couponId: number): void {

@@ -36,21 +36,23 @@ export class BundleListComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading bundles:', error);
+        // Backend API not ready yet - show empty state
+        this.bundles = [];
         this.loading = false;
       }
     });
   }
 
   createBundle(): void {
-    this.router.navigate(['/author/bundles/new']);
+    this.router.navigate(['/tour-authoring/bundles/new']);
   }
 
   editBundle(bundle: Bundle): void {
-    this.router.navigate(['/author/bundles', bundle.id, 'edit']);
+    this.router.navigate(['/tour-authoring/bundles', bundle.id, 'edit']);
   }
 
   deleteBundle(bundleId: number): void {
-    if (confirm('Da li ste sigurni da želite obrisati ovaj paket?')) {
+    if (confirm('Are you sure you want to delete this bundle?')) {
       this.bundleService.deleteBundle(bundleId).subscribe({
         next: () => {
           this.bundles = this.bundles.filter(b => b.id !== bundleId);

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SaleService } from 'src/app/feature-modules/marketplace/sale.service';
-import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketplace.service';
+import { TourAuthoringService } from 'src/app/feature-modules/tour-authoring/tour-authoring.service';
 import { Sale, CreateSaleDto } from 'src/app/feature-modules/marketplace/model/sale.model';
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
@@ -26,7 +26,7 @@ export class SaleFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private saleService: SaleService,
-    private marketplaceService: MarketplaceService,
+    private tourAuthoringService: TourAuthoringService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
@@ -53,12 +53,14 @@ export class SaleFormComponent implements OnInit {
   }
 
   loadTours(): void {
-    this.marketplaceService.getTours(0, 100).subscribe({
+    this.tourAuthoringService.getTours().subscribe({
       next: (data) => {
-        this.tours = data.results || [];
+        this.tours = data;
+        console.log('Loaded author tours:', this.tours);
       },
       error: (error) => {
         console.error('Error loading tours:', error);
+        this.tours = [];
       }
     });
   }
@@ -140,7 +142,7 @@ export class SaleFormComponent implements OnInit {
       this.saleService.updateSale(this.saleId, dto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/sales']);
+          this.router.navigate(['/tour-authoring/sales']);
         },
         error: (error) => {
           console.error('Error updating sale:', error);
@@ -151,7 +153,7 @@ export class SaleFormComponent implements OnInit {
       this.saleService.createSale(this.authorId, dto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/sales']);
+          this.router.navigate(['/tour-authoring/sales']);
         },
         error: (error) => {
           console.error('Error creating sale:', error);
@@ -162,7 +164,7 @@ export class SaleFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/author/sales']);
+    this.router.navigate(['/tour-authoring/sales']);
   }
 
   isTourSelected(tourId: number): boolean {

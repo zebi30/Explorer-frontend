@@ -44,8 +44,24 @@ form {
   margin: 4px 0 !important;
 }
 
+.error-hint {
+  font-size: 13px;
+  color: #f44336;
+  margin-top: 8px !important;
+  font-weight: 500;
+}
+
 .tours-selection {
   margin: 24px 0;
+}
+
+.no-tours {
+  padding: 24px;
+  background-color: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  color: #856404;
+  text-align: center;
 }
 
 .tours-selection h3 {

@@ -9,7 +9,7 @@ import { Sale, CreateSaleDto } from './model/sale.model';
   providedIn: 'root'
 })
 export class SaleService {
-  private readonly baseUrl = `${environment.apiHost}marketplace/sales`;
+  private readonly baseUrl = `${environment.apiHost}author/sales`;
   private salesSubject = new BehaviorSubject<Sale[]>([]);
   sales$ = this.salesSubject.asObservable();
 
@@ -51,7 +51,14 @@ export class SaleService {
   }
 
   getByAuthor(authorId: number): Observable<Sale[]> {
-    return this.http.get<Sale[]>(`${this.baseUrl}/author/${authorId}`).pipe(
+    return this.http.get<Sale[]>(`${this.baseUrl}/by-author/${authorId}`).pipe(
+      tap(sales => this.salesSubject.next(sales)),
+      catchError(this.handleError)
+    );
+  }
+
+  getMySales(): Observable<Sale[]> {
+    return this.http.get<Sale[]>(`${this.baseUrl}`).pipe(
       tap(sales => this.salesSubject.next(sales)),
       catchError(this.handleError)
     );

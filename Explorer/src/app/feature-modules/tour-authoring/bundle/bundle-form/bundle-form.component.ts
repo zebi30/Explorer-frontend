@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { BundleService } from 'src/app/feature-modules/marketplace/bundle.service';
-import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketplace.service';
+import { TourAuthoringService } from 'src/app/feature-modules/tour-authoring/tour-authoring.service';
 import { Bundle, CreateBundleDto, UpdateBundleDto } from 'src/app/feature-modules/marketplace/model/bundle.model';
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
@@ -28,7 +28,7 @@ export class BundleFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private bundleService: BundleService,
-    private marketplaceService: MarketplaceService,
+    private tourAuthoringService: TourAuthoringService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
@@ -37,7 +37,7 @@ export class BundleFormComponent implements OnInit {
     this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       price: ['', [Validators.required, Validators.min(0)]],
-      tourIds: [[], [Validators.required, Validators.minLength(1)]]
+      tourIds: [[], [this.minLengthArray(1)]]
     });
   }
 
@@ -55,9 +55,10 @@ export class BundleFormComponent implements OnInit {
 
   loadTours(): void {
     // Load author's tours
-    this.marketplaceService.getTours(0, 100).subscribe({
+    this.tourAuthoringService.getTours().subscribe({
       next: (data) => {
-        this.tours = data.results || [];
+        this.tours = data || [];
+        console.log('Loaded tours:', this.tours);
       },
       error: (error) => {
         console.error('Error loading tours:', error);
@@ -128,7 +129,7 @@ export class BundleFormComponent implements OnInit {
       this.bundleService.updateBundle(this.bundleId, formData as UpdateBundleDto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/bundles']);
+          this.router.navigate(['/tour-authoring/bundles']);
         },
         error: (error) => {
           console.error('Error updating bundle:', error);
@@ -139,7 +140,7 @@ export class BundleFormComponent implements OnInit {
       this.bundleService.createBundle(this.authorId, formData as CreateBundleDto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/bundles']);
+          this.router.navigate(['/tour-authoring/bundles']);
         },
         error: (error) => {
           console.error('Error creating bundle:', error);
@@ -149,8 +150,17 @@ export class BundleFormComponent implements OnInit {
     }
   }
 
+  minLengthArray(min: number) {
+    return (control: any) => {
+      if (!control.value || !Array.isArray(control.value)) {
+        return { required: true };
+      }
+      return control.value.length >= min ? null : { minLength: true };
+    };
+  }
+
   cancel(): void {
-    this.router.navigate(['/author/bundles']);
+    this.router.navigate(['/tour-authoring/bundles']);
   }
 
   isTourSelected(tourId: number): boolean {

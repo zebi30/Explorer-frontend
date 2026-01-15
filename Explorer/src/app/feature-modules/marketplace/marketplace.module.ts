@@ -50,6 +50,12 @@ import { MatSelectModule } from '@angular/material/select';
     MatInputModule,
     MatChipsModule,
     MatSelectModule
+  ],
+  exports: [
+    BundlesCatalogComponent,
+    ShoppingCartComponent,
+    AvailableToursComponent,
+    TouristMapComponent
   ]
 })
 export class MarketplaceModule { }

@@ -1,9 +1,9 @@
 <div class="coupon-list-container">
   <div class="header">
-    <h2>Moji Kuponi</h2>
+    <h2>My Coupons</h2>
     <button mat-raised-button color="primary" (click)="createCoupon()">
       <mat-icon>add</mat-icon>
-      Kreiraj Kupon
+      Create Coupon
     </button>
   </div>
 
@@ -12,16 +12,16 @@
   </div>
 
   <div *ngIf="!loading && coupons.length === 0" class="no-data">
-    <p>Nema kreiranih kupona. Kreirajte novi kupon za vaše turiste!</p>
+    <p>No coupons created. Create a new coupon for your tourists!</p>
   </div>
 
   <mat-table [dataSource]="coupons" *ngIf="!loading && coupons.length > 0" class="coupon-table">
     <!-- Code Column -->
     <ng-container matColumnDef="code">
-      <mat-header-cell *matHeaderCellDef>Kod Kupona</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Coupon Code</mat-header-cell>
       <mat-cell *matCellDef="let coupon">
         <span class="code-badge">{{ coupon.code }}</span>
-        <button mat-icon-button (click)="copyToClipboard(coupon.code)" matTooltip="Kopiraj kod">
+        <button mat-icon-button (click)="copyToClipboard(coupon.code)" matTooltip="Copy code">
           <mat-icon>content_copy</mat-icon>
         </button>
       </mat-cell>
@@ -29,13 +29,13 @@
 
     <!-- Discount Column -->
     <ng-container matColumnDef="discount">
-      <mat-header-cell *matHeaderCellDef>Popust</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Discount</mat-header-cell>
       <mat-cell *matCellDef="let coupon">{{ coupon.discountPercent }}%</mat-cell>
     </ng-container>
 
     <!-- Valid Until Column -->
     <ng-container matColumnDef="validUntil">
-      <mat-header-cell *matHeaderCellDef>Važeći Do</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Valid Until</mat-header-cell>
       <mat-cell *matCellDef="let coupon">
         <span [ngClass]="{'expired': isExpired(coupon)}">
           {{ getValidUntilLabel(coupon) }}
@@ -45,9 +45,9 @@
 
     <!-- Tour Column -->
     <ng-container matColumnDef="tourId">
-      <mat-header-cell *matHeaderCellDef>Tip Kupona</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Coupon Type</mat-header-cell>
       <mat-cell *matCellDef="let coupon">
-        {{ coupon.tourId ? 'Za specifičnu turu' : 'Za sve ture' }}
+        {{ coupon.tourId ? 'For specific tour' : 'For all tours' }}
       </mat-cell>
     </ng-container>
 
@@ -61,7 +61,7 @@
 
     <!-- Actions Column -->
     <ng-container matColumnDef="actions">
-      <mat-header-cell *matHeaderCellDef>Akcije</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
       <mat-cell *matCellDef="let coupon">
         <button mat-icon-button (click)="editCoupon(coupon)" matTooltip="Uredi">
           <mat-icon>edit</mat-icon>

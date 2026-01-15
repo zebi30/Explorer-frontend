@@ -44,6 +44,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { BundlesCatalogComponent } from '../marketplace/bundles-catalog/bundles-catalog.component';
 
 
 const routes: Routes = [
@@ -52,6 +53,7 @@ const routes: Routes = [
   { path: 'bundles', component: BundleListComponent },
   { path: 'bundles/new', component: BundleFormComponent },
   { path: 'bundles/:id/edit', component: BundleFormComponent },
+  { path: 'bundles-catalog', component: BundlesCatalogComponent },
   { path: 'coupons', component: CouponListComponent },
   { path: 'coupons/new', component: CouponFormComponent },
   { path: 'coupons/:id/edit', component: CouponFormComponent },

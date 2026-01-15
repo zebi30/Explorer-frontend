@@ -112,7 +112,7 @@ export class CouponFormComponent implements OnInit {
       this.couponService.updateCoupon(this.couponId, dto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/coupons']);
+          this.router.navigate(['/tour-authoring/coupons']);
         },
         error: (error) => {
           console.error('Error updating coupon:', error);
@@ -123,7 +123,7 @@ export class CouponFormComponent implements OnInit {
       this.couponService.createCoupon(this.authorId, dto).subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/author/coupons']);
+          this.router.navigate(['/tour-authoring/coupons']);
         },
         error: (error) => {
           console.error('Error creating coupon:', error);
@@ -134,7 +134,7 @@ export class CouponFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/author/coupons']);
+    this.router.navigate(['/tour-authoring/coupons']);
   }
 
   generateRandomCode(): string {

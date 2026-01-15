@@ -9,7 +9,7 @@ import { Bundle, CreateBundleDto, UpdateBundleDto } from './model/bundle.model';
   providedIn: 'root'
 })
 export class BundleService {
-  private readonly baseUrl = `${environment.apiHost}marketplace/bundles`;
+  private readonly baseUrl = `${environment.apiHost}author/bundles`;
   private bundlesSubject = new BehaviorSubject<Bundle[]>([]);
   bundles$ = this.bundlesSubject.asObservable();
 
@@ -70,21 +70,26 @@ export class BundleService {
   }
 
   getByAuthor(authorId: number): Observable<Bundle[]> {
-    return this.http.get<Bundle[]>(`${this.baseUrl}/author/${authorId}`).pipe(
-      tap(bundles => this.bundlesSubject.next(bundles)),
+    console.log(`Calling API: ${this.baseUrl}`);
+    return this.http.get<Bundle[]>(`${this.baseUrl}`).pipe(
+      tap(bundles => {
+        console.log('Received bundles:', bundles);
+        this.bundlesSubject.next(bundles);
+      }),
       catchError(this.handleError)
     );
   }
 
   // Tourist operations
   getPublished(): Observable<Bundle[]> {
-    return this.http.get<Bundle[]>(`${this.baseUrl}/published`).pipe(
+    // Try different possible endpoints
+    return this.http.get<Bundle[]>(`${environment.apiHost}tourist/bundles`).pipe(
       catchError(this.handleError)
     );
   }
 
   getBundle(bundleId: number): Observable<Bundle> {
-    return this.http.get<Bundle>(`${this.baseUrl}/${bundleId}`).pipe(
+    return this.http.get<Bundle>(`${environment.apiHost}tourist/bundles/${bundleId}`).pipe(
       catchError(this.handleError)
     );
   }

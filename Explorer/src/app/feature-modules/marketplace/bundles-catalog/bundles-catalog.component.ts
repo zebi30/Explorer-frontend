@@ -34,28 +34,32 @@ export class BundlesCatalogComponent implements OnInit {
     this.bundleService.getPublished().subscribe({
       next: (data) => {
         this.bundles = data.filter(b => b.status === BundleStatus.PUBLISHED);
+        console.log('Loaded published bundles:', this.bundles);
         this.loading = false;
       },
       error: (error) => {
         console.error('Error loading bundles:', error);
+        console.error('Error details:', error.error);
+        // Show empty state if backend not ready
+        this.bundles = [];
         this.loading = false;
       }
     });
   }
 
   purchaseBundle(bundle: Bundle): void {
-    if (confirm(`Da li želite da kupite paket "${bundle.name}" za ${bundle.price} AC?`)) {
+    if (confirm(`Do you want to purchase bundle "${bundle.name}" for ${bundle.price} AC?`)) {
       this.purchasing = true;
       this.shoppingCartService.purchaseBundle(bundle.id).subscribe({
         next: (result) => {
           this.purchasing = false;
-          alert('Paket je uspešno kupljen! Ture su dodate u vašu kolekciju.');
+          alert('Bundle successfully purchased! Tours have been added to your collection.');
           this.router.navigate(['/marketplace/my-tours']);
         },
         error: (error) => {
           console.error('Error purchasing bundle:', error);
           this.purchasing = false;
-          alert('Greška pri kupovanju paketa. Proverite da li imate dovoljno AC.');
+          alert('Error purchasing bundle. Check if you have enough AC.');
         }
       });
     }

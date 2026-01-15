@@ -29,28 +29,29 @@ export class SaleListComponent implements OnInit {
 
   loadSales(): void {
     this.loading = true;
-    this.saleService.getByAuthor(this.authorId).subscribe({
+    this.saleService.getMySales().subscribe({
       next: (data) => {
         this.sales = data;
         this.loading = false;
       },
       error: (error) => {
         console.error('Error loading sales:', error);
+        this.sales = [];
         this.loading = false;
       }
     });
   }
 
   createSale(): void {
-    this.router.navigate(['/author/sales/new']);
+    this.router.navigate(['/tour-authoring/sales/new']);
   }
 
   editSale(sale: Sale): void {
-    this.router.navigate(['/author/sales', sale.id, 'edit']);
+    this.router.navigate(['/tour-authoring/sales', sale.id, 'edit']);
   }
 
   deleteSale(saleId: number): void {
-    if (confirm('Da li ste sigurni da želite obrisati ovu prodaju?')) {
+    if (confirm('Are you sure you want to delete this sale?')) {
       this.saleService.deleteSale(saleId).subscribe({
         next: () => {
           this.sales = this.sales.filter(s => s.id !== saleId);
