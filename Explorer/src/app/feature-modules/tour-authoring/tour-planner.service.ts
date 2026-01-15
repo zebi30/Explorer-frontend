@@ -1,0 +1,34 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from 'src/env/environment';
+import { TourPlannerItem } from './model/tour-planner.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TourPlannerService {
+  private baseUrl = `${environment.apiRoot}api/tour-planner`;
+
+  constructor(private http: HttpClient) {}
+
+  getAllForUser(): Observable<TourPlannerItem[]> {
+    return this.http.get<TourPlannerItem[]>(this.baseUrl);
+  }
+  create(tourId: number, startDate: Date, endDate: Date): Observable<TourPlannerItem> {
+    return this.http.post<TourPlannerItem>(this.baseUrl, {
+      tourId: tourId,
+      startDate: startDate,
+      endDate: endDate
+    });
+  }
+    update(id: number, startDate: Date, endDate: Date): Observable<TourPlannerItem> {
+    return this.http.put<TourPlannerItem>(`${this.baseUrl}/${id}`, {
+      startDate: startDate,
+      endDate: endDate
+    });
+  }
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+}

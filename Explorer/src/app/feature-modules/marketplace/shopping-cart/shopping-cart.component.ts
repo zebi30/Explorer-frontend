@@ -1,6 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ShoppingCartService } from '../shopping-cart.service';
 import { OrderItem, ShoppingCart } from '../model/shopping-cart.model';
+import { SaleService } from '../sale.service';
+import { CouponService } from '../coupon.service';
+import { Coupon } from '../model/coupon.model';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../administration/confirm-dialog/confirm-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -19,17 +22,39 @@ export class ShoppingCartComponent implements OnInit {
   isLoading = false;
   isRemovingItemId: number | null = null;
   isProcessingCheckout = false;
+  appliedCouponCode: string = '';
+  couponDiscount: number = 0;
+  saleDiscounts: { [tourId: number]: number } = {};
 
   constructor(
-    private shoppingCartService: ShoppingCartService, 
-    private dialog: MatDialog, 
-    private snackBar: MatSnackBar,
-    private walletService: WalletService
-    ) { }
+    private walletService: WalletService,
+    private shoppingCartService: ShoppingCartService,
+    private saleService: SaleService,
+    private couponService: CouponService,
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
+  ) { }
 
   ngOnInit(): void {
     this.getCart();
     this.getWallet();
+    this.loadActiveSales();
+  }
+
+  loadActiveSales(): void {
+    this.saleService.getActiveSales().subscribe({
+      next: (sales) => {
+        // Build discount map for tours
+        sales.forEach(sale => {
+          sale.tourIds.forEach(tourId => {
+            this.saleDiscounts[tourId] = Math.max(this.saleDiscounts[tourId] || 0, sale.discountPercent);
+          });
+        });
+      },
+      error: (error) => {
+        console.error('Error loading sales:', error);
+      }
+    });
   }
 
   getCart(): void {
@@ -102,18 +127,78 @@ export class ShoppingCartComponent implements OnInit {
     });
   }
 
+  applyCoupon(): void {
+    if (!this.appliedCouponCode.trim()) {
+      this.snackBar.open('Unesite kod kupona', 'Zatvori', { duration: 3000 });
+      return;
+    }
+
+    this.couponService.validateCoupon(this.appliedCouponCode).subscribe({
+      next: (coupon) => {
+        if (coupon && this.isCouponValid(coupon)) {
+          this.couponDiscount = coupon.discountPercent;
+          this.snackBar.open(`Kupon primenjen! Popust: ${coupon.discountPercent}%`, 'Zatvori', { duration: 3000 });
+        } else {
+          this.snackBar.open('Kupon nije validan ili je istekao', 'Zatvori', { duration: 3000 });
+          this.couponDiscount = 0;
+          this.appliedCouponCode = '';
+        }
+      },
+      error: (error) => {
+        console.error('Error validating coupon:', error);
+        this.snackBar.open('Kupon nije pronađen', 'Zatvori', { duration: 3000 });
+        this.couponDiscount = 0;
+        this.appliedCouponCode = '';
+      }
+    });
+  }
+
+  removeCoupon(): void {
+    this.appliedCouponCode = '';
+    this.couponDiscount = 0;
+  }
+
+  getItemPrice(item: OrderItem): number {
+    let price = item.price;
+    const saleDiscount = this.saleDiscounts[item.tourId] || 0;
+    if (saleDiscount > 0) {
+      price -= price * (saleDiscount / 100);
+    }
+    return price;
+  }
+
+  getTotalPrice(): number {
+    if (!this.shoppingCart) return 0;
+    let total = 0;
+    this.shoppingCart.items.forEach(item => {
+      total += this.getItemPrice(item);
+    });
+    
+    if (this.couponDiscount > 0) {
+      total -= total * (this.couponDiscount / 100);
+    }
+    
+    return total;
+  }
+
   checkout(): void {
     if (!this.shoppingCart || this.shoppingCart.items.length === 0) {
       return;
     }
 
     this.isProcessingCheckout = true;
-    const totalPrice = this.shoppingCart.totalPrice;
+    const totalPrice = this.getTotalPrice();
 
-    this.shoppingCartService.checkout().subscribe({
+    let checkoutCall = this.appliedCouponCode.trim() 
+      ? this.shoppingCartService.checkoutWithCoupon(this.appliedCouponCode)
+      : this.shoppingCartService.checkout();
+
+    checkoutCall.subscribe({
       next: (tokens) => {
         this.isProcessingCheckout = false;
         this.shoppingCart = { id: 0, touristId: 0, items: [], totalPrice: 0 };
+        this.couponDiscount = 0;
+        this.appliedCouponCode = '';
         
         this.dialog.open(CheckoutSuccessComponent, {
           data: { tokens, totalPrice },
@@ -136,5 +221,22 @@ export class ShoppingCartComponent implements OnInit {
         });
       }
     });
+  }
+
+  private isCouponValid(coupon: Coupon): boolean {
+    // Check if coupon is active
+    if (coupon.isActive === false) {
+      return false;
+    }
+    
+    // Check if coupon is expired
+    if (coupon.validUntil) {
+      const validUntilDate = new Date(coupon.validUntil);
+      if (validUntilDate < new Date()) {
+        return false;
+      }
+    }
+    
+    return true;
   }
 }

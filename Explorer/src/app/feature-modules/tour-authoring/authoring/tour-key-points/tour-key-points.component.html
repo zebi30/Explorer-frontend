@@ -14,6 +14,21 @@
 
     <h3>Key Points</h3>
 
+    <!-- Tab Navigation -->
+    <div class="tab-buttons" style="margin-bottom: 20px;">
+      <button mat-raised-button 
+              [color]="activeTab === 'create' ? 'primary' : ''" 
+              (click)="switchTab('create')"
+              style="margin-right: 8px;">
+        <mat-icon>add_location</mat-icon> Create New
+      </button>
+      <button mat-raised-button 
+              [color]="activeTab === 'public' ? 'primary' : ''" 
+              (click)="switchTab('public')">
+        <mat-icon>public</mat-icon> Add Public Key Point
+      </button>
+    </div>
+
     <span class="distance-badge">
         <mat-icon>straighten</mat-icon> 
         {{ tourDistance | number:'1.1-2' }} km
@@ -42,7 +57,9 @@
         </div>
     </ng-template>
 
-    <div class="add-form" *ngIf="isFormVisible">
+    <!-- Create New Key Point Tab -->
+    <div *ngIf="activeTab === 'create'">
+      <div class="add-form" *ngIf="isFormVisible">
         <h4>New Key Point</h4>
         <form [formGroup]="keyPointForm" (ngSubmit)="addKeyPoint()">
             
@@ -89,11 +106,56 @@
                 Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
             </div>
 
+            <mat-checkbox formControlName="makePublic" style="margin-bottom: 16px;">
+                <span style="font-size: 14px;">Request to make this key point public (requires admin approval)</span>
+            </mat-checkbox>
+
             <div class="buttons">
                 <button mat-stroked-button color="warn" type="button" (click)="isFormVisible = false">Cancel</button>
                 <button mat-raised-button color="primary" type="submit" [disabled]="keyPointForm.invalid">Add Point</button>
             </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Add Public Key Point Tab -->
+    <div *ngIf="activeTab === 'public'">
+      <div *ngIf="loadingPublicKeyPoints" style="text-align: center; padding: 20px;">
+        <mat-spinner diameter="40" style="margin: 0 auto;"></mat-spinner>
+        <p style="margin-top: 10px;">Loading public key points...</p>
+      </div>
+
+      <div *ngIf="!loadingPublicKeyPoints && publicKeyPoints.length === 0" class="no-points-msg">
+        <mat-icon>public_off</mat-icon>
+        <p>No approved public key points available yet.</p>
+      </div>
+
+      <div *ngIf="!loadingPublicKeyPoints && publicKeyPoints.length > 0" class="public-points-list">
+        <h4 style="margin-bottom: 15px;">Available Public Key Points</h4>
+        <div class="public-point-item" *ngFor="let pkp of publicKeyPoints" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #f9f9f9;">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+              <h5 style="margin: 0 0 8px 0; color: #1976d2;">{{ pkp.name }}</h5>
+              <p style="margin: 0 0 8px 0; font-size: 14px; color: #666;">{{ pkp.description }}</p>
+              <div style="font-size: 12px; color: #999;">
+                <mat-icon style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">place</mat-icon>
+                Lat: {{ pkp.latitude | number:'1.4-4' }}, Lng: {{ pkp.longitude | number:'1.4-4' }}
+              </div>
+              <img *ngIf="pkp.imagePath" [src]="getImagePath(pkp.imagePath)" alt="{{ pkp.name }}" 
+                   style="max-width: 200px; max-height: 150px; margin-top: 10px; border-radius: 4px;">
+            </div>
+            <button
+              mat-icon-button
+              color="primary"
+              matTooltip="Add to Tour"
+              (click)="addPublicKeyPointToTour(pkp)"
+              style="margin-left: 15px;">
+              <mat-icon>add</mat-icon>
+            </button>
+
+          </div>
+        </div>
+      </div>
     </div>
 
   </div>

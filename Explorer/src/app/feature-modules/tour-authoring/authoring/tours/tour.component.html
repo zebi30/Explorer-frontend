@@ -78,6 +78,12 @@
 							<button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button>
 								<mat-icon>bug_report</mat-icon>
 							</button>
+							<button color="primary" (click)="onEditClicked(t)" mat-icon-button>
+								<mat-icon>edit</mat-icon>
+							</button>
+							<button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button>
+								<mat-icon>bug_report</mat-icon>
+							</button>
 							<ng-container *ngIf="isAuthor(t)">
 						<button 
 							class="btn-secondary" 

@@ -7,7 +7,7 @@
     <ng-container *ngIf="!isLoading">
         <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
         <mat-card-header class="card-header">
-            <mat-card-title class="card-title">Your Shopping Cart</mat-card-title>
+            <mat-card-title class="card-title">Vaša Korpa</mat-card-title>
         </mat-card-header>
         <mat-card-content class="card-content">
             <div class="item-list">
@@ -15,17 +15,49 @@
                     <mat-icon class="item-icon">local_activity</mat-icon>
                     <div class="item-info">
                         <div class="item-name">{{ item.tourName }}</div>
-                        <div class="item-price">Price: {{ item.price }} AC</div>
+                        <div class="item-price">
+                            <span *ngIf="saleDiscounts[item.tourId]" class="sale-discount">
+                                Prodaja: -{{ saleDiscounts[item.tourId] }}%
+                            </span>
+                            <span class="price">Cena: {{ getItemPrice(item) }} AC</span>
+                        </div>
                     </div>
                     <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete" [disabled]="isRemovingItemId === item.tourId">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
             </div>
+
+            <!-- Coupon Section -->
+            <div class="coupon-section" *ngIf="!appliedCouponCode">
+                <mat-form-field class="coupon-input">
+                    <mat-label>Kod Kupona</mat-label>
+                    <input matInput [(ngModel)]="appliedCouponCode" placeholder="Unesite kod kupona">
+                </mat-form-field>
+                <button mat-raised-button color="primary" (click)="applyCoupon()">
+                    <mat-icon>local_offer</mat-icon>
+                    Primeni Kupon
+                </button>
+            </div>
+
+            <!-- Applied Coupon Display -->
+            <div class="applied-coupon" *ngIf="couponDiscount > 0">
+                <div class="coupon-chip-container">
+                    <span class="coupon-chip">
+                        <button mat-icon-button (click)="removeCoupon()" class="chip-remove">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                        Kupon: {{ couponDiscount }}% popusta
+                    </span>
+                </div>
+            </div>
         </mat-card-content>
         <div class="total-section">
             <div *ngIf="wallet" class="wallet-balance">Your Balance: <span>{{ wallet.balanceAc }} AC</span></div>
-            <div class="total-price">Total: <span>{{ shoppingCart.totalPrice }} AC</span></div>
+            <div class="total-price">Total: {{ getTotalPrice() }} AC</div>
+            <div *ngIf="couponDiscount > 0" class="discount-info">
+                Popust od kupona: -{{ (shoppingCart.totalPrice * couponDiscount / 100) | number:'1.0-0' }} AC
+            </div>
         </div>
         <mat-card-actions class="card-actions">
             <button 
@@ -36,17 +68,17 @@
                 class="checkout-btn">
                 <mat-icon *ngIf="!isProcessingCheckout">shopping_cart_checkout</mat-icon>
                 <mat-spinner *ngIf="isProcessingCheckout" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
-                {{ isProcessingCheckout ? 'Processing...' : 'Proceed to Checkout' }}
+                {{ isProcessingCheckout ? 'Obrada...' : 'Završi Kupovinu' }}
             </button>
         </mat-card-actions>
     </mat-card>
 
     <mat-card *ngIf="!shoppingCart || shoppingCart.items.length === 0" class="empty-cart-card">
         <mat-card-header>
-            <mat-card-title class="empty-title">Your Shopping Cart is Empty</mat-card-title>
+            <mat-card-title class="empty-title">Vaša Korpa je Prazna</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-            <p class="empty-text">Looks like you haven't added any tours yet. Start exploring and add some exciting adventures to your cart!</p>
+            <p class="empty-text">Čini se da niste dodali nijednu turu. Počnite istraživati i dodajte uzbudljive avanture u vašu korpu!</p>
         </mat-card-content>
     </mat-card>
 

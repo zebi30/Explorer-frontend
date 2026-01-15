@@ -1,9 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
-import { startWith, switchMap } from 'rxjs/operators';
+import { startWith, switchMap, take } from 'rxjs/operators';
 import { NotificationService } from 'src/app/shared/notification.service';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
 import { Router } from '@angular/router';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { AuthorProblemService } from 'src/app/feature-modules/tour-authoring/author-problem.service';
 
 @Component({
   selector: 'app-notification-bell',
@@ -18,7 +20,9 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   constructor(
     private notificationService: NotificationService,
-    private router: Router
+    private router: Router,
+    private authService: AuthService,
+    private authorProblemService: AuthorProblemService
   ) { }
 
   ngOnInit(): void {
@@ -56,5 +60,50 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       : '/problems';
     this.router.navigate([destination]);
     this.showNotifications = false;
+
+    const problemId = notification.referenceId;
+
+    this.authService.user$.pipe(take(1)).subscribe(user => {
+      if (!user) {
+        this.router.navigate(['/problems'], { queryParams: { problemId } });
+        this.showNotifications = false;
+        return;
+      }
+
+      if (user.role === 'tourist') {
+        // Tourist view: open problem list with the conversation preselected
+        this.router.navigate(['/problems'], { queryParams: { problemId } });
+        this.showNotifications = false;
+        return;
+      }
+
+      if (user.role === 'author') {
+        // Author view: find the tour for this problem and open its chat
+        this.authorProblemService.getProblemsForAuthor().pipe(take(1)).subscribe({
+          next: problems => {
+            const problem = problems.find(p => p.id === problemId);
+            if (problem?.tourId) {
+              this.router.navigate(
+                ['/author-tours/problems', problem.tourId],
+                { queryParams: { problemId } }
+              );
+            } else {
+              // Fallback: open author tours list
+              this.router.navigate(['/author-tours']);
+            }
+            this.showNotifications = false;
+          },
+          error: () => {
+            this.router.navigate(['/author-tours']);
+            this.showNotifications = false;
+          }
+        });
+        return;
+      }
+
+      // Default fallback
+      this.router.navigate(['/problems'], { queryParams: { problemId } });
+      this.showNotifications = false;
+    });
   }
 }

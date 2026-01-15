@@ -1,0 +1,84 @@
+<div class="sale-form-container">
+  <h2>{{ isEditMode ? 'Edit Sale' : 'Create New Sale' }}</h2>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
+    <div class="form-section">
+      <h3>Sale Period</h3>
+      
+      <div class="date-range">
+        <mat-form-field>
+          <mat-label>Sale Start</mat-label>
+          <input matInput type="datetime-local" formControlName="startDate" required>
+          <mat-error *ngIf="form.get('startDate')?.hasError('required')">Start date is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Sale End</mat-label>
+          <input matInput type="datetime-local" formControlName="endDate" required>
+          <mat-error *ngIf="form.get('endDate')?.hasError('required')">End date is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="duration-info" *ngIf="getDaysRemaining() > 0">
+        <p><strong>Sale Duration:</strong> {{ getDaysRemaining() }} days</p>
+        <p class="hint" *ngIf="getDaysRemaining() <= 14">Sale can last maximum 14 days</p>
+        <p class="error" *ngIf="getDaysRemaining() > 14">⚠️ Sale is too long! Maximum 14 days</p>
+      </div>
+
+      <mat-error *ngIf="form.hasError('invalidDateRange')">
+        Start must be before end date
+      </mat-error>
+      <mat-error *ngIf="form.hasError('salesDurationExceeded')">
+        Sale cannot last longer than 2 weeks (14 days)
+      </mat-error>
+    </div>
+
+    <div class="form-section">
+      <h3>Discount Percent</h3>
+      
+      <mat-form-field class="full-width">
+        <mat-label>Discount (%)</mat-label>
+        <input matInput type="number" formControlName="discountPercent" required min="1" max="100">
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('required')">Discount is required</mat-error>
+        <mat-error *ngIf="form.get('discountPercent')?.hasError('min') || form.get('discountPercent')?.hasError('max')">
+          Discount must be between 1 and 100%
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-section">
+      <h3>Select Tours for Sale</h3>
+      <p class="hint">Sale must contain at least one tour</p>
+      
+      <div class="tour-list">
+        <mat-card *ngFor="let tour of tours" class="tour-item">
+          <mat-card-header>
+            <mat-card-title>{{ tour.name }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p *ngIf="tour.description">{{ tour.description | slice:0:100 }}...</p>
+            <p *ngIf="tour.price"><strong>Price:</strong> {{ tour.price }} AC</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <mat-checkbox 
+              [checked]="isTourSelected(tour.id!)"
+              (change)="onTourSelectionChange(tour.id!, $event.checked)">
+              Include in sale
+            </mat-checkbox>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || submitting">
+        {{ isEditMode ? 'Save Changes' : 'Create Sale' }}
+      </button>
+      <button mat-button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</div>

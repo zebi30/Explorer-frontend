@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TourExecutionService } from 'src/app/feature-modules/tour-execution/tour-execution.service';
 import { Problem } from '../model/problem.model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'xp-problem-list',
@@ -13,10 +14,15 @@ export class ProblemListComponent implements OnInit {
   shouldRenderProblemForm: boolean = false;
   shouldEdit: boolean = false;
   selectedProblemId: number | null = null;
+  initialProblemId: number | null = null;
 
-  constructor(private service: TourExecutionService) {}
+  constructor(private service: TourExecutionService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      const problemId = params.get('problemId');
+      this.initialProblemId = problemId ? +problemId : null;
+    });
     this.getProblems();
   }
 
@@ -38,11 +44,22 @@ export class ProblemListComponent implements OnInit {
     this.service.getProblems().subscribe({
       next: (result) => {
         this.problems = result;
+        this.selectInitialProblemIfPresent();
       },
       error: (err) => {
         console.error('Error loading problems:', err);
       }
     });
+  }
+
+  private selectInitialProblemIfPresent(): void {
+    if (!this.initialProblemId) return;
+    const found = this.problems.find(p => p.id === this.initialProblemId);
+    if (found) {
+      this.selectedProblemId = found.id || null;
+      this.selectedProblem = found;
+    }
+    this.initialProblemId = null; // Only auto-select once per navigation
   }
 
   deleteProblem(id: number): void {
