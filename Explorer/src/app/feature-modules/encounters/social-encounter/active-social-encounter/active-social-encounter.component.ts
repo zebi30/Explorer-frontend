@@ -199,7 +199,7 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
           
           // Navigate back after 2 seconds
           setTimeout(() => {
-            this.router.navigate(['/social-encounters']);
+            this.router.navigate(['/all-encounters']);
           }, 2000);
         },
         error: () => {
@@ -233,10 +233,10 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   showCompletionModal(): void {
     // This will be handled by the completion component
     // For now, just navigate
-    this.router.navigate(['/social-encounters']);
+    this.router.navigate(['/all-encounters']);
   }
 
   goBack(): void {
-    this.router.navigate(['/social-encounters']);
+    this.router.navigate(['/all-encounters']);
   }
 }

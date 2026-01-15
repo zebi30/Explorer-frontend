@@ -105,7 +105,7 @@ const routes: Routes = [
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
-  { path: 'social-encounters',component: SocialEncounterMapComponent},
+  { path: 'all-encounters',component: SocialEncounterMapComponent},
   { path: 'social-encounter/:id', component: ActiveSocialEncounterComponent },
   { path: 'administrator/social-encounters', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { 
