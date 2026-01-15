@@ -363,7 +363,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         console.log('Tour completed:', result);
         const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
         alert(`Tour completed successfully!\nCompleted at: ${endTime}`);
-        this.router.navigate(['/']);
+        this.router.navigate(['/my-tours']);
       },
       error: (err) => {
         console.error('Error completing tour:', err);
@@ -395,7 +395,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         console.log('Tour abandoned:', result);
         const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
         alert(`Tour abandoned.\nAbandoned at: ${endTime}`);
-        this.router.navigate(['/']);
+        this.router.navigate(['/my-tours']);
       },
       error: (err) => {
         console.error('Error abandoning tour:', err);

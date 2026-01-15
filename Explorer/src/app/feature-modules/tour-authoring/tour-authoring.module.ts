@@ -31,6 +31,10 @@ import { MatCardModule } from '@angular/material/card';
 import { PublishedToursComponent } from './published-tours/published-tours.component';
 import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
 import { FormsModule } from '@angular/forms';
+import { TourPlannerComponent } from './tour-planner/tour-planner.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { EventCardComponent } from './tour-planner/event-card/event-card.component';
+import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
 
 
 const routes: Routes = [
@@ -51,7 +55,10 @@ const routes: Routes = [
     AuthorFacilityComponent,
     AuthorFacilityFormComponent,
     PublishedToursComponent,
-    TourDetailsComponent
+    TourDetailsComponent,
+    TourPlannerComponent,
+    EventCardComponent,
+    SidebarComponent
   ],
   imports: [
     CommonModule,
@@ -70,6 +77,7 @@ const routes: Routes = [
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatCardModule,
+    FullCalendarModule,
     RouterModule.forChild(routes),
     SharedModule,
     FormsModule,
