@@ -31,6 +31,7 @@
               <button mat-menu-item [routerLink]="['annual-awards']">Manage Awards</button>
               <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
+              <button mat-menu-item [routerLink]="['admin/wallet']">Wallet Top-Up</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
               <button mat-menu-item [routerLink]="['admin/comment-reports']">Manage Comments</button>
               <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
@@ -79,6 +80,9 @@
               matBadgeColor="warn">shopping_cart</mat-icon>
           </a>
           <app-notification-bell></app-notification-bell>
+          <a *ngIf="user.role === 'tourist'" class="nav-btn wallet-link" [routerLink]="['/wallet']">
+            <mat-icon>account_balance_wallet</mat-icon>
+          </a>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>

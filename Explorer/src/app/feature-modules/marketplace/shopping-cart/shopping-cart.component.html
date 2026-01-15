@@ -53,7 +53,8 @@
             </div>
         </mat-card-content>
         <div class="total-section">
-            <div class="total-price">Ukupno: {{ getTotalPrice() }} AC</div>
+            <div *ngIf="wallet" class="wallet-balance">Your Balance: <span>{{ wallet.balanceAc }} AC</span></div>
+            <div class="total-price">Total: {{ getTotalPrice() }} AC</div>
             <div *ngIf="couponDiscount > 0" class="discount-info">
                 Popust od kupona: -{{ (shoppingCart.totalPrice * couponDiscount / 100) | number:'1.0-0' }} AC
             </div>
@@ -63,7 +64,7 @@
                 mat-raised-button 
                 color="primary" 
                 (click)="checkout()" 
-                [disabled]="isProcessingCheckout"
+                [disabled]="isProcessingCheckout || !wallet || !shoppingCart || wallet.balanceAc < shoppingCart.totalPrice"
                 class="checkout-btn">
                 <mat-icon *ngIf="!isProcessingCheckout">shopping_cart_checkout</mat-icon>
                 <mat-spinner *ngIf="isProcessingCheckout" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>

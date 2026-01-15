@@ -31,14 +31,18 @@ import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/
 import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
 import { AdminRequestDetailsComponent } from '../../feature-modules/administration/admin-request-details/admin-request-details.component';
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
-
-import { AvailableToursComponent } from '../../feature-modules/marketplace/available-tours/available-tours.component';
+import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
+import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
+import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/available-tours/available-tours.component';
+import { TourReviewsComponent } from 'src/app/feature-modules/tour-execution/tour-reviews/tour-reviews.component';
+import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
+import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
+import { PublishedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.component';
+import { TourDetailsComponent } from 'src/app/feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+import { WalletComponent } from 'src/app/feature-modules/marketplace/wallet/wallet.component';
+import { AdminWalletComponent } from 'src/app/feature-modules/administration/admin-wallet/admin-wallet.component';
 import { MyToursComponent } from '../../feature-modules/marketplace/my-tours/my-tours.component';
-import { TourReviewsComponent } from '../../feature-modules/tour-execution/tour-reviews/tour-reviews.component';
-import { TouristQuizListComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
-import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
-import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
-import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
 import { SearchComponent } from '../../shared/search/search.component';
 import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
@@ -90,6 +94,7 @@ const routes: Routes = [
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'search', component: SearchComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'wallet', component: WalletComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'my-tours', component: MyToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
@@ -99,6 +104,8 @@ const routes: Routes = [
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/wallet', component: AdminWalletComponent, canActivate: [AuthGuard] }
+
   { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
   { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] }
 

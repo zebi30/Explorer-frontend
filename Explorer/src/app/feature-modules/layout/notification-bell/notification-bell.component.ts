@@ -54,6 +54,12 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         this.unreadCount = notifications.length;
       });
     });
+    
+    const destination = notification.content?.includes('Adventure Coin')
+      ? '/wallet'
+      : '/problems';
+    this.router.navigate([destination]);
+    this.showNotifications = false;
 
     const problemId = notification.referenceId;
 

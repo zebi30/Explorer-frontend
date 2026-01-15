@@ -16,6 +16,7 @@ import { MyToursComponent } from './my-tours/my-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
+import { WalletComponent } from './wallet/wallet.component';
 import { BundlesCatalogComponent } from './bundles-catalog/bundles-catalog.component';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -28,6 +29,7 @@ import { MatSelectModule } from '@angular/material/select';
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
+    WalletComponent
     MyToursComponent,
     CheckoutSuccessComponent,
     BundlesCatalogComponent
