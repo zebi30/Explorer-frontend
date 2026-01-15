@@ -5,34 +5,45 @@ import { LoginComponent } from '../auth/login/login.component';
 import { EquipmentComponent } from '../../feature-modules/administration/equipment/equipment.component';
 import { AuthGuard } from '../auth/auth.guard';
 import { RegistrationComponent } from '../auth/registration/registration.component';
-import { FacilityComponent } from 'src/app/feature-modules/administration/facility/facility.component';
-import { ReviewAppComponent } from 'src/app/feature-modules/stakeholders/review-app/review-app.component';
-import { ReviewAppAdminComponent } from 'src/app/feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+import { FacilityComponent } from '../../feature-modules/administration/facility/facility.component';
+import { ReviewAppComponent } from '../../feature-modules/stakeholders/review-app/review-app.component';
+import { ReviewAppAdminComponent } from '../../feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
-import { ClubComponent } from 'src/app/feature-modules/stakeholders/club/club.component';
-import { BlogListComponent } from 'src/app/feature-modules/blog/blog-list/blog-list.component';
-import { BlogDetailsComponent } from 'src/app/feature-modules/blog/blog-details/blog-details.component';
-import { TourComponent } from 'src/app/feature-modules/tour-authoring/authoring/tours/tour.component';
-import { TourFormComponent } from 'src/app/feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
-import { TouristEquipmentComponent } from 'src/app/feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
-import { MonumentsComponent } from 'src/app/feature-modules/administration/monuments/monuments.component';
-import { MonumentDetailsComponent } from 'src/app/feature-modules/administration/monuments/monument-details/monument-details.component';
-import { UsersListComponent } from 'src/app/feature-modules/stakeholders/users-list/users-list.component';
-import { ProblemListComponent } from 'src/app/feature-modules/tour-execution/problem-list/problem-list.component';
-import { MonumentsMapComponent } from 'src/app/feature-modules/administration/monuments/monuments-map/monuments-map.component';
-import { PositionSimulatorComponent } from 'src/app/feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
-import { AdminMapComponent } from 'src/app/feature-modules/administration/admin-map/admin-map.component';
-import { TouristMapComponent } from 'src/app/feature-modules/marketplace/tourist-map/tourist-map.component';
-import { AdminProblemListComponent } from 'src/app/feature-modules/administration/admin-problem-list/admin-problem-list.component';
-import { AuthorProblemListComponent } from 'src/app/feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
-import { BlogCreationComponent } from 'src/app/feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { ClubComponent } from '../../feature-modules/stakeholders/club/club.component';
+import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-list.component';
+import { BlogDetailsComponent } from '../../feature-modules/blog/blog-details/blog-details.component';
+import { TourComponent } from '../../feature-modules/tour-authoring/authoring/tours/tour.component';
+import { TourFormComponent } from '../../feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
+import { TouristEquipmentComponent } from '../../feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
+import { MonumentsComponent } from '../../feature-modules/administration/monuments/monuments.component';
+import { MonumentDetailsComponent } from '../../feature-modules/administration/monuments/monument-details/monument-details.component';
+import { UsersListComponent } from '../../feature-modules/stakeholders/users-list/users-list.component';
+import { ProblemListComponent } from '../../feature-modules/tour-execution/problem-list/problem-list.component';
+import { MonumentsMapComponent } from '../../feature-modules/administration/monuments/monuments-map/monuments-map.component';
+import { PositionSimulatorComponent } from '../../feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
+import { AdminMapComponent } from '../../feature-modules/administration/admin-map/admin-map.component';
+import { TouristMapComponent } from '../../feature-modules/marketplace/tourist-map/tourist-map.component';
+import { AdminProblemListComponent } from '../../feature-modules/administration/admin-problem-list/admin-problem-list.component';
+import { ManageChallengesComponent } from '../../feature-modules/encounters/manage-challenges/manage-challenges.component';
+import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
+import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
+import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
+import { AdminRequestDetailsComponent } from '../../feature-modules/administration/admin-request-details/admin-request-details.component';
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
-import { AvailableToursComponent } from 'src/app/feature-modules/marketplace/available-tours/available-tours.component';
-import { TourReviewsComponent } from 'src/app/feature-modules/tour-execution/tour-reviews/tour-reviews.component';
-import { TouristQuizListComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
-import { TouristQuizSolveComponent } from 'src/app/feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
-import { PublishedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.component';
-import { TourDetailsComponent } from 'src/app/feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+
+import { AvailableToursComponent } from '../../feature-modules/marketplace/available-tours/available-tours.component';
+import { MyToursComponent } from '../../feature-modules/marketplace/my-tours/my-tours.component';
+import { TourReviewsComponent } from '../../feature-modules/tour-execution/tour-reviews/tour-reviews.component';
+import { TouristQuizListComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-list.component';
+import { TouristQuizSolveComponent } from '../../feature-modules/tour-execution/quizzes/tourist-quiz-solve.component';
+import { PublishedToursComponent } from '../../feature-modules/tour-authoring/published-tours/published-tours.component';
+import { TourDetailsComponent } from '../../feature-modules/tour-authoring/published-tours/tour-details/tour-details.component';
+import { SearchComponent } from '../../shared/search/search.component';
+import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
+import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
+import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
+import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -42,7 +53,7 @@ const routes: Routes = [
   {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard],},
   {
     path: 'tour-authoring',
-    loadChildren: () => import('src/app/feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
+    loadChildren: () => import('../../feature-modules/tour-authoring/tour-authoring.module').then(m => m.TourAuthoringModule),
     canActivate: [AuthGuard],
     data: { roles: ['author', 'tourist'] }
   },
@@ -50,6 +61,7 @@ const routes: Routes = [
   { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
@@ -57,6 +69,7 @@ const routes: Routes = [
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'tour-planner', component: TourPlannerComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
   { path: 'my-equipment', component: TouristEquipmentComponent, canActivate: [AuthGuard] },
   { path: 'monuments', component: MonumentsComponent, canActivate: [AuthGuard] },
@@ -69,17 +82,25 @@ const routes: Routes = [
   { path: 'app-review/admin', component: ReviewAppAdminComponent, canActivate: [AuthGuard] },
   { path: 'problems', component: ProblemListComponent, canActivate: [AuthGuard]},
   { path: 'admin-map', component: AdminMapComponent, canActivate: [AuthGuard] },
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests', component: AdminRequestListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/requests/:id', component: AdminRequestDetailsComponent, canActivate: [AuthGuard] },
+  { path: 'manage-challenges', component: ManageChallengesComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
+  { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
+  { path: 'search', component: SearchComponent, canActivate: [AuthGuard] },
   { path: 'shopping-cart', component: ShoppingCartComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'available-tours', component: AvailableToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'my-tours', component: MyToursComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'tour-reviews', component: TourReviewsComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
-  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] }
-
+  { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
+  { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
+  { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] }
 
 ];
 

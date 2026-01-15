@@ -1,0 +1,7 @@
+<div class="card" style="padding:12px;">
+  <div *ngIf="loading">Loading map...</div>
+  <div *ngIf="error">{{ error }}</div>
+  <div *ngIf="!loading && !error" style="height:400px;">
+    <app-map [center]="mapCenter" [zoom]="mapZoom" (mapClick)="null"></app-map>
+  </div>
+</div>

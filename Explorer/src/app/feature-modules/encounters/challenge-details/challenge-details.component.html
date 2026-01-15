@@ -1,0 +1,10 @@
+<div *ngIf="loading">Loading...</div>
+<div *ngIf="error">{{ error }}</div>
+<div *ngIf="challenge && !loading && !error" class="card" style="padding:12px;">
+  <h3 class="h3">{{ challenge.title }}</h3>
+  <p class="p"><strong>Description:</strong> {{ challenge.description }}</p>
+  <p class="p"><strong>XP:</strong> {{ challenge.xp }}</p>
+  <p class="p"><strong>Status:</strong> {{ challenge.status }}</p>
+  <p class="p"><strong>Type:</strong> {{ challenge.type }}</p>
+  <p class="p"><strong>Location:</strong> ({{ challenge.latitude }}, {{ challenge.longitude }})</p>
+</div>

@@ -23,13 +23,23 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
 import { TourKeyPointsComponent } from './authoring/tour-key-points/tour-key-points.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthorFacilityComponent } from './author-facility/author-facility.component';
+import { AuthorFacilityFormComponent } from './author-facility-form/author-facility-form.component';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatCardModule } from '@angular/material/card';
 import { PublishedToursComponent } from './published-tours/published-tours.component';
 import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
 import { FormsModule } from '@angular/forms';
+import { TourPlannerComponent } from './tour-planner/tour-planner.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { EventCardComponent } from './tour-planner/event-card/event-card.component';
+import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
 
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
+  { path: 'facilities', component: AuthorFacilityComponent },
 ];
 
 @NgModule({
@@ -42,8 +52,13 @@ const routes: Routes = [
     AuthorProblemListComponent,
     TourEquipmentComponent,
     TourKeyPointsComponent,
+    AuthorFacilityComponent,
+    AuthorFacilityFormComponent,
     PublishedToursComponent,
-    TourDetailsComponent
+    TourDetailsComponent,
+    TourPlannerComponent,
+    EventCardComponent,
+    SidebarComponent
   ],
   imports: [
     CommonModule,
@@ -59,10 +74,16 @@ const routes: Routes = [
     MatButtonModule,
     MatToolbarModule,
     MatSelectModule,
+    MatProgressSpinnerModule,
+    MatCheckboxModule,
+    MatCardModule,
+    FullCalendarModule,
     RouterModule.forChild(routes),
+    SharedModule,
+    FormsModule,
     ProblemMessagingModule,
     SharedModule,
-    FormsModule
+    FormsModule,
     ],
   exports: [
     TourComponent,
