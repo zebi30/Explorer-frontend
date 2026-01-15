@@ -9,22 +9,7 @@
       </button>
     </div>
 
-    <!-- Tabs -->
-    <div class="tabs-container">
-      <button 
-        class="tab-button"
-        [class.active]="activeTab === 'social'"
-        (click)="switchTab('social')">
-        👥 Social Encounters
-      </button>
-      <button 
-        class="tab-button"
-        [class.active]="activeTab === 'pending'"
-        (click)="switchTab('pending')">
-        ⏳ Pending Approval
-        <span *ngIf="pendingChallenges.length > 0" class="badge">{{ pendingChallenges.length }}</span>
-      </button>
-    </div>
+    <!-- No tabs needed anymore, just showing social encounters -->
 
     <!-- Success Message -->
     <div *ngIf="message" class="message card" style="margin-bottom: 12px; padding: 12px; background: #e8f5e9; color: #2e7d32;">
@@ -41,8 +26,8 @@
       Loading...
     </div>
 
-    <!-- Social Encounters Tab -->
-    <div *ngIf="activeTab === 'social' && !loading">
+    <!-- Social Encounters -->
+    <div *ngIf="!loading">
       <table class="card">
         <thead>
           <tr>
@@ -69,58 +54,6 @@
           </tr>
         </tbody>
       </table>
-    </div>
-
-    <!-- Pending Challenges Tab -->
-    <div *ngIf="activeTab === 'pending' && !loading">
-      <div *ngIf="pendingChallenges.length === 0" class="empty-state">
-        <div style="font-size: 48px; margin-bottom: 16px;">✓</div>
-        <h3>No Pending Challenges</h3>
-        <p>All tourist-created challenges have been reviewed.</p>
-      </div>
-
-      <div *ngIf="pendingChallenges.length > 0" class="challenges-grid">
-        <div *ngFor="let challenge of pendingChallenges" class="challenge-card card">
-          
-          <div class="challenge-header">
-            <div>
-              <h3 class="challenge-title">{{ challenge.title }}</h3>
-              <span class="type-badge" [style.background-color]="getTypeColor(challenge.type)">
-                {{ challenge.type }}
-              </span>
-            </div>
-            <div class="xp-badge">
-              ⭐ {{ challenge.xp }} XP
-            </div>
-          </div>
-
-          <p class="challenge-description">{{ challenge.description }}</p>
-
-          <div class="challenge-details">
-            <div class="detail-item">
-              <span class="detail-label">📍 Location:</span>
-              <span class="detail-value">{{ challenge.latitude }}, {{ challenge.longitude }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">📊 Status:</span>
-              <span class="detail-value status-draft">{{ challenge.status }}</span>
-            </div>
-            <div class="detail-item" *ngIf="challenge">
-              <span class="detail-label">👤 Created by:</span>
-              <span class="detail-value">Tourist</span>
-            </div>
-          </div>
-
-          <div class="challenge-actions">
-            <button class="btn-success" (click)="onApprove(challenge)">
-              ✓ Approve
-            </button>
-            <button class="btn-danger" (click)="onReject(challenge)">
-              ✗ Reject
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </div>

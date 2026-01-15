@@ -17,8 +17,6 @@ interface SocialEncounterWithChallenge extends SocialEncounterDto {
 })
 export class ManageSocialEncountersComponent implements OnInit {
   socialEncounters: SocialEncounterWithChallenge[] = [];
-  pendingChallenges: ChallengeDto[] = [];
-  activeTab: 'social' | 'pending' = 'social';
   loading = false;
   error = '';
   message = '';
@@ -32,17 +30,6 @@ export class ManageSocialEncountersComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadSocialEncounters();
-    this.loadPendingChallenges();
-  }
-
-  switchTab(tab: 'social' | 'pending'): void {
-    this.activeTab = tab;
-    this.error = '';
-    this.message = '';
-    
-    if (tab === 'pending') {
-      this.loadPendingChallenges();
-    }
   }
 
   loadSocialEncounters(): void {
@@ -91,18 +78,6 @@ export class ManageSocialEncountersComponent implements OnInit {
     });
   }
 
-  loadPendingChallenges(): void {
-    this.encountersService.getPendingApproval().subscribe({
-      next: (challenges) => {
-        this.pendingChallenges = challenges;
-      },
-      error: (err) => {
-        console.error('Error loading pending challenges:', err);
-        this.error = 'Error loading pending challenges.';
-      }
-    });
-  }
-
   onAdd(): void {
     this.router.navigate(['/administrator/social-encounters']);
   }
@@ -124,64 +99,6 @@ export class ManageSocialEncountersComponent implements OnInit {
       error: (err) => {
         this.error = err.error?.message || 'Error deleting Social Encounter.';
         this.snackBar.open(this.error, 'Close', { duration: 5000 });
-        setTimeout(() => this.error = '', 5000);
-      }
-    });
-  }
-
-  onApprove(challenge: ChallengeDto): void {
-    if (!challenge.id) return;
-
-    if (!confirm(`Approve challenge "${challenge.title}"?`)) return;
-
-    this.encountersService.approveChallenge(challenge.id).subscribe({
-      next: (approved) => {
-        this.message = `Challenge "${approved.title}" has been approved!`;
-        this.pendingChallenges = this.pendingChallenges.filter(c => c.id !== challenge.id);
-        
-        this.snackBar.open('Challenge approved successfully!', 'Close', {
-          duration: 3000
-        });
-        
-        // Reload social encounters to show newly approved challenge
-        if (approved.type === 'Social') {
-          this.loadSocialEncounters();
-        }
-        
-        setTimeout(() => this.message = '', 3000);
-      },
-      error: (err) => {
-        this.error = err.error?.message || 'Failed to approve challenge.';
-        this.snackBar.open(this.error, 'Close', {
-          duration: 5000
-        });
-        setTimeout(() => this.error = '', 5000);
-      }
-    });
-  }
-
-  onReject(challenge: ChallengeDto): void {
-    if (!challenge.id) return;
-
-    const reason = prompt(`Reject challenge "${challenge.title}"?\n\nOptional: Enter reason for rejection:`);
-    if (reason === null) return; // User clicked cancel
-
-    this.encountersService.rejectChallenge(challenge.id).subscribe({
-      next: (rejected) => {
-        this.message = `Challenge "${rejected.title}" has been rejected.`;
-        this.pendingChallenges = this.pendingChallenges.filter(c => c.id !== challenge.id);
-        
-        this.snackBar.open('Challenge rejected.', 'Close', {
-          duration: 3000
-        });
-        
-        setTimeout(() => this.message = '', 3000);
-      },
-      error: (err) => {
-        this.error = err.error?.message || 'Failed to reject challenge.';
-        this.snackBar.open(this.error, 'Close', {
-          duration: 5000
-        });
         setTimeout(() => this.error = '', 5000);
       }
     });

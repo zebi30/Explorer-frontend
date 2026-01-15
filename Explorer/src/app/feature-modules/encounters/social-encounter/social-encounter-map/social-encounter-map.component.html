@@ -1,12 +1,12 @@
 <div class="container">
-  <h2 class="h2">Social Encounters</h2>
+  <h2 class="h2">Available Encounters</h2>
 
   <div *ngIf="error" class="error-message card">{{ error }}</div>
 
-  <div *ngIf="loading" class="loading">Loading Social Encounters...</div>
+  <div *ngIf="loading" class="loading">Loading encounters...</div>
   
   <div *ngIf="!loading && markers.length === 0" class="no-encounters card">
-    <p>No active Social Encounters available.</p>
+    <p>No active encounters available.</p>
   </div>
 
   <!-- Main Grid: Map + List Side by Side -->
@@ -31,7 +31,12 @@
              (click)="selectMarker(marker)">
           
           <div class="encounter-header">
-            <h4>{{ marker.challenge.title }}</h4>
+            <div class="title-with-type">
+              <h4>{{ marker.challenge.title }}</h4>
+              <span class="type-badge" [ngClass]="'type-' + marker.challenge.type?.toLowerCase()">
+                {{ marker.challenge.type }}
+              </span>
+            </div>
             <span class="distance-badge" [class.close]="marker.isInRadius">
               {{ formatDistance(marker.distance) }}
             </span>
@@ -41,10 +46,13 @@
           
           <div class="encounter-info">
             <span class="info-item">
+              <strong>Type:</strong> {{ marker.challenge.type }}
+            </span>
+            <span class="info-item" *ngIf="marker.socialEncounter">
               <strong>People:</strong> {{ marker.socialEncounter.requiredPeople }}
             </span>
             <span class="info-item">
-              <strong>Radius:</strong> {{ marker.socialEncounter.radiusMeters }}m
+              <strong>Radius:</strong> {{ marker.radiusMeters }}m
             </span>
             <span class="info-item">
               <strong>XP:</strong> {{ marker.challenge.xp }}
@@ -70,12 +78,16 @@
     
     <div class="details-grid">
       <div class="detail-item">
+        <strong>Type:</strong>
+        <span>{{ selectedMarker.challenge.type }}</span>
+      </div>
+      <div class="detail-item" *ngIf="selectedMarker.socialEncounter">
         <strong>Required People:</strong>
         <span>{{ selectedMarker.socialEncounter.requiredPeople }}</span>
       </div>
       <div class="detail-item">
         <strong>Radius:</strong>
-        <span>{{ selectedMarker.socialEncounter.radiusMeters }}m</span>
+        <span>{{ selectedMarker.radiusMeters }}m</span>
       </div>
       <div class="detail-item">
         <strong>XP Reward:</strong>
@@ -93,5 +105,33 @@
       (click)="joinEncounter(selectedMarker)">
       {{ selectedMarker.isInRadius ? 'Join Encounter 🎯' : 'Move Closer to Join 📍' }}
     </button>
+  </div>
+</div>
+
+<!-- Completion Modal for Misc/Location Challenges -->
+<div class="modal-overlay" *ngIf="showCompletionModal" (click)="closeCompletionModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close-btn" (click)="closeCompletionModal()">&times;</button>
+    <h2>Complete Encounter</h2>
+    <p class="modal-description">
+      <strong>{{ modalChallenge?.challenge?.title }}</strong>
+    </p>
+    <p class="modal-info">{{ modalChallenge?.challenge?.description }}</p>
+    
+    <div *ngIf="completionMessage" class="completion-message" [class.success]="completionMessage.includes('🎉')" [class.error]="completionMessage.includes('❌')">
+      {{ completionMessage }}
+    </div>
+    
+    <div class="modal-actions" *ngIf="!completionMessage">
+      <button mat-raised-button color="primary" (click)="completeChallenge()" [disabled]="completingChallenge">
+        <mat-icon *ngIf="!completingChallenge">check_circle</mat-icon>
+        <mat-spinner *ngIf="completingChallenge" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        Complete
+      </button>
+      <button mat-raised-button (click)="closeCompletionModal()" [disabled]="completingChallenge">
+        <mat-icon>cancel</mat-icon>
+        Cancel
+      </button>
+    </div>
   </div>
 </div>

@@ -10,11 +10,12 @@ import { takeUntil } from 'rxjs/operators';
 import { MapComponent } from '../../../../shared/map/map.component'; 
 interface SocialEncounterMarker {
   challenge: ChallengeDto;
-  socialEncounter: SocialEncounterDto;
+  socialEncounter?: SocialEncounterDto;
   latitude: number;
   longitude: number;
   distance?: number;
   isInRadius: boolean;
+  radiusMeters: number;
 }
 
 @Component({
@@ -33,6 +34,12 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   mapCenter: [number, number] = [45.2396, 19.8227];
   mapZoom = 13;
   
+  // Modal state for Misc challenges
+  showCompletionModal = false;
+  modalChallenge?: SocialEncounterMarker;
+  completingChallenge = false;
+  completionMessage = '';
+  
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -44,7 +51,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadCurrentPosition();
-    this.loadSocialEncounters();
+    this.loadAllEncounters();
   }
   
   ngAfterViewInit(): void {
@@ -76,43 +83,54 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
       });
   }
 
-  loadSocialEncounters(): void {
+  loadAllEncounters(): void {
     this.loading = true;
     this.encountersService.getAll()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (challenges) => {
-          const socialChallenges = challenges.filter(c => 
-            c.type === 'Social' && c.status === 'Active'
-          );
+          const activeChallenges = challenges.filter(c => c.status === 'Active');
           
-          // Load Social Encounter config for each
-          socialChallenges.forEach(challenge => {
+          activeChallenges.forEach(challenge => {
             if (challenge.id) {
-              this.socialEncounterService.getSocialEncounterByChallengeIdPublic(challenge.id)
-                .pipe(takeUntil(this.destroy$))
-                .subscribe({
-                  next: (socialEncounter) => {
-                    this.markers.push({
-                      challenge,
-                      socialEncounter,
-                      latitude: challenge.latitude,
-                      longitude: challenge.longitude,
-                      isInRadius: false
-                    });
-                    this.updateDistances();
-                  },
-                  error: (err) => {
-                    console.error('Error loading social encounter config:', err);
-                  }
+              // For Social encounters, load the config
+              if (challenge.type === 'Social') {
+                this.socialEncounterService.getSocialEncounterByChallengeIdPublic(challenge.id)
+                  .pipe(takeUntil(this.destroy$))
+                  .subscribe({
+                    next: (socialEncounter) => {
+                      this.markers.push({
+                        challenge,
+                        socialEncounter,
+                        latitude: challenge.latitude,
+                        longitude: challenge.longitude,
+                        isInRadius: false,
+                        radiusMeters: socialEncounter.radiusMeters
+                      });
+                      this.updateDistances();
+                    },
+                    error: (err) => {
+                      console.error('Error loading social encounter config:', err);
+                    }
+                  });
+              } else {
+                // For non-Social encounters, add directly with default radius
+                this.markers.push({
+                  challenge,
+                  latitude: challenge.latitude,
+                  longitude: challenge.longitude,
+                  isInRadius: false,
+                  radiusMeters: 100 // Default radius for non-social encounters
                 });
+                this.updateDistances();
+              }
             }
           });
           
           this.loading = false;
         },
         error: (err) => {
-          this.error = 'Error loading Social Encounters.';
+          this.error = 'Error loading encounters.';
           this.loading = false;
         }
       });
@@ -129,7 +147,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
         marker.longitude
       );
       marker.distance = distance;
-      marker.isInRadius = distance <= marker.socialEncounter.radiusMeters;
+      marker.isInRadius = distance <= marker.radiusMeters;
     });
 
     // Sort by distance
@@ -146,7 +164,10 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
       latitude: m.latitude,
       longitude: m.longitude,
       name: m.challenge.title,
-      description: `${m.challenge.description}<br><small>Radius: ${m.socialEncounter.radiusMeters}m | XP: ${m.challenge.xp}</small>`
+      description: `${m.challenge.description}<br><small>Type: ${m.challenge.type} | Radius: ${m.radiusMeters}m | XP: ${m.challenge.xp}</small>`,
+      type: m.challenge.type,
+      radius: m.radiusMeters,
+      isInRadius: m.isInRadius
     }));
 
     // Pozovi postojeću metodu!
@@ -167,8 +188,18 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
       return;
     }
     
-    // Navigate to active encounter component
-    this.router.navigate(['/social-encounter', marker.challenge.id]);
+    // For Misc and Location challenges, show completion modal
+    if (marker.challenge.type === 'Misc' || marker.challenge.type === 'Location') {
+      this.modalChallenge = marker;
+      this.showCompletionModal = true;
+      this.completionMessage = '';
+    } else if (marker.challenge.type === 'Social') {
+      // For Social encounters, navigate to active encounter page
+      this.router.navigate(['/social-encounter', marker.challenge.id]);
+    } else {
+      // For other types, generic handler
+      this.router.navigate(['/encounters', marker.challenge.id]);
+    }
   }
 
   getMapMarkers() {
@@ -177,7 +208,8 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
       longitude: m.longitude,
       name: m.challenge.title,
       description: m.challenge.description,
-      radius: m.socialEncounter.radiusMeters,
+      type: m.challenge.type,
+      radius: m.radiusMeters,
       isInRadius: m.isInRadius
     }));
   }
@@ -186,5 +218,44 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
     if (!meters) return 'Unknown';
     if (meters < 1000) return `${Math.round(meters)}m`;
     return `${(meters / 1000).toFixed(1)}km`;
+  }
+
+  completeChallenge(): void {
+    if (!this.modalChallenge || !this.currentPosition) return;
+
+    this.completingChallenge = true;
+    this.completionMessage = '';
+
+    const request = {
+      challengeId: this.modalChallenge.challenge.id!,
+      currentLatitude: this.currentPosition.latitude,
+      currentLongitude: this.currentPosition.longitude
+    };
+
+    this.encountersService.completeEncounter(request)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.completingChallenge = false;
+          this.completionMessage = `🎉 ${response.message} +${response.xpAwarded} XP!`;
+          
+          // Close modal after 2 seconds
+          setTimeout(() => {
+            this.closeCompletionModal();
+            // Reload encounters to update the list
+            this.loadAllEncounters();
+          }, 2000);
+        },
+        error: (err) => {
+          this.completingChallenge = false;
+          this.completionMessage = `❌ ${err.error?.message || 'Failed to complete challenge'}`;
+        }
+      });
+  }
+
+  closeCompletionModal(): void {
+    this.showCompletionModal = false;
+    this.modalChallenge = undefined;
+    this.completionMessage = '';
   }
 }
