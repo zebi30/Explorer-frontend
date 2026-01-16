@@ -9,6 +9,18 @@
     <p>No active encounters available.</p>
   </div>
 
+  <!-- Position Simulator Section -->
+  <div *ngIf="!loading && markers.length > 0" class="position-simulator-section card">
+    <h3 class="h3">📍 Position Simulator</h3>
+    <p class="hint">Click on the map below to set your position</p>
+    <div *ngIf="simulatedPosition" class="current-position-info">
+      <span>📍 Your Position: {{ simulatedPosition.latitude.toFixed(6) }}, {{ simulatedPosition.longitude.toFixed(6) }}</span>
+    </div>
+    <div *ngIf="!simulatedPosition" class="no-position-info">
+      <span>Click on the map to set your position</span>
+    </div>
+  </div>
+
   <!-- Main Grid: Map + List Side by Side -->
   <div *ngIf="!loading && markers.length > 0" class="map-grid">
     
@@ -17,7 +29,8 @@
     <app-map 
       #mapRef
       [center]="mapCenter" 
-      [zoom]="mapZoom">
+      [zoom]="mapZoom"
+      (mapClick)="onMapClick($event)">
     </app-map>
     </div>
 
@@ -119,7 +132,7 @@
     <p class="modal-info">{{ modalChallenge?.challenge?.description }}</p>
     
     <div *ngIf="completionMessage" class="completion-message" [class.success]="completionMessage.includes('🎉')" [class.error]="completionMessage.includes('❌')">
-      {{ completionMessage }}
+      <div [innerHTML]="getFormattedCompletionMessage()"></div>
     </div>
     
     <div class="modal-actions" *ngIf="!completionMessage">
@@ -133,5 +146,144 @@
         Cancel
       </button>
     </div>
+  </div>
+</div>
+
+<!-- Hidden Location Modal -->
+<div class="modal-overlay" *ngIf="showHiddenLocationModal" (click)="closeHiddenLocationModal()">
+  <div class="modal-content hidden-location-modal" (click)="$event.stopPropagation()">
+    <button class="modal-close-btn" (click)="closeHiddenLocationModal()">&times;</button>
+    
+    <h2>🔍 Hidden Location Challenge</h2>
+    <p class="modal-description">
+      <strong>{{ modalChallenge?.challenge?.title }}</strong>
+    </p>
+    <p class="modal-info">{{ modalChallenge?.challenge?.description }}</p>
+    
+    <!-- Challenge Image -->
+    <div class="challenge-image-container" *ngIf="modalChallenge">
+      <img [src]="getHiddenLocationImageUrl()" 
+           [alt]="modalChallenge.challenge.title"
+           class="challenge-image"
+           (error)="onImageError($event)"
+           (load)="console.log('Image loaded successfully')" />
+      <div class="image-hint">Find this location in real life!</div>
+    </div>
+    
+    <!-- Distance Info -->
+    <div class="distance-info-card" *ngIf="simulatedPosition && modalChallenge">
+      <div class="distance-status" [class.nearby]="calculateDistanceToChallenge() <= 5">
+        <span *ngIf="calculateDistanceToChallenge() > 50">
+          🔍 Keep searching... {{ calculateDistanceToChallenge() | number:'1.0-0' }}m away
+        </span>
+        <span *ngIf="calculateDistanceToChallenge() <= 50 && calculateDistanceToChallenge() > 5">
+          🎯 Getting close! {{ calculateDistanceToChallenge() | number:'1.0-0' }}m away
+        </span>
+        <span *ngIf="calculateDistanceToChallenge() <= 5">
+          ✅ Perfect! You can start now!
+        </span>
+      </div>
+    </div>
+    
+    <!-- Error Message -->
+    <div *ngIf="hiddenLocationError" class="error-message-box">
+      {{ hiddenLocationError }}
+    </div>
+    
+    <!-- Not Started State -->
+    <div *ngIf="!hiddenLocationAttempt && !hiddenLocationCompleted" class="challenge-instructions">
+      <p class="challenge-hint">
+        📍 Use the position simulator to move around the map and find this location.<br>
+        ⏱️ Stay in the area for <strong>30 seconds</strong> to complete the challenge.
+      </p>
+      
+      <button 
+        mat-raised-button 
+        color="primary" 
+        class="start-challenge-btn"
+        (click)="startHiddenLocationEncounter()"
+        [disabled]="!simulatedPosition || isStartingHiddenLocation || calculateDistanceToChallenge() > 5">
+        <mat-icon *ngIf="!isStartingHiddenLocation">play_arrow</mat-icon>
+        <mat-spinner *ngIf="isStartingHiddenLocation" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        {{ isStartingHiddenLocation ? 'Starting...' : 'Start Challenge' }}
+      </button>
+      
+      <p class="hint-text" *ngIf="calculateDistanceToChallenge() > 5">
+        ⚠️ Move closer to start (within 5m)
+      </p>
+    </div>
+    
+    <!-- In Progress State -->
+    <div *ngIf="hiddenLocationAttempt && !hiddenLocationCompleted" class="progress-container">
+      <div class="progress-header">
+        <h3>⏱️ Challenge In Progress</h3>
+        <div class="status-indicator" [class.in-radius]="hiddenLocationProgress?.isInRadius">
+          <span *ngIf="hiddenLocationProgress?.isInRadius">✅ In Area</span>
+          <span *ngIf="!hiddenLocationProgress?.isInRadius">❌ Out of Area</span>
+        </div>
+      </div>
+      
+      <!-- Timer Circle -->
+      <div class="timer-display">
+        <div class="timer-circle">
+          <svg viewBox="0 0 100 100">
+            <circle class="timer-bg" cx="50" cy="50" r="45"></circle>
+            <circle
+              class="timer-fg"
+              cx="50"
+              cy="50"
+              r="45"
+              [attr.stroke-dasharray]="283"
+              [attr.stroke-dashoffset]="283 - (283 * getHiddenLocationProgressPercentage() / 100)">
+            </circle>
+          </svg>
+          <div class="timer-text">
+            <span class="seconds">{{ hiddenLocationProgress?.secondsInRadius || 0 }}</span>
+            <span class="divider">/</span>
+            <span class="total">30</span>
+          </div>
+        </div>
+        <p class="timer-label">Seconds in area</p>
+      </div>
+      
+      <!-- Distance Display -->
+      <div class="distance-display">
+        <span class="distance-value">{{ getHiddenLocationDistanceText() }}</span>
+        <span class="distance-label">from target</span>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrapper">
+        <div 
+          class="progress-bar-fill" 
+          [style.width.%]="getHiddenLocationProgressPercentage()"
+          [class.complete]="hiddenLocationProgress?.secondsInRadius >= 30">
+        </div>
+      </div>
+      
+      <!-- Status Messages -->
+      <div class="status-message warning" *ngIf="hiddenLocationProgress && !hiddenLocationProgress.isInRadius">
+        ⚠️ You left the area! Timer has been reset. Return to continue.
+      </div>
+      
+      <div class="status-message success" *ngIf="hiddenLocationProgress && hiddenLocationProgress.isInRadius">
+        💡 Stay still! Keep your position for {{ 30 - hiddenLocationProgress.secondsInRadius }} more seconds.
+      </div>
+    </div>
+    
+    <!-- Completed State -->
+    <div *ngIf="hiddenLocationCompleted" class="completion-success">
+      <div class="success-icon">🎉</div>
+      <h3>Challenge Completed!</h3>
+      <p>You earned {{ hiddenLocationProgress?.xpAwarded || modalChallenge?.challenge?.xp }} XP!</p>
+      <div *ngIf="hiddenLocationProgress?.leveledUp" class="level-up-message">
+        <p class="level-up">🎊 LEVEL UP! You are now level {{ hiddenLocationProgress?.newLevel }}!</p>
+        <p *ngIf="hiddenLocationProgress?.newLevel >= 10" class="special-unlock">
+          ✨ You can now create your own challenges!
+        </p>
+      </div>
+      <p class="redirect-text">Closing...</p>
+    </div>
+    
   </div>
 </div>

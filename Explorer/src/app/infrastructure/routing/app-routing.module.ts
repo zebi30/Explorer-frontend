@@ -29,6 +29,7 @@ import { TouristProfileComponent } from '../../feature-modules/encounters/touris
 import { TouristEncountersComponent } from '../../feature-modules/encounters/tourist-encounters/tourist-encounters.component';
 import { TouristChallengeFormComponent } from '../../feature-modules/encounters/tourist-challenge-form/tourist-challenge-form.component';
 import { AdminChallengeApprovalComponent } from '../../feature-modules/encounters/admin-challenge-approval/admin-challenge-approval.component';
+import { HiddenLocationEncounterComponent } from '../../feature-modules/encounters/hidden-location-encounter/hidden-location-encounter.component';
 import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
 import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
@@ -90,6 +91,7 @@ const routes: Routes = [
   { path: 'encounters/profile', component: TouristProfileComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'encounters/available', component: TouristEncountersComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'encounters/create', component: TouristChallengeFormComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
+  { path: 'encounters/hidden/:id', component: HiddenLocationEncounterComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   
   // Admin Encounter Routes
   { path: 'admin/encounters/approvals', component: AdminChallengeApprovalComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },

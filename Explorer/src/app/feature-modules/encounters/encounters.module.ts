@@ -1,6 +1,7 @@
 
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../infrastructure/material/material.module';
@@ -18,6 +19,7 @@ import { TouristChallengeCreateComponent } from './social-encounter/tourist-chal
 import { TouristEncountersComponent } from './tourist-encounters/tourist-encounters.component';
 import { TouristChallengeFormComponent } from './tourist-challenge-form/tourist-challenge-form.component';
 import { AdminChallengeApprovalComponent } from './admin-challenge-approval/admin-challenge-approval.component';
+import { HiddenLocationEncounterComponent } from './hidden-location-encounter/hidden-location-encounter.component';
 
 @NgModule({
   declarations: [
@@ -30,15 +32,19 @@ import { AdminChallengeApprovalComponent } from './admin-challenge-approval/admi
     TouristEncountersComponent,
     TouristChallengeFormComponent,
     AdminChallengeApprovalComponent,
+
     SocialEncounterMapComponent, 
     ActiveSocialEncounterComponent, 
     SocialEncounterCompletionComponent, 
      SocialEncounterMapComponent,
     SocialEncounterFormComponent,
      ManageSocialEncountersComponent,
-     TouristChallengeCreateComponent  
+     TouristChallengeCreateComponent,
+
+    HiddenLocationEncounterComponent,
+
   ],
-  imports: [CommonModule, ReactiveFormsModule, SharedModule, MaterialModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, SharedModule, MaterialModule],
   exports: [
     ChallengeListComponent,
     ChallengeDetailsComponent,
@@ -49,10 +55,14 @@ import { AdminChallengeApprovalComponent } from './admin-challenge-approval/admi
     TouristEncountersComponent,
     TouristChallengeFormComponent,
     AdminChallengeApprovalComponent,
+
     ManageChallengesComponent,
     SocialEncounterMapComponent,
     ActiveSocialEncounterComponent,
-    SocialEncounterCompletionComponent
+    SocialEncounterCompletionComponent,
+
+    HiddenLocationEncounterComponent,
+
   ],
 })
 export class EncountersModule {}

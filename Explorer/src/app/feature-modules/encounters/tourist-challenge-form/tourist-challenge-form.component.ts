@@ -18,6 +18,8 @@ export class TouristChallengeFormComponent implements OnInit {
   error: string | null = null;
   successMessage: string | null = null;
   currentLocation: { latitude: number; longitude: number } | null = null;
+  selectedImage: File | null = null;
+  imagePreview: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -31,6 +33,8 @@ export class TouristChallengeFormComponent implements OnInit {
       longitude: ['', [Validators.required]],
       xp: [50, [Validators.required, Validators.min(10), Validators.max(200)]],
       type: ['Misc', Validators.required],
+      activationRadiusMeters: [50, [Validators.required, Validators.min(10), Validators.max(500)]],
+      imagePath: [''],
     });
   }
 
@@ -82,9 +86,46 @@ export class TouristChallengeFormComponent implements OnInit {
     }
   }
 
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      
+      if (!file.type.match(/image\/(jpeg|jpg|png)/)) {
+        this.error = 'Please select a valid image file (JPG or PNG)';
+        return;
+      }
+      
+      if (file.size > 5 * 1024 * 1024) {
+        this.error = 'Image size must be less than 5MB';
+        return;
+      }
+      
+      this.selectedImage = file;
+      this.error = null;
+      
+      const reader = new FileReader();
+      reader.onload = (e: ProgressEvent<FileReader>) => {
+        this.imagePreview = e.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.selectedImage = null;
+    this.imagePreview = null;
+  }
+
   onSubmit(): void {
     if (this.challengeForm.invalid || !this.profile?.canCreateEncounters || (this.profile?.level ?? 0) < 10) {
       this.error = 'You must be at least Level 10 to create encounters.';
+      return;
+    }
+
+    // Validate image for Location type
+    if (this.challengeForm.value.type === 'Location' && !this.selectedImage) {
+      this.error = 'Location challenges require an image to be uploaded';
       return;
     }
 
@@ -92,35 +133,47 @@ export class TouristChallengeFormComponent implements OnInit {
     this.error = null;
     this.successMessage = null;
 
-    const challenge: ChallengeDto = {
-      title: this.challengeForm.value.title,
-      description: this.challengeForm.value.description,
-      latitude: parseFloat(this.challengeForm.value.latitude),
-      longitude: parseFloat(this.challengeForm.value.longitude),
-      xp: parseInt(this.challengeForm.value.xp),
-      type: this.challengeForm.value.type,
-      status: 'Draft', // Will be set by backend
-    };
+    const formData = new FormData();
+    formData.append('title', this.challengeForm.value.title);
+    formData.append('description', this.challengeForm.value.description);
+    formData.append('latitude', this.challengeForm.value.latitude.toString());
+    formData.append('longitude', this.challengeForm.value.longitude.toString());
+    formData.append('xp', this.challengeForm.value.xp.toString());
+    formData.append('type', this.challengeForm.value.type);
+    formData.append('status', 'Draft');
+    
+    if (this.challengeForm.value.type === 'Location') {
+      formData.append('activationRadiusMeters', this.challengeForm.value.activationRadiusMeters.toString());
+      if (this.selectedImage) {
+        formData.append('image', this.selectedImage, this.selectedImage.name);
+      }
+    }
 
-    this.encountersService.createByTourist(challenge).subscribe({
-      next: (created) => {
-        this.submitting = false;
-        this.successMessage =
-          'Challenge submitted successfully! It will be reviewed by an administrator before being published.';
-        this.challengeForm.reset({ xp: 50, type: 'Misc' });
-        setTimeout(() => {
-          this.router.navigate(['/encounters']);
-        }, 3000);
-      },
-      error: (err) => {
-        this.submitting = false;
-        if (err.error?.message) {
-          this.error = err.error.message;
-        } else {
-          this.error = 'Failed to create challenge. Please try again.';
-        }
-        console.error('Error creating challenge:', err);
-      },
+    this.encountersService.createByTouristWithImage(formData).subscribe({
+      next: (created) => this.handleSuccess(created),
+      error: (err) => this.handleError(err)
     });
+  }
+
+  private handleSuccess(created: ChallengeDto): void {
+    this.submitting = false;
+    this.successMessage =
+      'Challenge submitted successfully! It will be reviewed by an administrator before being published.';
+    this.challengeForm.reset({ xp: 50, type: 'Misc', activationRadiusMeters: 50, imagePath: '' });
+    this.selectedImage = null;
+    this.imagePreview = null;
+    setTimeout(() => {
+      this.router.navigate(['/encounters']);
+    }, 3000);
+  }
+
+  private handleError(err: any): void {
+    this.submitting = false;
+    if (err.error?.message) {
+      this.error = err.error.message;
+    } else {
+      this.error = 'Failed to create challenge. Please try again.';
+    }
+    console.error('Error creating challenge:', err);
   }
 }

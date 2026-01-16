@@ -14,6 +14,7 @@ export class ChallengeListComponent implements OnInit {
   loading = false;
   error = '';
   selectedChallenge?: ChallengeDto;
+  selectedFile: File | null = null;
   creating = false;
   editing = false;
   showingDetails = false;
@@ -32,6 +33,7 @@ export class ChallengeListComponent implements OnInit {
       this.encountersService.getAllAdmin().subscribe({
         next: (data) => {
           console.log('fetchChallenges (admin) returned', data?.length, data);
+          console.log('Challenge statuses:', data.map(c => ({ id: c.id, title: c.title, status: c.status })));
           // Filter by type if filterType is provided
           if (this.filterType) {
             this.challenges = data.filter(c => c.type === this.filterType);
@@ -71,6 +73,7 @@ export class ChallengeListComponent implements OnInit {
 
   openEdit(challenge: ChallengeDto): void {
     this.selectedChallenge = { ...challenge };
+    this.selectedFile = null; // Reset selected file when opening edit
     this.editing = true;
     this.creating = false;
     this.showingDetails = false;
@@ -86,16 +89,177 @@ export class ChallengeListComponent implements OnInit {
 
   closePanels(): void {
     this.selectedChallenge = undefined;
+    this.selectedFile = null;
     this.creating = false;
     this.editing = false;
     this.showingDetails = false;
     this.message = '';
   }
 
+  onImageSelected(file: File): void {
+    console.log('Image selected:', file.name);
+    this.selectedFile = file;
+  }
+
   onSave(ch: ChallengeDto): void {
     console.log('ChallengeList.onSave called with', ch);
+    console.log('Raw coordinates:', { lat: ch.latitude, lng: ch.longitude, latType: typeof ch.latitude, lngType: typeof ch.longitude });
+    console.log('Selected file:', this.selectedFile);
     this.saving = true;
     this.message = 'Saving...';
+    
+    // Location type ALWAYS requires FormData (with or without image)
+    if (ch.type === 'Location' && !ch.id) {
+      const formData = new FormData();
+      formData.append('title', ch.title);
+      formData.append('description', ch.description);
+      
+      // Convert coordinates to string with period separator
+      const lat = Number(ch.latitude).toFixed(6).replace(',', '.');
+      const lng = Number(ch.longitude).toFixed(6).replace(',', '.');
+      
+      console.log('Converted coordinates:', { lat, lng });
+      
+      formData.append('latitude', lat);
+      formData.append('longitude', lng);
+      formData.append('xp', ch.xp.toString());
+      formData.append('type', ch.type);
+      formData.append('status', ch.status);
+      if (ch.activationRadiusMeters) {
+        formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
+      }
+      
+      // Add image only if selected
+      if (this.selectedFile) {
+        formData.append('image', this.selectedFile, this.selectedFile.name);
+      }
+      
+      // Log all FormData contents
+      console.log('=== FormData Contents (CREATE) ===');
+      formData.forEach((value, key) => {
+        console.log(`${key}:`, value);
+      });
+      console.log('=========================');
+
+      this.encountersService.createWithImage(formData).subscribe({
+        next: (created) => {
+          this.saving = false;
+          this.message = 'Challenge created successfully.';
+          this.closePanels();
+          this.fetchChallenges();
+        },
+        error: (err) => {
+          this.saving = false;
+          this.message = 'Error creating challenge.';
+          console.error('Create error', err);
+          console.error('Error details:', err.error);
+        }
+      });
+      return;
+    }
+    
+    // If file is selected for update, use FormData
+    if (this.selectedFile && ch.type === 'Location') {
+      const formData = new FormData();
+      formData.append('title', ch.title);
+      formData.append('description', ch.description);
+      
+      // Convert coordinates to string with period separator
+      const lat = Number(ch.latitude).toFixed(6).replace(',', '.');
+      const lng = Number(ch.longitude).toFixed(6).replace(',', '.');
+      
+      console.log('Converted coordinates:', { lat, lng });
+      console.log('Is valid number?', { lat: !isNaN(Number(lat)), lng: !isNaN(Number(lng)) });
+      
+      formData.append('latitude', lat);
+      formData.append('longitude', lng);
+      formData.append('xp', ch.xp.toString());
+      formData.append('type', ch.type);
+      formData.append('status', ch.status);
+      if (ch.activationRadiusMeters) {
+        formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
+      }
+      formData.append('image', this.selectedFile, this.selectedFile.name);
+      
+      // Log all FormData contents
+      console.log('=== FormData Contents ===');
+      formData.forEach((value, key) => {
+        console.log(`${key}:`, value);
+      });
+      console.log('=========================');
+
+      if (ch.id) {
+        // Update with file
+        this.encountersService.updateWithImage(ch.id, formData).subscribe({
+          next: (updated) => {
+            this.saving = false;
+            this.message = 'Challenge updated successfully.';
+            this.closePanels();
+            this.fetchChallenges();
+          },
+          error: (err) => {
+            this.saving = false;
+            this.message = 'Error updating challenge.';
+            console.error('Update error', err);
+            console.error('Error details:', err.error);
+            console.error('Error message:', err.error?.message || err.message);
+          }
+        });
+      } else {
+        // Create with image
+        this.encountersService.createWithImage(formData).subscribe({
+          next: (created) => {
+            this.saving = false;
+            this.message = 'Challenge created successfully.';
+            this.closePanels();
+            this.fetchChallenges();
+          },
+          error: (err) => {
+            this.saving = false;
+            this.message = 'Error creating challenge.';
+            console.error('Create error', err);
+            console.error('Error details:', err.error);
+          }
+        });
+      }
+      return;
+    }
+    
+    // Update Location challenge without new image - still use FormData (backend requires it)
+    if (ch.type === 'Location' && ch.id) {
+      const formData = new FormData();
+      formData.append('title', ch.title);
+      formData.append('description', ch.description);
+      formData.append('latitude', Number(ch.latitude).toFixed(6).replace(',', '.'));
+      formData.append('longitude', Number(ch.longitude).toFixed(6).replace(',', '.'));
+      formData.append('xp', ch.xp.toString());
+      formData.append('type', ch.type);
+      formData.append('status', ch.status);
+      if (ch.activationRadiusMeters) {
+        formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
+      }
+      // No image file appended
+      
+      console.log('Updating Location without new image using FormData');
+      
+      this.encountersService.updateWithImage(ch.id, formData).subscribe({
+        next: () => {
+          this.saving = false;
+          this.message = 'Challenge updated successfully.';
+          this.closePanels();
+          this.fetchChallenges();
+        },
+        error: (err) => {
+          this.saving = false;
+          this.message = 'Error updating challenge.';
+          console.error('Update challenge error', err);
+          console.error('Error details:', err.error);
+        }
+      });
+      return;
+    }
+    
+    // Normal save without file (non-Location types)
     if (ch.id) {
       this.encountersService.update(ch.id, ch).subscribe({
           next: (updated) => {

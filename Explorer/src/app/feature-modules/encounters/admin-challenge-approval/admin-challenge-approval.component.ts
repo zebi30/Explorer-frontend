@@ -24,6 +24,8 @@ export class AdminChallengeApprovalComponent implements OnInit {
     this.error = null;
     this.encountersService.getPendingApproval().subscribe({
       next: (challenges) => {
+        console.log('Pending approval response:', challenges);
+        console.log('Number of pending challenges:', challenges.length);
         this.pendingChallenges = challenges;
         this.loading = false;
       },

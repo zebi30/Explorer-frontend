@@ -45,6 +45,11 @@
   width: 100%;
 }
 
+/* Crveni kursor na mapi - koristi inline SVG */
+.map-section :deep(.leaflet-container) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cline x1='16' y1='0' x2='16' y2='32' stroke='red' stroke-width='2'/%3E%3Cline x1='0' y1='16' x2='32' y2='16' stroke='red' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='red'/%3E%3C/svg%3E") 16 16, crosshair !important;
+}
+
 /* Right Section: Lista */
 .list-section {
   display: flex;
@@ -438,4 +443,350 @@
   font-size: 20px;
   width: 20px;
   height: 20px;
+}
+
+/* Position Simulator Section */
+.position-simulator-section {
+  background: linear-gradient(135deg, #1F3A53 0%, #2a5070 100%);
+  color: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.position-simulator-section h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.3rem;
+}
+
+.position-simulator-section .hint {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-style: italic;
+}
+
+.current-position-info {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+}
+
+.current-position-info span {
+  display: block;
+}
+
+.no-position-info {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* Hidden Location Modal Styles */
+.hidden-location-modal {
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.challenge-image-container {
+  position: relative;
+  width: 100%;
+  margin: 1.5rem 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.challenge-image {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.image-hint {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  color: white;
+  padding: 1rem;
+  font-size: 0.95rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+.distance-info-card {
+  background: #f5f5f5;
+  padding: 1rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.distance-status {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #666;
+}
+
+.distance-status.nearby {
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.error-message-box {
+  background: #ffebee;
+  border-left: 4px solid #f44336;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+  color: #c62828;
+  font-weight: 500;
+}
+
+.challenge-instructions {
+  margin: 1.5rem 0;
+}
+
+.challenge-hint {
+  background: #f5f5f5;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #1F3A53;
+  line-height: 1.8;
+  color: #333;
+}
+
+.challenge-instructions h3 {
+  margin-bottom: 1rem;
+  color: #1F3A53;
+}
+
+.challenge-instructions ol {
+  margin-left: 1.5rem;
+  line-height: 1.8;
+}
+
+.start-challenge-btn {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 12px 0;
+  font-size: 1.1rem;
+}
+
+.hint-text {
+  text-align: center;
+  color: #ff9800;
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+.progress-container {
+  margin: 1.5rem 0;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.progress-header h3 {
+  margin: 0;
+  color: #1F3A53;
+}
+
+.status-indicator {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  background: #ffebee;
+  color: #c62828;
+}
+
+.status-indicator.in-radius {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.timer-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2rem 0;
+}
+
+.timer-circle {
+  position: relative;
+  width: 180px;
+  height: 180px;
+}
+
+.timer-circle svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-bg {
+  fill: none;
+  stroke: #e0e0e0;
+  stroke-width: 8;
+}
+
+.timer-fg {
+  fill: none;
+  stroke: #F17520;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.timer-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #1F3A53;
+}
+
+.timer-text .divider {
+  font-size: 2rem;
+  opacity: 0.5;
+  margin: 0 4px;
+}
+
+.timer-text .total {
+  font-size: 1.8rem;
+  opacity: 0.6;
+}
+
+.timer-label {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: #666;
+}
+
+.distance-display {
+  text-align: center;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: #f5f5f5;
+  border-radius: 8px;
+}
+
+.distance-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1F3A53;
+}
+
+.distance-label {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.progress-bar-wrapper {
+  height: 12px;
+  background: #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #F17520, #ff9800);
+  transition: width 0.5s ease;
+  border-radius: 6px;
+}
+
+.progress-bar-fill.complete {
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+}
+
+.status-message {
+  padding: 1rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  font-weight: 500;
+}
+
+.status-message.warning {
+  background: #fff3e0;
+  border-left: 4px solid #ff9800;
+  color: #e65100;
+}
+
+.status-message.success {
+  background: #e8f5e9;
+  border-left: 4px solid #4caf50;
+  color: #2e7d32;
+}
+
+.completion-success {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.success-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.completion-success h3 {
+  color: #4caf50;
+  margin-bottom: 0.5rem;
+}
+
+.completion-success p {
+  font-size: 1.1rem;
+  margin: 0.5rem 0;
+}
+
+.level-up-message {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+.level-up {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #1F3A53;
+  margin: 0.5rem 0;
+}
+
+.special-unlock {
+  font-size: 1rem;
+  color: #1F3A53;
+  margin: 0.5rem 0;
+  font-weight: 500;
+}
+
+.redirect-text {
+  color: #666;
+  font-style: italic;
+  margin-top: 1rem;
 }

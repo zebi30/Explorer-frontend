@@ -1,0 +1,184 @@
+<div class="hidden-location-container">
+  <div class="loading" *ngIf="loading">
+    <p>Loading challenge...</p>
+  </div>
+
+  <div class="error-message" *ngIf="error && !loading">
+    <p>{{ error }}</p>
+    <button class="back-button" (click)="goBack()">Go Back</button>
+  </div>
+
+  <div class="challenge-content" *ngIf="challenge && !loading && !error">
+    <!-- Modern Header with Back Button -->
+    <div class="page-header">
+      <button class="back-button-modern" (click)="goBack()">
+        <span class="back-icon">←</span>
+        <span>Back</span>
+      </button>
+      <div class="header-info">
+        <h1>{{ challenge.title }}</h1>
+        <div class="xp-badge">{{ challenge.xp }} XP</div>
+      </div>
+    </div>
+
+    <p class="challenge-description">{{ challenge.description }}</p>
+
+    <!-- Challenge Image and Location Info - Always Visible -->
+    <div class="content-grid">
+      <!-- Main Image - Tourist must recognize this location -->
+      <div class="image-section">
+        <div class="image-card">
+          <img 
+            [src]="getImageUrl()" 
+            [alt]="challenge.title"
+            onerror="this.src='assets/challenges/placeholder.svg'"
+          />
+          <div class="image-overlay">
+            <span class="hint-badge">🔍 Find this location in real life</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side - Dynamic Content -->
+      <div class="info-section">
+        
+        <!-- Position Simulator (Always shown) -->
+        <div class="info-card simulator-card">
+          <h3>📍 Position Simulator</h3>
+          <p class="simulator-hint">Click on the map to set your position</p>
+          
+          <div class="map-container">
+            <app-map #positionSimulator 
+                     [singleMarkerMode]="false"
+                     (mapClick)="onMapClick($event)"
+                     style="height: 300px; width: 100%;"></app-map>
+          </div>
+          
+          <div *ngIf="simulatedPosition && challenge" class="current-status">
+            <div class="status-message" [class.nearby]="getDistance() <= 50">
+              <span *ngIf="getDistance() > 50" class="status-searching">
+                🔍 Keep searching... You're not close yet ({{ getDistance() | number:'1.0-0' }}m away)
+              </span>
+              <span *ngIf="getDistance() <= 50 && getDistance() > 5" class="status-close">
+                🎯 You're getting close! (~{{ getDistance() | number:'1.0-0' }}m away)
+              </span>
+              <span *ngIf="getDistance() <= 5" class="status-ready">
+                ✅ Perfect! You can start the challenge now!
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="!simulatedPosition" class="waiting-position">
+            <p>👆 Click on the map to set your position</p>
+          </div>
+        </div>
+
+        <!-- Challenge Not Started -->
+        <div class="info-card" *ngIf="!attempt && !isCompleted">
+          <h3>📋 How it works</h3>
+          <ol class="rules-list">
+            <li>Find the location shown in the image</li>
+            <li>Click on the map to set your position</li>
+            <li>Get within <strong>5 meters</strong> of the exact location</li>
+            <li>Stay in the area for <strong>30 seconds</strong></li>
+            <li>If you move away, the timer resets!</li>
+          </ol>
+
+          <button 
+            class="start-button"
+            (click)="startChallenge()"
+            [disabled]="!simulatedPosition || isStarting || getDistance() > 5"
+          >
+            <span *ngIf="!isStarting">Start Challenge</span>
+            <span *ngIf="isStarting">Starting...</span>
+          </button>
+
+          <p class="location-status" *ngIf="!simulatedPosition">
+            📍 Click on the map to set your position...
+          </p>
+          <p class="location-status warning" *ngIf="simulatedPosition && getDistance() > 5">
+            ⚠️ Get closer to start (within 5m)
+          </p>
+        </div>
+
+        <!-- Challenge In Progress -->
+        <div class="info-card progress-card" *ngIf="attempt && !isCompleted">
+          <div class="progress-header">
+            <h3>⏱️ Challenge In Progress</h3>
+            <div class="status-indicator" [class.in-radius]="progress?.isInRadius">
+              <span *ngIf="progress?.isInRadius">✅ In Area</span>
+              <span *ngIf="!progress?.isInRadius">❌ Out of Area</span>
+            </div>
+          </div>
+
+          <!-- Timer Display -->
+          <div class="timer-section">
+            <div class="timer-circle">
+              <svg viewBox="0 0 100 100">
+                <circle
+                  class="timer-background"
+                  cx="50"
+                  cy="50"
+                  r="45"
+                ></circle>
+                <circle
+                  class="timer-progress"
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  [attr.stroke-dasharray]="283"
+                  [attr.stroke-dashoffset]="283 - (283 * getProgressPercentage() / 100)"
+                ></circle>
+              </svg>
+              <div class="timer-text">
+                <span class="seconds">{{ progress?.secondsInRadius || 0 }}</span>
+                <span class="divider">/</span>
+                <span class="total">30</span>
+              </div>
+            </div>
+            <p class="timer-label">Seconds in area</p>
+          </div>
+
+          <!-- Distance Display -->
+          <div class="distance-section">
+            <div class="distance-card">
+              <div class="distance-icon">📏</div>
+              <div class="distance-info">
+                <span class="distance-value">{{ getDistanceText() }}</span>
+                <span class="distance-label">from target</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-bar-container">
+            <div 
+              class="progress-bar" 
+              [style.width.%]="getProgressPercentage()"
+              [class.success]="progress && progress.secondsInRadius >= 30"
+            ></div>
+          </div>
+
+          <!-- Warning Messages -->
+          <div class="warning-box" *ngIf="progress && !progress.isInRadius">
+            <p>⚠️ You left the area! Timer has been reset.</p>
+            <p>Return to the location to continue.</p>
+          </div>
+
+          <div class="tip-box" *ngIf="progress && progress.isInRadius">
+            <p>💡 Stay still! Keep your position for {{ 30 - progress.secondsInRadius }} more seconds.</p>
+          </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="info-card success-card" *ngIf="isCompleted">
+          <div class="success-icon">🎉</div>
+          <h3>Challenge Completed!</h3>
+          <p>You earned {{ challenge.xp }} XP!</p>
+          <p class="redirect-text">Redirecting to encounters...</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

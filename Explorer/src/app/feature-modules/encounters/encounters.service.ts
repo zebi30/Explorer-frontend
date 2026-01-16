@@ -10,11 +10,18 @@ import {
   EncounterCompletionResponse,
   ActiveChallengesResponse,
 } from './model/encounter-responses.model';
+import {
+  HiddenLocationAttempt,
+  StartHiddenLocationRequest,
+  UpdateProgressRequest,
+  ProgressResponse,
+} from './model/hidden-location.model';
 
 @Injectable({ providedIn: 'root' })
 export class EncountersService {
   private readonly apiUrl = environment.apiHost + 'encounters/challenges';
   private readonly touristApiUrl = environment.apiHost + 'tourist/encounters';
+  private readonly hiddenLocationApiUrl = environment.apiHost + 'encounters/hidden-location';
 
   constructor(private http: HttpClient) {}
 
@@ -37,8 +44,16 @@ export class EncountersService {
     return this.http.post<ChallengeDto>(this.apiUrl, challenge);
   }
 
+  createWithImage(formData: FormData): Observable<ChallengeDto> {
+    return this.http.post<ChallengeDto>(this.apiUrl, formData);
+  }
+
   update(id: number, challenge: ChallengeDto): Observable<ChallengeDto> {
     return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}`, challenge);
+  }
+
+  updateWithImage(id: number, formData: FormData): Observable<ChallengeDto> {
+    return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}`, formData);
   }
 
   delete(id: number): Observable<void> {
@@ -84,6 +99,13 @@ export class EncountersService {
     );
   }
 
+  createByTouristWithImage(formData: FormData): Observable<ChallengeDto> {
+    return this.http.post<ChallengeDto>(
+      `${this.apiUrl}/create-by-tourist`,
+      formData
+    );
+  }
+
   // ====== Admin Approval Management ======
 
   getPendingApproval(): Observable<ChallengeDto[]> {
@@ -96,6 +118,34 @@ export class EncountersService {
 
   rejectChallenge(id: number): Observable<ChallengeDto> {
     return this.http.put<ChallengeDto>(`${this.apiUrl}/${id}/reject`, {});
+  }
+
+  // ====== Hidden Location Encounter ======
+
+  startHiddenLocation(request: StartHiddenLocationRequest): Observable<HiddenLocationAttempt> {
+    return this.http.post<HiddenLocationAttempt>(
+      `${this.hiddenLocationApiUrl}/start`,
+      request
+    );
+  }
+
+  updateHiddenLocationProgress(request: UpdateProgressRequest): Observable<ProgressResponse> {
+    return this.http.put<ProgressResponse>(
+      `${this.hiddenLocationApiUrl}/progress`,
+      request
+    );
+  }
+
+  getActiveHiddenLocationAttempt(challengeId: number): Observable<HiddenLocationAttempt> {
+    return this.http.get<HiddenLocationAttempt>(
+      `${this.hiddenLocationApiUrl}/active/${challengeId}`
+    );
+  }
+
+  getHiddenLocationAttemptHistory(challengeId: number): Observable<HiddenLocationAttempt[]> {
+    return this.http.get<HiddenLocationAttempt[]>(
+      `${this.hiddenLocationApiUrl}/attempts/${challengeId}`
+    );
   }
 }
 

@@ -81,6 +81,57 @@
         <p class="help-text">Suggested: Easy (25-50), Medium (75-100), Hard (125-200)</p>
       </div>
 
+      <!-- Image Upload (for Location type only) -->
+      <div class="form-group" *ngIf="challengeForm.get('type')?.value === 'Location'">
+        <label for="image">Challenge Image * (for Location type)</label>
+        <div class="image-upload-section">
+          <input
+            type="file"
+            id="image"
+            accept="image/jpeg,image/jpg,image/png"
+            (change)="onImageSelected($event)"
+            #fileInput
+          />
+          <button
+            type="button"
+            class="upload-button"
+            (click)="fileInput.click()"
+            [disabled]="submitting"
+          >
+            📷 Choose Image
+          </button>
+          <p class="help-text">Upload an image showing the location (JPG/PNG, max 5MB)</p>
+          
+          <div class="image-preview" *ngIf="imagePreview">
+            <img [src]="imagePreview" alt="Preview" />
+            <button type="button" class="remove-image" (click)="removeImage()">
+              ✕ Remove
+            </button>
+            <p class="file-name" *ngIf="selectedImage">{{ selectedImage?.name }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activation Radius (for Location type only) -->
+      <div class="form-group" *ngIf="challengeForm.get('type')?.value === 'Location'">
+        <label for="activationRadiusMeters">Activation Radius (meters) *</label>
+        <div class="radius-input">
+          <input
+            type="range"
+            id="activationRadiusMeters"
+            formControlName="activationRadiusMeters"
+            min="10"
+            max="500"
+            step="10"
+          />
+          <span class="radius-value">{{ challengeForm.get('activationRadiusMeters')?.value }}m</span>
+        </div>
+        <p class="help-text">
+          How close should tourists be to activate this challenge? 
+          Recommended: 50-100m for urban areas, 100-500m for parks/nature.
+        </p>
+      </div>
+
       <!-- Location -->
       <div class="location-section">
         <h3>Challenge Location</h3>
