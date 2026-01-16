@@ -59,6 +59,12 @@ export class ShoppingCartService {
     );
   }
 
+  previewCheckoutWithCoupon(couponCode: string): Observable<any> {
+    return this.http.post<any>(`${this.baseRoute}/checkout-preview-with-coupon`, { couponCode }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   purchaseBundle(bundleId: number): Observable<any> {
     return this.http.post<any>(`${this.baseRoute}/purchase-bundle/${bundleId}`, {}).pipe(
       catchError(this.handleError)

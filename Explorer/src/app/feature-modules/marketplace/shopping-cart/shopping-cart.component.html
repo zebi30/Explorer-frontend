@@ -16,10 +16,13 @@
                     <div class="item-info">
                         <div class="item-name">{{ item.tourName }}</div>
                         <div class="item-price">
-                            <span *ngIf="saleDiscounts[item.tourId]" class="sale-discount">
-                                Prodaja: -{{ saleDiscounts[item.tourId] }}%
+                            <span *ngIf="tourDiscounts[item.tourId] && tourDiscounts[item.tourId] > 0" class="sale-discount">
+                                Sale: -{{ tourDiscounts[item.tourId] }}%
                             </span>
-                            <span class="price">Cena: {{ getItemPrice(item) }} AC</span>
+                            <span *ngIf="tourDiscounts[item.tourId] && tourDiscounts[item.tourId] > 0" class="original-price">
+                                {{ item.price }} AC
+                            </span>
+                            <span class="price">{{ getItemPrice(item) }} AC</span>
                         </div>
                     </div>
                     <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete" [disabled]="isRemovingItemId === item.tourId">
@@ -31,32 +34,47 @@
             <!-- Coupon Section -->
             <div class="coupon-section" *ngIf="!appliedCouponCode">
                 <mat-form-field class="coupon-input">
-                    <mat-label>Kod Kupona</mat-label>
-                    <input matInput [(ngModel)]="appliedCouponCode" placeholder="Unesite kod kupona">
+                    <mat-label>Coupon Code</mat-label>
+                    <input matInput [(ngModel)]="couponInputValue" placeholder="Enter coupon code">
                 </mat-form-field>
                 <button mat-raised-button color="primary" (click)="applyCoupon()">
                     <mat-icon>local_offer</mat-icon>
-                    Primeni Kupon
+                    Apply Coupon
                 </button>
             </div>
 
             <!-- Applied Coupon Display -->
-            <div class="applied-coupon" *ngIf="couponDiscount > 0">
+            <div class="applied-coupon" *ngIf="appliedCouponCode">
                 <div class="coupon-chip-container">
                     <span class="coupon-chip">
+                        <mat-icon>check_circle</mat-icon>
+                        Coupon: {{ appliedCouponCode }} (-{{ couponDiscount }}% discount)
                         <button mat-icon-button (click)="removeCoupon()" class="chip-remove">
                             <mat-icon>close</mat-icon>
                         </button>
-                        Kupon: {{ couponDiscount }}% popusta
                     </span>
                 </div>
             </div>
         </mat-card-content>
         <div class="total-section">
             <div *ngIf="wallet" class="wallet-balance">Your Balance: <span>{{ wallet.balanceAc }} AC</span></div>
-            <div class="total-price">Total: {{ getTotalPrice() }} AC</div>
-            <div *ngIf="couponDiscount > 0" class="discount-info">
-                Popust od kupona: -{{ (shoppingCart.totalPrice * couponDiscount / 100) | number:'1.0-0' }} AC
+            
+            <!-- Without coupon - show subtotal with sale already applied -->
+            <div *ngIf="!appliedCouponCode" class="total-price">Total: {{ getTotalPrice() }} AC</div>
+            
+            <!-- With coupon - show detailed breakdown -->
+            <div *ngIf="appliedCouponCode" class="price-breakdown">
+                <div class="subtotal">Original Price: {{ getOriginalPriceForDisplay() }} AC</div>
+                <div class="discount-info" *ngIf="getSaleDiscount() > 0">
+                    Sale Discount: -{{ getSaleDiscount() | number:'1.0-0' }} AC
+                </div>
+                <div class="discount-info">
+                    Coupon Discount ({{ couponDiscount }}%): -{{ getCouponDiscount() | number:'1.0-0' }} AC
+                </div>
+                <div class="total-savings">
+                    Total Savings: {{ (getSaleDiscount() + getCouponDiscount()) | number:'1.0-0' }} AC
+                </div>
+                <div class="total-price">Final Total: {{ getDisplayPrice() }} AC</div>
             </div>
         </div>
         <mat-card-actions class="card-actions">
@@ -64,11 +82,11 @@
                 mat-raised-button 
                 color="primary" 
                 (click)="checkout()" 
-                [disabled]="isProcessingCheckout || !wallet || !shoppingCart || wallet.balanceAc < shoppingCart.totalPrice"
+                [disabled]="isProcessingCheckout || !wallet || !shoppingCart || wallet.balanceAc < getDisplayPrice()"
                 class="checkout-btn">
                 <mat-icon *ngIf="!isProcessingCheckout">shopping_cart_checkout</mat-icon>
                 <mat-spinner *ngIf="isProcessingCheckout" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
-                {{ isProcessingCheckout ? 'Obrada...' : 'Završi Kupovinu' }}
+                {{ isProcessingCheckout ? 'Processing...' : 'Proceed to Checkout' }}
             </button>
         </mat-card-actions>
     </mat-card>

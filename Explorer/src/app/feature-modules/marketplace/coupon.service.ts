@@ -62,7 +62,7 @@ export class CouponService {
 
   // Tourist operations - validate coupon by code
   validateCoupon(code: string): Observable<Coupon | null> {
-    return this.http.get<Coupon | null>(`${this.baseUrl}/validate/${code}`).pipe(
+    return this.http.get<Coupon | null>(`${environment.apiHost}tourist/coupons/validate/${code}`).pipe(
       catchError(this.handleError)
     );
   }
