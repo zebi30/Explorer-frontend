@@ -72,7 +72,7 @@ export class SaleService {
 
   // Tourist operations
   getActiveSales(): Observable<Sale[]> {
-    return this.http.get<Sale[]>(`${this.baseUrl}/active`).pipe(
+    return this.http.get<Sale[]>(`${environment.apiHost}sales/active`).pipe(
       tap(sales => this.activeSalesSubject.next(sales)),
       catchError(this.handleError)
     );

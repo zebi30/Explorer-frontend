@@ -48,7 +48,7 @@ import { RejectDialogComponent } from './admin-request-details/reject-dialog/rej
     MonumentsMapComponent,
     AdminMapComponent,
     AdminProblemListComponent,
-    AdminWalletComponent
+    AdminWalletComponent,
     AdminRequestListComponent,
     AdminRequestDetailsComponent,
     RejectDialogComponent

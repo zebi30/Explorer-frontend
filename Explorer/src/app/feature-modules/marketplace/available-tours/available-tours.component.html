@@ -33,11 +33,14 @@
         <p>{{ tour.description }}</p>
         <div class="pricing">
           <span *ngIf="isOnSale(tour)" class="original-price">
-            ~~{{ tour.price }} AC~~
+            ~~{{ getOriginalPrice(tour) }} AC~~
           </span>
           <span class="price" [class.sale-price]="isOnSale(tour)">
             {{ getDiscountedPrice(tour) }} AC
           </span>
+        </div>
+        <div *ngIf="tour.isPurchased" class="purchased-badge">
+          ✅ Already Purchased
         </div>
       </mat-card-content>
       <mat-card-actions>
@@ -45,8 +48,8 @@
           mat-raised-button 
           color="primary" 
           (click)="addToCart(tour)" 
-          [disabled]="!isTourConfirmed(tour)"
-          [matTooltip]="isTourConfirmed(tour) ? 'Dodaj turu u korpu' : 'Tura nije dostupna'">
+          [disabled]="!isTourConfirmed(tour) || tour.isPurchased"
+          [matTooltip]="tour.isPurchased ? 'You already own this tour' : (isTourConfirmed(tour) ? 'Dodaj turu u korpu' : 'Tura nije dostupna')">
           <mat-icon>add_shopping_cart</mat-icon>
           Dodaj u Korpu
         </button>

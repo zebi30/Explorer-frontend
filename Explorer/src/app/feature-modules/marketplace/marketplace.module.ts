@@ -29,7 +29,7 @@ import { MatSelectModule } from '@angular/material/select';
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
-    WalletComponent
+    WalletComponent,
     MyToursComponent,
     CheckoutSuccessComponent,
     BundlesCatalogComponent

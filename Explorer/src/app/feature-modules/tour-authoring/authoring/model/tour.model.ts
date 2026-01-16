@@ -21,6 +21,10 @@ export interface Tour {
   status: TourStatus;
   tags: string[];
   price: number;
+  originalPrice?: number; // Original price if on sale
+  discountPercent?: number; // Discount percentage if on sale
+  saleId?: number; // ID of active sale
+  isPurchased?: boolean; // Already purchased by current user
   authorId?: number;
   equipment?: Equipment[];
   distanceInKm?: number; 

@@ -73,6 +73,17 @@ h1 {
   font-size: 20px;
 }
 
+.purchased-badge {
+  display: inline-block;
+  background-color: #4caf50;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
 .tour-card mat-card-actions {
   display: flex;
   justify-content: flex-end;
