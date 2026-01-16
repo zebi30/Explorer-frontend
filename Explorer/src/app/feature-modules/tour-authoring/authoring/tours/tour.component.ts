@@ -85,14 +85,26 @@ export class TourComponent implements OnInit {
   }
 
   confirmTour(t: Tour): void {
-    this.service.publishTour(t).subscribe({
-      next: () => this.getTours(),
-      error: (err) => { 
-        console.error('Publish failed:', err);
-        alert('Failed to publish tour. Check requirements:\n- At least 2 Key Points\n- Valid Name, Description, Tags, Price');
+  this.service.publishTour(t).subscribe({
+    next: () => { 
+      this.getTours();
+      alert(`Success! Tour "${t.name}" has been published successfully.`);
+    },
+    error: (err) => { 
+      console.error('Publish failed:', err);
+
+      let errorMessage = 'Failed to publish tour.';
+      
+      if (err.error && err.error.message) {
+        errorMessage = err.error.message;
+      } else if (typeof err.error === 'string') {
+        errorMessage = err.error;
       }
-    });
-  }
+
+      alert('Cannot publish tour:\n' + errorMessage);
+    }
+  });
+}
 
   onEditClicked(t: Tour): void {
     this.router.navigate(['/author-tours', 'form', t.id]);
