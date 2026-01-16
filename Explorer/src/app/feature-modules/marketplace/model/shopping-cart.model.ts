@@ -2,6 +2,12 @@ export interface OrderItem {
     tourId: number;
     tourName: string;
     price: number;
+    originalPrice?: number;
+    discountedPrice?: number;
+    discountPercent?: number;
+    isOnSale?: boolean;
+    saleStartDate?: string;
+    saleEndDate?: string;
 }
 
 export interface ShoppingCart {

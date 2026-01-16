@@ -4,8 +4,7 @@
     <div class="container">
       <div class="hero-content">
         <p class="eyebrow">Curated by Local Experts</p>
-        <h1 class="h1">Published Tours</h1>
-        <p class="p-lg">Explore unique tours created by passionate travelers and local guides</p>
+        <h1 class="h1 h1-subtitle">Explore unique tours created by passionate travelers and local guides</h1>
       </div>
     </div>
   </section>
@@ -67,19 +66,49 @@
               class="filter-btn" 
               [class.active]="selectedPriceRange === 'budget'"
               (click)="onPriceRangeChange('budget')">
-              < €50
+              < AC 50
             </button>
             <button 
               class="filter-btn" 
               [class.active]="selectedPriceRange === 'medium'"
               (click)="onPriceRangeChange('medium')">
-              €50-€100
+              AC 50-AC 100
             </button>
             <button 
               class="filter-btn" 
               [class.active]="selectedPriceRange === 'premium'"
               (click)="onPriceRangeChange('premium')">
-              > €100
+              > AC 100
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Discount:</label>
+          <div class="filter-buttons">
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDiscountRange === 'all'"
+              (click)="onDiscountRangeChange('all')">
+              All
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDiscountRange === 'upTo10'"
+              (click)="onDiscountRangeChange('upTo10')">
+              0-10%
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDiscountRange === 'upTo20'"
+              (click)="onDiscountRangeChange('upTo20')">
+              10-20%
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="selectedDiscountRange === 'over30'"
+              (click)="onDiscountRangeChange('over30')">
+              >30%
             </button>
           </div>
         </div>
@@ -124,8 +153,13 @@
           
           <div class="tour-image-wrapper">
             <img [src]="tour.imageUrl" [alt]="tour.name" loading="lazy" />
-            <div class="tour-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
-              {{ tour.difficulty }}
+            <div class="badge-stack">
+              <div class="tour-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
+                {{ tour.difficulty }}
+              </div>
+              <div *ngIf="tour.isOnSale && tour.discountPercent" class="discount-badge">
+                -{{ tour.discountPercent }}%
+              </div>
             </div>
             <button class="wishlist-btn" (click)="$event.stopPropagation()">
               <mat-icon>favorite_border</mat-icon>
@@ -169,7 +203,11 @@
               </div>
               <div class="tour-price">
                 <span class="price-label">From</span>
-                <span class="price-amount">€{{ tour.price }}</span>
+                <span *ngIf="tour.isOnSale" class="original-price">AC {{ (tour.originalPrice ?? tour.price) | number:'1.2-2' }}</span>
+                <span class="price-amount" [class.sale-price]="tour.isOnSale">AC {{ (tour.discountedPrice ?? tour.price) | number:'1.2-2' }}</span>
+                <span *ngIf="tour.isOnSale && tour.saleStartDate && tour.saleEndDate" class="sale-dates">
+                  From {{ tour.saleStartDate | date:'dd.MM.yyyy' }} to {{ tour.saleEndDate | date:'dd.MM.yyyy' }}
+                </span>
               </div>
             </div>
           </div>

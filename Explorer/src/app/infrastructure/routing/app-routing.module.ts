@@ -8,7 +8,6 @@ import { RegistrationComponent } from '../auth/registration/registration.compone
 import { FacilityComponent } from '../../feature-modules/administration/facility/facility.component';
 import { ReviewAppComponent } from '../../feature-modules/stakeholders/review-app/review-app.component';
 import { ReviewAppAdminComponent } from '../../feature-modules/stakeholders/review-app-admin/review-app-admin.component';
-
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
 import { ClubComponent } from '../../feature-modules/stakeholders/club/club.component';
 import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-list.component';
@@ -24,10 +23,7 @@ import { MonumentsMapComponent } from '../../feature-modules/administration/monu
 import { PositionSimulatorComponent } from '../../feature-modules/tour-execution/testing-page/position-simulator/position-simulator.component';
 import { AdminMapComponent } from '../../feature-modules/administration/admin-map/admin-map.component';
 import { TouristMapComponent } from '../../feature-modules/marketplace/tourist-map/tourist-map.component';
-import { AdminProblemListComponent } from '../../feature-modules/administration/admin-problem-list/admin-problem-list.component';
 import { ManageChallengesComponent } from '../../feature-modules/encounters/manage-challenges/manage-challenges.component';
-import { AuthorProblemListComponent } from '../../feature-modules/tour-authoring/author-problem-list/author-problem-list.component';
-import { BlogCreationComponent } from '../../feature-modules/blog/blog-creation/blog-creation/blog-creation.component';
 import { AdminRequestListComponent } from '../..//feature-modules/administration/admin-request-list/admin-request-list.component';
 import { AdminRequestDetailsComponent } from '../../feature-modules/administration/admin-request-details/admin-request-details.component';
 import { ShoppingCartComponent } from '../../feature-modules/marketplace/shopping-cart/shopping-cart.component';
@@ -104,7 +100,7 @@ const routes: Routes = [
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
-  { path: 'admin/wallet', component: AdminWalletComponent, canActivate: [AuthGuard] }
+  { path: 'admin/wallet', component: AdminWalletComponent, canActivate: [AuthGuard] },
 
   { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
   { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] }

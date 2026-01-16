@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ShoppingCartService } from '../shopping-cart.service';
 import { OrderItem, ShoppingCart } from '../model/shopping-cart.model';
-import { SaleService } from '../sale.service';
 import { CouponService } from '../coupon.service';
 import { Coupon } from '../model/coupon.model';
 import { MatDialog } from '@angular/material/dialog';
@@ -24,12 +23,10 @@ export class ShoppingCartComponent implements OnInit {
   isProcessingCheckout = false;
   appliedCouponCode: string = '';
   couponDiscount: number = 0;
-  saleDiscounts: { [tourId: number]: number } = {};
 
   constructor(
     private walletService: WalletService,
     private shoppingCartService: ShoppingCartService,
-    private saleService: SaleService,
     private couponService: CouponService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
@@ -38,23 +35,6 @@ export class ShoppingCartComponent implements OnInit {
   ngOnInit(): void {
     this.getCart();
     this.getWallet();
-    this.loadActiveSales();
-  }
-
-  loadActiveSales(): void {
-    this.saleService.getActiveSales().subscribe({
-      next: (sales) => {
-        // Build discount map for tours
-        sales.forEach(sale => {
-          sale.tourIds.forEach(tourId => {
-            this.saleDiscounts[tourId] = Math.max(this.saleDiscounts[tourId] || 0, sale.discountPercent);
-          });
-        });
-      },
-      error: (error) => {
-        console.error('Error loading sales:', error);
-      }
-    });
   }
 
   getCart(): void {
@@ -159,12 +139,12 @@ export class ShoppingCartComponent implements OnInit {
   }
 
   getItemPrice(item: OrderItem): number {
-    let price = item.price;
-    const saleDiscount = this.saleDiscounts[item.tourId] || 0;
-    if (saleDiscount > 0) {
-      price -= price * (saleDiscount / 100);
-    }
-    return price;
+    if (item.discountedPrice != null) return item.discountedPrice;
+    return item.price;
+  }
+
+  hasSaleDiscount(item: OrderItem): boolean {
+    return !!item.isOnSale || (item.discountPercent || 0) > 0 || (item.discountedPrice != null && item.discountedPrice < item.price);
   }
 
   getTotalPrice(): number {
@@ -179,6 +159,16 @@ export class ShoppingCartComponent implements OnInit {
     }
     
     return total;
+  }
+
+  getOriginalTotal(): number {
+    if (!this.shoppingCart) return 0;
+    return this.shoppingCart.items.reduce((sum, item) => sum + (item.originalPrice ?? item.price), 0);
+  }
+
+  hasAnySaleDiscount(): boolean {
+    if (!this.shoppingCart) return false;
+    return this.shoppingCart.items.some(item => this.hasSaleDiscount(item));
   }
 
   checkout(): void {

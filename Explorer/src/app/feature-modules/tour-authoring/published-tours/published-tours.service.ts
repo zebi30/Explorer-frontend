@@ -36,11 +36,17 @@ getPublishedTours(): Observable<PublishedTour[]> {
             difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
             tags: dto.tags || [],
             price: dto.price || 0,
+            originalPrice: dto.originalPrice ?? dto.price ?? 0,
+            discountedPrice: dto.discountedPrice ?? null,
+            discountPercent: dto.discountPercent ?? null,
+            isOnSale: dto.isOnSale ?? false,
+            saleStartDate: dto.saleStartDate ?? null,
+            saleEndDate: dto.saleEndDate ?? null,
             distance: dto.distanceInKm || 0,
             duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
             firstKeyPoint: firstKp || null,
             imageUrl: '', // placeholder
-            authorName: 'Anonymous', // placeholder
+            authorName: dto.authorId != null ? `UserId ${dto.authorId}` : 'UserId', // placeholder
             publishedDate: new Date().toISOString() // placeholder
           };
         });

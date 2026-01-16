@@ -37,7 +37,13 @@
 
 .hero-content .h1 {
   color: #ffffff;
+  font-size: 40px;
   margin-bottom: 16px;
+}
+
+.hero-content .h1-subtitle {
+  line-height: 1.1;
+  margin-top: 8px;
 }
 
 .hero-content .p-lg {
@@ -242,10 +248,17 @@
   transform: scale(1.08);
 }
 
-.tour-badge {
+.badge-stack {
   position: absolute;
   top: 12px;
   left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1;
+}
+
+.tour-badge {
   padding: 6px 14px;
   border-radius: 20px;
   color: #ffffff;
@@ -254,6 +267,19 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   backdrop-filter: blur(8px);
+}
+
+.discount-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
 .wishlist-btn {
@@ -420,6 +446,24 @@
   font-size: 24px;
   font-weight: 700;
   color: var(--color-tertiary);
+}
+
+.original-price {
+  display: block;
+  font-size: 14px;
+  color: #f44336;
+  text-decoration: line-through;
+}
+
+.price-amount.sale-price {
+  color: #2e7d32;
+}
+
+.sale-dates {
+  display: block;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
 /* Responsive */
