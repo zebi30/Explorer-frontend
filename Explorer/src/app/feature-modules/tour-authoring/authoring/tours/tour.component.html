@@ -30,18 +30,29 @@
                             <td>{{t.price}}</td>
                             <td>{{ (t.tags || []).join(', ') }}</td>
                             <td class="actions-column">
-                                <ng-container *ngIf="isAuthor(t)">
-                                    <button class="btn-secondary" (click)="deleteTour(t.id || 0)" mat-icon-button matTooltip="Delete"><mat-icon>delete</mat-icon></button>
-                                    <button class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-                                    <button class="btn-tertiary" (click)="confirmTour(t)" mat-icon-button matTooltip="Confirm"><mat-icon>check_circle</mat-icon></button>
-                                </ng-container>
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="deleteTour(t.id || 0)" mat-icon-button matTooltip="Delete">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="confirmTour(t)" mat-icon-button matTooltip="Confirm">
+                                            <mat-icon>check_circle</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 <p *ngIf="draftTours.length === 0" class="empty">No draft tours.</p>
                 
-                <!-- PAGINACIJA ZA DRAFT -->
                 <div class="pagination-container" *ngIf="draftTours.length > pageSize">
                     <button mat-icon-button [disabled]="draftPage === 1" (click)="changePage('draft', -1)">
                         <mat-icon>chevron_left</mat-icon>
@@ -76,28 +87,29 @@
                             <td>{{t.price}}</td>
                             <td>{{ (t.tags || []).join(', ') }}</td>
                             <td class="actions-column">
-                                <ng-container *ngIf="isAuthor(t)">
-                                    <button color="primary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
-                                        <mat-icon>edit</mat-icon>
-                                    </button>
-                                </ng-container>
-                                
-                                <button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button matTooltip="Reported problems">
-                                    <mat-icon>bug_report</mat-icon>
-                                </button>
-                                
-                                <ng-container *ngIf="isAuthor(t)">
-                                    <button class="btn-tertiary" (click)="archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
-                                        <mat-icon>archive</mat-icon>
-                                    </button>
-                                </ng-container>
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" color="primary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button matTooltip="Reported problems">
+                                            <mat-icon>bug_report</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
+                                            <mat-icon>archive</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
                 <p *ngIf="confirmedTours.length === 0" class="empty">No confirmed tours.</p>
 
-                <!-- PAGINACIJA ZA CONFIRMED -->
                 <div class="pagination-container" *ngIf="confirmedTours.length > pageSize">
                     <button mat-icon-button [disabled]="confirmedPage === 1" (click)="changePage('confirmed', -1)">
                         <mat-icon>chevron_left</mat-icon>
@@ -132,10 +144,18 @@
                             <td>{{t.price}}</td>
                             <td>{{ (t.tags || []).join(', ') }}</td>
                             <td class="actions-column">
-                                <ng-container *ngIf="isAuthor(t)">
-                                    <button class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit"><mat-icon>edit</mat-icon></button>
-                                    <button class="btn-tertiary" (click)="activateTour(t.id || 0)" mat-icon-button matTooltip="Activate"><mat-icon>unarchive</mat-icon></button>
-                                </ng-container>
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="activateTour(t.id || 0)" mat-icon-button matTooltip="Activate">
+                                            <mat-icon>unarchive</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -153,6 +173,5 @@
                 </div>
             </div>
         </mat-tab>
-
     </mat-tab-group>
 </div>
