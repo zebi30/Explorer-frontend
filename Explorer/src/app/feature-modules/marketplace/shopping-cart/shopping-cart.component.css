@@ -90,8 +90,9 @@
     font-size: 14px;
     margin-top: 4px;
     display: flex;
-    gap: 12px;
-    align-items: center;
+    gap: 4px;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .sale-discount {
@@ -106,6 +107,16 @@
 .price {
     color: #333;
     font-weight: 500;
+}
+
+.price-original {
+    color: #f44336;
+    text-decoration: line-through;
+    font-size: 12px;
+}
+
+.price-sale {
+    color: #2e7d32;
 }
 
 .item-delete {
@@ -135,6 +146,12 @@
     font-weight: 700;
     color: #212121;
     text-align: right;
+}
+
+.total-original {
+    color: #f44336;
+    text-decoration: line-through;
+    font-size: 14px;
 }
 
 .discount-info {

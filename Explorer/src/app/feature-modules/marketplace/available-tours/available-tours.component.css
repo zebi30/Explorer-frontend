@@ -37,15 +37,22 @@ h1 {
   box-shadow: 0 8px 16px rgba(0,0,0,0.2);
 }
 
-.tour-card.on-sale {
-  border: 2px solid #f44336;
-  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
-}
-
-.sale-badge {
-  color: #f44336 !important;
-  font-weight: 600;
+.discount-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(20%, -50%);
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #ef4444;
+  color: #ffffff;
   font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 6px 14px rgba(239, 68, 68, 0.35);
 }
 
 .pricing {
@@ -54,10 +61,11 @@ h1 {
   gap: 12px;
   margin: 12px 0;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 
 .original-price {
-  color: #999;
+  color: #f44336;
   text-decoration: line-through;
   font-size: 14px;
 }
@@ -69,8 +77,14 @@ h1 {
 }
 
 .sale-price {
-  color: #f44336 !important;
+  color: #2e7d32 !important;
   font-size: 20px;
+}
+
+.sale-dates {
+  color: #999;
+  font-size: 12px;
+  width: 100%;
 }
 
 .tour-card mat-card-actions {

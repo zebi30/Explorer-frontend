@@ -1,42 +1,45 @@
 <div class="container">
-  <h1>Dostupne Ture</h1>
+  <h1>Available Tours</h1>
 
   <!-- Filter and Sort Section -->
   <div class="filters-section">
     <mat-form-field>
-      <mat-label>Filtriranje</mat-label>
+      <mat-label>Filter</mat-label>
       <mat-select [(value)]="filterOnSaleOnly" (change)="onFilterChange()">
-        <mat-option [value]="false">Sve Ture</mat-option>
-        <mat-option [value]="true">Samo Na Prodaji</mat-option>
+        <mat-option [value]="false">All Tours</mat-option>
+        <mat-option [value]="true">On Sale Only</mat-option>
       </mat-select>
     </mat-form-field>
 
     <mat-form-field>
-      <mat-label>Sortiranje Po Popustu</mat-label>
+      <mat-label>Sort By Discount</mat-label>
       <mat-select [(value)]="sortByDiscount" (change)="onSortChange(sortByDiscount)">
-        <mat-option value="none">Bez Sortiranja</mat-option>
-        <mat-option value="asc">Manji Popusti Prvo</mat-option>
-        <mat-option value="desc">Veći Popusti Prvo</mat-option>
+        <mat-option value="none">No Sorting</mat-option>
+        <mat-option value="asc">Smaller Discounts First</mat-option>
+        <mat-option value="desc">Larger Discounts First</mat-option>
       </mat-select>
     </mat-form-field>
   </div>
 
   <div class="tour-grid" *ngIf="filteredTours.length > 0; else noTours">
-    <mat-card *ngFor="let tour of filteredTours" class="tour-card" [class.on-sale]="isOnSale(tour)">
+    <mat-card *ngFor="let tour of filteredTours" class="tour-card">
+      <div *ngIf="isOnSale(tour) && tour.discountPercent" class="discount-badge">
+        -{{ tour.discountPercent }}%
+      </div>
       <mat-card-header>
         <mat-card-title>{{ tour.name }}</mat-card-title>
-        <mat-card-subtitle *ngIf="isOnSale(tour)" class="sale-badge">
-          🎉 PRODAJA: -{{ getTourDiscount(tour) }}%
-        </mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
         <p>{{ tour.description }}</p>
         <div class="pricing">
           <span *ngIf="isOnSale(tour)" class="original-price">
-            ~~{{ tour.price }} AC~~
+            {{ (tour.originalPrice ?? tour.price) | number:'1.2-2' }} AC
           </span>
           <span class="price" [class.sale-price]="isOnSale(tour)">
-            {{ getDiscountedPrice(tour) }} AC
+            {{ (tour.discountedPrice ?? getDiscountedPrice(tour)) | number:'1.2-2' }} AC
+          </span>
+          <span *ngIf="isOnSale(tour) && tour.saleStartDate && tour.saleEndDate" class="sale-dates">
+            From {{ tour.saleStartDate | date:'dd.MM.yyyy' }} to {{ tour.saleEndDate | date:'dd.MM.yyyy' }}
           </span>
         </div>
       </mat-card-content>
@@ -46,14 +49,14 @@
           color="primary" 
           (click)="addToCart(tour)" 
           [disabled]="!isTourConfirmed(tour)"
-          [matTooltip]="isTourConfirmed(tour) ? 'Dodaj turu u korpu' : 'Tura nije dostupna'">
+          [matTooltip]="isTourConfirmed(tour) ? 'Add tour to cart' : 'Tour is not available'">
           <mat-icon>add_shopping_cart</mat-icon>
-          Dodaj u Korpu
+          Add to Cart
         </button>
       </mat-card-actions>
     </mat-card>
   </div>
   <ng-template #noTours>
-    <p class="no-tours-message">Nema dostupnih tura. Vratite se kasnije.</p>
+    <p class="no-tours-message">No tours available. Please check back later.</p>
   </ng-template>
 </div>
