@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+﻿import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -28,11 +28,10 @@ interface BlogPreview {
   liked: boolean;
 }
 
-interface QuickAction {
-  label: string;
+interface InfoCard {
+  title: string;
   description: string;
-  route: string;
-  fallbackRoute?: string;
+  icon: string;
 }
 
 @Component({
@@ -58,7 +57,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   currentYear: number = new Date().getFullYear();
   activeSlide = 0;
   private slideInterval: ReturnType<typeof setInterval> | null = null;
-  isFabVisible = false;
   private userSubscription?: Subscription;
 
   isLoading = false;
@@ -70,6 +68,24 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   currentUserRole: UserRole = '';
 
   heroSlides: HeroSlide[] = [];
+
+  howItWorks: InfoCard[] = [
+    {
+      title: 'Discover tours',
+      description: 'Browse curated routes created by locals and seasoned authors.',
+      icon: 'travel_explore'
+    },
+    {
+      title: 'Create tours',
+      description: 'Authors publish memorable trips with key points and stories.',
+      icon: 'edit_location_alt'
+    },
+    {
+      title: 'Share experiences',
+      description: 'Post blogs and connect with travelers who love to explore.',
+      icon: 'groups'
+    }
+  ];
 
   blogs: BlogPreview[] = [
     {
@@ -144,50 +160,24 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   ];
 
-  clubs = [
-    {
-      title: 'Find your travel crew',
-      description: 'Join people who love the same destinations and adventures - you will never travel alone again.'
-    },
-    {
-      title: 'Community that shares experiences',
-      description: 'Exchange pictures, tips, and recommendations; inspire each other through real travel stories.'
-    },
-    {
-      title: 'Meet new people around the world',
-      description: 'Each club opens doors to new friendships, cultures, and unique perspectives.'
-    },
-    {
-      title: 'Create your own club and lead your community',
-      description: 'Make a group tailored to you - your rules, your topics, your travel values.'
-    }
-  ];
-
   constructor(
     private router: Router,
     private authService: AuthService,
     private publishedToursService: PublishedToursService
   ) { }
 
-  @HostListener('window:scroll', [])
-  onWindowScroll(): void {
-    this.isFabVisible = window.scrollY > 0;
-  }
-
   ngOnInit(): void {
-    this.heroSlides = this.buildHeroSlides(this.currentUserRole);
+    this.heroSlides = this.buildHeroSlides();
 
     this.userSubscription = this.authService.user$.subscribe(user => {
       this.isAuthenticated = !!user?.username;
       this.currentUserRole = (user?.role || '').toLowerCase() as UserRole;
-      this.heroSlides = this.buildHeroSlides(this.currentUserRole);
     });
 
     this.authService.checkIfUserExists();
 
     this.loadHomeTours();
     this.startSlideShow();
-    this.onWindowScroll();
   }
 
   ngOnDestroy(): void {
@@ -214,68 +204,23 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   }
 
-  private buildHeroSlides(role: UserRole): HeroSlide[] {
-    const browseRoute = this.getBrowseRoute(role);
-    const authorRoute = role === 'author' ? '/author-tours' : browseRoute;
-
+  private buildHeroSlides(): HeroSlide[] {
     return [
       {
         video: 'assets/main.mp4',
-        title: 'Your Adventure Starts Here',
-        subtitle: 'Find unique tours and uncover the hidden gems of the world.',
-        cta: 'Explore Tours',
-        ctaLink: browseRoute
+        title: 'Explorer. Tours built by locals.',
+        subtitle: 'Discover curated routes and stories you can actually follow.',
+        cta: 'Explore tours',
+        ctaLink: '/published-tours'
       },
       {
         video: 'assets/main.mp4',
-        title: 'Create Unforgettable Journeys',
-        subtitle: 'Design tours that inspire travelers and showcase your favorite places.',
-        cta: role === 'author' ? 'Manage My Tours' : 'Discover Tours',
-        ctaLink: authorRoute
+        title: 'Explore with confidence.',
+        subtitle: 'For tourists and authors who want more than a list.',
+        cta: 'Explore tours',
+        ctaLink: '/published-tours'
       }
     ];
-  }
-
-  private getBrowseRoute(role: UserRole): string {
-    return role === 'tourist' ? '/available-tours' : '/published-tours';
-  }
-
-  private getSearchRoute(role: UserRole): string {
-    if (role === 'tourist') return '/tourist-map';
-    if (role === 'author') return '/published-tours';
-    return '/published-tours';
-  }
-
-  get quickActions(): QuickAction[] {
-    if (!this.isAuthenticated) {
-      return [];
-    }
-
-    switch (this.currentUserRole) {
-      case 'tourist':
-        return [
-          { label: 'Browse tours', description: 'See available tours', route: '/available-tours', fallbackRoute: '/published-tours' },
-          { label: 'Search tours', description: 'Filter or view on map', route: '/tourist-map', fallbackRoute: '/available-tours' },
-          { label: 'Profile', description: 'View your traveler profile', route: '/stakeholders/profile', fallbackRoute: '/home' }
-        ];
-      case 'author':
-        return [
-          { label: 'My tours', description: 'Manage and edit your tours', route: '/author-tours', fallbackRoute: '/published-tours' },
-          { label: 'Create tour', description: 'Start a new tour', route: '/author-tours/form', fallbackRoute: '/author-tours' },
-          { label: 'Published tours', description: 'Preview public tours', route: '/published-tours' }
-        ];
-      case 'administrator':
-        return [
-          { label: 'Admin map', description: 'Manage monuments and facilities', route: '/admin-map', fallbackRoute: '/published-tours' },
-          { label: 'Requests', description: 'Handle pending requests', route: '/admin/requests', fallbackRoute: '/admin-map' },
-          { label: 'Problems', description: 'Review reported problems', route: '/admin/problems', fallbackRoute: '/admin-map' }
-        ];
-      default:
-        return [
-          { label: 'Browse tours', description: 'See available tours', route: this.getBrowseRoute(''), fallbackRoute: '/published-tours' },
-          { label: 'Search tours', description: 'Find your next trip', route: this.getSearchRoute(''), fallbackRoute: '/published-tours' }
-        ];
-    }
   }
 
   loadHomeTours(): void {
@@ -284,7 +229,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
     this.publishedToursService.getPublishedTours().pipe(take(1)).subscribe({
       next: (tours: PublishedTour[]) => {
-        this.homeTours = tours.slice(0, 3);
+        this.homeTours = tours.slice(0, 6);
         this.isLoading = false;
       },
       error: () => {
@@ -303,14 +248,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     return this.homeTours.length > 0;
   }
 
-  get browseRoute(): string {
-    return this.getBrowseRoute(this.currentUserRole);
-  }
-
-  get searchRoute(): string {
-    return this.getSearchRoute(this.currentUserRole);
-  }
-
   navigateTo(route: string, fallbackRoute: string = '/published-tours'): void {
     if (this.isNavigating) {
       return;
@@ -319,18 +256,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.router.navigateByUrl(route)
       .catch(() => this.router.navigateByUrl(fallbackRoute))
       .finally(() => this.isNavigating = false);
-  }
-
-  goToBrowse(): void {
-    this.navigateTo(this.getBrowseRoute(this.currentUserRole));
-  }
-
-  goToSearch(): void {
-    this.navigateTo(this.getSearchRoute(this.currentUserRole), this.getBrowseRoute(this.currentUserRole));
-  }
-
-  handleQuickAction(action: QuickAction): void {
-    this.navigateTo(action.route, action.fallbackRoute || '/published-tours');
   }
 
   openTourDetails(tourId: number): void {
@@ -429,3 +354,4 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
 }
+

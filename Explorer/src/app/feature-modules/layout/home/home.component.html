@@ -1,13 +1,18 @@
-<section #heroSection class="hero-section">
+﻿<section #heroSection class="hero-section">
   <video #heroVideo class="hero-video" [src]="currentSlide?.video" autoplay loop muted playsinline></video>
   <div class="hero-overlay">
     <button class="hero-arrow left" type="button" (click)="changeSlide(-1)" aria-label="Previous slide">
       <mat-icon>chevron_left</mat-icon>
     </button>
     <div class="hero-text" [@heroTextFade]="activeSlide">
+      <div class="hero-auth" *ngIf="!isAuthenticated">
+        <a routerLink="/login">Login</a>
+        <span class="dot">•</span>
+        <a routerLink="/register">Register</a>
+      </div>
       <h1 class="h1">{{ currentSlide?.title }}</h1>
       <p class="p-lg">{{ currentSlide?.subtitle }}</p>
-      <button class="btn-primary" type="button" (click)="navigateTo(currentSlide?.ctaLink || browseRoute, browseRoute)" [disabled]="isNavigating">{{ currentSlide?.cta }}</button>
+      <button class="btn-primary" type="button" (click)="navigateTo(currentSlide?.ctaLink || '/published-tours', '/published-tours')" [disabled]="isNavigating">{{ currentSlide?.cta }}</button>
     </div>
     <button class="hero-arrow right" type="button" (click)="changeSlide(1)" aria-label="Next slide">
       <mat-icon>chevron_right</mat-icon>
@@ -26,55 +31,33 @@
   </button>
 </section>
 
-<section class="section actions-section">
-  <div class="container" *ngIf="!isAuthenticated; else quickActionsBlock">
-    <div class="actions-header">
-      <p class="eyebrow">Get started</p>
-      <h2 class="h2">Plan or discover a tour</h2>
-      <p class="p">Use the shortcuts below to move without reloading the page.</p>
+<section class="section how-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">A platform for tourists and authors</h2>
+      <p class="p">Explore tours, publish your own, and share experiences with the community.</p>
     </div>
-    <div class="actions-row">
-      <div class="cta-buttons">
-        <button class="btn-primary" type="button" (click)="goToBrowse()" [disabled]="isNavigating || isLoading">Explore tours</button>
-        <button class="btn-secondary" type="button" (click)="goToSearch()" [disabled]="isNavigating">Search tours</button>
-      </div>
-      <div class="auth-buttons">
-        <button class="btn-outline-slide" type="button" (click)="navigateTo('/login', '/home')" [disabled]="isNavigating">Login</button>
-        <button class="btn-outline-slide" type="button" (click)="navigateTo('/register', '/home')" [disabled]="isNavigating">Register</button>
-      </div>
+    <div class="how-grid">
+      <article class="how-card" *ngFor="let item of howItWorks">
+        <div class="how-icon" aria-hidden="true">
+          <mat-icon>{{ item.icon }}</mat-icon>
+        </div>
+        <h3 class="h3">{{ item.title }}</h3>
+        <p class="p">{{ item.description }}</p>
+      </article>
     </div>
   </div>
-  <ng-template #quickActionsBlock>
-    <div class="container">
-      <div class="actions-header">
-        <p class="eyebrow">Quick actions</p>
-        <h2 class="h2">Keep moving without reloading</h2>
-      </div>
-      <div class="quick-actions-grid" *ngIf="quickActions.length; else quickFallback">
-        <button class="quick-action-card" type="button" *ngFor="let action of quickActions" (click)="handleQuickAction(action)" [disabled]="isNavigating">
-          <div class="h5">{{ action.label }}</div>
-          <p class="p-sm">{{ action.description }}</p>
-        </button>
-      </div>
-      <ng-template #quickFallback>
-        <div class="state-card empty-state">
-          <p class="p-sm">No quick actions available right now.</p>
-          <button class="btn-secondary" type="button" (click)="goToBrowse()" [disabled]="isNavigating">Explore tours</button>
-        </div>
-      </ng-template>
-    </div>
-  </ng-template>
 </section>
 
 <section #toursSection class="tours-section section">
   <div class="container">
-    <div class="tours-header flex-between">
+    <div class="tours-header">
       <div>
-        <p class="eyebrow">Latest tours</p>
-        <h2 class="h2">Discover our destinations</h2>
-        <p class="eyebrow small muted">Newest highlights from the marketplace</p>
+        <p class="eyebrow">Featured tours</p>
+        <h2 class="h2">Start with a trip worth sharing</h2>
+        <p class="eyebrow small muted">Up to 6 curated routes from the marketplace</p>
       </div>
-      <button class="btn-outline-slide" type="button" (click)="goToBrowse()" [disabled]="isNavigating || isLoading">Explore tours</button>
     </div>
 
     <div *ngIf="isLoading" class="state-card loading-state">
@@ -88,16 +71,15 @@
     </div>
 
     <div *ngIf="!isLoading && !errorMessage && !hasTours" class="state-card empty-state">
-      <p class="p-sm">No tours available yet.</p>
-      <button class="btn-secondary" type="button" (click)="goToBrowse()" [disabled]="isNavigating">Browse all tours</button>
+      <p class="p-sm">No tours available yet. Check back soon for new adventures.</p>
     </div>
 
     <div *ngIf="!isLoading && !errorMessage && hasTours" class="tours-grid">
-      <article class="tour-card" *ngFor="let tour of homeTours; let i = index" [ngClass]="{'featured': i === 0}">
+      <article class="tour-card" *ngFor="let tour of homeTours">
         <img [src]="tour.imageUrl || 'assets/tours/Veneciji.jfif'" [alt]="tour.name" loading="lazy">
         <div class="tour-card-content">
           <div>
-            <p class="eyebrow small">{{ tour.tags?.[0] || '#Tour' }}</p>
+            <p class="eyebrow small">{{ tour.tags[0] || '#Tour' }}</p>
             <h3 class="h3">{{ tour.name }}</h3>
             <p class="p">{{ tour.description }}</p>
             <div class="tour-meta">
@@ -115,7 +97,11 @@
 
 <section class="section blogs-section">
   <div class="container">
-    <h2 class="h2 section-title blogs-title">Travel experiences</h2>
+    <div class="section-header centered">
+      <p class="eyebrow">Travel experiences</p>
+      <h2 class="h2 section-title blogs-title">Stories from Explorer members</h2>
+      <p class="p">Real tips and highlights from the community.</p>
+    </div>
   </div>
 
   <div class="blogs-wrapper">
@@ -151,41 +137,22 @@
   </div>
 </section>
 
-<section class="clubs-section section">
-  <div class="clubs-container">
-    <h2 class="h2 clubs-title">Join Our Community Clubs</h2>
-    <div class="clubs-grid">
-      <div class="club-card" *ngFor="let club of clubs">
-        <h3 class="h3 club-title">{{ club.title }}</h3>
-        <p class="p club-description">{{ club.description }}</p>
-      </div>
-    </div>
-    <div class="clubs-cta">
-      <button class="btn-primary" type="button" (click)="navigateTo('/clubs', '/home')" [disabled]="isNavigating">View our clubs</button>
-    </div>
+<section class="section community-section">
+  <div class="community-overlay"></div>
+  <div class="community-content">
+    <p class="eyebrow">Join our community</p>
+    <h2 class="h2">Travel is better together</h2>
+    <p class="p">Meet fellow explorers, share experiences, and build lasting connections.</p>
+    <button class="btn-outline-slide" type="button" (click)="navigateTo('/clubs', '/home')" [disabled]="isNavigating">View clubs</button>
   </div>
 </section>
 
-<section class="map-section section">
-  <div class="map-stack">
-    <div class="map-banner">
-      <img src="assets/LeteciHolandjanin1.png" alt="Map with airplane routes" />
-      <div class="map-banner-title">Get Your Trip!</div>
-    </div>
-    <div class="map-card overlapping">
-      <app-map style="height: 500px;"></app-map>
-    </div>
+<section class="section authors-strip">
+  <div class="container authors-row">
+    <p class="p">For authors: publish tours and build your following.</p>
+    <a class="text-link" routerLink="/author-tours">Learn about authoring</a>
   </div>
 </section>
-
-<button [class.visible]="isFabVisible" class="fab btn-primary" type="button" (click)="goToBrowse()" [disabled]="isNavigating">
-  <img src="assets/map_1.png" alt="Map icon" class="fab-icon">
-  <span class="fab-text">
-    PLAN<br>
-    YOUR<br>
-    TRIP
-  </span>
-</button>
 
 <footer class="site-footer">
   <div class="container footer-grid">
@@ -229,3 +196,5 @@
     </div>
   </div>
 </footer>
+
+

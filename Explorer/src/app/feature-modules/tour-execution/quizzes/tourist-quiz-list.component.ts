@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'xp-tourist-quiz-list',
   templateUrl: './tourist-quiz-list.component.html',
-  styleUrls: ['./tourist-quiz-list.component.css'],
+  styleUrls: ['./tourist-quiz-list.component.scss'],
 })
 export class TouristQuizListComponent implements OnInit {
   quizzes: QuizDto[] = [];

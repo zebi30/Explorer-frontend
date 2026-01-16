@@ -8,7 +8,7 @@ import { AddEquipmentDialogComponent } from './add-equipment-dialog.component';
 @Component({
   selector: 'xp-tourist-equipment',
   templateUrl: './tourist-equipment.component.html',
-  styleUrls: ['./tourist-equipment.component.css']
+  styleUrls: ['./tourist-equipment.component.scss']
 })
 export class TouristEquipmentComponent implements OnInit {
   myEquipment: TouristEquipment[] = [];
