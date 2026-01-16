@@ -1,41 +1,65 @@
-<div class="review-app-container">
-  <h2>Rate the application</h2>
+<div class="review-page">
+  <section class="review-hero">
+    <div class="container">
+      <p class="eyebrow">Feedback</p>
+      <h1 class="h1">Rate the app</h1>
+      <p class="p-lg">Help us improve by sharing your experience.</p>
+    </div>
+  </section>
 
-  <div *ngIf="!review">
-    <p>You have not rated the application yet.</p>
-    <div class="form-row">
-      <label for="rating">Rating (1-5):</label>
-      <input id="rating" type="number" min="1" max="5" [(ngModel)]="rating">
-    </div>
-    <div class="error" *ngIf="!isRatingValid()">
-      Rating must be between 1 and 5.
-    </div>
-    <div class="form-row">
-      <label for="comment">Comment:</label>
-      <textarea id="comment" rows="3" [(ngModel)]="comment"></textarea>
-    </div>
-    <button mat-raised-button color="primary" (click)="create()" [disabled]="!isRatingValid()">Save rating</button>
-  </div>
+  <section class="review-content">
+    <div class="container">
+      <div class="review-card">
+        <div *ngIf="!review">
+          <p class="helper-text">You have not rated the application yet.</p>
+          <div class="form-row">
+            <label for="rating">Rating (1-5)</label>
+            <input id="rating" type="number" min="1" max="5" [(ngModel)]="rating">
+          </div>
+          <div class="error" *ngIf="!isRatingValid()">
+            Rating must be between 1 and 5.
+          </div>
+          <div class="form-row">
+            <label for="comment">Comment</label>
+            <textarea id="comment" rows="4" [(ngModel)]="comment"></textarea>
+          </div>
+          <div class="actions">
+            <button mat-raised-button color="primary" (click)="create()" [disabled]="!isRatingValid()">Save rating</button>
+          </div>
+        </div>
 
-  <div *ngIf="review">
-    <p>Your current rating: <strong>{{ review.rating }}</strong></p>
-    <p *ngIf="review.comment">Comment: {{ review.comment }}</p>
-    <p>Created at: {{ review.createdAt | date:'short' }}</p>
-    <p *ngIf="review.updatedAt">Last updated: {{ review.updatedAt | date:'short' }}</p>
+        <div *ngIf="review && !isEditing">
+          <div class="review-summary">
+            <p class="summary-title">Your current rating: <span class="summary-score-inline">{{ review.rating }}</span></p>
+            <p *ngIf="review.comment" class="summary-comment">Comment: {{ review.comment }}</p>
+            <p class="summary-meta">Created at: {{ review.createdAt | date:'short' }}</p>
+            <p *ngIf="review.updatedAt" class="summary-meta">Last updated: {{ review.updatedAt | date:'short' }}</p>
+          </div>
 
-    <div class="form-row">
-      <label for="rating-edit">Updated rating (1-5):</label>
-      <input id="rating-edit" type="number" min="1" max="5" [(ngModel)]="rating">
-    </div>
-    <div class="error" *ngIf="!isRatingValid()">
-      Rating must be between 1 and 5.
-    </div>
-    <div class="form-row">
-      <label for="comment-edit">Updated comment:</label>
-      <textarea id="comment-edit" rows="3" [(ngModel)]="comment"></textarea>
-    </div>
+          <div class="actions">
+            <button mat-raised-button color="primary" (click)="startEdit()">Edit</button>
+          </div>
+        </div>
 
-    <button mat-raised-button color="primary" (click)="update()" [disabled]="!isRatingValid()">Save changes</button>
-    <button mat-raised-button color="warn" (click)="delete()">Delete rating</button>
-  </div>
+        <div *ngIf="review && isEditing">
+          <div class="form-row">
+            <label for="rating-edit">Update rating (1-5)</label>
+            <input id="rating-edit" type="number" min="1" max="5" [(ngModel)]="rating">
+          </div>
+          <div class="error" *ngIf="!isRatingValid()">
+            Rating must be between 1 and 5.
+          </div>
+          <div class="form-row">
+            <label for="comment-edit">Update comment</label>
+            <textarea id="comment-edit" rows="4" [(ngModel)]="comment"></textarea>
+          </div>
+
+          <div class="actions">
+            <button mat-raised-button color="primary" (click)="update()" [disabled]="!isRatingValid()">Save rating</button>
+            <button mat-raised-button (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
