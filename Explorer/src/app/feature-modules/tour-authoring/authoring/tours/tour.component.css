@@ -15,17 +15,19 @@
 }
 
 .tours-container {
+	width: 100%;
 	max-width: 1280px; 
-	margin-top: 1.5rem;
+	margin: 1.5rem auto;
 	padding: 0 1.5rem; 
+	box-sizing: border-box;
 }
 
 .header {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-top: 1.5rem;
-	margin-bottom: 3.5rem; 
+	margin-bottom: 2rem; 
+	width: 100%;
 }
 
 .tables {
@@ -122,6 +124,7 @@ button.btn-secondary mat-icon, .btn-secondary mat-icon {
 }
 
 table {
+	table-layout: fixed;
 	border-collapse: collapse;
 	font-size: 0.95em;
 	font-family: var(--font-main);
@@ -157,8 +160,14 @@ thead tr {
 	font-size: var(--text-sm);
 }
 
-th, td {
+th {
 	padding: 0.5rem 0.75rem;
+}
+td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 60px; 
 }
 
 tbody tr {
@@ -174,5 +183,105 @@ tbody tr:nth-of-type(even) {
 	font-style: italic;
 }
 
+::ng-deep .mat-mdc-tab-group {
+    --mdc-tab-indicator-active-indicator-color: var(--color-tertiary) !important;
+    --mat-tab-header-active-label-text-color: var(--color-tertiary) !important;
+    --mat-tab-header-inactive-label-text-color: var(--color-primary) !important;
+    --mat-tab-header-active-icon-color: var(--color-tertiary) !important;
+    --mat-tab-header-inactive-icon-color: var(--color-primary) !important;
+    font-family: var(--font-main) !important;
+	width: 100%;
+}
 
+.tab-icon {
+    margin-right: 8px;
+    vertical-align: middle;
+}
 
+.tab-content {
+    padding: 2rem 0;
+	min-height: 560px;
+	display: flex;
+	flex-direction: column;
+}
+
+.actions-column {
+    text-align: right;
+    padding-right: 1rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tours-container {
+    max-width: 1400px;
+}
+
+::ng-deep .mdc-tab__text-label {
+    font-weight: 600 !important;
+    letter-spacing: 0.5px;
+}
+
+mat-tab-group {
+    border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+.tab-icon {
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.tab-content {
+    padding: 2rem 0;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.actions-column {
+    text-align: right;
+    white-space: nowrap;
+    min-width: 160px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.pagination-container {
+    display: flex;
+    justify-content: flex-end; 
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+    padding: 1.5rem 0;
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.pagination-container button {
+    background: #f0f0f0 !important;
+    border-radius: 4px;
+}
+
+.pagination-container button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-container span {
+    min-width: 100px;
+    text-align: center;
+}
+
+th:nth-child(1), td:nth-child(1) { width: 15%; } /* Name */
+th:nth-child(2), td:nth-child(2) { width: 25%; } /* Description */
+th:nth-child(3), td:nth-child(3) { width: 12%; } /* Difficulty */
+th:nth-child(4), td:nth-child(4) { width: 10%; } /* Price */
+th:nth-child(5), td:nth-child(5) { width: 23%; } /* Tags */
+th:nth-child(6), td:nth-child(6) { width: 15%; } /* Actions */
+
+::ng-deep .mat-mdc-tab-header{
+	margin-bottom: 0.5rem;
+}
