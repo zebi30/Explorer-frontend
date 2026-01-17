@@ -8,7 +8,7 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 @Component({
   selector: 'xp-club', 
   templateUrl: './club.component.html',
-  styleUrls: ['./club.component.css']
+  styleUrls: ['./club.component.scss']
 })
 
 export class ClubComponent implements OnInit {

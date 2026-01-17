@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'xp-problem-list',
   templateUrl: './problem-list.component.html',
-  styleUrls: ['./problem-list.component.css'],
+  styleUrls: ['./problem-list.component.scss'],
 })
 export class ProblemListComponent implements OnInit {
   problems: Problem[] = [];
