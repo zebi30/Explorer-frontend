@@ -19,11 +19,11 @@ import { ProblemMessagingModule } from './feature-modules/problem-messaging/prob
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
 import { UserMessagingComponent } from './feature-modules/user-messaging/user-messaging.component';
+import { UserMessagingModule } from './feature-modules/user-messaging/user-messaging.module';
 
 @NgModule({
   declarations: [
     AppComponent,
-    UserMessagingComponent,
   ],
   imports: [
     BrowserModule,
@@ -41,7 +41,8 @@ import { UserMessagingComponent } from './feature-modules/user-messaging/user-me
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
-    MarkdownModule.forRoot({ loader: HttpClient })
+    MarkdownModule.forRoot({ loader: HttpClient }),
+    UserMessagingModule,
   ],
   providers: [
     {

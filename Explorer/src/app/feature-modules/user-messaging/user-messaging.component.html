@@ -1,36 +1,44 @@
 <div class="chat-wrapper">
-  <div class="chat-sidebar">
-    <h3>Following</h3>
-    <div *ngFor="let user of followedUsers" class="chat-user" (click)="openChat(user)">
-      <div class="avatar">{{ user.username }}</div>
-      <div class="user-info">
-        <p>{{ user.username }}</p>
-        <span *ngIf="user.id != 0" class="badge"></span>
+  
+  <div class="chat-single-column" *ngIf="!selectedUser">
+    <div class="user-list">
+      <div *ngFor="let user of followedUsers" class="chat-user" (click)="openChat(user)">
+        <div class="avatar-circle">{{ user.username[0].toUpperCase() }}</div>
+        <div class="user-info">
+          <p class="username">{{ user.username }}</p>
+          <p class="last-msg-preview">Click to chat...</p>
+        </div>
+        <div class="unread-badge" *ngIf="user.unreadCount > 0">{{ user.unreadCount }}</div>
       </div>
     </div>
   </div>
 
-  <div class="chat-thread" *ngIf="selectedUser">
+  <div class="chat-single-column" *ngIf="selectedUser">
     <div class="thread-header">
-      <h3>{{ selectedUser.name }} {{ selectedUser.surname }}</h3>
+      <button mat-icon-button (click)="selectedUser = null">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-avatar">{{ selectedUser.username[0].toUpperCase() }}</div>
+      <h3>{{ selectedUser.username }}</h3>
     </div>
 
     <div class="messages">
-      <div *ngFor="let msg of messages" class="message" [ngClass]="{'sent': msg.senderId === currentUserId, 'received': msg.senderId !== currentUserId}">
-        <p>{{ msg.content }}</p>
-        <span>{{ msg.timestamp | date:'short' }}</span>
+      <div *ngFor="let msg of messages" 
+           class="message" 
+           [ngClass]="{'sent': msg.senderId === currentUserId, 'received': msg.senderId !== currentUserId}">
+        <p class="message-content">{{ msg.content }}</p>
+        <span class="message-timestamp">{{ msg.timestamp | date:'shortTime' }}</span>
       </div>
     </div>
 
     <div class="message-input">
       <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Your message</mat-label>
+        <textarea matInput [(ngModel)]="newMessageContent" (keyup.enter)="sendMessage()" placeholder="Type..."></textarea>
       </mat-form-field>
-      <button mat-flat-button color="primary" (click)="sendMessage()">Send</button>
+      <button mat-icon-button color="primary" (click)="sendMessage()">
+        <mat-icon>send</mat-icon>
+      </button>
     </div>
   </div>
 
-  <div class="chat-thread empty" *ngIf="!selectedUser">
-    <p>Select a user to start chat</p>
-  </div>
 </div>

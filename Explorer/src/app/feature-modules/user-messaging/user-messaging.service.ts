@@ -17,6 +17,6 @@ export class UserMessagingService {
   }
 
   getFollowing(id: number) : Observable<any> {
-    return this.http.get<any>(environment.apiHost + `following/${id}`);
+    return this.http.get<any>(environment.apiHost + `following/following/${id}`);
   }
 }

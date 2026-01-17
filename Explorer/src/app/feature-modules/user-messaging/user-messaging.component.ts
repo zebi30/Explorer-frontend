@@ -9,13 +9,14 @@ import { UserMessagingService } from './user-messaging.service';
   styleUrls: ['./user-messaging.component.css']
 })
 export class UserMessagingComponent implements OnInit{
-  followedUsers: User[] = [];
+  followedUsers: any[] = [];
   currentUser: User | null = null;
   messages: any[] = [];
-  newMessageContent = '';
+  newMessageContent: string = '';
   currentUserId: number = 0;
- selectedUser: any = null;
- 
+  selectedUser: any = null;
+  unreadCount: number = 0;
+
   constructor(private service: UserMessagingService, private authService: AuthService) { }
 
   ngOnInit() {
