@@ -2,3 +2,13 @@
 <main [class.main-content]="!isHomePage">
   <router-outlet></router-outlet>
 </main>
+
+<div class="floating-chat-container" *ngIf="isChatVisible">
+    <div class="chat-header-bar">
+        <span>Poruke</span>
+        <button class="close-btn" (click)="toggleChat()">×</button>
+    </div>
+    <div class="chat-content">
+        <xp-user-messaging></xp-user-messaging>
+    </div>
+</div>

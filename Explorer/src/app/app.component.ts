@@ -3,6 +3,7 @@ import { AuthService } from './infrastructure/auth/auth.service';
 import 'leaflet-routing-machine';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { UserMessagingService } from './feature-modules/user-messaging/user-messaging.service';
 
 @Component({
   selector: 'app-root',
@@ -12,10 +13,12 @@ import { filter } from 'rxjs';
 export class AppComponent implements OnInit {
   title = 'Explorer';
   isHomePage = false;
+  isChatVisible = false;
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private messagingService : UserMessagingService
   ) {}
 
 
@@ -27,6 +30,14 @@ export class AppComponent implements OnInit {
     ).subscribe((event: any) => {
       this.isHomePage = event.urlAfterRedirects === '/home' || event.urlAfterRedirects === '/';
     });
+
+    this.messagingService.chatVisible$.subscribe(visible => {
+      this.isChatVisible = visible;
+    });
+  }
+
+  toggleChat(): void {
+    this.messagingService.toggleChat();
   }
   
   private checkIfUserExists(): void {

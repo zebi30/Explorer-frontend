@@ -74,6 +74,10 @@
               matBadgeColor="warn">shopping_cart</mat-icon>
           </a>
           <app-notification-bell></app-notification-bell>
+          <button mat-icon-button (click)="toggleChat()" class="chat-button">
+            <mat-icon>chat</mat-icon>
+            <span *ngIf="unreadCount > 0" class="chat-badge">{{ unreadCount }}</span>
+          </button>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>

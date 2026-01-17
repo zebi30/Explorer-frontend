@@ -18,10 +18,12 @@ import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { UserMessagingComponent } from './feature-modules/user-messaging/user-messaging.component';
 
 @NgModule({
   declarations: [
     AppComponent,
+    UserMessagingComponent,
   ],
   imports: [
     BrowserModule,

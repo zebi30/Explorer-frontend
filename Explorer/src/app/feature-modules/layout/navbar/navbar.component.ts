@@ -4,6 +4,7 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { ShoppingCartService } from '../../marketplace/shopping-cart.service';
+import { UserMessagingService } from '../../user-messaging/user-messaging.service';
 
 @Component({
   selector: 'xp-navbar',
@@ -15,11 +16,13 @@ export class NavbarComponent implements OnInit {
   user: User | undefined;
   navbarSolid = true; // Default to solid
   cartItemCount = 0;
+  unreadCount = 0;
 
   constructor(
     private authService: AuthService, 
     private router: Router,
-    private cartService: ShoppingCartService
+    private cartService: ShoppingCartService,
+    private messagingService : UserMessagingService
   ) {}
 
   @HostListener('window:scroll', [])
@@ -57,5 +60,9 @@ export class NavbarComponent implements OnInit {
 
   onLogout(): void {
     this.authService.logout();
+  }
+
+  toggleChat(): void {
+    this.messagingService.toggleChat();
   }
 }

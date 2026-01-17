@@ -1,0 +1,36 @@
+<div class="chat-wrapper">
+  <div class="chat-sidebar">
+    <h3>Following</h3>
+    <div *ngFor="let user of followedUsers" class="chat-user" (click)="openChat(user)">
+      <div class="avatar">{{ user.username }}</div>
+      <div class="user-info">
+        <p>{{ user.username }}</p>
+        <span *ngIf="user.id != 0" class="badge"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-thread" *ngIf="selectedUser">
+    <div class="thread-header">
+      <h3>{{ selectedUser.name }} {{ selectedUser.surname }}</h3>
+    </div>
+
+    <div class="messages">
+      <div *ngFor="let msg of messages" class="message" [ngClass]="{'sent': msg.senderId === currentUserId, 'received': msg.senderId !== currentUserId}">
+        <p>{{ msg.content }}</p>
+        <span>{{ msg.timestamp | date:'short' }}</span>
+      </div>
+    </div>
+
+    <div class="message-input">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Your message</mat-label>
+      </mat-form-field>
+      <button mat-flat-button color="primary" (click)="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <div class="chat-thread empty" *ngIf="!selectedUser">
+    <p>Select a user to start chat</p>
+  </div>
+</div>
