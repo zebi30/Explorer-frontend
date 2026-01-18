@@ -26,6 +26,8 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     latitude: 45.2671,
     longitude: 19.8335
   };
+  currentAddress: string = 'Loading address...';
+  nextKeyPointAddress: string = '';
 
   private mainMap: L.Map | undefined;
   private currentPositionMarker: L.Marker | undefined;
@@ -75,6 +77,29 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     // Don't initialize map here - wait until tour is started
   }
 
+  private async reverseGeocode(lat: number, lon: number): Promise<string> {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`);
+      const data = await response.json();
+      
+      if (data && data.address) {
+        const addr = data.address;
+        const parts = [];
+        
+        if (addr.road) parts.push(addr.road);
+        if (addr.house_number) parts.push(addr.house_number);
+        if (addr.city || addr.town || addr.village) parts.push(addr.city || addr.town || addr.village);
+        if (addr.country) parts.push(addr.country);
+        
+        return parts.length > 0 ? parts.join(', ') : `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      }
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    }
+  }
+
   initializeMap(): void {
     const mapElement = document.getElementById('mainMap');
     if (!mapElement) {
@@ -118,6 +143,11 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     };
     
     console.log('New position selected:', this.currentPosition);
+    
+    // Update address
+    this.reverseGeocode(e.latlng.lat, e.latlng.lng).then(address => {
+      this.currentAddress = address;
+    });
     
     // Update position marker
     this.updateCurrentPositionMarker();
@@ -176,6 +206,16 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
           this.pathToFirstKeyPoint = response.routeToFirstKeyPoint || [];
           this.tourStarted = true;
           
+          // Load addresses
+          this.reverseGeocode(this.currentPosition.latitude, this.currentPosition.longitude).then(addr => {
+            this.currentAddress = addr;
+          });
+          if (this.firstKeyPoint) {
+            this.reverseGeocode(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude).then(addr => {
+              this.nextKeyPointAddress = addr;
+            });
+          }
+          
           // Display map with key points
           setTimeout(() => {
             this.initializeMap();
@@ -232,6 +272,16 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
 
         console.log('First Key Point received:', this.firstKeyPoint);
         console.log('Current Position:', this.currentPosition);
+        
+        // Load addresses
+        this.reverseGeocode(this.currentPosition.latitude, this.currentPosition.longitude).then(addr => {
+          this.currentAddress = addr;
+        });
+        if (this.firstKeyPoint) {
+          this.reverseGeocode(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude).then(addr => {
+            this.nextKeyPointAddress = addr;
+          });
+        }
 
         this.isLoading = false;
 

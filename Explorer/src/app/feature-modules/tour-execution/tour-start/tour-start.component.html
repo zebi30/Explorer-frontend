@@ -14,37 +14,54 @@
 
   <!-- Tour Information First -->
   <div class="tour-active" *ngIf="tourStarted && tourExecution">
-    <div class="success-message">
-      <mat-icon>check_circle</mat-icon>
-      <h3>Tour is active</h3>
-    </div>
-
     <div class="execution-info">
-      <div class="info-card">
-        <h4>Session information</h4>
-        <p><strong>Status:</strong> {{ tourExecution.status === 0 ? 'Active' : 'Inactive' }}</p>
-        <p><strong>Start time:</strong> {{ tourExecution.startTime | date:'dd.MM.yyyy HH:mm' }}</p>
-        <p><strong>Initial position:</strong> 
-          {{ tourExecution.initialPosition.latitude | number:'1.4-4' }}, 
-          {{ tourExecution.initialPosition.longitude | number:'1.4-4' }}
-        </p>
+      <div class="info-card session-card">
+        <div class="card-icon">
+          <mat-icon>play_circle</mat-icon>
+        </div>
+        <div class="card-content">
+          <h4>Session information</h4>
+          <div class="info-row">
+            <span class="label">Status:</span>
+            <span class="value status-badge">{{ tourExecution.status === 0 ? 'Active' : 'Inactive' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Start time:</span>
+            <span class="value">{{ tourExecution.startTime | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Your position:</span>
+            <span class="value">{{ currentAddress }}</span>
+          </div>
+        </div>
       </div>
 
-      <div class="info-card" *ngIf="firstKeyPoint">
-        <h4>Next key point</h4>
-        <p><strong>Name:</strong> {{ firstKeyPoint.name || 'Kp1' }}</p>
-        <p><strong>Description:</strong> {{ firstKeyPoint.description || 'opis 1' }}</p>
-        <p class="navigation-hint">
-          Follow the path to the next key point
-        </p>
+      <div class="info-card keypoint-card" *ngIf="firstKeyPoint">
+        <div class="card-icon keypoint-icon">
+          <mat-icon>location_on</mat-icon>
+        </div>
+        <div class="card-content">
+          <h4>Next key point</h4>
+          <p class="keypoint-name">{{ firstKeyPoint.name || 'Kp1' }}</p>
+          <p class="keypoint-desc">{{ firstKeyPoint.description || 'opis 1' }}</p>
+          <div class="info-row">
+            <span class="label">Location:</span>
+            <span class="value">{{ nextKeyPointAddress }}</span>
+          </div>
+        </div>
       </div>
 
-      <div class="info-card" *ngIf="!firstKeyPoint && progressPercentage === 100">
-        <h4>🎉 Tour Completed!</h4>
-        <p>Congratulations! You have completed all key points on this tour.</p>
-        <p class="navigation-hint">
-          Click "Complete Tour" below to finish.
-        </p>
+      <div class="info-card completed-card" *ngIf="!firstKeyPoint && progressPercentage === 100">
+        <div class="card-icon success-icon">
+          <mat-icon>celebration</mat-icon>
+        </div>
+        <div class="card-content">
+          <h4>Tour Completed!</h4>
+          <p>Congratulations! You have completed all key points on this tour.</p>
+          <p class="navigation-hint">
+            Click "Complete Tour" below to finish.
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -82,7 +99,7 @@
       </div>
       <ul>
         <li *ngFor="let kp of completedKeyPoints">
-          <span class="check-icon">✅</span>
+          <span class="check-icon">✓</span>
           <strong>{{ kp.keyPointName }}</strong>
           <span class="time">{{ kp.completedAt | date:'short' }}</span>
         </li>
@@ -111,7 +128,7 @@
 <div class="modal-overlay" *ngIf="showSecretsModal" (click)="closeSecretsModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>🔓 Unlocked Secrets</h3>
+      <h3>Unlocked Secrets</h3>
       <button mat-icon-button (click)="closeSecretsModal()" class="close-btn">
         <mat-icon>close</mat-icon>
       </button>
