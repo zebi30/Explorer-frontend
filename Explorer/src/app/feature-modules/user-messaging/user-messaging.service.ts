@@ -20,7 +20,14 @@ export class UserMessagingService {
   constructor(private http: HttpClient, private notificationService: NotificationService) { }
   
   toggleChat() {
-    this.chatVisibleSource.next(!this.chatVisibleSource.value);
+    const newValue = !this.chatVisibleSource.value;
+    this.chatVisibleSource.next(newValue);
+
+    if (!newValue) {
+      this.selectedUserSource.next(null);
+    } else {
+      this.selectedUserSource.next(null);
+    }
   }
 
   getFollowing(id: number) : Observable<any> {
