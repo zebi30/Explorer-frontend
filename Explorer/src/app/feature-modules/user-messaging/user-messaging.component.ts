@@ -41,23 +41,46 @@ export class UserMessagingComponent implements OnInit{
   }
 
   openChat(user: any) {
-
+    this.selectedUser = user;     
+    this.loadMessages();    
   }
 
   loadMessages() {
-
+    if (this.selectedUser) {
+      this.service.getConverstation(this.selectedUser.id).subscribe({
+        next: (result) => {
+          this.messages = result.results;
+        },
+        error: (err) => console.error("Error loading user messages.", err)
+      });
+    }
   }
 
   sendMessage() {
-    if (!this.newMessageContent.trim()) return;
+    if (!this.newMessageContent.trim() || !this.selectedUser) return;
 
-    const newMsg = {
-      content: this.newMessageContent,
-      senderId: this.currentUserId,
-      timestamp: new Date()
-    };
+    const messageDto = {
+        receiverId: this.selectedUser.id,
+        content: this.newMessageContent,
+        timestamp: new Date().toISOString()
+      };
 
-    this.messages.push(newMsg);
-    this.newMessageContent = ''; 
+    this.service.sendMessage(messageDto).subscribe({
+        next: (res) => {
+          this.messages.push(res); 
+          this.newMessageContent = '';
+          this.scrollToBottom();
+        },
+        error: (err) => console.error("Error when sending message.", err)
+      }); 
+  }
+
+  scrollToBottom() {
+    setTimeout(() => {
+      const msgContainer = document.querySelector('.messages');
+      if (msgContainer) {
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+    });
   }
 }
