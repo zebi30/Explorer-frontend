@@ -7,7 +7,7 @@ import { environment } from 'src/env/environment'
 import { Router } from '@angular/router'; 
 import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { User } from '../../../infrastructure/auth/model/user.model';
-import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
+import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { ReportReason } from '../model/comment-report-status.enum';
 import { CommentReportCreate } from '../model/blog.model';
@@ -37,7 +37,6 @@ export class BlogDetailsComponent implements OnInit {
   comments: Comment[] = [];
   commentsLoaded = false;
   showComments = false;
-  shouldEdit = false;
   newCommentText = '';
   editingCommentId: number | null = null;
   editedCommentText = '';
@@ -54,7 +53,7 @@ export class BlogDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.currentUser = user;
-      this.getBlog(); 
+      this.getBlog();
     });
   }
 
@@ -173,41 +172,38 @@ export class BlogDetailsComponent implements OnInit {
 
   private loadComments(id: number): void
   {
-    this.service.getComments(id).subscribe
-    (
-      {
-        next: (result) => {
-          this.comments = result.map(c => {
-            if (!c.authorProfilePicture || c.authorProfilePicture === "") {
-              c.authorProfilePicture = ""; 
-            } else if (!c.authorProfilePicture.startsWith('http')) {
-              c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
-            }
-            return c;
-          });
-          this.commentsLoaded = true;
-
-          if (!this.currentUser) {
-            this.comments.forEach(c => {
-              c.isReportedByMe = false;
-            });
-            return;
+    this.service.getComments(id).subscribe({
+      next: (result) => {
+        this.comments = result.map(c => {
+          if (!c.authorProfilePicture || c.authorProfilePicture === "") {
+            c.authorProfilePicture = "";
+          } else if (!c.authorProfilePicture.startsWith('http')) {
+            c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
           }
+          return c;
+        });
+        this.commentsLoaded = true;
 
+        if (!this.currentUser) {
           this.comments.forEach(c => {
-            this.service.getReportStatus(id, c.id).subscribe({
-              next: (status) => {
-                c.isReportedByMe = status.alreadyReported; 
-              },
-              error: () => {
-                c.isReportedByMe = false;
-              }
-            });
+            c.isReportedByMe = false;
           });
-        },
-        error: (err) => {
-          console.error('Error loading comments', err)
+          return;
         }
+
+        this.comments.forEach(c => {
+          this.service.getReportStatus(id, c.id).subscribe({
+            next: (status) => {
+              c.isReportedByMe = status.alreadyReported;
+            },
+            error: () => {
+              c.isReportedByMe = false;
+            }
+          });
+        });
+      },
+      error: (err) => {
+        console.error('Error loading comments', err);
       }
     });
   }
@@ -283,8 +279,6 @@ export class BlogDetailsComponent implements OnInit {
     const text = (this.editedCommentText || '').trim();
     if (!text) return;
     const dto = { text };
-    const commentId = this.comments[index]?.id;
-    if (!commentId) return;
 
     this.service.editComment(this.blog.id, c.id, dto).subscribe({
       next: () => {

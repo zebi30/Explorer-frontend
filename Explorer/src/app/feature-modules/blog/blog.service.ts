@@ -87,10 +87,6 @@ export class BlogService {
     return this.http.delete<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`);
   }
 
-  getVotes(blogId: number): Observable<VoteResponse> {
-    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
-  }
-
   getLocations(): Observable<BlogLocationId[]> {
     return this.http.get<BlogLocationId[]>(`${environment.apiHost}blog-locations`);
   }
