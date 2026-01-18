@@ -32,6 +32,14 @@ export class UserMessagingComponent implements OnInit{
       this.loadFollowedUsers();
       this.loadRequests();
     }
+
+    this.service.selectedUser$.subscribe(user => {
+      if (!user) return;
+
+      this.selectedUser = user;
+      this.view = 'chats';
+      this.loadMessages();
+    });
   }
 
   loadFollowedUsers() {
@@ -92,7 +100,7 @@ export class UserMessagingComponent implements OnInit{
 
     this.isRequestMode = (this.view === 'requests');
 
-    this.service.openChat(user.id);
+    this.service.openChat(user);
     this.loadMessages();    
     user.unreadCount = 0;
   }

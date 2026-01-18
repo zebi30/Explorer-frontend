@@ -14,6 +14,9 @@ export class UserMessagingService {
   private unreadChatCountSubject = new BehaviorSubject<number>(0);
   unreadChatCount$ = this.unreadChatCountSubject.asObservable();
 
+  private selectedUserSource = new BehaviorSubject<any | null>(null);
+  selectedUser$ = this.selectedUserSource.asObservable();
+
   constructor(private http: HttpClient, private notificationService: NotificationService) { }
   
   toggleChat() {
@@ -36,9 +39,12 @@ export class UserMessagingService {
     return this.http.post<any>(environment.apiHost + `social-messages`, message)
   }
 
-  openChat(otherUserId: number) {
+  openChat(user: any) {
+    this.selectedUserSource.next(user);
     this.chatVisibleSource.next(true);
     this.notificationService.getUnreadNotifications().subscribe(notifications => {
+
+    const otherUserId = user.id;
 
       const chatNotifications = notifications.filter(n =>
         n.content.includes('New message') &&
