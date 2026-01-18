@@ -24,6 +24,10 @@ export class UserMessagingService {
     return this.http.get<any>(environment.apiHost + `following/following/${id}`);
   }
 
+  getFollowers(id: number) : Observable<any> {
+    return this.http.get<any>(environment.apiHost + `following/followers/${id}`);
+  }
+
   getConverstation(otherUserId: number) : Observable<any> {
     return this.http.get<any>(environment.apiHost + `social-messages/${otherUserId}`);
   }

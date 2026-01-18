@@ -3,6 +3,7 @@ import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { UserMessagingService } from './user-messaging.service';
 import { Router } from '@angular/router';
+import { StakeholdersService } from '../stakeholders/stakeholders.service';
 
 @Component({
   selector: 'xp-user-messaging',
@@ -17,14 +18,19 @@ export class UserMessagingComponent implements OnInit{
   currentUserId: number = 0;
   selectedUser: any = null;
   unreadCount: number = 0;
+  view: 'chats' | 'requests' = 'chats';
+  requestUsers: any[] = [];
+  isRequestMode: boolean = false;
+  requestCount: number = 0;
 
-  constructor(private service: UserMessagingService, private authService: AuthService, private router: Router) { }
+  constructor(private service: UserMessagingService, private authService: AuthService, private router: Router, private stakeholdersService: StakeholdersService) { }
 
   ngOnInit() {
     this.authService.user$.subscribe(user => this.currentUser = user);
     if (this.currentUser) {
       this.currentUserId = this.currentUser.id;
       this.loadFollowedUsers();
+      this.loadRequests();
     }
   }
 
@@ -63,8 +69,29 @@ export class UserMessagingComponent implements OnInit{
     });
   }
 
+  loadRequests() {
+    const userId = this.currentUser?.id;
+    if (!userId) return;
+
+    this.service.getFollowing(userId).subscribe(following => {
+      this.followedUsers = following;
+      
+      this.service.getFollowers(userId).subscribe({
+        next: (followers: any[]) => {
+          const followedIds = this.followedUsers.map(u => u.id);
+          this.requestUsers = followers.filter((f: any) => !followedIds.includes(f.id));
+          this.requestCount = this.requestUsers.length;
+        },
+        error: (err) => console.error('Error loading requests:', err)
+      });
+    });
+  }
+
   openChat(user: any) {
     this.selectedUser = user;     
+
+    this.isRequestMode = (this.view === 'requests');
+
     this.service.openChat(user.id);
     this.loadMessages();    
     user.unreadCount = 0;
@@ -120,5 +147,23 @@ export class UserMessagingComponent implements OnInit{
     } else {
       this.router.navigate(['/stakeholders/user-profile', userId]);
     }
+  }
+
+  acceptRequest() {
+    if (!this.selectedUser) return;
+    this.stakeholdersService.follow(this.selectedUser.id).subscribe({
+        next: () => {
+          this.isRequestMode = false;
+          this.view = 'chats';
+          this.loadFollowedUsers();
+          this.loadRequests();
+          console.log('User followed successfully.');
+        },
+        error: (err) => console.error('Error following user:', err)
+    }); 
+  }
+
+  declineRequest() {
+    this.selectedUser = null;
   }
 }
