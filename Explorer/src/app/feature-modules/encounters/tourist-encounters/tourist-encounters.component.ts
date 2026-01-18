@@ -36,11 +36,15 @@ export class TouristEncountersComponent implements OnInit {
     forkJoin({
       profile: this.encountersService.getTouristProfile(),
       challenges: this.encountersService.getActiveChallenges(),
+      completions: this.encountersService.getCompletedEncounters()
     }).subscribe({
-      next: ({ profile, challenges }) => {
+      next: ({ profile, challenges, completions }) => {
         this.profile = profile;
         this.availableChallenges = challenges.availableChallenges;
-        this.completedChallengeIds = challenges.completedChallengeIds;
+        this.completedChallengeIds = completions.map(c => c.challengeId);
+        console.log('Completed encounters from backend:', completions);
+        console.log('Completed challenge IDs:', this.completedChallengeIds);
+        console.log('Available challenges:', this.availableChallenges);
         this.loading = false;
       },
       error: (err) => {

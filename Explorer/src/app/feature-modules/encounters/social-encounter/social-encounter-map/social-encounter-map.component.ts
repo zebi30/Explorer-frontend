@@ -92,11 +92,13 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   }
 
   loadCompletedChallenges(): void {
-    this.encountersService.getActiveChallenges()
+    this.encountersService.getCompletedEncounters()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response) => {
-          this.completedChallengeIds = response.completedChallengeIds;
+        next: (completions) => {
+          this.completedChallengeIds = completions.map(c => c.challengeId);
+          console.log('MAP - Completed encounters from backend:', completions);
+          console.log('MAP - Completed challenge IDs:', this.completedChallengeIds);
           this.updateMarkerCompletionStatus();
         },
         error: (err) => {
@@ -108,6 +110,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   updateMarkerCompletionStatus(): void {
     this.markers.forEach(marker => {
       marker.isCompleted = this.completedChallengeIds.includes(marker.challenge.id!);
+      console.log(`Marker ${marker.challenge.title} (ID: ${marker.challenge.id}) - isCompleted: ${marker.isCompleted}`);
     });
   }
 
@@ -177,7 +180,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
                   longitude: challenge.longitude,
                   isInRadius: false,
                   radiusMeters: 100, // Default radius for non-social encounters
-                  isCompleted: false
+                  isCompleted
                 });
                 this.updateDistances();
               }
