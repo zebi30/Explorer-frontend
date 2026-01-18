@@ -19,6 +19,7 @@
   padding: 15px;
   border-bottom: 1px solid #eee;
   cursor: pointer;
+  padding-right: 32px; 
 }
 
 .thread-header {
@@ -73,10 +74,43 @@
   margin-right: 12px;
 }
 
-.user-info .username {
-  margin: 0;
+.user-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.user-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.username {
   font-weight: 600;
   font-size: 14px;
+  margin: 0;
+}
+
+.last-msg-time {
+  font-size: 11px;
+  color: #888;
+  white-space: nowrap;
+}
+
+.last-msg-preview {
+  font-size: 13px;
+  color: #666;
+  margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.last-msg-preview.unread {
+  font-weight: 600;
+  color: #000;
 }
 
 .last-msg-preview {
@@ -86,13 +120,18 @@
 }
 
 .unread-badge {
-  background: #ff4757;
-  color: white;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 10px;
   position: absolute;
-  right: 15px;
+  right: 30px;
+  bottom: 20px;
+  background: #ff3b30;
+  color: white;
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .message {
@@ -134,4 +173,8 @@
 
 .full-width {
   width: 100%;
+}
+
+.thread-header h3 {
+  cursor: pointer;
 }

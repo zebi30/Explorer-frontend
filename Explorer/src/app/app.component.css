@@ -44,3 +44,8 @@
 .chat {
     font-size: 18px;
 }
+
+.chat-header-bar {
+    cursor: move; 
+    user-select: none;
+}

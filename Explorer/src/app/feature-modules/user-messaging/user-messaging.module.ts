@@ -20,7 +20,8 @@ import { MatButtonModule } from '@angular/material/button';
     MaterialModule,
     MatFormFieldModule,
     MatInputModule,
-    MatButtonModule
+    MatButtonModule,
+    RouterModule
   ],
   exports: [
     UserMessagingComponent

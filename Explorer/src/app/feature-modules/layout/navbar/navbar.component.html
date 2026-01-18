@@ -75,8 +75,10 @@
           </a>
           <app-notification-bell></app-notification-bell>
           <button mat-icon-button (click)="toggleChat()" class="chat-button">
-            <mat-icon>chat</mat-icon>
-            <span *ngIf="unreadCount > 0" class="chat-badge">{{ unreadCount }}</span>
+            <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" 
+                      matBadgeColor="warn">
+              chat
+            </mat-icon>
           </button>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>

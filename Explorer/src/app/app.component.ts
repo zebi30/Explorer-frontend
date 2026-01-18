@@ -22,15 +22,24 @@ export class AppComponent implements OnInit {
   ) {}
 
 
-  ngOnInit(): void {
-    this.checkIfUserExists();
+ngOnInit(): void {
+  this.checkIfUserExists();
+  this.authService.user$.subscribe(user => {
+    if (user && user.id !== 0) {
+      this.messagingService.startUnreadPolling();
+    }
+  });
 
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
+  this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd)
     ).subscribe((event: any) => {
       this.isHomePage = event.urlAfterRedirects === '/home' || event.urlAfterRedirects === '/';
-    });
 
+      if (this.isChatVisible) {
+        this.messagingService.toggleChat();
+      }
+    });
+    
     this.messagingService.chatVisible$.subscribe(visible => {
       this.isChatVisible = visible;
     });

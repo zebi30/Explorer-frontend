@@ -33,6 +33,7 @@ export class NavbarComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.user = user;
+
       if (this.user?.role === 'tourist') {
         this.cartService.getCart().subscribe();
       }
@@ -46,6 +47,10 @@ export class NavbarComponent implements OnInit {
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
       this.updateNavbarState();
+    });
+
+    this.messagingService.unreadChatCount$.subscribe(count => {
+      this.unreadCount = count;
     });
 
     // Initial check

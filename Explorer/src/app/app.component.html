@@ -3,8 +3,8 @@
   <router-outlet></router-outlet>
 </main>
 
-<div class="floating-chat-container" *ngIf="isChatVisible">
-    <div class="chat-header-bar">
+<div class="floating-chat-container" *ngIf="isChatVisible" cdkDrag>
+    <div class="chat-header-bar" cdkDragHandle>
         <span class="chat">Chat</span>
         <button class="close-btn" (click)="toggleChat()">×</button>
     </div>

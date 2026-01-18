@@ -5,8 +5,20 @@
       <div *ngFor="let user of followedUsers" class="chat-user" (click)="openChat(user)">
         <div class="avatar-circle">{{ user.username[0].toUpperCase() }}</div>
         <div class="user-info">
-          <p class="username">{{ user.username }}</p>
-          <p class="last-msg-preview">Click to chat...</p>
+          <div class="user-header">
+            <p class="username">{{ user.username }}</p>
+
+            <span class="last-msg-time" *ngIf="user.lastMessageTime">
+              {{ user.lastMessageTime | date:'shortTime' }}
+            </span>
+          </div>
+
+          <p
+            class="last-msg-preview"
+            [class.unread]="user.unreadCount > 0"
+          >
+            {{ user.lastMessage || 'Click to chat...' }}
+          </p>
         </div>
         <div class="unread-badge" *ngIf="user.unreadCount > 0">{{ user.unreadCount }}</div>
       </div>
@@ -19,7 +31,7 @@
         <mat-icon>arrow_back</mat-icon>
       </button>
       <div class="header-avatar">{{ selectedUser.username[0].toUpperCase() }}</div>
-      <h3>{{ selectedUser.username }}</h3>
+      <h3 class="profile-link" (click)="goToUserProfile(selectedUser.id)">{{ selectedUser.username }}</h3>
     </div>
 
     <div class="messages">
@@ -27,7 +39,7 @@
            class="message" 
            [ngClass]="{'sent': msg.senderId === currentUserId, 'received': msg.senderId !== currentUserId}">
         <p class="message-content">{{ msg.content }}</p>
-        <span class="message-timestamp">{{ msg.timestamp | date:'shortTime' }}</span>
+        <span class="message-timestamp">{{ msg.timestamp | date:'dd.MM.yyyy. HH:mm' }}</span>
       </div>
     </div>
 

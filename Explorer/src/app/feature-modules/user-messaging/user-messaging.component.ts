@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { UserMessagingService } from './user-messaging.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'xp-user-messaging',
@@ -17,7 +18,7 @@ export class UserMessagingComponent implements OnInit{
   selectedUser: any = null;
   unreadCount: number = 0;
 
-  constructor(private service: UserMessagingService, private authService: AuthService) { }
+  constructor(private service: UserMessagingService, private authService: AuthService, private router: Router) { }
 
   ngOnInit() {
     this.authService.user$.subscribe(user => this.currentUser = user);
@@ -28,21 +29,45 @@ export class UserMessagingComponent implements OnInit{
   }
 
   loadFollowedUsers() {
-    if (this.currentUser && this.currentUser.id) {
-      this.service.getFollowing(this.currentUser.id).subscribe({
-        next: (res) => {
-          this.followedUsers = res;
-        },
-        error: (err) => {
-          console.error('Error loading following list.', err);
-        }
-      });
-    }
+    if (!this.currentUser) return;
+
+    this.service.getFollowing(this.currentUser.id).subscribe({
+      next: (users) => {
+        this.followedUsers = users;
+
+        this.service.getUnreadChatCounts().subscribe(unreadMap => {
+
+          this.followedUsers.forEach(user => {
+            user.unreadCount = unreadMap[user.id] || 0;
+
+            this.service.getConverstation(user.id).subscribe({
+              next: (res) => {
+                const msgs = res.results;
+                if (msgs?.length) {
+                  const lastMsg = msgs[msgs.length - 1];
+                  user.lastMessage = lastMsg.content;
+                  user.lastMessageTime = lastMsg.timestamp;
+                } else {
+                  user.lastMessage = 'Click to chat...';
+                }
+              },
+              error: () => {
+                user.lastMessage = 'Click to chat...';
+              }
+            });
+          });
+
+        });
+      },
+      error: (err) => console.error('Error loading following list.', err)
+    });
   }
 
   openChat(user: any) {
     this.selectedUser = user;     
+    this.service.openChat(user.id);
     this.loadMessages();    
+    user.unreadCount = 0;
   }
 
   loadMessages() {
@@ -50,6 +75,7 @@ export class UserMessagingComponent implements OnInit{
       this.service.getConverstation(this.selectedUser.id).subscribe({
         next: (result) => {
           this.messages = result.results;
+          this.scrollToBottom();
         },
         error: (err) => console.error("Error loading user messages.", err)
       });
@@ -82,5 +108,17 @@ export class UserMessagingComponent implements OnInit{
         msgContainer.scrollTop = msgContainer.scrollHeight;
       }
     });
+  }
+
+  goToUserProfile(userId: number): void {
+    if (!this.currentUser) {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+      return;
+    }
+    if (userId === this.currentUser.id) {
+      this.router.navigate(['/profile']); 
+    } else {
+      this.router.navigate(['/stakeholders/user-profile', userId]);
+    }
   }
 }
