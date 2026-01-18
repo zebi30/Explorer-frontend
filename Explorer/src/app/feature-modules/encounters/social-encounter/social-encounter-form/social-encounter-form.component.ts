@@ -116,7 +116,7 @@ export class SocialEncounterFormComponent implements OnInit {
           next: (result) => {
             this.successMessage = 'Social Encounter updated successfully!';
             setTimeout(() => {
-              this.router.navigate(['/manage-social-encounters']);
+              this.router.navigate(['/manage-challenges']);
             }, 1500);
           },
           error: (err) => {
@@ -129,7 +129,7 @@ export class SocialEncounterFormComponent implements OnInit {
           next: (result) => {
             this.successMessage = 'Social Encounter created successfully!';
             setTimeout(() => {
-              this.router.navigate(['/manage-social-encounters']);
+              this.router.navigate(['/manage-challenges']);
             }, 1500);
           },
           error: (err) => {
@@ -146,6 +146,6 @@ export class SocialEncounterFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/manage-social-encounters']);
+    this.router.navigate(['/manage-challenges']);
   }
 }

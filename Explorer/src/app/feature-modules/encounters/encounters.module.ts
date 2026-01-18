@@ -8,6 +8,7 @@ import { MaterialModule } from '../../infrastructure/material/material.module';
 import { ChallengeListComponent } from './challenge-list/challenge-list.component';
 import { ChallengeDetailsComponent } from './challenge-details/challenge-details.component';
 import { ChallengeFormComponent } from './challenge-form/challenge-form.component';
+import { ChallengeFormDialogComponent } from './challenge-form/challenge-form-dialog.component';
 import { ChallengeMapComponent } from './challenge-map/challenge-map.component';
 import { ManageChallengesComponent } from './manage-challenges/manage-challenges.component';
 import { SocialEncounterMapComponent } from './social-encounter/social-encounter-map/social-encounter-map.component';
@@ -26,6 +27,7 @@ import { HiddenLocationEncounterComponent } from './hidden-location-encounter/hi
     ChallengeListComponent,
     ChallengeDetailsComponent,
     ChallengeFormComponent,
+    ChallengeFormDialogComponent,
     ChallengeMapComponent,
     ManageChallengesComponent,
     TouristProfileComponent,

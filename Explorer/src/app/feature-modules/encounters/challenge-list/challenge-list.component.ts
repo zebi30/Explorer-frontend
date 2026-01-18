@@ -1,6 +1,10 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { EncountersService } from '../encounters.service';
 import { ChallengeDto } from '../challenge.model';
+import { ChallengeFormDialogComponent } from '../challenge-form/challenge-form-dialog.component';
+import { SocialEncounterService } from '../social-encounter/social-encounter.service';
+import { SocialEncounterDto } from '../social-encounter/social-encounter.model';
 
 @Component({
   selector: 'app-challenge-list',
@@ -21,7 +25,11 @@ export class ChallengeListComponent implements OnInit {
   saving = false;
   message = '';
 
-  constructor(private encountersService: EncountersService) {}
+  constructor(
+    private encountersService: EncountersService,
+    private socialEncounterService: SocialEncounterService,
+    private dialog: MatDialog
+  ) {}
 
   ngOnInit(): void {
     this.fetchChallenges();
@@ -64,20 +72,43 @@ export class ChallengeListComponent implements OnInit {
   }
 
   openCreate(): void {
-    this.selectedChallenge = undefined;
-    this.creating = true;
-    this.editing = false;
-    this.showingDetails = false;
-    this.message = '';
+    const dialogRef = this.dialog.open(ChallengeFormDialogComponent, {
+      width: '800px',
+      maxHeight: '90vh',
+      data: { challenge: undefined }
+    });
+
+    dialogRef.componentInstance.save.subscribe((ch: ChallengeDto) => {
+      this.onSave(ch);
+    });
+    
+    dialogRef.componentInstance.imageSelected.subscribe((file: File) => {
+      this.onImageSelected(file);
+    });
+    
+    dialogRef.afterClosed().subscribe(() => {
+      this.closePanels();
+    });
   }
 
   openEdit(challenge: ChallengeDto): void {
-    this.selectedChallenge = { ...challenge };
-    this.selectedFile = null; // Reset selected file when opening edit
-    this.editing = true;
-    this.creating = false;
-    this.showingDetails = false;
-    this.message = '';
+    const dialogRef = this.dialog.open(ChallengeFormDialogComponent, {
+      width: '800px',
+      maxHeight: '90vh',
+      data: { challenge: { ...challenge } }
+    });
+
+    dialogRef.componentInstance.save.subscribe((ch: ChallengeDto) => {
+      this.onSave(ch);
+    });
+    
+    dialogRef.componentInstance.imageSelected.subscribe((file: File) => {
+      this.onImageSelected(file);
+    });
+    
+    dialogRef.afterClosed().subscribe(() => {
+      this.closePanels();
+    });
   }
 
   openDetails(challenge: ChallengeDto): void {
@@ -292,15 +323,41 @@ export class ChallengeListComponent implements OnInit {
       this.encountersService.createWithImage(formData).subscribe({
         next: (created) => {
           console.log('Create response', created);
+          
+          // If Social type, create social encounter configuration
+          if (ch.type === 'Social' && created.id && (ch as any).socialEncounter) {
+            const socialData: SocialEncounterDto = {
+              challengeId: created.id,
+              requiredPeople: (ch as any).socialEncounter.requiredPeople,
+              radiusMeters: (ch as any).socialEncounter.radiusMeters
+            };
+            
+            this.socialEncounterService.createSocialEncounter(socialData).subscribe({
+              next: () => {
+                this.saving = false;
+                this.message = 'Social Challenge created successfully.';
+                this.closePanels();
+                this.fetchChallenges();
+              },
+              error: (err) => {
+                console.error('Social encounter creation error', err);
+                this.saving = false;
+                this.message = 'Challenge created but social encounter configuration failed.';
+                this.closePanels();
+                this.fetchChallenges();
+              }
+            });
+          } else {
             this.saving = false;
             this.message = 'Challenge created successfully.';
-          this.closePanels();
-          this.fetchChallenges();
+            this.closePanels();
+            this.fetchChallenges();
+          }
         },
         error: (err) => {
           console.error('Create challenge error', err);
           this.saving = false;
-            this.message = err?.error?.message || err?.message || 'Error adding challenge.';
+          this.message = err?.error?.message || err?.message || 'Error adding challenge.';
         }
       });
     }

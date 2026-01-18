@@ -111,12 +111,6 @@ const routes: Routes = [
   { path: 'social-encounter/:id', component: ActiveSocialEncounterComponent },
   { path: 'administrator/social-encounters', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { 
-    path: 'manage-social-encounters', 
-    component: ManageSocialEncountersComponent,
-    canActivate: [AuthGuard],
-    data: { roles: ['administrator'] }
-  },
-  { 
     path: 'administrator/social-encounters/:id', 
     component: SocialEncounterFormComponent,
     canActivate: [AuthGuard],

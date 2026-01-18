@@ -135,6 +135,19 @@
       <!-- Location -->
       <div class="location-section">
         <h3>Challenge Location</h3>
+        
+        <!-- Map for location selection -->
+        <div class="map-container">
+          <p class="map-hint">Click on the map to set the challenge location</p>
+          <div id="touristChallengeMap" class="tourist-challenge-map"></div>
+          <div class="coordinates-display">
+            <span class="address-display">
+              <mat-icon class="location-icon">place</mat-icon>
+              {{ currentAddress }}
+            </span>
+          </div>
+        </div>
+
         <button
           type="button"
           class="location-button"
@@ -153,6 +166,7 @@
               formControlName="latitude"
               step="0.000001"
               placeholder="45.267"
+              readonly
             />
           </div>
 
@@ -164,6 +178,7 @@
               formControlName="longitude"
               step="0.000001"
               placeholder="19.845"
+              readonly
             />
           </div>
         </div>

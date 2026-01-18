@@ -1,16 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EncountersService } from '../encounters.service';
 import { ChallengeDto } from '../challenge.model';
 import { TouristXpProfile } from '../model/tourist-xp-profile.model';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-tourist-challenge-form',
   templateUrl: './tourist-challenge-form.component.html',
   styleUrls: ['./tourist-challenge-form.component.css'],
 })
-export class TouristChallengeFormComponent implements OnInit {
+export class TouristChallengeFormComponent implements OnInit, AfterViewInit, OnDestroy {
   challengeForm: FormGroup;
   profile: TouristXpProfile | null = null;
   loading = true;
@@ -21,6 +22,11 @@ export class TouristChallengeFormComponent implements OnInit {
   selectedImage: File | null = null;
   imagePreview: string | null = null;
 
+  private map: L.Map | undefined;
+  private marker: L.Marker | undefined;
+  showMap: boolean = false;
+  currentAddress: string = 'Loading address...';
+
   constructor(
     private fb: FormBuilder,
     private encountersService: EncountersService,
@@ -29,8 +35,8 @@ export class TouristChallengeFormComponent implements OnInit {
     this.challengeForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
-      latitude: ['', [Validators.required]],
-      longitude: ['', [Validators.required]],
+      latitude: [45.2671, [Validators.required]],
+      longitude: [19.8335, [Validators.required]],
       xp: [50, [Validators.required, Validators.min(10), Validators.max(200)]],
       type: ['Misc', Validators.required],
       activationRadiusMeters: [50, [Validators.required, Validators.min(10), Validators.max(500)]],
@@ -41,6 +47,18 @@ export class TouristChallengeFormComponent implements OnInit {
   ngOnInit(): void {
     this.loadProfile();
     this.getCurrentLocation();
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.initializeMap();
+    }, 500);
+  }
+
+  ngOnDestroy(): void {
+    if (this.map) {
+      this.map.remove();
+    }
   }
 
   loadProfile(): void {
@@ -82,6 +100,14 @@ export class TouristChallengeFormComponent implements OnInit {
       this.challengeForm.patchValue({
         latitude: this.currentLocation.latitude,
         longitude: this.currentLocation.longitude,
+      });
+      
+      // Update marker on map
+      this.updateMarker(this.currentLocation.latitude, this.currentLocation.longitude);
+      
+      // Update address
+      this.reverseGeocode(this.currentLocation.latitude, this.currentLocation.longitude).then(addr => {
+        this.currentAddress = addr;
       });
     }
   }
@@ -175,5 +201,106 @@ export class TouristChallengeFormComponent implements OnInit {
       this.error = 'Failed to create challenge. Please try again.';
     }
     console.error('Error creating challenge:', err);
+  }
+
+  private async reverseGeocode(lat: number, lon: number): Promise<string> {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`);
+      const data = await response.json();
+      
+      if (data && data.address) {
+        const addr = data.address;
+        const parts = [];
+        
+        if (addr.road) parts.push(addr.road);
+        if (addr.house_number) parts.push(addr.house_number);
+        if (addr.city || addr.town || addr.village) parts.push(addr.city || addr.town || addr.village);
+        if (addr.country) parts.push(addr.country);
+        
+        return parts.length > 0 ? parts.join(', ') : `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      }
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    }
+  }
+
+  private initializeMap(): void {
+    const mapElement = document.getElementById('touristChallengeMap');
+    if (!mapElement) {
+      console.log('Map element not found, will retry...');
+      return;
+    }
+
+    if (this.map) {
+      return;
+    }
+
+    const lat = this.challengeForm.get('latitude')?.value || 45.2671;
+    const lng = this.challengeForm.get('longitude')?.value || 19.8335;
+
+    this.map = L.map('touristChallengeMap', {
+      center: [lat, lng],
+      zoom: 13
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.map);
+
+    this.map.on('click', (e: L.LeafletMouseEvent) => {
+      this.onMapClick(e);
+    });
+
+    this.updateMarker(lat, lng);
+    
+    // Load initial address
+    this.reverseGeocode(lat, lng).then(addr => {
+      this.currentAddress = addr;
+    });
+    
+    this.showMap = true;
+  }
+
+  private onMapClick(e: L.LeafletMouseEvent): void {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+
+    this.challengeForm.patchValue({
+      latitude: lat,
+      longitude: lng
+    });
+
+    this.updateMarker(lat, lng);
+    
+    // Update address
+    this.reverseGeocode(lat, lng).then(addr => {
+      this.currentAddress = addr;
+    });
+  }
+
+  private updateMarker(lat: number, lng: number): void {
+    if (!this.map) return;
+
+    if (this.marker) {
+      this.map.removeLayer(this.marker);
+    }
+
+    const icon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-orange.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    this.marker = L.marker([lat, lng], { icon })
+      .addTo(this.map)
+      .bindPopup(`<strong>Challenge Location</strong><br>Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`);
+
+    this.map.setView([lat, lng], this.map.getZoom());
   }
 }
