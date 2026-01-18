@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { Tour, TourStatus, TourDifficulty } from '../model/tour.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
 
@@ -15,26 +14,38 @@ export class TourComponent implements OnInit {
   draftTours: Tour[] = [];
   confirmedTours: Tour[] = [];
   archivedTours: Tour[] = [];
+  
   currentUserId: number = 0;
 
-  constructor(private service: TourAuthoringService, private router: Router, private authService: AuthService) { }
+  pageSize: number = 6;
+  draftPage: number = 1;
+  confirmedPage: number = 1;
+  archivedPage: number = 1;
+
+  constructor(
+    private service: TourAuthoringService, 
+    private router: Router, 
+    private authService: AuthService
+  ) { }
 
   ngOnInit(): void {
     this.getTours();
     this.authService.user$.subscribe(u => this.currentUserId = u?.id || 0);
   }
 
-  formatDifficulty(d: TourDifficulty | number): string {
-    return (TourDifficulty as any)[d] ?? String(d);
-  }
-
   getTours(): void {
     this.service.getTours().subscribe({
       next: (result: Tour[]) => {
-        console.log('GET /authoring/tours response', result);
+        console.log('Tours loaded:', result.length);
+        
         this.draftTours = [];
         this.confirmedTours = [];
-         this.archivedTours = [];
+        this.archivedTours = [];
+
+        this.draftPage = 1;
+        this.confirmedPage = 1;
+        this.archivedPage = 1;
+
         (result || []).forEach(t => {
           if (t.status === TourStatus.Draft) {
             this.draftTours.push(t);
@@ -46,34 +57,41 @@ export class TourComponent implements OnInit {
         });
       },
       error: (err) => { console.error('Failed to load tours', err); }
-    })
+    });
+  }
+
+  formatDifficulty(d: TourDifficulty | number): string {
+    return (TourDifficulty as any)[d] ?? String(d);
   }
 
   archiveTour(tourId: number): void {
     this.service.archive(tourId).subscribe({ 
-      next: () => {
-        this.getTours();
-      },
-      error: (err: any) => { 
-        console.error('Error archiving tour:', err);
-      }
+      next: () => this.getTours(),
+      error: (err: any) => console.error('Error archiving tour:', err)
     });
   }
 
   activateTour(tourId: number): void {
     this.service.activate(tourId).subscribe({ 
-      next: () => {
-        this.getTours();
-      },
-      error: (err: any) => { 
-        console.error('Error activating tour:', err);
-      }
+      next: () => this.getTours(),
+      error: (err: any) => console.error('Error activating tour:', err)
     });
   }
 
-
   deleteTour(id: number): void {
-    this.service.deleteTour(id).subscribe({ next: () => this.getTours() });
+    if(confirm('Are you sure you want to delete this tour?')) {
+      this.service.deleteTour(id).subscribe({ next: () => this.getTours() });
+    }
+  }
+
+  confirmTour(t: Tour): void {
+    this.service.publishTour(t).subscribe({
+      next: () => this.getTours(),
+      error: (err) => { 
+        console.error('Publish failed:', err);
+        alert('Failed to publish tour. Check requirements:\n- At least 2 Key Points\n- Valid Name, Description, Tags, Price');
+      }
+    });
   }
 
   onEditClicked(t: Tour): void {
@@ -84,19 +102,31 @@ export class TourComponent implements OnInit {
     this.router.navigate(['/author-tours/form']);
   }
 
-  confirmTour(t: Tour): void {
-    this.service.publishTour(t).subscribe({
-      next: () => { 
-        this.getTours();
-      },
-      error: (err) => { 
-        console.error('Publish failed:', err);
-        alert('Failed to publish tour. Check requirements:\n- At least 2 Key Points\n- Valid Name, Description, Tags, Price');
-      }
-    });
-  }
-
   isAuthor(t: Tour): boolean {
     return !!(t && typeof t.authorId === 'number' && t.authorId === this.currentUserId);
+  }
+
+  getPaginatedTours(tours: Tour[], currentPage: number): Tour[] {
+    const startIndex = (currentPage - 1) * this.pageSize;
+    return tours.slice(startIndex, startIndex + this.pageSize);
+  }
+
+  getTotalPages(tours: Tour[]): number {
+    return Math.ceil(tours.length / this.pageSize) || 1;
+  }
+
+  changePage(tab: string, delta: number): void {
+    if (tab === 'draft') {
+      const newPage = this.draftPage + delta;
+      if (newPage > 0 && newPage <= this.getTotalPages(this.draftTours)) this.draftPage = newPage;
+    } 
+    else if (tab === 'confirmed') {
+      const newPage = this.confirmedPage + delta;
+      if (newPage > 0 && newPage <= this.getTotalPages(this.confirmedTours)) this.confirmedPage = newPage;
+    } 
+    else if (tab === 'archived') {
+      const newPage = this.archivedPage + delta;
+      if (newPage > 0 && newPage <= this.getTotalPages(this.archivedTours)) this.archivedPage = newPage;
+    }
   }
 }

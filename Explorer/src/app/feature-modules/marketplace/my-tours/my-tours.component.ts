@@ -6,12 +6,20 @@ import { TourDifficulty } from '../../tour-authoring/authoring/model/tour.model'
 @Component({
   selector: 'app-my-tours',
   templateUrl: './my-tours.component.html',
-  styleUrls: ['./my-tours.component.css']
+  styleUrls: ['./my-tours.component.scss']
 })
 export class MyToursComponent implements OnInit {
 
   tours: Tour[] = [];
+  filteredTours: Tour[] = [];
   loading = false;
+  searchText = '';
+  sortOption = 'name-asc';
+  private readonly fallbackImages = [
+    'assets/tours/Veneciji.jfif',
+    'assets/tours/Indija.jfif',
+    'assets/tours/Crkva.jpg'
+  ];
 
   constructor(private marketplaceService: MarketplaceService) { }
 
@@ -62,10 +70,12 @@ export class MyToursComponent implements OnInit {
     this.marketplaceService.getPurchasedTours().subscribe({
       next: (result: Tour[]) => {
         this.tours = result || [];
+        this.applyFilters();
       },
       error: (err: any) => {
         console.error('Error loading purchased tours', err);
         this.loading = false;
+        this.filteredTours = [];
       },
       complete: () => {
         this.loading = false;
@@ -73,4 +83,66 @@ export class MyToursComponent implements OnInit {
     });
   }
 
+  onSearch(event: Event): void {
+    const value = (event.target as HTMLInputElement).value || '';
+    this.searchText = value;
+    this.applyFilters();
+  }
+
+  onSortChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value || 'name-asc';
+    this.sortOption = value;
+    this.applyFilters();
+  }
+
+  applyFilters(): void {
+    const term = this.searchText.trim().toLowerCase();
+    let filtered = [...this.tours];
+
+    if (term) {
+      filtered = filtered.filter((tour) => {
+        const haystack = [
+          tour.name,
+          tour.description,
+          ...(tour.tags || [])
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(term);
+      });
+    }
+
+    switch (this.sortOption) {
+      case 'price-asc':
+        filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+        break;
+      case 'price-desc':
+        filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+        break;
+      case 'name-asc':
+      default:
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+    }
+
+    this.filteredTours = filtered;
+  }
+
+  getTourImage(tour: Tour, index: number): string {
+    const imageUrl =
+      (tour as unknown as { imageUrl?: string }).imageUrl ||
+      (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
+      (tour as unknown as { coverImageUrl?: string }).coverImageUrl;
+
+    if (imageUrl) {
+      return imageUrl;
+    }
+
+    return this.fallbackImages[index % this.fallbackImages.length];
+  }
+
+  trackByTourId(index: number, tour: Tour): number | undefined {
+    return tour.id ?? index;
+  }
 }
