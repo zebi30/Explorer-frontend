@@ -5,6 +5,7 @@ import { GeolocationService } from '../geolocation.service';
 import { EncountersService } from '../../encounters.service';
 import { ChallengeDto } from '../../challenge.model';
 import { SocialEncounterDto, SocialEncounterHeartbeatResponse } from '../social-encounter.model';
+import { EncounterCompletion } from '../../model/encounter-completion.model';
 import { Subject, interval } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
@@ -44,8 +45,41 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.challengeId = Number(this.route.snapshot.paramMap.get('id'));
-    this.loadChallenge();
+    // Subscribe to route params to handle navigation between different encounters
+    this.route.paramMap
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        this.challengeId = Number(params.get('id'));
+        this.resetState();
+        this.checkIfCompleted();
+        this.loadChallenge();
+      });
+  }
+
+  resetState(): void {
+    this.isActive = false;
+    this.isActivating = false;
+    this.isCompleted = false;
+    this.error = '';
+    this.successMessage = '';
+    this.stopHeartbeat();
+  }
+
+  checkIfCompleted(): void {
+    this.encountersService.getCompletedEncounters()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (completed: EncounterCompletion[]) => {
+          const alreadyCompleted = completed.some((c: EncounterCompletion) => c.challengeId === this.challengeId);
+          if (alreadyCompleted) {
+            this.isCompleted = true;
+            this.error = 'You have already completed this challenge.';
+          }
+        },
+        error: () => {
+          console.error('Error checking completion status');
+        }
+      });
   }
 
   ngOnDestroy(): void {
@@ -87,6 +121,11 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   }
 
   activateEncounter(): void {
+    if (this.isCompleted) {
+      this.error = 'You have already completed this challenge.';
+      return;
+    }
+    
     this.isActivating = true;
     this.error = '';
     
@@ -94,6 +133,23 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.destroy$),
         switchMap((position) => {
+          // Calculate and log the distance for debugging
+          if (this.challenge) {
+            const distance = this.geolocationService.calculateDistance(
+              position.latitude,
+              position.longitude,
+              this.challenge.latitude,
+              this.challenge.longitude
+            );
+            console.log('🗺️ Distance Debug:', {
+              yourPosition: `${position.latitude}, ${position.longitude}`,
+              encounterPosition: `${this.challenge.latitude}, ${this.challenge.longitude}`,
+              calculatedDistance: `${distance.toFixed(2)}m`,
+              accuracy: `${position.accuracy.toFixed(2)}m`,
+              requiredRadius: `${this.socialEncounter?.radiusMeters || 50}m`
+            });
+          }
+          
           return this.socialEncounterService.activateSocialEncounter(this.challengeId, {
             currentLatitude: position.latitude,
             currentLongitude: position.longitude
@@ -105,6 +161,16 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
           this.isActivating = false;
           
           if (response.success) {
+            // Check if already completed (when 2nd person joins)
+            if (response.isCompleted) {
+              console.log('🎉 ENCOUNTER COMPLETED ON ACTIVATION!', response);
+              this.isCompleted = true;
+              this.isActive = false;
+              this.xpAwarded = response.xpAwarded || 0;
+              this.successMessage = 'Congratulations! Encounter completed!';
+              return; // Don't start heartbeat if already completed
+            }
+            
             this.isActive = true;
             this.currentActiveCount = response.currentActiveCount;
             this.requiredPeople = response.requiredPeople;
@@ -160,28 +226,32 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   }
 
   handleHeartbeatResponse(response: SocialEncounterHeartbeatResponse): void {
+    console.log('🔄 Heartbeat Response:', {
+      currentActiveCount: response.currentActiveCount,
+      requiredPeople: response.requiredPeople,
+      isCompleted: response.isCompleted,
+      stillInRadius: response.stillInRadius
+    });
+    
     this.currentActiveCount = response.currentActiveCount;
     this.requiredPeople = response.requiredPeople;
     this.stillInRadius = response.stillInRadius;
     
     if (response.isCompleted) {
       // Encounter completed! 🎉
+      console.log('🎉 ENCOUNTER COMPLETED! XP:', response.xpAwarded);
       this.isCompleted = true;
+      this.isActive = false; // Stop showing active session UI
       this.xpAwarded = response.xpAwarded || 0;
       this.stopHeartbeat();
-      this.successMessage = response.message;
-      
-      // Show completion modal after 1 second
-      setTimeout(() => {
-        this.showCompletionModal();
-      }, 10000);
+      this.successMessage = 'Congratulations! Encounter completed!';
     } else if (!response.stillInRadius) {
       // Left the radius
       this.error = response.message;
       this.isActive = false;
       this.stopHeartbeat();
     } else {
-      this.successMessage = response.message;
+      this.successMessage = response.message || `${this.currentActiveCount}/${this.requiredPeople} people present`;
     }
   }
 
@@ -237,6 +307,8 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/all-encounters']);
+    this.router.navigate(['/all-encounters'], { 
+      state: { encounterCompleted: this.isCompleted } 
+    });
   }
 }

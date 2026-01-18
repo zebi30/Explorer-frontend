@@ -48,7 +48,7 @@
 
     <!-- Approve Requests Tab -->
     <div *ngIf="activeTab === 'approve'">
-      <app-admin-challenge-approval></app-admin-challenge-approval>
+      <app-admin-challenge-approval (approvalChanged)="onApprovalChanged()"></app-admin-challenge-approval>
     </div>
   </div>
 </div>

@@ -236,9 +236,7 @@ export class HiddenLocationEncounterComponent implements OnInit, OnDestroy, Afte
   onChallengeCompleted(): void {
     this.isCompleted = true;
     this.destroy$.next(); // Stop polling
-    setTimeout(() => {
-      this.router.navigate(['/encounters']);
-    }, 5000);
+    // Don't automatically navigate back - let user view completion and go back manually
   }
 
   getProgressPercentage(): number {

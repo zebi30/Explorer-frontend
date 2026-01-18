@@ -260,8 +260,21 @@ export class ChallengeListComponent implements OnInit {
     }
     
     // Normal save without file (non-Location types)
+    // Use FormData for all types
+    const formData = new FormData();
+    formData.append('title', ch.title);
+    formData.append('description', ch.description);
+    formData.append('latitude', Number(ch.latitude).toFixed(6).replace(',', '.'));
+    formData.append('longitude', Number(ch.longitude).toFixed(6).replace(',', '.'));
+    formData.append('xp', ch.xp.toString());
+    formData.append('type', ch.type);
+    formData.append('status', ch.status);
+    if (ch.activationRadiusMeters) {
+      formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
+    }
+    
     if (ch.id) {
-      this.encountersService.update(ch.id, ch).subscribe({
+      this.encountersService.updateWithImage(ch.id, formData).subscribe({
           next: (updated) => {
             this.saving = false;
             this.message = 'Challenge updated successfully.';
@@ -275,8 +288,8 @@ export class ChallengeListComponent implements OnInit {
           }
       });
     } else {
-      console.log('Calling EncountersService.create', ch);
-      this.encountersService.create(ch).subscribe({
+      console.log('Calling EncountersService.createWithImage', ch);
+      this.encountersService.createWithImage(formData).subscribe({
         next: (created) => {
           console.log('Create response', created);
             this.saving = false;

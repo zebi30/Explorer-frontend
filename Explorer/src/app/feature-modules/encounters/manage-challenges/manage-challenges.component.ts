@@ -33,4 +33,9 @@ export class ManageChallengesComponent implements OnInit {
       }
     });
   }
+
+  onApprovalChanged(): void {
+    // Reload pending count when approval/rejection happens
+    this.loadPendingCount();
+  }
 }

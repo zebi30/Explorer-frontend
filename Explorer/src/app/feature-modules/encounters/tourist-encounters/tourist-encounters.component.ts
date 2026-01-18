@@ -136,9 +136,8 @@ export class TouristEncountersComponent implements OnInit {
           this.profile = response.profile;
           this.completedChallengeIds.push(this.selectedChallenge!.id!);
           
-          // Reload challenges after a delay
+          // Don't reload all challenges - just close details after delay
           setTimeout(() => {
-            this.loadData();
             this.closeDetails();
           }, 3000);
         } else {

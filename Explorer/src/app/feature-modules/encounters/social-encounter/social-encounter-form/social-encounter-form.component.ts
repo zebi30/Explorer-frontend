@@ -58,7 +58,8 @@ export class SocialEncounterFormComponent implements OnInit {
     }).subscribe({
       next: (result) => {
         this.currentEncounter = result.encounter;
-        this.availableChallenges = result.challenges.filter(c => c.type === 'Social');
+        // Filter only Active Social challenges
+        this.availableChallenges = result.challenges.filter(c => c.type === 'Social' && c.status === 'Active');
         
         this.form.patchValue({
           challengeId: result.encounter.challengeId,
@@ -80,7 +81,8 @@ export class SocialEncounterFormComponent implements OnInit {
     this.loading = true;
     this.encountersService.getAllAdmin().subscribe({
       next: (challenges) => {
-        this.availableChallenges = challenges.filter(c => c.type === 'Social');
+        // Filter only Active Social challenges
+        this.availableChallenges = challenges.filter(c => c.type === 'Social' && c.status === 'Active');
         this.loading = false;
         
         if (this.availableChallenges.length === 0) {

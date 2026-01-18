@@ -39,9 +39,9 @@
 
     <button 
       class="btn-primary full-width"
-      [disabled]="isActivating"
+      [disabled]="isActivating || isCompleted"
       (click)="activateEncounter()">
-      {{ isActivating ? 'Activating...' : 'Join Encounter' }}
+      {{ isCompleted ? 'Already Completed' : (isActivating ? 'Activating...' : 'Join Encounter') }}
     </button>
   </div>
 

@@ -17,6 +17,7 @@ interface SocialEncounterMarker {
   distance?: number;
   isInRadius: boolean;
   radiusMeters: number;
+  isCompleted?: boolean;
 }
 
 @Component({
@@ -34,6 +35,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   useSimulator = true; // Use position simulator instead of GPS
   loading = false;
   error = '';
+  completedChallengeIds: number[] = [];
   mapCenter: [number, number] = [45.2396, 19.8227];
   mapZoom = 13;
   showPositionSimulator = false;
@@ -62,8 +64,22 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // Check if returning from completed encounter
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state || window.history.state;
+    
     this.loadCurrentPosition();
+    this.loadCompletedChallenges();
     this.loadAllEncounters();
+    
+    // Reload if coming back from completed encounter
+    if (state?.encounterCompleted) {
+      console.log('🔄 Reloading completed challenges after encounter completion');
+      setTimeout(() => {
+        this.loadCompletedChallenges();
+        this.loadAllEncounters();
+      }, 1000);
+    }
   }
   
   ngAfterViewInit(): void {
@@ -73,6 +89,26 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  loadCompletedChallenges(): void {
+    this.encountersService.getActiveChallenges()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.completedChallengeIds = response.completedChallengeIds;
+          this.updateMarkerCompletionStatus();
+        },
+        error: (err) => {
+          console.error('Error loading completed challenges:', err);
+        }
+      });
+  }
+
+  updateMarkerCompletionStatus(): void {
+    this.markers.forEach(marker => {
+      marker.isCompleted = this.completedChallengeIds.includes(marker.challenge.id!);
+    });
   }
 
   loadCurrentPosition(): void {
@@ -90,6 +126,10 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
     console.log('Position set to:', event.lat, event.lng);
     this.simulatedPosition = { latitude: event.lat, longitude: event.lng };
     this.currentPosition = this.simulatedPosition;
+    
+    // Notify GeolocationService to use simulated position for API calls
+    this.geolocationService.setSimulatedPosition(event.lat, event.lng);
+    
     this.updateDistances();
     this.updateMapMarkers();
   }
@@ -106,6 +146,8 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
           
           activeChallenges.forEach(challenge => {
             if (challenge.id) {
+              const isCompleted = this.completedChallengeIds.includes(challenge.id);
+              
               // For Social encounters, load the config
               if (challenge.type === 'Social') {
                 this.socialEncounterService.getSocialEncounterByChallengeIdPublic(challenge.id)
@@ -118,7 +160,8 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
                         latitude: challenge.latitude,
                         longitude: challenge.longitude,
                         isInRadius: false,
-                        radiusMeters: socialEncounter.radiusMeters
+                        radiusMeters: socialEncounter.radiusMeters,
+                        isCompleted
                       });
                       this.updateDistances();
                     },
@@ -133,7 +176,8 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
                   latitude: challenge.latitude,
                   longitude: challenge.longitude,
                   isInRadius: false,
-                  radiusMeters: 100 // Default radius for non-social encounters
+                  radiusMeters: 100, // Default radius for non-social encounters
+                  isCompleted: false
                 });
                 this.updateDistances();
               }
@@ -211,6 +255,11 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   joinEncounter(marker: SocialEncounterMarker): void {
     if (!marker.isInRadius) {
       alert('You are too far from the encounter location! Use the position simulator to move closer.');
+      return;
+    }
+    
+    if (marker.isCompleted) {
+      alert('You have already completed this encounter!');
       return;
     }
     
@@ -318,10 +367,17 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   onHiddenLocationCompleted(): void {
     this.hiddenLocationCompleted = true;
     
-    // Remove completed challenge from list without reloading all
-    if (this.modalChallenge) {
+    // Mark challenge as completed instead of removing it
+    if (this.modalChallenge && this.modalChallenge.challenge.id) {
       const completedChallengeId = this.modalChallenge.challenge.id;
-      this.markers = this.markers.filter(m => m.challenge.id !== completedChallengeId);
+      this.completedChallengeIds.push(completedChallengeId);
+      
+      // Update marker completion status
+      const marker = this.markers.find(m => m.challenge.id === completedChallengeId);
+      if (marker) {
+        marker.isCompleted = true;
+      }
+      
       this.updateMapMarkers();
     }
     
@@ -457,10 +513,17 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
           }
           this.completionMessage = message;
           
-          // Remove completed challenge from list without reloading all
+          // Mark challenge as completed instead of removing it
           const completedChallengeId = this.modalChallenge?.challenge.id;
           if (completedChallengeId) {
-            this.markers = this.markers.filter(m => m.challenge.id !== completedChallengeId);
+            this.completedChallengeIds.push(completedChallengeId);
+            
+            // Update marker completion status
+            const marker = this.markers.find(m => m.challenge.id === completedChallengeId);
+            if (marker) {
+              marker.isCompleted = true;
+            }
+            
             this.updateMapMarkers();
           }
           

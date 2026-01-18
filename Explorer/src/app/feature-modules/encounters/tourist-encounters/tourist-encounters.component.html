@@ -55,10 +55,10 @@
         <!-- Action Buttons Based on Type -->
         <div class="card-actions">
           <button 
-            *ngIf="!isCompleted(challenge.id!)"
-            (click)="selectChallenge(challenge)"
+            [disabled]="isCompleted(challenge.id!)"
+            (click)="!isCompleted(challenge.id!) && selectChallenge(challenge)"
             class="details-button">
-            View Details
+            {{ isCompleted(challenge.id!) ? 'Completed' : 'View Details' }}
           </button>
         </div>
       </div>
