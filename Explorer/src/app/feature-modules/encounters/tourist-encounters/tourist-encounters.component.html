@@ -33,7 +33,6 @@
         *ngFor="let challenge of availableChallenges"
         [class.completed]="isCompleted(challenge.id!)"
         [class.nearby]="isNearby(challenge)"
-        (click)="selectChallenge(challenge)"
       >
         <div class="encounter-header">
           <h3>{{ challenge.title }}</h3>
@@ -51,6 +50,16 @@
           <span class="status-badge nearby-badge" *ngIf="!isCompleted(challenge.id!) && isNearby(challenge)">
             📍 Nearby
           </span>
+        </div>
+
+        <!-- Action Buttons Based on Type -->
+        <div class="card-actions">
+          <button 
+            [disabled]="isCompleted(challenge.id!)"
+            (click)="!isCompleted(challenge.id!) && selectChallenge(challenge)"
+            class="details-button">
+            {{ isCompleted(challenge.id!) ? 'Completed' : 'View Details' }}
+          </button>
         </div>
       </div>
     </div>

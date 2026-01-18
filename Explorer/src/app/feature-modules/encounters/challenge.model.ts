@@ -9,4 +9,6 @@ export interface ChallengeDto {
   type: 'Social' | 'Location' | 'Misc';
   creatorId?: number;
   isCreatedByTourist?: boolean;
+  imagePath?: string;
+  activationRadiusMeters?: number;
 }

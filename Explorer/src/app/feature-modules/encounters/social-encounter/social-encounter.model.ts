@@ -18,6 +18,9 @@ export interface ActivateSocialEncounterResponse {
   currentActiveCount: number;
   requiredPeople: number;
   isWithinRadius: boolean;
+  isCompleted?: boolean;
+  xpAwarded?: number;
+  profile?: TouristXpProfileDto;
 }
 
 export interface SocialEncounterHeartbeatRequest {

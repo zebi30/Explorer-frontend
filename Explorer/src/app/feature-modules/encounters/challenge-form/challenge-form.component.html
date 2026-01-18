@@ -46,6 +46,48 @@
       </mat-form-field>
     </div>
 
+    <!-- Location-specific fields -->
+    <div *ngIf="form.get('type')?.value === 'Location'">
+      <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Challenge Image</label>
+        <input 
+          type="file" 
+          accept="image/jpeg,image/jpg,image/png" 
+          (change)="onImageSelected($event)"
+          style="display: none;"
+          #fileInput
+        />
+        <button 
+          mat-raised-button 
+          type="button" 
+          (click)="fileInput.click()"
+          style="background-color: #F17520; color: white;"
+        >
+          📷 Choose Image
+        </button>
+        <span style="margin-left: 10px; color: #666; font-size: 14px;">JPG/PNG, max 5MB</span>
+        
+        <div *ngIf="imagePreview" style="margin-top: 15px; position: relative; display: inline-block;">
+          <img [src]="imagePreview" alt="Preview" style="max-width: 300px; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+          <button 
+            mat-mini-fab 
+            color="warn" 
+            type="button"
+            (click)="removeImage()"
+            style="position: absolute; top: -10px; right: -10px;"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <mat-form-field appearance="fill" style="width:200px;">
+        <mat-label>Activation Radius (meters)</mat-label>
+        <input matInput type="number" formControlName="activationRadiusMeters" min="10" max="500" />
+        <mat-hint>Range: 10-500m</mat-hint>
+      </mat-form-field>
+    </div>
+
     <div class="buttons">
       <button mat-stroked-button type="button" class="btn-secondary" (click)="cancel.emit()">Cancel</button>
       <button mat-raised-button color="primary" type="submit" class="btn-primary">Save</button>
