@@ -7,53 +7,15 @@
     <span>{{ errorMessage }}</span>
   </div>
 
-  <div class="tour-info" *ngIf="!tourExecution">
-    <p>Ready to start the tour?</p>
-    
-    <div class="info-text loading" *ngIf="loadingPosition">
-      Loading your position from Position Simulator...
-    </div>
-
-    <div class="info-text" *ngIf="!positionSelected && !loadingPosition">
-      You need to select your position first using the Position Simulator.
-      <br><br>
-      <button mat-raised-button color="primary" routerLink="/position-simulator" class="simulator-link">
-        <mat-icon>location_on</mat-icon>
-        Go to Position Simulator
-      </button>
-    </div>
-
-    <div class="info-text success" *ngIf="positionSelected && !loadingPosition">
-      Position loaded from Position Simulator
-      <br>
-      {{ currentPosition.latitude | number:'1.4-4' }}, {{ currentPosition.longitude | number:'1.4-4' }}
-    </div>
-
-    <div class="info-text" style="background: #fff3cd; border-color: #ffeaa7; margin-top: 16px;">
-      <strong>Note:</strong> Please ensure you have purchased this tour before starting. 
-      You can purchase tours through the shopping cart.
-    </div>
-    
-    <div class="actions">
-      <button 
-        mat-raised-button 
-        color="primary" 
-        (click)="onStartTour()"
-        [disabled]="isLoading || !!tourExecution || !positionSelected">
-        <span *ngIf="!isLoading">Start Tour</span>
-        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-      </button>
-      
-      <button 
-        mat-button 
-        routerLink="/my-tours">
-        Cancel
-      </button>
-    </div>
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Starting tour...</p>
   </div>
 
-  <div class="tour-active" *ngIf="tourExecution">
+  <!-- Tour Information First -->
+  <div class="tour-active" *ngIf="tourStarted && tourExecution">
     <div class="success-message">
+      <mat-icon>check_circle</mat-icon>
       <h3>Tour is active</h3>
     </div>
 
@@ -70,15 +32,35 @@
 
       <div class="info-card" *ngIf="firstKeyPoint">
         <h4>Next key point</h4>
-        <p><strong>Name:</strong> {{ firstKeyPoint.name || 'N/A' }}</p>
-        <p><strong>Description:</strong> {{ firstKeyPoint.description || 'No description' }}</p>
+        <p><strong>Name:</strong> {{ firstKeyPoint.name || 'Kp1' }}</p>
+        <p><strong>Description:</strong> {{ firstKeyPoint.description || 'opis 1' }}</p>
         <p class="navigation-hint">
           Follow the path to the next key point
         </p>
       </div>
-    </div>
 
-    <!-- Progress Bar (Osoba 2) -->
+      <div class="info-card" *ngIf="!firstKeyPoint && progressPercentage === 100">
+        <h4>🎉 Tour Completed!</h4>
+        <p>Congratulations! You have completed all key points on this tour.</p>
+        <p class="navigation-hint">
+          Click "Complete Tour" below to finish.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map with Position Simulator -->
+  <div class="map-container" *ngIf="tourStarted">
+    <div class="map-instructions">
+      <mat-icon>info</mat-icon>
+      <p>Click anywhere on the map to simulate your position and move around the tour</p>
+    </div>
+    <div id="mainMap" style="height: 600px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 20px;"></div>
+  </div>
+
+  <!-- Progress and Completed Points -->
+  <div *ngIf="tourStarted && tourExecution">
+    <!-- Progress Bar -->
     <div class="progress-container" *ngIf="progressPercentage > 0">
       <h4>Tour Progress</h4>
       <div class="progress-bar">
@@ -89,7 +71,7 @@
       <span class="progress-text">{{ progressPercentage | number:'1.1-1' }}% completed</span>
     </div>
 
-    <!-- Completed Key Points (Osoba 2) -->
+    <!-- Completed Key Points -->
     <div class="completed-keypoints" *ngIf="completedKeyPoints.length > 0">
       <div class="keypoints-header">
         <h4>Completed Key Points ({{ completedKeyPoints.length }})</h4>
@@ -105,12 +87,6 @@
           <span class="time">{{ kp.completedAt | date:'short' }}</span>
         </li>
       </ul>
-    </div>
-
-    <!-- Mapa sa rutom - prikazuje se nakon startovanja ture -->
-    <div class="route-map-container" *ngIf="firstKeyPoint">
-      <h4>Route to Next Key Point</h4>
-      <div id="routeMap" style="height: 500px; border: 1px solid #ddd; border-radius: 4px;"></div>
     </div>
 
     <div class="actions">
@@ -131,11 +107,11 @@
   </div>
 </div>
 
-<!-- Secrets Modal (Osoba 2) -->
+<!-- Secrets Modal -->
 <div class="modal-overlay" *ngIf="showSecretsModal" (click)="closeSecretsModal()">
   <div class="modal-content" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3> Unlocked Secrets</h3>
+      <h3>🔓 Unlocked Secrets</h3>
       <button mat-icon-button (click)="closeSecretsModal()" class="close-btn">
         <mat-icon>close</mat-icon>
       </button>

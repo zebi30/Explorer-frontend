@@ -16,6 +16,7 @@ import { MyToursComponent } from './my-tours/my-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
+import { TourExecutionModule } from '../tour-execution/tour-execution.module';
 
 @NgModule({
   declarations: [
@@ -37,7 +38,8 @@ import { CheckoutSuccessComponent } from './checkout-success/checkout-success.co
     MatDialogModule,
     AdministrationModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    TourExecutionModule
   ]
 })
 export class MarketplaceModule { }
