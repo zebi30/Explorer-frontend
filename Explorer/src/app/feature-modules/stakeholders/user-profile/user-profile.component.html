@@ -31,7 +31,11 @@
                             <div class="meta-actions">
                                 <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
                                 <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
-                                <button mat-flat-button (click)="onSendMessage()" style="background-color: #e0e0e0; margin-right: 8px;">
+                                <button 
+                                    mat-flat-button 
+                                    (click)="onSendMessage()" 
+                                    [disabled]="!isFollowing"
+                                    [style.background-color]="isFollowing ? '#e0e0e0' : '#f5f5f5'">
                                     <mat-icon>message</mat-icon> Message
                                 </button>
                                 <button *ngIf="!isFollowing" mat-stroked-button color="primary" (click)="onFollow()">Follow</button>

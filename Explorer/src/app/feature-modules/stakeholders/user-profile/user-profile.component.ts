@@ -132,8 +132,9 @@ export class UserProfileComponent implements OnInit {
   }
 
   onSendMessage(): void {
-    if (this.userDto) {
-      this.messagingService.openChat(this.userDto);
+    if (this.userId && this.isFollowing) {
+      this.messagingService.openChat(this.userId);
+      this.messagingService.toggleChat();
     }
   }
 }
