@@ -42,6 +42,7 @@ import { TourDetailsComponent } from '../../feature-modules/tour-authoring/publi
 import { SearchComponent } from '../../shared/search/search.component';
 import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
+import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/tour-distance-search/tour-distance-search.component';
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 
@@ -96,6 +97,7 @@ const routes: Routes = [
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
+  { path: 'search-distance', component: TourDistanceSearchComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
