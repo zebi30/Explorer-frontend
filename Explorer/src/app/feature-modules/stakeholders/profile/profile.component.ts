@@ -57,7 +57,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.loadXpProfile();
       }
     });
-    
+   this.loadPosts();
+
     // Reload XP profile when component becomes active (user navigates to profile)
     this.router.events
       .pipe(
@@ -97,7 +98,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
       hour: '2-digit',
       minute: '2-digit'
     });
-    this.loadPosts();
   }
 
   getProfile(): void {

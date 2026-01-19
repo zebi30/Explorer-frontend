@@ -22,6 +22,9 @@
       </section>
 
       <ng-container *ngIf="!profileLoading && !profileError && profile">
+        <!-- ========================================
+             NJIHOV KOD POČINJE OVDE - NE DIRATI!
+             ======================================== -->
         <section class="card profile-card">
           <div class="profile-top">
             <div class="avatar-wrap large">
@@ -200,121 +203,73 @@
             </div>
           </div>
         </section>
-        <div *ngIf="profile" class="profile-container">
-  <!-- View Mode -->
-  <div *ngIf="!isEditing">
-    <div class="profile-header">
-      <img [src]="profile.profilePicture || 'assets/avatar-placeholder.png'" alt="Profile Image" class="profile-image">
-      <div>
-        <h2>{{ profile.name }} {{ profile.surname }}</h2>
-        <div *ngIf="isTourist && xpProfile" class="level-badge">
-          ⭐ Level {{ xpProfile.level }}
-        </div>
-      </div>
-    </div>
-    
-    <div class="profile-details">
-      <p><strong>Quote:</strong> {{ profile.quote || 'Not set' }}</p>
-      <p><strong>Biography:</strong> {{ profile.biography || 'Not set' }}</p>
-    </div>
+        <!-- ========================================
+             NJIHOV KOD ZAVRŠAVA OVDE
+             ======================================== -->
 
-    <!-- XP Section -->
-    <div *ngIf="isTourist && xpProfile" class="xp-section">
-      <h3>🎯 Experience Progress</h3>
-      
-      <div class="xp-stats">
-        <div class="stat-card">
-          <div class="stat-label">Current Level</div>
-          <div class="stat-value">{{ xpProfile.level }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Total XP</div>
-          <div class="stat-value">{{ xpProfile.currentXP }}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Next Level</div>
-          <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
-        </div>
-      </div>
-
-      <div class="progress-section">
-        <div class="progress-label">
-          Progress to Level {{ xpProfile.level + 1 }}
-        </div>
-        <div class="progress-bar">
-          <div 
-            class="progress-fill" 
-            [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
+        <!-- ========================================
+             TVOJ XP KOD POČINJE OVDE
+             ======================================== -->
+        <section *ngIf="isTourist && xpProfile" class="card xp-section">
+          <h3>🎯 Experience Progress</h3>
+          
+          <div class="xp-stats">
+            <div class="stat-card">
+              <div class="stat-label">Current Level</div>
+              <div class="stat-value">{{ xpProfile.level }}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total XP</div>
+              <div class="stat-value">{{ xpProfile.currentXP }}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Next Level</div>
+              <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
+            </div>
           </div>
-        </div>
-        <div class="progress-text">
-          {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
-        </div>
-      </div>
 
-      <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
-        🏆 Congratulations! You can now create your own challenges!
-      </div>
-
-      <!-- Level Up History -->
-      <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
-        <h4>📈 Level Up History</h4>
-        <div class="history-timeline">
-          <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
-            <div class="history-level">Level {{ record.level }}</div>
-            <div class="history-date">{{ formatDate(record.timestamp) }}</div>
+          <div class="progress-section">
+            <div class="progress-label">
+              Progress to Level {{ xpProfile.level + 1 }}
+            </div>
+            <div class="progress-bar">
+              <div 
+                class="progress-fill" 
+                [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
+              </div>
+            </div>
+            <div class="progress-text">
+              {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="action-buttons">
-      <button mat-raised-button color="primary" (click)="onEdit()">
-        Edit Profile
-      </button>
-    </div>
-  </div>
+          <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
+            🏆 Congratulations! You can now create your own challenges!
+          </div>
 
-  <!-- Edit Mode -->
-  <div *ngIf="isEditing">
-    <h3>Edit profile</h3>
-    <div class="edit-form">
-      <mat-form-field appearance="fill">
-        <mat-label>Name</mat-label>
-        <input matInput [(ngModel)]="profile.name" required>
-      </mat-form-field>
+          <!-- Action Button - Create Challenge -->
+          <div class="action-buttons" *ngIf="xpProfile.canCreateEncounters">
+            <button mat-raised-button 
+                    class="btn-create-challenge" 
+                    (click)="onCreateChallenge()">
+              🏆 Create Challenge
+            </button>
+          </div>
 
-      <mat-form-field appearance="fill">
-        <mat-label>Surname</mat-label>
-        <input matInput [(ngModel)]="profile.surname" required>
-      </mat-form-field>
-
-      <mat-form-field appearance="fill">
-        <mat-label>Profile image</mat-label>
-        <input matInput [(ngModel)]="profile.profilePicture">
-        <button mat-icon-button matSuffix (click)="fileInput.click()">
-          <mat-icon>attachment</mat-icon>
-        </button>
-      </mat-form-field>
-      <input hidden #fileInput type="file" (change)="onFileSelected($event)"/>
-
-      <mat-form-field appearance="fill">
-        <mat-label>Quote</mat-label>
-        <input matInput [(ngModel)]="profile.quote">
-      </mat-form-field>
-
-      <mat-form-field appearance="fill">
-        <mat-label>Biography</mat-label>
-        <textarea matInput [(ngModel)]="profile.biography"></textarea>
-      </mat-form-field>
-    </div>
-
-    <div class="edit-actions">
-      <button mat-raised-button color="primary" (click)="onSave()">Save</button>
-      <button mat-button (click)="onCancel()">Cancel</button>
-    </div>
-  </div>
-</div>
+          <!-- Level Up History -->
+          <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
+            <h4>📈 Level Up History</h4>
+            <div class="history-timeline">
+              <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
+                <div class="history-level">Level {{ record.level }}</div>
+                <div class="history-date">{{ formatDate(record.timestamp) }}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- ========================================
+             TVOJ XP KOD ZAVRŠAVA OVDE
+             ======================================== -->
       </ng-container>
     </div>
   </div>
