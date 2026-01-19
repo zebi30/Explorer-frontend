@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ShoppingCartService } from '../shopping-cart.service';
 import { OrderItem, ShoppingCart } from '../model/shopping-cart.model';
+import { SaleService } from '../sale.service';
 import { CouponService } from '../coupon.service';
 import { Coupon } from '../model/coupon.model';
 import { MatDialog } from '@angular/material/dialog';
@@ -22,11 +23,15 @@ export class ShoppingCartComponent implements OnInit {
   isRemovingItemId: number | null = null;
   isProcessingCheckout = false;
   appliedCouponCode: string = '';
+  couponInputValue: string = '';
   couponDiscount: number = 0;
+  previewTotalPrice: number = 0;
+  saleDiscounts: { [tourId: number]: number } = {};
 
   constructor(
     private walletService: WalletService,
     private shoppingCartService: ShoppingCartService,
+    private saleService: SaleService,
     private couponService: CouponService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
@@ -35,6 +40,23 @@ export class ShoppingCartComponent implements OnInit {
   ngOnInit(): void {
     this.getCart();
     this.getWallet();
+    this.loadActiveSales();
+  }
+
+  loadActiveSales(): void {
+    this.saleService.getActiveSales().subscribe({
+      next: (sales) => {
+        // Build discount map for tours
+        sales.forEach(sale => {
+          sale.tourIds.forEach(tourId => {
+            this.saleDiscounts[tourId] = Math.max(this.saleDiscounts[tourId] || 0, sale.discountPercent);
+          });
+        });
+      },
+      error: (error) => {
+        console.error('Error loading sales:', error);
+      }
+    });
   }
 
   getCart(): void {
@@ -108,15 +130,17 @@ export class ShoppingCartComponent implements OnInit {
   }
 
   applyCoupon(): void {
-    if (!this.appliedCouponCode.trim()) {
+    if (!this.couponInputValue.trim()) {
       this.snackBar.open('Unesite kod kupona', 'Zatvori', { duration: 3000 });
       return;
     }
 
-    this.couponService.validateCoupon(this.appliedCouponCode).subscribe({
+    this.couponService.validateCoupon(this.couponInputValue).subscribe({
       next: (coupon) => {
         if (coupon && this.isCouponValid(coupon)) {
           this.couponDiscount = coupon.discountPercent;
+          this.appliedCouponCode = this.couponInputValue;
+          this.couponInputValue = '';
           this.snackBar.open(`Kupon primenjen! Popust: ${coupon.discountPercent}%`, 'Zatvori', { duration: 3000 });
         } else {
           this.snackBar.open('Kupon nije validan ili je istekao', 'Zatvori', { duration: 3000 });
@@ -136,15 +160,50 @@ export class ShoppingCartComponent implements OnInit {
   removeCoupon(): void {
     this.appliedCouponCode = '';
     this.couponDiscount = 0;
+    this.couponInputValue = '';
   }
 
   getItemPrice(item: OrderItem): number {
-    if (item.discountedPrice != null) return item.discountedPrice;
+    // If backend provides discountedPrice, use it
+    if (item.discountedPrice !== undefined && item.discountedPrice !== null) {
+      return item.discountedPrice;
+    }
+    
+    // If backend provides discountPercent, calculate from it
+    if (item.discountPercent && item.discountPercent > 0) {
+      return item.price - (item.price * (item.discountPercent / 100));
+    }
+    
+    // Otherwise, use client-side sale discount if available
+    const saleDiscount = this.saleDiscounts[item.tourId] || 0;
+    if (saleDiscount > 0) {
+      return item.price - (item.price * (saleDiscount / 100));
+    }
+    
     return item.price;
   }
 
-  hasSaleDiscount(item: OrderItem): boolean {
-    return !!item.isOnSale || (item.discountPercent || 0) > 0 || (item.discountedPrice != null && item.discountedPrice < item.price);
+  getOriginalTotalPrice(): number {
+    if (!this.shoppingCart) return 0;
+    return this.shoppingCart.items.reduce((total, item) => total + item.price, 0);
+  }
+
+  getTotalSaleDiscount(): number {
+    if (!this.shoppingCart) return 0;
+    let totalDiscount = 0;
+    this.shoppingCart.items.forEach(item => {
+      // Use backend discount if available
+      if (item.discountPercent && item.discountPercent > 0) {
+        totalDiscount += item.price * (item.discountPercent / 100);
+      } else {
+        // Otherwise use client-side sale discount
+        const saleDiscount = this.saleDiscounts[item.tourId] || 0;
+        if (saleDiscount > 0) {
+          totalDiscount += item.price * (saleDiscount / 100);
+        }
+      }
+    });
+    return totalDiscount;
   }
 
   getTotalPrice(): number {
@@ -153,22 +212,20 @@ export class ShoppingCartComponent implements OnInit {
     this.shoppingCart.items.forEach(item => {
       total += this.getItemPrice(item);
     });
-    
-    if (this.couponDiscount > 0) {
-      total -= total * (this.couponDiscount / 100);
-    }
-    
     return total;
   }
 
-  getOriginalTotal(): number {
-    if (!this.shoppingCart) return 0;
-    return this.shoppingCart.items.reduce((sum, item) => sum + (item.originalPrice ?? item.price), 0);
+  getCouponDiscountAmount(): number {
+    if (this.couponDiscount <= 0) return 0;
+    return this.getTotalPrice() * (this.couponDiscount / 100);
   }
 
-  hasAnySaleDiscount(): boolean {
-    if (!this.shoppingCart) return false;
-    return this.shoppingCart.items.some(item => this.hasSaleDiscount(item));
+  getDisplayPrice(): number {
+    let price = this.getTotalPrice();
+    if (this.couponDiscount > 0) {
+      price -= this.getCouponDiscountAmount();
+    }
+    return Math.max(0, price);
   }
 
   checkout(): void {
@@ -177,7 +234,7 @@ export class ShoppingCartComponent implements OnInit {
     }
 
     this.isProcessingCheckout = true;
-    const totalPrice = this.getTotalPrice();
+    const totalPrice = this.getDisplayPrice();
 
     let checkoutCall = this.appliedCouponCode.trim() 
       ? this.shoppingCartService.checkoutWithCoupon(this.appliedCouponCode)
@@ -189,6 +246,7 @@ export class ShoppingCartComponent implements OnInit {
         this.shoppingCart = { id: 0, touristId: 0, items: [], totalPrice: 0 };
         this.couponDiscount = 0;
         this.appliedCouponCode = '';
+        this.couponInputValue = '';
         
         this.dialog.open(CheckoutSuccessComponent, {
           data: { tokens, totalPrice },

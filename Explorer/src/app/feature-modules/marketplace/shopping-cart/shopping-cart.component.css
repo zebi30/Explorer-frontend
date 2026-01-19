@@ -90,9 +90,8 @@
     font-size: 14px;
     margin-top: 4px;
     display: flex;
-    gap: 4px;
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 12px;
+    align-items: center;
 }
 
 .sale-discount {
@@ -102,21 +101,20 @@
     background-color: #ffebee;
     padding: 2px 6px;
     border-radius: 3px;
+    margin-right: 8px;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: #999;
+    font-size: 13px;
+    margin-right: 8px;
 }
 
 .price {
-    color: #333;
-    font-weight: 500;
-}
-
-.price-original {
     color: #f44336;
-    text-decoration: line-through;
-    font-size: 12px;
-}
-
-.price-sale {
-    color: #2e7d32;
+    font-weight: 600;
+    font-size: 16px;
 }
 
 .item-delete {
@@ -148,10 +146,82 @@
     text-align: right;
 }
 
-.total-original {
-    color: #f44336;
-    text-decoration: line-through;
+.subtotal {
+    font-size: 16px;
+    color: #666;
+    text-align: right;
+}
+
+.wallet-balance {
+    font-size: 16px;
+    color: #666;
+    text-align: right;
+}
+
+.wallet-balance span {
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+.insufficient-balance-warning {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
     font-size: 14px;
+    color: #f44336;
+    font-weight: 500;
+    padding: 8px;
+    background-color: #ffebee;
+    border-radius: 4px;
+    margin-top: 8px;
+}
+
+.insufficient-balance-warning mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.price-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.subtotal-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #666;
+}
+
+.discount-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #4CAF50;
+    font-weight: 500;
+}
+
+.discount-amount {
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.total-savings {
+    text-align: right;
+    font-size: 14px;
+    color: #4CAF50;
+    font-weight: 600;
+    padding-top: 4px;
+    border-top: 1px dashed #ddd;
 }
 
 .discount-info {
@@ -159,6 +229,13 @@
     font-size: 14px;
     color: #4CAF50;
     font-weight: 500;
+}
+
+.coupon-note {
+    text-align: right;
+    font-size: 12px;
+    color: #ff9800;
+    font-style: italic;
 }
 
 .coupon-section {
