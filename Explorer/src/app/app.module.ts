@@ -12,15 +12,16 @@ import { TourAuthoringModule } from './feature-modules/tour-authoring/tour-autho
 import { TourExecutionModule } from './feature-modules/tour-execution/tour-execution.module';
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 import { AuthModule } from './infrastructure/auth/auth.module';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
 import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
+import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
   ],
   imports: [
     BrowserModule,
@@ -35,11 +36,10 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     TourExecutionModule,
     StakeholdersModule,
     AuthModule,
-    StakeholdersModule,
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
-    MarkdownModule.forRoot()
+    MarkdownModule.forRoot({ loader: HttpClient })
   ],
   providers: [
     {
