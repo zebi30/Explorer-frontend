@@ -132,9 +132,15 @@ export class UserProfileComponent implements OnInit {
   }
 
   onSendMessage(): void {
-    if (this.userId && this.isFollowing) {
-      this.messagingService.openChat(this.userId);
-      this.messagingService.toggleChat();
-    }
+    if (!this.userId || !this.isFollowing) return;
+
+    this.stakeholdersService.getUser(this.userId).subscribe({
+      next: user => {
+        this.messagingService.openChat(user);
+      },
+      error: err => {
+        console.error('Failed to load user for chat', err);
+      }
+    });
   }
 }
