@@ -34,6 +34,10 @@
         <i class="material-icons">emoji_events</i>
         <span>You can create your own encounters!</span>
       </div>
+      <button class="create-challenge-btn" routerLink="/encounters/create">
+        <i class="material-icons">add_circle</i>
+        Create Challenge
+      </button>
     </div>
 
     <div class="perks-section" *ngIf="!profile.canCreateEncounters && profile.level < 10">

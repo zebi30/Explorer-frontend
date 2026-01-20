@@ -1,6 +1,6 @@
 .tourist-challenge-form-container {
   padding: 40px 24px;
-  max-width: 900px;
+  max-width: 1400px;
   margin: 0 auto;
   background: linear-gradient(135deg, var(--color-secondary) 0%, #d4e5f5 100%);
   min-height: 100vh;
@@ -34,6 +34,22 @@
   margin: 0 0 32px 0;
   font-size: 16px;
   line-height: 1.6;
+}
+
+.form-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
 }
 
 .form-group {
@@ -91,12 +107,15 @@
 }
 
 .location-section {
-  margin: 32px 0;
+  margin: 0;
   padding: 28px;
   background: rgba(255, 255, 255, 0.1);
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .location-section h3 {
@@ -128,7 +147,7 @@
 
 .tourist-challenge-map {
   width: 100%;
-  height: 450px;
+  height: 400px;
   border-radius: 10px;
   border: 2px solid var(--color-secondary);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
@@ -504,6 +523,11 @@
 
   .form-card h2 {
     font-size: 26px;
+  }
+
+  .form-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .location-inputs {
