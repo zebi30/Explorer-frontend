@@ -203,6 +203,10 @@ export class BlogListComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  repostBlog(blogId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
+  }
+
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;

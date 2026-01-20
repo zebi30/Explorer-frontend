@@ -81,9 +81,14 @@
       </button>
       <span class="count">{{ visibleComments.length || 0 }}</span>
 
-      <button mat-icon-button>
+      <button mat-icon-button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(blog.id)">
+        <mat-icon>repeat</mat-icon>
+      </button>
+
+      <button mat-icon-button class="star-btn">
         <mat-icon>star</mat-icon>
       </button>
+      
     </div>
 
     <div class="buttons" *ngIf="blog.userId === currentUser?.id">

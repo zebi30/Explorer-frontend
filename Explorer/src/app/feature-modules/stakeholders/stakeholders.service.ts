@@ -128,6 +128,10 @@ export class StakeholdersService {
     return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
 
+  getPublicTour(id: number) {
+    return this.http.get<any>(environment.apiHost + `public/tours/${id}`);
+  }
+
   getFollowersCount(userId: number): Observable<number> {
     return this.http.get<number>(environment.apiHost + `following/followers-count/${userId}`);
   }

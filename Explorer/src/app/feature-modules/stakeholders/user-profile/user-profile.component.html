@@ -57,18 +57,31 @@
 
             <div class="post-card" *ngFor="let post of posts">
                 <div class="post-meta">
-                    <div class="meta-left">
-                        <span class="dot"></span>
-                        <span>{{ post.createdAt | date:'short' }}</span>
-                        <span *ngIf="post.resourceType !== null && post.resourceType !== undefined" class="badge">
-                            {{ post.resourceType === ProfileResourceType.Tour ? 'Tour' : 'Blog' }} #{{ post.resourceId }}
-                        </span>
+                        <div class="meta-left">
+                            
+                        </div>
                     </div>
-                </div>
 
-                <div class="post-body">
-                    <p>{{ post.text }}</p>
-                </div>
+                    <div class="post-body">
+                        <p>{{ post.text }}</p>
+                        <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
+                            <p class="eyebrow small muted">About:</p>
+                            <div class="repost-indented">
+                                <a [routerLink]="post.preview.type === ProfileResourceType.Blog ? ['/blog', post.resourceId] : ['/published-tours', post.resourceId]" class="repost-card-link">
+                                    <div class="repost-card">
+                                        <div class="repost-image-wrap">
+                                            <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
+                                        </div>
+                                        <div class="repost-body">
+                                            <h4 class="repost-title">{{ post.preview.title }}</h4>
+                                            <p class="repost-snippet">{{ post.preview.snippet }}</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="post-date">{{ post.createdAt | date:'short' }}</span>
             </div>
         </section>
 

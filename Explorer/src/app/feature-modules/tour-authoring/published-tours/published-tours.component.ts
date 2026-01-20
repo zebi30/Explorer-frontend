@@ -99,6 +99,10 @@ export class PublishedToursComponent implements OnInit {
     this.router.navigate(['/published-tours', tourId]);
   }
 
+  repostTour(tourId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostTourId: tourId } });
+  }
+
   formatDuration(minutes: number): string {
     if (minutes < 60) return `${minutes} min`;
     const h = Math.floor(minutes / 60);

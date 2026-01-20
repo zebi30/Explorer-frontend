@@ -381,6 +381,11 @@ export class BlogDetailsComponent implements OnInit {
     });
   }
 
+  repostBlog(blogId: number | undefined): void {
+    if (!blogId) return;
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
+  }
+
   canReportComment(c: Comment): boolean {
     return !!this.currentUser && c.userId !== this.currentUser.id;
   }

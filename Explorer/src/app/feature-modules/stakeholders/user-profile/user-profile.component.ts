@@ -5,6 +5,9 @@ import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfileResourceType } from '../model/profile-post.model';
+import { BlogService } from '../../blog/blog.service';
+import { environment } from 'src/env/environment';
+import { Blog } from '../../blog/model/blog.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 
 @Component({
@@ -37,6 +40,7 @@ export class UserProfileComponent implements OnInit {
     private route: ActivatedRoute,
     private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar
+    , private blogService: BlogService
   ) {}
 
   ngOnInit(): void {
@@ -92,13 +96,102 @@ export class UserProfileComponent implements OnInit {
     if (!this.userId) return;
     this.postsLoading = true;
     this.stakeholdersService.getUsersProfilePosts(this.postsPage, this.postsPageSize, this.userId).subscribe({
-      next: (res: PagedResults<ProfilePost>) => this.posts = res.results,
+      next: (res: PagedResults<ProfilePost>) => {
+        this.posts = res.results;
+        this.posts.forEach(p => {
+          if (p.resourceType !== null && p.resourceType !== undefined && p.resourceId) {
+            this.loadPreviewForPost(p);
+          }
+        });
+      },
       error: (err: any) => {
         console.error('Failed to load user posts', err);
         this.snackBar.open('Failed to load posts.', 'Close', { duration: 3000 });
       },
       complete: () => this.postsLoading = false
     });
+  }
+
+  private loadPreviewForPost(post: any): void {
+    const type = post.resourceType;
+    const id = post.resourceId;
+    if (type === null || type === undefined || id === null || id === undefined) return;
+    if (type === ProfileResourceType.Tour) {
+      this.stakeholdersService.getPublicTour(id).subscribe({
+        next: (tour: any) => {
+          const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
+          const imageUrl = this.parseImagePath(imageRaw);
+          const title = tour.name || tour.title || 'Tour';
+          const desc = (tour.description || '').toString();
+          const snippet = this.truncate(this.stripHtml(desc), 140);
+          post.preview = { type, imageUrl, title, snippet, raw: tour };
+        },
+        error: (err) => {
+          console.error('Failed to load tour preview for user post', err);
+        }
+      });
+    } else if (type === ProfileResourceType.Blog) {
+      this.blogService.getBlogById(id).subscribe({
+        next: (blog: Blog) => {
+          let imageUrl = '';
+          if (blog.images && blog.images.length > 0) {
+            imageUrl = blog.images[0];
+            if (imageUrl && imageUrl.startsWith('/')) imageUrl = environment.apiRoot + imageUrl;
+            else if (imageUrl && !imageUrl.startsWith('http')) imageUrl = environment.apiRoot + '/' + imageUrl;
+          }
+          if (!imageUrl) {
+            imageUrl = 'assets/blog2.jfif';
+          }
+          const title = blog.title || 'Blog';
+          let snippet = '';
+          try {
+            const parsed = JSON.parse(blog.description || '[]');
+            if (Array.isArray(parsed)) {
+              const firstText = parsed.find((b: any) => b.type === 'text');
+              snippet = firstText ? this.stripHtml(firstText.content || '') : '';
+            } else {
+              snippet = this.stripHtml(blog.description || '');
+            }
+          } catch (e) {
+            snippet = this.stripHtml(blog.description || '');
+          }
+          snippet = this.truncate(snippet, 140);
+          post.preview = { type, imageUrl, title, snippet, raw: blog };
+        },
+        error: (err) => {
+          console.error('Failed to load blog preview for user post', err);
+        }
+      });
+    }
+  }
+
+  private parseImagePath(raw: any): string {
+    if (!raw) return '';
+    let s = raw;
+    if (typeof s === 'object') {
+      if (s.url) return s.url;
+      s = JSON.stringify(s);
+    }
+    s = (s || '').toString();
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.url) return parsed.url;
+    } catch (_) {
+    }
+    s = s.replace(/^{"url":"?/, '').replace(/"?}$/, '').replace(/^"|"$/g, '').trim();
+    if (s && s.startsWith('/')) return environment.apiRoot + s;
+    return s;
+  }
+
+  private stripHtml(html: string): string {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html || '';
+    return (tmp.textContent || tmp.innerText || '').trim();
+  }
+
+  private truncate(s: string, n: number): string {
+    if (!s) return '';
+    return s.length > n ? s.slice(0, n).trim() + '…' : s;
   }
 
   onFollow(): void {

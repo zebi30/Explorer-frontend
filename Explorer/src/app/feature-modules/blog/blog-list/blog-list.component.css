@@ -232,6 +232,21 @@
     height: 18px;
 }
 
+.repost-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.repost-btn mat-icon {
+  color: #666;
+  font-size: 18px;
+}
+
 .following-card {
     width: 100%;
     max-width: 800px;
