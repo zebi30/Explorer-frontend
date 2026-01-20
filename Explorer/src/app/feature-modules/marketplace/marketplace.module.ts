@@ -9,8 +9,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { HttpClientModule } from '@angular/common/http';
 import { MatDialogModule } from '@angular/material/dialog';
+import { RouterModule } from '@angular/router';
 import { AdministrationModule } from '../administration/administration.module';
 import { AvailableToursComponent } from './available-tours/available-tours.component';
+import { MyToursComponent } from './my-tours/my-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
@@ -20,11 +22,13 @@ import { CheckoutSuccessComponent } from './checkout-success/checkout-success.co
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
+    MyToursComponent,
     CheckoutSuccessComponent
   ],
   imports: [
     CommonModule,
     SharedModule,
+    RouterModule,
     MatCardModule,
     MatListModule,
     MatIconModule,

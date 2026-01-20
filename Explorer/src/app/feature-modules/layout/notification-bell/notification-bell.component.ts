@@ -31,8 +31,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       startWith(0), // fetch immediately on component load
       switchMap(() => this.notificationService.getUnreadNotifications())
     ).subscribe(notifications => {
-      this.notifications = notifications;
-      this.unreadCount = notifications.length;
+      this.notifications = notifications.filter(n => !n.content.includes('New message'));
+      this.unreadCount = this.notifications.length;
     });
   }
 

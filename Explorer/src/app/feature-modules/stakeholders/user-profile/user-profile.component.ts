@@ -6,6 +6,7 @@ import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfileResourceType } from '../model/profile-post.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { UserMessagingService } from '../../user-messaging/user-messaging.service';
 
 @Component({
   selector: 'xp-user-profile',
@@ -36,7 +37,8 @@ export class UserProfileComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private stakeholdersService: StakeholdersService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private messagingService: UserMessagingService
   ) {}
 
   ngOnInit(): void {
@@ -125,6 +127,19 @@ export class UserProfileComponent implements OnInit {
       error: (err: any) => {
         console.error('Failed to unfollow', err);
         this.snackBar.open('Failed to unfollow user.', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  onSendMessage(): void {
+    if (!this.userId || !this.isFollowing) return;
+
+    this.stakeholdersService.getUser(this.userId).subscribe({
+      next: user => {
+        this.messagingService.openChat(user);
+      },
+      error: err => {
+        console.error('Failed to load user for chat', err);
       }
     });
   }

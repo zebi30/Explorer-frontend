@@ -1,0 +1,33 @@
+<div class="container section">
+  <h2 class="h2">My Tours</h2>
+
+  <div *ngIf="loading" class="flex-center" style="padding:24px">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  <div *ngIf="!loading && tours.length === 0" class="card flex-center" style="padding:24px">
+    <p class="p-lg">You have no purchased tours.</p>
+  </div>
+
+  <div *ngIf="!loading && tours.length > 0" class="tours-grid">
+    <div *ngFor="let tour of tours" class="card tour-card">
+      <div class="tour-card-left">
+        <div class="tour-header">
+          <h3 class="tour-title">{{ tour.name }}</h3>
+          <div class="price">{{ tour.price | currency:'EUR' }}</div>
+        </div>
+
+        <p class="tour-desc">{{ tour.description || 'No description provided.' }}</p>
+        <ul class="tour-meta">
+          <li><strong>Difficulty:</strong> {{ getDifficulty(tour.difficulty) }}</li>
+          <li><strong>Distance:</strong> {{ tour.distanceInKm || '-' }} km</li>
+          <li><strong>Duration:</strong> {{ formatDuration(tour) }}</li>
+        </ul>
+      </div>
+
+      <div class="tour-card-footer">
+        <a *ngIf="tour.id" [routerLink]="['/tour-start', tour.id]" class="btn-primary start-btn">START</a>
+      </div>
+    </div>
+  </div>
+</div>
