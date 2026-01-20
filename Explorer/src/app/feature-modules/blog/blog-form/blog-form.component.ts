@@ -320,7 +320,7 @@ export class BlogFormComponent implements OnInit, OnChanges {
     this.service.addBlog(formData).subscribe({
       next: (response: any) => {
         this.blogUpdated.emit();
-        window.location.href = '/blog'; 
+        window.location.href = '/blog?tab=myposts'; 
       },
       error: (err) => {
         console.error('Error while adding blog:', err);
