@@ -6,4 +6,5 @@ export interface UserProfileDto {
     profilePicture?: string;
     biography?: string;
     quote?: string;
+    isFollowedByMe?: boolean;
 }
