@@ -6,6 +6,7 @@ export interface UserDto {
   surname: string;
   role: string;
   isActive: boolean;
+  isFollowedByMe?: boolean;
 }
 
 export interface CreateUserDto {
