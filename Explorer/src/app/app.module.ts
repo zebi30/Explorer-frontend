@@ -18,6 +18,8 @@ import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { UserMessagingModule } from './feature-modules/user-messaging/user-messaging.module';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
 
 @NgModule({
@@ -41,7 +43,9 @@ import { UserFollowsComponent } from './feature-modules/stakeholders/user-follow
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
-    MarkdownModule.forRoot({ loader: HttpClient })
+    MarkdownModule.forRoot({ loader: HttpClient }),
+    UserMessagingModule,
+    DragDropModule
   ],
   providers: [
     {
