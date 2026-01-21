@@ -61,7 +61,11 @@ export class UserFollowsComponent implements OnInit {
   }
 
   goToProfile(id: number): void {
-    this.router.navigate(['/user-profile', id]);
+    if (id === this.loggedInUserId) {
+      this.router.navigate(['/profile']);
+    } else {
+      this.router.navigate(['/user-profile', id]);
+    }
   }
 
   goBack(): void {
