@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router'; // Dodat Router
+import { ActivatedRoute, Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
@@ -35,7 +35,7 @@ export class UserProfileComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router, // Dodato
+    private router: Router,
     private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar
   ) {}
