@@ -14,9 +14,11 @@
             <div *ngIf="users.length === 0" class="muted-info">No users found.</div>
 
             <div class="follow-list">
-                <div *ngFor="let u of users" class="user-row">
+                <div *ngFor="let u of users" 
+                     class="user-row" 
+                     (click)="goToProfile(u.userId)">
                     
-                    <div class="user-meta" (click)="goToProfile(u.userId)" style="cursor: pointer;">
+                    <div class="user-meta">
                         <img *ngIf="u.profilePicture; else noAvatar" 
                              [src]="u.profilePicture" 
                              class="avatar-small">
@@ -35,10 +37,16 @@
 
                     <div class="button-group">
                         <ng-container *ngIf="u.userId !== loggedInUserId">
-                            <button *ngIf="u.isFollowedByMe" mat-stroked-button color="warn" (click)="onToggleFollow(u.userId, true)">
+                            <button *ngIf="u.isFollowedByMe" 
+                                    mat-stroked-button 
+                                    color="warn" 
+                                    (click)="$event.stopPropagation(); onToggleFollow(u.userId, true)">
                                 Unfollow
                             </button>
-                            <button *ngIf="!u.isFollowedByMe" mat-stroked-button color="primary" (click)="onToggleFollow(u.userId, false)">
+                            <button *ngIf="!u.isFollowedByMe" 
+                                    mat-stroked-button 
+                                    color="primary" 
+                                    (click)="$event.stopPropagation(); onToggleFollow(u.userId, false)">
                                 {{ title === 'Followers' ? 'Follow back' : 'Follow' }}
                             </button>
                         </ng-container>
