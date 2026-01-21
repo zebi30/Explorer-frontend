@@ -57,11 +57,30 @@
     cursor: pointer;
 }
 
-.avatar-small {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
+.avatar-small, .avatar-small-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: none;
+}
+ IZGLED */
+.avatar-small-fallback {
+    background-color: #f1f5f9;
+}
+
+.avatar-small-fallback mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .name-container {
@@ -73,6 +92,7 @@
     font-weight: 700;
     color: #0f2742;
     font-size: 16px;
+    transition: color 0.2s;
 }
 
 .username-sub {
@@ -84,4 +104,9 @@
     text-align: center;
     padding: 30px;
     color: #64748b;
+}
+
+.user-meta:hover .full-name {
+    color: #1f4b7b;
+    text-decoration: underline;
 }

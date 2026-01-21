@@ -16,8 +16,17 @@
             <div class="follow-list">
                 <div *ngFor="let u of users" class="user-row">
                     
-                    <div class="user-meta" (click)="goToProfile(u.userId)">
-                        <img [src]="u.profilePicture || 'assets/default-avatar.png'" class="avatar-small">
+                    <div class="user-meta" (click)="goToProfile(u.userId)" style="cursor: pointer;">
+                        <img *ngIf="u.profilePicture; else noAvatar" 
+                             [src]="u.profilePicture" 
+                             class="avatar-small">
+                        
+                        <ng-template #noAvatar>
+                            <div class="avatar-small-fallback">
+                                <mat-icon>account_circle</mat-icon>
+                            </div>
+                        </ng-template>
+
                         <div class="name-container">
                             <span class="full-name">{{ u.name }} {{ u.surname }}</span>
                             <span class="username-sub">@{{ u.username || 'user' }}</span>
