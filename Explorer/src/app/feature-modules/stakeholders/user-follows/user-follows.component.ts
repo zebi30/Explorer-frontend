@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserProfileDto } from '../model/user-profile.model';
+import { Location } from '@angular/common';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 
 @Component({
   selector: 'xp-user-follows',
@@ -12,14 +14,23 @@ export class UserFollowsComponent implements OnInit {
   users: UserProfileDto[] = [];
   title: string = '';
   userId: number;
+  loggedInUserId: number;
 
   constructor(
     private route: ActivatedRoute,
     private service: StakeholdersService,
-    private router: Router
+    private authService: AuthService,
+    private router: Router,
+    private location: Location
   ) { }
 
   ngOnInit(): void {
+    this.authService.user$.subscribe(user => {
+      if (user) {
+        this.loggedInUserId = user.id;
+      }
+    }); 
+
     this.userId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.route.queryParams.subscribe(params => {
@@ -51,5 +62,9 @@ export class UserFollowsComponent implements OnInit {
 
   goToProfile(id: number): void {
     this.router.navigate(['/user-profile', id]);
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }

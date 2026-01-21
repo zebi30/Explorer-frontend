@@ -1,29 +1,41 @@
 <div class="page-shell">
-    <section class="card follow-card">
-        <h2 class="title">{{ title }}</h2>
+    <div class="gradient-banner"></div>
+    
+    <div class="profile-shell">
+        <div class="back-nav">
+            <button mat-button (click)="goBack()" class="btn-back">
+                <mat-icon>arrow_back</mat-icon> Back
+            </button>
+        </div>
 
-        <div *ngIf="users.length === 0" class="muted-info">No users found.</div>
+        <section class="card follow-card">
+            <h2 class="title">{{ title }}</h2>
 
-        <div class="follow-list">
-            <div *ngFor="let u of users" class="user-row">
-                
-                <div class="user-meta" (click)="goToProfile(u.userId)">
-                    <img [src]="u.profilePicture || 'assets/default-avatar.png'" class="avatar-small">
-                    <div class="name-container">
-                        <span class="full-name">{{ u.name }} {{ u.surname }}</span>
-                        <span class="username">@{{ u.username || 'user' }}</span>
+            <div *ngIf="users.length === 0" class="muted-info">No users found.</div>
+
+            <div class="follow-list">
+                <div *ngFor="let u of users" class="user-row">
+                    
+                    <div class="user-meta" (click)="goToProfile(u.userId)">
+                        <img [src]="u.profilePicture || 'assets/default-avatar.png'" class="avatar-small">
+                        <div class="name-container">
+                            <span class="full-name">{{ u.name }} {{ u.surname }}</span>
+                            <span class="username-sub">@{{ u.username || 'user' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <ng-container *ngIf="u.userId !== loggedInUserId">
+                            <button *ngIf="u.isFollowedByMe" mat-stroked-button color="warn" (click)="onToggleFollow(u.userId, true)">
+                                Unfollow
+                            </button>
+                            <button *ngIf="!u.isFollowedByMe" mat-stroked-button color="primary" (click)="onToggleFollow(u.userId, false)">
+                                {{ title === 'Followers' ? 'Follow back' : 'Follow' }}
+                            </button>
+                        </ng-container>
                     </div>
                 </div>
-
-                <div class="button-group">
-                    <button *ngIf="u.isFollowedByMe" mat-stroked-button color="warn" (click)="onToggleFollow(u.userId, true)">
-                        Unfollow
-                    </button>
-                    <button *ngIf="!u.isFollowedByMe" mat-stroked-button color="primary" (click)="onToggleFollow(u.userId, false)">
-                        {{ title === 'Followers' ? 'Follow back' : 'Follow' }}
-                    </button>
-                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 </div>

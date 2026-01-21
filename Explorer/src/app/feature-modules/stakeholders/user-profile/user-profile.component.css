@@ -110,6 +110,21 @@
   border-radius: 12px;
   font-size: 14px;
   color: #0f2742;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.stat-item:hover {
+  background: #edf4ff;
+  border-color: #d0e1f5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(31, 75, 123, 0.1);
+}
+
+.stat-item:active {
+  transform: translateY(0);
+  background: #e1edff;
 }
 
 .stat-label {
