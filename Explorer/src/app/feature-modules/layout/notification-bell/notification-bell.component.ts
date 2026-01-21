@@ -17,6 +17,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   unreadCount: number = 0;
   showNotifications: boolean = false;
   private pollSubscription: Subscription;
+  private refreshSubscription: Subscription;
 
   constructor(
     private notificationService: NotificationService,
@@ -42,12 +43,27 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       this.notifications = notifications;
       this.unreadCount = notifications.length;
     });
+    
+    // Subscribe to manual refresh triggers
+    this.refreshSubscription = this.notificationService.getRefreshObservable().subscribe(() => {
+      this.refreshNotifications();
+    });
   }
 
   ngOnDestroy(): void {
     if (this.pollSubscription) {
       this.pollSubscription.unsubscribe();
     }
+    if (this.refreshSubscription) {
+      this.refreshSubscription.unsubscribe();
+    }
+  }
+
+  refreshNotifications(): void {
+    this.notificationService.getUnreadNotifications().subscribe(notifications => {
+      this.notifications = notifications;
+      this.unreadCount = notifications.length;
+    });
   }
 
   toggleNotifications(): void {
