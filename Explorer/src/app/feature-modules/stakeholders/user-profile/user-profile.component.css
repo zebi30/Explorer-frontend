@@ -82,6 +82,30 @@
   background-size: 80% 80%;
 }
 
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #F17520;
+}
+
+.pagination-row mat-icon { color: #F17520; }
+
+.page-numbers button.mat-button {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  color: #333;
+}
+
+.page-numbers button.mat-button.active,
+.page-numbers button.mat-button[ng-reflect-color="primary"] {
+  background: #F17520;
+  color: #fff;
+}
+
 .profile-meta {
   flex: 1;
 }

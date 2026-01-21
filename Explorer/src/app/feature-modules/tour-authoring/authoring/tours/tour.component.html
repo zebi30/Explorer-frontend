@@ -99,6 +99,11 @@
                                         </button>
                                     </div>
                                     <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="repostTour(t.id!)" mat-icon-button matTooltip="Repost tour">
+                                            <mat-icon>repeat</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
                                         <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
                                             <mat-icon>archive</mat-icon>
                                         </button>

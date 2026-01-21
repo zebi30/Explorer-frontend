@@ -111,6 +111,13 @@ export class ApiInterceptor implements HttpInterceptor {
 
   private getRequiredRoles(url: string): string[] | null {
     const path = url.toLowerCase();
+
+    if (path.includes('/recent-tours/author')) {
+      return null;
+    }
+    if (path.includes('/recent-tours/tourist')) {
+      return null;
+    }
     if (!path.includes('/api/')) {
       return null;
     }

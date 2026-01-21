@@ -152,4 +152,12 @@ export class StakeholdersService {
     return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
   }
 
+  /**
+   * Returns the list of users that the provided user is following.
+   * GET api/following/following/{id}
+   */
+  getFollowingUsers(userId: number): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
+  }
+
 }

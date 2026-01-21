@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
+import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
@@ -25,7 +26,9 @@ export class ProfileComponent implements OnInit {
   posts: ProfilePost[] = [];
   postsLoading = false;
   postsPage = 1;
-  postsPageSize = 10;
+  postsPageSize = 3;
+  postsTotalCount = 0;
+  postsTotalPages = 0;
   newPost: ProfilePostCommand = { text: '', resourceId: null, resourceType: null };
   showComposer = false;
   editingPostId: number | null = null;
@@ -36,6 +39,10 @@ export class ProfileComponent implements OnInit {
   ];
   ProfileResourceType = ProfileResourceType;
   repostPreview: { type: ProfileResourceType | null, imageUrl?: string, title?: string, snippet?: string, raw?: any } | null = null;
+  userId: number | null = null;
+  userDto: UserDto | null = null;
+  showAuthorRecentTours = false;
+  showTouristRecentTours = false;
   
   showEditComposer = false;
   editRepostPreview: { type: ProfileResourceType | null, imageUrl?: string, title?: string, snippet?: string, raw?: any } | null = null;
@@ -81,13 +88,30 @@ export class ProfileComponent implements OnInit {
     this.stakeholdersService.getProfile().subscribe({
       next: (profile: UserProfileDto) => {
         this.profile = profile;
+        this.userId = profile.userId;
         this.loadStats(this.profile.userId);
+        this.loadUserInfo();
         this.profileLoading = false;
       },
       error: (err) => {
         console.error('Failed to get profile', err);
         this.profileLoading = false;
         this.profileError = true;
+      }
+    });
+  }
+
+  private loadUserInfo(): void {
+    if (!this.userId) return;
+    this.stakeholdersService.getUser(this.userId).subscribe({
+      next: (u: UserDto) => {
+        this.userDto = u;
+        const role = (u.role || '').toLowerCase();
+        this.showTouristRecentTours = role === 'tourist';
+        this.showAuthorRecentTours = role === 'author';
+      },
+      error: (err: any) => {
+        console.error('Failed to load user info', err);
       }
     });
   }
@@ -149,12 +173,15 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  loadPosts(): void {
+  loadPosts(page?: number): void {
+    if (page && page > 0) this.postsPage = page;
     this.postsLoading = true;
     this.stakeholdersService.getProfilePosts(this.postsPage, this.postsPageSize).subscribe({
-      next: (res) => {
-        this.posts = res.results;
-        
+      next: (res: any) => {
+        this.posts = res.results || [];
+        this.postsTotalCount = res.totalCount || 0;
+        this.postsTotalPages = Math.max(1, Math.ceil(this.postsTotalCount / this.postsPageSize));
+
         this.posts.forEach(p => {
           if (p.resourceType !== null && p.resourceType !== undefined && p.resourceId) {
             this.loadPreviewForPost(p);
@@ -167,6 +194,30 @@ export class ProfileComponent implements OnInit {
       },
       complete: () => this.postsLoading = false
     });
+  }
+
+  setPostsPage(deltaOrPage: number, absolute = false): void {
+    let next = absolute ? deltaOrPage : (this.postsPage + deltaOrPage);
+    if (next < 1) next = 1;
+    if (this.postsTotalPages && next > this.postsTotalPages) next = this.postsTotalPages;
+    if (next === this.postsPage) return;
+    this.postsPage = next;
+    this.loadPosts();
+  }
+
+  get postsPageNumbers(): number[] {
+    const pages: number[] = [];
+    const total = this.postsTotalPages || 1;
+    const cur = this.postsPage || 1;
+    if (total <= 3) {
+      for (let i = 1; i <= total; i++) pages.push(i);
+      return pages;
+    }
+
+    if (cur === 1) pages.push(1, 2, 3);
+    else if (cur === total) pages.push(total - 2, total - 1, total);
+    else pages.push(cur - 1, cur, cur + 1);
+    return pages;
   }
 
   private loadPreviewForPost(post: any): void {

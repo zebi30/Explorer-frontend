@@ -25,7 +25,9 @@ export class UserProfileComponent implements OnInit {
   posts: ProfilePost[] = [];
   postsLoading = false;
   postsPage = 1;
-  postsPageSize = 10;
+  postsPageSize = 3;
+  postsTotalCount = 0;
+  postsTotalPages = 0;
 
   resourceTypes = [
     { label: 'Tour', value: ProfileResourceType.Tour },
@@ -97,7 +99,9 @@ export class UserProfileComponent implements OnInit {
     this.postsLoading = true;
     this.stakeholdersService.getUsersProfilePosts(this.postsPage, this.postsPageSize, this.userId).subscribe({
       next: (res: PagedResults<ProfilePost>) => {
-        this.posts = res.results;
+        this.posts = res.results || [];
+        this.postsTotalCount = (res as any).totalCount || 0;
+        this.postsTotalPages = Math.max(1, Math.ceil(this.postsTotalCount / this.postsPageSize));
         this.posts.forEach(p => {
           if (p.resourceType !== null && p.resourceType !== undefined && p.resourceId) {
             this.loadPreviewForPost(p);
@@ -110,6 +114,29 @@ export class UserProfileComponent implements OnInit {
       },
       complete: () => this.postsLoading = false
     });
+  }
+
+  setPostsPage(deltaOrPage: number, absolute = false): void {
+    let next = absolute ? deltaOrPage : (this.postsPage + deltaOrPage);
+    if (next < 1) next = 1;
+    if (this.postsTotalPages && next > this.postsTotalPages) next = this.postsTotalPages;
+    if (next === this.postsPage) return;
+    this.postsPage = next;
+    this.loadPosts();
+  }
+
+  get postsPageNumbers(): number[] {
+    const pages: number[] = [];
+    const total = this.postsTotalPages || 1;
+    const cur = this.postsPage || 1;
+    if (total <= 3) {
+      for (let i = 1; i <= total; i++) pages.push(i);
+      return pages;
+    }
+    if (cur === 1) pages.push(1, 2, 3);
+    else if (cur === total) pages.push(total - 2, total - 1, total);
+    else pages.push(cur - 1, cur, cur + 1);
+    return pages;
   }
 
   private loadPreviewForPost(post: any): void {

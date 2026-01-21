@@ -25,7 +25,12 @@
         <section class="card profile-card">
           <div class="profile-top">
             <div class="avatar-wrap large">
-              <img [src]="profile.profilePicture || 'assets/avatar-placeholder.png'" alt="Profile Image" class="profile-image">
+              <ng-container *ngIf="profile.profilePicture; else noPic">
+                <img [src]="profile.profilePicture" alt="{{ profile.name + ' ' + profile.surname }}" class="profile-image">
+              </ng-container>
+              <ng-template #noPic>
+                <mat-icon class="profile-image placeholder-icon" aria-hidden="false" aria-label="User avatar">account_circle</mat-icon>
+              </ng-template>
             </div>
             <div class="profile-meta">
               <div class="meta-row">
@@ -156,7 +161,40 @@
         </div>
         <span class="post-date">{{ post.createdAt | date:'short' }}</span>
       </div>
+      
+      <div class="pagination-row" *ngIf="postsTotalPages > 1">
+        <button mat-icon-button (click)="setPostsPage(-1)" [disabled]="postsPage <= 1" aria-label="Previous page">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <div class="page-numbers">
+          <button mat-button *ngFor="let p of postsPageNumbers" (click)="setPostsPage(p, true)" [color]="p === postsPage ? 'primary' : undefined" [class.active]="p === postsPage">{{ p }}</button>
+        </div>
+
+        <button mat-icon-button (click)="setPostsPage(1)" [disabled]="postsPage >= postsTotalPages" aria-label="Next page" (click)="setPostsPage(1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
     </section>
+    
+
+    <section class="card recent-tours-card">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow small muted">Recent tours</p>
+        </div>
+      </div>
+
+      <div>
+        <xp-authors-recent-tours *ngIf="showAuthorRecentTours" [userId]="userId"></xp-authors-recent-tours>
+        <xp-tourists-recent-tours *ngIf="showTouristRecentTours" [userId]="userId"></xp-tourists-recent-tours>
+        <div *ngIf="!showAuthorRecentTours && !showTouristRecentTours" class="muted">No recent tours section for this user role.</div>
+      </div>
+    </section>
+
+    </ng-container>
+
   </div>
 </div>
 
