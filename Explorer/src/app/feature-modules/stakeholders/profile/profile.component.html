@@ -1,41 +1,61 @@
-<div *ngIf="profile" class="page-shell">
-  <div class="gradient-banner"></div>
-  <div class="profile-shell">
+<div class="profile-page">
+  <div class="page-shell">
+    <div class="gradient-banner"></div>
+    <div class="profile-shell">
+      <header class="page-header">
+        <div class="page-title">
+          <h1 class="h1">Profile</h1>
+          <p class="subtitle">Manage your personal info and preferences.</p>
+        </div>
+      </header>
 
-    <section class="card profile-card">
-      <div class="profile-top">
-        <div class="avatar-wrap large">
-          <img [src]="profile.profilePicture || 'assets/avatar-placeholder.png'" alt="Profile Image" class="profile-image">
-        </div>
-        <div class="profile-meta">
-          <div class="meta-row">
-            <div>
-              <p class="eyebrow">Your profile</p>
-              <h2 class="title">{{ profile.name }} {{ profile.surname }}</h2>
-              <div class="header-right stats-container">
-          <div class="stat-item">
-            <span class="stat-label">Following: </span>
-            <span class="stat-value">{{ followingCount || 0 }}</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">Followers: </span>
-            <span class="stat-value">{{ followersCount || 0 }}</span>
-          </div>
-        </div>
-              <p class="muted quote">{{ profile.quote || 'Share a short quote to introduce yourself.' }}</p>
+      <section *ngIf="profileLoading" class="card state-card">
+        <mat-icon>hourglass_empty</mat-icon>
+        <h3>Loading profile...</h3>
+        <p>Please wait while we fetch your details.</p>
+      </section>
+
+      <section *ngIf="!profileLoading && profileError" class="card state-card">
+        <mat-icon>person_off</mat-icon>
+        <h3>Profile not available</h3>
+        <p>Try refreshing.</p>
+      </section>
+
+      <ng-container *ngIf="!profileLoading && !profileError && profile">
+        <section class="card profile-card">
+          <div class="profile-top">
+            <div class="avatar-wrap large">
+              <img [src]="profile.profilePicture || 'assets/avatar-placeholder.png'" alt="Profile Image" class="profile-image">
             </div>
-            <div class="meta-actions">
-              <span class="chip chip-ghost">Active</span>
-              <button mat-stroked-button color="primary" (click)="onEdit()">Edit profile</button>
+            <div class="profile-meta">
+              <div class="meta-row">
+                <div>
+                  <p class="eyebrow">Your profile</p>
+                  <h2 class="title">{{ profile.name }} {{ profile.surname }}</h2>
+                  <div class="header-right stats-container">
+                    <div class="stat-item">
+                      <span class="stat-label">Following: </span>
+                      <span class="stat-value">{{ followingCount || 0 }}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Followers: </span>
+                      <span class="stat-value">{{ followersCount || 0 }}</span>
+                    </div>
+                  </div>
+                  <p class="muted quote">{{ profile.quote || 'Share a short quote to introduce yourself.' }}</p>
+                </div>
+                <div class="meta-actions">
+                  <span class="chip chip-ghost">Active</span>
+                  <button mat-stroked-button color="primary" (click)="onEdit()">Edit profile</button>
+                </div>
+              </div>
+              <div class="bio-inline">
+                <p class="eyebrow small muted">About you</p>
+                <p class="p">{{ profile.biography || 'Add a short bio so others can get to know you.' }}</p>
+              </div>
             </div>
           </div>
-          <div class="bio-inline">
-            <p class="eyebrow small muted">About you</p>
-            <p class="p">{{ profile.biography || 'Add a short bio so others can get to know you.' }}</p>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
 
     <div *ngIf="isEditing" class="edit-overlay" (click)="onCancel()">

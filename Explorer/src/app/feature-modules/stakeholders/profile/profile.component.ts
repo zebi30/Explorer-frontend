@@ -12,11 +12,13 @@ import { Blog } from '../../blog/model/blog.model';
 @Component({
   selector: 'xp-profile',
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css']
+  styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
   
   profile: UserProfileDto;
+  profileLoading = false;
+  profileError = false;
   isEditing: boolean = false;
   followersCount: number = 0;
   followingCount: number = 0;
@@ -74,13 +76,18 @@ export class ProfileComponent implements OnInit {
   }
 
   getProfile(): void {
+    this.profileLoading = true;
+    this.profileError = false;
     this.stakeholdersService.getProfile().subscribe({
       next: (profile: UserProfileDto) => {
         this.profile = profile;
         this.loadStats(this.profile.userId);
+        this.profileLoading = false;
       },
       error: (err) => {
         console.error('Failed to get profile', err);
+        this.profileLoading = false;
+        this.profileError = true;
       }
     });
   }

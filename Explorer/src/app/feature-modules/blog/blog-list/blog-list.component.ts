@@ -7,7 +7,7 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { environment } from 'src/env/environment';
-import { BlogLocationId, BlogLocation } from '../model/blog-location.model';
+import { BlogLocationId } from '../model/blog-location.model';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -20,7 +20,7 @@ interface BlogWithVotes extends Blog {
 })
 export class BlogListComponent implements OnInit {
   blog: BlogWithVotes[] = [];
-  selectedBlog: Blog;
+  selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
   commentCounts: { [blogId: number]: number } = {};
@@ -52,11 +52,7 @@ export class BlogListComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => this.currentUser = user);
     this.getAllBlogs();
-
-    this.service.getLocations().subscribe({
-      next: (res: BlogLocationId[]) => this.locations = res,
-      error: (err: any) => console.error('Error loading locations', err)
-    });
+    this.loadLocations();
     
   }
 
@@ -124,7 +120,7 @@ export class BlogListComponent implements OnInit {
         this.totalCount = res.length;
         this.pageIndex = 0;
       },
-      error: err => console.error(err)
+      error: () => {}
     });
   }
 
@@ -178,9 +174,7 @@ export class BlogListComponent implements OnInit {
                   });
               });
           },
-          error: (err) => {
-              console.error('Error loading followers blogs.', err);
-          }
+          error: () => {}
     });
   }
 
@@ -212,6 +206,17 @@ export class BlogListComponent implements OnInit {
     this.pageSize = event.pageSize;
   }
 
+  retryLoad(): void {
+    if (this.currentTab === 'Explore') {
+      this.getAllBlogs();
+    } else if (this.currentTab === 'Following') {
+      this.getFollowingBlogs();
+    } else if (this.currentTab === 'My Posts') {
+      this.getUsersBlogs();
+    }
+    this.loadLocations();
+  }
+
   parseBlogText(description: string): string {
     try {
       const blocks = JSON.parse(description);
@@ -231,6 +236,13 @@ export class BlogListComponent implements OnInit {
     const tmp = document.createElement('DIV');
     tmp.innerHTML = html;
     return tmp.textContent || tmp.innerText || '';
+  }
+
+  private loadLocations(): void {
+    this.service.getLocations().subscribe({
+      next: (res: BlogLocationId[]) => this.locations = res,
+      error: () => {}
+    });
   }
 
 }
