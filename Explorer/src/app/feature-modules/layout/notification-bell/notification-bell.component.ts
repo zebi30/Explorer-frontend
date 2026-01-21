@@ -39,8 +39,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         );
       })
     ).subscribe(notifications => {
-      this.notifications = notifications;
-      this.unreadCount = notifications.length;
+      this.notifications = notifications.filter(n => !n.content.includes('New message'));
+      this.unreadCount = this.notifications.length;
     });
   }
 

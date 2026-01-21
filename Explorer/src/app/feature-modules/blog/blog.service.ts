@@ -3,8 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
-import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
-import { BlogLocation } from './model/blog-location.model';
+import { VoteResponse } from './model/vote-response.model';
 import { BlogLocationId } from './model/blog-location.model';
 
 @Injectable({

@@ -76,6 +76,12 @@
               matBadgeColor="warn">shopping_cart</mat-icon>
           </a>
           <app-notification-bell></app-notification-bell>
+          <button mat-icon-button (click)="toggleChat()" class="chat-button">
+            <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" 
+                      matBadgeColor="warn">
+              chat
+            </mat-icon>
+          </button>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>
