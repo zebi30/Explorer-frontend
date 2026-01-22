@@ -18,6 +18,7 @@ import { TourPlannerService } from '../../tour-planner.service';
 import { TourPlannerItem } from '../../model/tour-planner.model';
 import { KeyPoint } from '../../authoring/model/key-point.model';
 import { environment } from 'src/env/environment';
+import { MapComponent } from 'src/app/shared/map/map.component';
 
 @Component({
   selector: 'xp-tour-planner-popout',
@@ -39,6 +40,8 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
   selectedKeyPointFallbackTitle = '';
   selectedKeyPointFallbackDescription = '';
   isKeyPointDetailOpen = false;
+  mapCenter: [number, number] = [45.2396, 19.8227];
+  mapZoom = 14;
 
   detailCalendarOptions: CalendarOptions = {
     plugins: [timeGridPlugin, interactionPlugin],
@@ -92,6 +95,7 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   @ViewChild('keypointList') keypointList?: ElementRef<HTMLDivElement>;
   @ViewChild('detailCalendarHost') detailCalendarHost?: ElementRef<HTMLDivElement>;
+  @ViewChild('keyPointMap') keyPointMap?: MapComponent;
   private keyPointDraggable?: Draggable;
 
   constructor(private tourPlannerService: TourPlannerService) {}
@@ -221,7 +225,9 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.selectedKeyPoint = keyPoint;
     this.selectedKeyPointFallbackTitle = '';
     this.selectedKeyPointFallbackDescription = '';
+    this.mapCenter = [keyPoint.latitude, keyPoint.longitude];
     this.isKeyPointDetailOpen = true;
+    this.scheduleKeyPointMapUpdate();
   }
 
   openSelfPointDetail(event?: Event): void {
@@ -230,6 +236,31 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.selectedKeyPointFallbackTitle = 'Self point';
     this.selectedKeyPointFallbackDescription = 'Self point: pause, coffee, or your own stop.';
     this.isKeyPointDetailOpen = true;
+  }
+
+  onKeyPointMapReady(): void {
+    this.scheduleKeyPointMapUpdate();
+  }
+
+  private scheduleKeyPointMapUpdate(): void {
+    setTimeout(() => this.applyKeyPointMap(), 0);
+  }
+
+  private applyKeyPointMap(): void {
+    if (!this.keyPointMap || !this.selectedKeyPoint) return;
+    const { latitude, longitude, name, description } = this.selectedKeyPoint;
+    this.keyPointMap.setSimpleMarkers(
+      [
+        {
+          latitude,
+          longitude,
+          name,
+          description
+        }
+      ],
+      false
+    );
+    this.keyPointMap.map?.setView([latitude, longitude], this.mapZoom);
   }
 
   getKeyPointImage(path?: string): string {
