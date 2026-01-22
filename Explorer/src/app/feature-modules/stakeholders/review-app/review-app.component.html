@@ -48,7 +48,7 @@
           <mat-form-field appearance="fill" class="full">
             <mat-label>Comment</mat-label>
             <textarea matInput rows="3" maxlength="280" [(ngModel)]="comment"></textarea>
-            <mat-hint align="end">{{ comment?.length || 0 }} / 280</mat-hint>
+            <mat-hint align="end">{{ comment.length || 0 }} / 280</mat-hint>
           </mat-form-field>
         </div>
 

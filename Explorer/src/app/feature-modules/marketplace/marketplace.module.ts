@@ -17,6 +17,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
 import { TourExecutionModule } from '../tour-execution/tour-execution.module';
+import { TourDistanceSearchComponent } from './tour-distance-search/tour-distance-search.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -24,7 +26,8 @@ import { TourExecutionModule } from '../tour-execution/tour-execution.module';
     ShoppingCartComponent,
     AvailableToursComponent,
     MyToursComponent,
-    CheckoutSuccessComponent
+    CheckoutSuccessComponent,
+    TourDistanceSearchComponent
   ],
   imports: [
     CommonModule,
@@ -39,7 +42,8 @@ import { TourExecutionModule } from '../tour-execution/tour-execution.module';
     AdministrationModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    TourExecutionModule
+    TourExecutionModule,
+    ReactiveFormsModule
   ]
 })
 export class MarketplaceModule { }
