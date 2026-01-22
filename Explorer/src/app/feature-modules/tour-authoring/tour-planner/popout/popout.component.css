@@ -20,8 +20,125 @@
   z-index: 80;
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  padding-bottom: 5vh;
+  align-items: flex-start;
+  --planner-nav-offset: 64px;
+  padding-top: calc(2vh + var(--planner-nav-offset));
+  padding-bottom: 2vh;
+}
+
+.keypoint-detail-popout {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.keypoint-detail-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 39, 66, 0.45);
+}
+
+.keypoint-detail-panel {
+  position: relative;
+  width: min(720px, 92vw);
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(15, 39, 66, 0.25);
+  padding: 20px 24px 24px;
+  z-index: 1;
+  display: grid;
+  gap: 16px;
+}
+
+.keypoint-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keypoint-detail-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f2742;
+}
+
+.keypoint-detail-close {
+  border: none;
+  background: #0f2742;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.keypoint-detail-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.keypoint-detail-media img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #e1e8f3;
+}
+
+.keypoint-detail-placeholder {
+  height: 180px;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.keypoint-detail-content {
+  display: grid;
+  gap: 12px;
+}
+
+.keypoint-detail-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.keypoint-detail-text {
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.keypoint-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.keypoint-detail-grid .keypoint-detail-secret {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 720px) {
+  .keypoint-detail-body {
+    grid-template-columns: 1fr;
+  }
+  .keypoint-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .planner-popout-backdrop {
@@ -33,7 +150,7 @@
 .planner-popout-panel {
   position: relative;
   width: min(1120px, 92vw);
-  height: min(820px, 90vh);
+  height: min(900px, calc(100vh - (2vh + 2vh + var(--planner-nav-offset))));
   border-radius: 18px;
   background: #ffffff;
   box-shadow: 0 20px 50px rgba(15, 39, 66, 0.25);
@@ -152,12 +269,13 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 10px 36px 10px 12px;
   cursor: grab;
   display: flex;
   flex-direction: column;
   gap: 4px;
   box-shadow: 0 6px 14px rgba(15, 39, 66, 0.08);
+  position: relative;
 }
 
 .planner-keypoint-item:active {
@@ -182,6 +300,29 @@
   line-height: 1.3;
   max-height: 3.2em;
   overflow: hidden;
+}
+
+.planner-keypoint-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: #e8eef7;
+  color: #1f3a53;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.planner-keypoint-eye:hover {
+  background: #d7e3f5;
 }
 
 .planner-popout-pagination {
@@ -216,6 +357,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .planner-popout-calendar full-calendar {
@@ -225,6 +367,10 @@
 
 :host ::ng-deep .planner-popout-calendar .fc {
   height: 100%;
+}
+
+:host ::ng-deep .planner-popout-calendar .fc-view-harness {
+  overflow: hidden;
 }
 
 :host ::ng-deep .planner-popout-calendar .fc-scrollgrid {
@@ -246,7 +392,13 @@
 }
 
 :host ::ng-deep .planner-popout-calendar .fc-timegrid-slot {
-  padding-bottom: 4px;
+  padding-bottom: 2px;
+  height: 24px;
+}
+
+:host ::ng-deep .planner-popout-calendar .fc-timegrid-slot-label {
+  font-size: 11px;
+  padding-right: 4px;
 }
 
 :host ::ng-deep .planner-popout-calendar .fc-view-harness {

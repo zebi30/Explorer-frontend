@@ -17,6 +17,7 @@ import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
 import { TourPlannerService } from '../../tour-planner.service';
 import { TourPlannerItem } from '../../model/tour-planner.model';
 import { KeyPoint } from '../../authoring/model/key-point.model';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-tour-planner-popout',
@@ -34,6 +35,10 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
   keyPointPage = 1;
   private detailRangeStart: Date | null = null;
   private detailRangeEnd: Date | null = null;
+  selectedKeyPoint: KeyPoint | null = null;
+  selectedKeyPointFallbackTitle = '';
+  selectedKeyPointFallbackDescription = '';
+  isKeyPointDetailOpen = false;
 
   detailCalendarOptions: CalendarOptions = {
     plugins: [timeGridPlugin, interactionPlugin],
@@ -49,8 +54,19 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     slotDuration: '01:00:00',
     slotLabelInterval: '02:00:00',
     slotLabelFormat: {
-      hour: 'numeric',
-      hour12: false
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      hourCycle: 'h23'
+    },
+    slotLabelContent: (arg: any) => {
+      const text = arg.date.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        hourCycle: 'h23'
+      });
+      return { html: text };
     },
     views: {
       timeGridThreeDay: {
@@ -103,6 +119,13 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   closePopout(): void {
     this.closed.emit();
+  }
+
+  closeKeyPointDetail(): void {
+    this.isKeyPointDetailOpen = false;
+    this.selectedKeyPoint = null;
+    this.selectedKeyPointFallbackTitle = '';
+    this.selectedKeyPointFallbackDescription = '';
   }
 
   deleteSelectedPlannerItem(): void {
@@ -191,6 +214,44 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
         };
       }
     });
+  }
+
+  openKeyPointDetail(keyPoint: KeyPoint, event?: Event): void {
+    event?.stopPropagation();
+    this.selectedKeyPoint = keyPoint;
+    this.selectedKeyPointFallbackTitle = '';
+    this.selectedKeyPointFallbackDescription = '';
+    this.isKeyPointDetailOpen = true;
+  }
+
+  openSelfPointDetail(event?: Event): void {
+    event?.stopPropagation();
+    this.selectedKeyPoint = null;
+    this.selectedKeyPointFallbackTitle = 'Self point';
+    this.selectedKeyPointFallbackDescription = 'Self point: pause, coffee, or your own stop.';
+    this.isKeyPointDetailOpen = true;
+  }
+
+  getKeyPointImage(path?: string): string {
+    if (!path) return '';
+    let resolvedPath = path;
+    if (resolvedPath.includes('{"url":') || resolvedPath.includes('url":')) {
+      try {
+        const parsed = JSON.parse(resolvedPath);
+        if (parsed.url) {
+          resolvedPath = parsed.url;
+        }
+      } catch (e) {
+        const match = resolvedPath.match(/"url":"(.*?)"/);
+        if (match && match[1]) {
+          resolvedPath = match[1];
+        }
+      }
+    }
+
+    if (resolvedPath.startsWith('http')) return resolvedPath;
+    if (resolvedPath.startsWith('/')) return `${environment.apiRoot}${resolvedPath}`;
+    return `${environment.apiRoot}/${resolvedPath}`;
   }
 
   get keyPointTotalPages(): number {

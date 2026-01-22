@@ -31,6 +31,7 @@
           >
             <div class="planner-keypoint-title">Self point</div>
             <div class="planner-keypoint-meta">Pause, coffee, or your own stop</div>
+            <button type="button" class="planner-keypoint-eye" (click)="openSelfPointDetail($event)">👁</button>
           </div>
 
           <div *ngIf="selectedTourKeyPoints.length === 0" class="planner-popout-empty">
@@ -45,6 +46,7 @@
           >
             <div class="planner-keypoint-title">{{ kp.name }}</div>
             <div class="planner-keypoint-meta">{{ kp.description }}</div>
+            <button type="button" class="planner-keypoint-eye" (click)="openKeyPointDetail(kp, $event)">👁</button>
           </div>
         </div>
 
@@ -73,6 +75,55 @@
 
       <div class="planner-popout-calendar" #detailCalendarHost>
         <full-calendar [options]="detailCalendarOptions"></full-calendar>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isKeyPointDetailOpen" class="keypoint-detail-popout">
+  <div class="keypoint-detail-backdrop" (click)="closeKeyPointDetail()"></div>
+  <div class="keypoint-detail-panel">
+    <div class="keypoint-detail-header">
+      <div class="keypoint-detail-title">
+        {{ selectedKeyPoint?.name || selectedKeyPointFallbackTitle }}
+      </div>
+      <button type="button" class="keypoint-detail-close" (click)="closeKeyPointDetail()">Close</button>
+    </div>
+
+    <div class="keypoint-detail-body">
+      <div class="keypoint-detail-media" *ngIf="selectedKeyPoint?.imagePath || selectedKeyPointFallbackTitle">
+        <img
+          *ngIf="selectedKeyPoint?.imagePath"
+          [src]="getKeyPointImage(selectedKeyPoint?.imagePath)"
+          [alt]="selectedKeyPoint?.name || 'Key point image'"
+        />
+        <div *ngIf="!selectedKeyPoint?.imagePath" class="keypoint-detail-placeholder">
+          No image available
+        </div>
+      </div>
+
+      <div class="keypoint-detail-content">
+        <div class="keypoint-detail-section">
+          <div class="keypoint-detail-label">Description</div>
+          <div class="keypoint-detail-text">
+            {{ selectedKeyPoint?.description || selectedKeyPointFallbackDescription }}
+          </div>
+        </div>
+
+        <div class="keypoint-detail-grid" *ngIf="selectedKeyPoint">
+          <div>
+            <div class="keypoint-detail-label">Latitude</div>
+            <div class="keypoint-detail-text">{{ selectedKeyPoint.latitude }}</div>
+          </div>
+          <div>
+            <div class="keypoint-detail-label">Longitude</div>
+            <div class="keypoint-detail-text">{{ selectedKeyPoint.longitude }}</div>
+          </div>
+          <div class="keypoint-detail-secret">
+            <div class="keypoint-detail-label">Secret</div>
+            <div class="keypoint-detail-text">{{ selectedKeyPoint.secret || '—' }}</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
