@@ -4,6 +4,7 @@ import { UsersListComponent } from './users-list/users-list.component';
 import { ReviewAppComponent } from './review-app/review-app.component';
 import { ReviewAppAdminComponent } from './review-app-admin/review-app-admin.component';
 import { ProfileComponent } from './profile/profile.component';
+import { FeedComponent } from './feed/feed.component';
 import { StakeholdersRoutingModule } from './stakeholders-routing.module';
 import { MaterialModule } from 'src/app/infrastructure/material/material.module';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -22,6 +23,7 @@ import { ClubPostFormComponent } from './club-post-form/club-post-form.component
     ReviewAppComponent,
     ReviewAppAdminComponent,
     ProfileComponent,
+    FeedComponent,
     ClubComponent,
     ClubFormComponent,
     UserProfileComponent,

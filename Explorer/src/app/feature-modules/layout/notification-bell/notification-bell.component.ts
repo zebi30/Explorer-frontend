@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { interval, Subscription } from 'rxjs';
+import { EMPTY, interval, Subscription } from 'rxjs';
 import { startWith, switchMap, take } from 'rxjs/operators';
 import { NotificationService } from 'src/app/shared/notification.service';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
@@ -26,10 +26,18 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    // Poll for notifications every 30 seconds
-    this.pollSubscription = interval(30000).pipe(
-      startWith(0), // fetch immediately on component load
-      switchMap(() => this.notificationService.getUnreadNotifications())
+    this.pollSubscription = this.authService.user$.pipe(
+      switchMap(user => {
+        if (!user || !user.role) {
+          this.notifications = [];
+          this.unreadCount = 0;
+          return EMPTY;
+        }
+        return interval(30000).pipe(
+          startWith(0),
+          switchMap(() => this.notificationService.getUnreadNotifications())
+        );
+      })
     ).subscribe(notifications => {
       this.notifications = notifications.filter(n => !n.content.includes('New message'));
       this.unreadCount = this.notifications.length;

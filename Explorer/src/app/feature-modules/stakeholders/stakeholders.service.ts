@@ -128,6 +128,10 @@ export class StakeholdersService {
     return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
 
+  getPublicTour(id: number) {
+    return this.http.get<any>(environment.apiHost + `public/tours/${id}`);
+  }
+
   getFollowersCount(userId: number): Observable<number> {
     return this.http.get<number>(environment.apiHost + `following/followers-count/${userId}`);
   }
@@ -154,6 +158,14 @@ export class StakeholdersService {
 
   getFollowing(userId: number): Observable<UserProfileDto[]> {
       return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-following/${userId}`);
+  }
+
+  /**
+   * Returns the list of users that the provided user is following.
+   * GET api/following/following/{id}
+   */
+  getFollowingUsers(userId: number): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
   }
 
 }

@@ -1,160 +1,182 @@
 <div class="tours-container">
-	<div class="header">
-		<h2 class="h2">Tours</h2>
-	</div>
+    <div class="header">
+        <h2 class="h2">Tours Management</h2>
+        <button class="btn-primary" (click)="onAddClicked()" mat-raised-button>
+            <mat-icon>add</mat-icon> Add New Tour
+        </button>
+    </div>
 
-	<div class="tables">
-		<div class="table-wrap">
-			<div class="table-title-row">
-				<p class="table-title">Draft Tours:</p>
-				<div class="table-actions">
-					<button class="btn-primary" color="primary" (click)="onAddClicked()" mat-raised-button>
-						<mat-icon>add</mat-icon>
-						Add
-					</button>
-				</div>
-			</div>
-			<table *ngIf="draftTours.length > 0">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Description</th>
-						<th>Difficulty</th>
-						<th>Price</th>
-						<th>Tags</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr *ngFor="let t of draftTours">
-						<td>{{t.name}}</td>
-						<td>{{t.description}}</td>
-						<td>{{formatDifficulty(t.difficulty)}}</td>
-						<td>{{t.price}}</td>
-						<td>{{ (t.tags || []).join(', ') }}</td>
-						<td>
-							<ng-container *ngIf="isAuthor(t)">
-								<button class="btn-secondary" color="accent" (click)="deleteTour(t.id || 0)" mat-icon-button>
-									<mat-icon>delete</mat-icon>
-								</button>
-								<button class="btn-secondary" color="primary" (click)="onEditClicked(t)" mat-icon-button>
-									<mat-icon>edit</mat-icon>
-								</button>
-								<button class="btn-tertiary" color="primary" (click)="confirmTour(t)" mat-icon-button>
-									<mat-icon>check_circle</mat-icon>
-								</button>
-							</ng-container>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<p *ngIf="!draftTours || draftTours.length === 0" class="empty">No draft tours</p>
-		</div>
+    <mat-tab-group animationDuration="500ms">
+        
+        <!-- DRAFT TAB -->
+        <mat-tab label="Drafts ({{draftTours.length}})">
+            <div class="tab-content">
+                <table *ngIf="draftTours.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Difficulty</th>
+                            <th>Price</th>
+                            <th>Tags</th>
+                            <th class="actions-column">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let t of getPaginatedTours(draftTours, draftPage)">
+                            <td>{{t.name}}</td>
+                            <td>{{t.description}}</td>
+                            <td>{{formatDifficulty(t.difficulty)}}</td>
+                            <td>{{t.price}}</td>
+                            <td>{{ (t.tags || []).join(', ') }}</td>
+                            <td class="actions-column">
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="deleteTour(t.id || 0)" mat-icon-button matTooltip="Delete">
+                                            <mat-icon>delete</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="confirmTour(t)" mat-icon-button matTooltip="Confirm">
+                                            <mat-icon>check_circle</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p *ngIf="draftTours.length === 0" class="empty">No draft tours.</p>
+                
+                <div class="pagination-container" *ngIf="draftTours.length > pageSize">
+                    <button mat-icon-button [disabled]="draftPage === 1" (click)="changePage('draft', -1)">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <span>Page {{draftPage}} of {{getTotalPages(draftTours)}}</span>
+                    <button mat-icon-button [disabled]="draftPage === getTotalPages(draftTours)" (click)="changePage('draft', 1)">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </mat-tab>
 
-		<div class="table-wrap">
-			<p class="table-title">Confirmed Tours:</p>
-			<table *ngIf="confirmedTours.length > 0">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Description</th>
-						<th>Difficulty</th>
-						<th>Price</th>
-						<th>Tags</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr *ngFor="let t of confirmedTours">
-						<td>{{t.name}}</td>
-						<td>{{t.description}}</td>
-						<td>{{formatDifficulty(t.difficulty)}}</td>
-						<td>{{t.price}}</td>
-						<td>{{ (t.tags || []).join(', ') }}</td>
-						<td>
-							<button color="primary" (click)="onEditClicked(t)" mat-icon-button>
-								<mat-icon>edit</mat-icon>
-							</button>
-							<button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button>
-								<mat-icon>bug_report</mat-icon>
-							</button>
-							<button color="primary" (click)="onEditClicked(t)" mat-icon-button>
-								<mat-icon>edit</mat-icon>
-							</button>
-							<button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button>
-								<mat-icon>bug_report</mat-icon>
-							</button>
-							<ng-container *ngIf="isAuthor(t)">
-						<button 
-							class="btn-secondary" 
-							color="primary" 
-							(click)="onEditClicked(t)" 
-							mat-icon-button
-							matTooltip="Edit">
-							<mat-icon>edit</mat-icon>
-						</button>
-						<button 
-							class="btn-tertiary" 
-							color="accent" 
-							(click)="archiveTour(t.id || 0)" 
-							mat-icon-button
-							matTooltip="Archive tour">
-							<mat-icon>archive</mat-icon>
-						</button>
-					</ng-container>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<p *ngIf="!confirmedTours || confirmedTours.length === 0" class="empty">No confirmed tours</p>
-		</div>
-		<div class="table-wrap">
-			<p class="table-title">Archived Tours:</p>
-			<table *ngIf="archivedTours.length > 0">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Description</th>
-						<th>Difficulty</th>
-						<th>Price</th>
-						<th>Tags</th>
-						<th>Archived Date</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr *ngFor="let t of archivedTours">
-						<td>{{t.name}}</td>
-						<td>{{t.description}}</td>
-						<td>{{formatDifficulty(t.difficulty)}}</td>
-						<td>{{t.price}}</td>
-						<td>{{ (t.tags || []).join(', ') }}</td>
-						<td>
-						<ng-container *ngIf="isAuthor(t)">
-						<button 
-							class="btn-secondary" 
-							color="primary" 
-							(click)="onEditClicked(t)" 
-							mat-icon-button
-							matTooltip="Edit">
-							<mat-icon>edit</mat-icon>
-						</button>
-						<button 
-							class="btn-tertiary" 
-							color="primary" 
-							(click)="activateTour(t.id || 0)" 
-							mat-icon-button
-							matTooltip="Unarchive and activate">
-							<mat-icon>unarchive</mat-icon>
-						</button>
-					</ng-container>
-						
-					</td>
-					</tr>
-				</tbody>
-			</table>
-			<p *ngIf="!archivedTours || archivedTours.length === 0" class="empty">No archived tours</p>
-		</div>
-	</div>
+        <!-- CONFIRMED TAB -->
+        <mat-tab label="Confirmed ({{confirmedTours.length}})">
+            <div class="tab-content">
+                <table *ngIf="confirmedTours.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Difficulty</th>
+                            <th>Price</th>
+                            <th>Tags</th>
+                            <th class="actions-column">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let t of getPaginatedTours(confirmedTours, confirmedPage)">
+                            <td>{{t.name}}</td>
+                            <td>{{t.description}}</td>
+                            <td>{{formatDifficulty(t.difficulty)}}</td>
+                            <td>{{t.price}}</td>
+                            <td>{{ (t.tags || []).join(', ') }}</td>
+                            <td class="actions-column">
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" color="primary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button matTooltip="Reported problems">
+                                            <mat-icon>bug_report</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="repostTour(t.id!)" mat-icon-button matTooltip="Repost tour">
+                                            <mat-icon>repeat</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
+                                            <mat-icon>archive</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p *ngIf="confirmedTours.length === 0" class="empty">No confirmed tours.</p>
+
+                <div class="pagination-container" *ngIf="confirmedTours.length > pageSize">
+                    <button mat-icon-button [disabled]="confirmedPage === 1" (click)="changePage('confirmed', -1)">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <span>Page {{confirmedPage}} of {{getTotalPages(confirmedTours)}}</span>
+                    <button mat-icon-button [disabled]="confirmedPage === getTotalPages(confirmedTours)" (click)="changePage('confirmed', 1)">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- ARCHIVED TAB -->
+        <mat-tab label="Archived ({{archivedTours.length}})">
+            <div class="tab-content">
+                <table *ngIf="archivedTours.length > 0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Difficulty</th>
+                            <th>Price</th>
+                            <th>Tags</th>
+                            <th class="actions-column">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let t of getPaginatedTours(archivedTours, archivedPage)">
+                            <td>{{t.name}}</td>
+                            <td>{{t.description}}</td>
+                            <td>{{formatDifficulty(t.difficulty)}}</td>
+                            <td>{{t.price}}</td>
+                            <td>{{ (t.tags || []).join(', ') }}</td>
+                            <td class="actions-column">
+                                <div class="action-slots-container">
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                            <mat-icon>edit</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="activateTour(t.id || 0)" mat-icon-button matTooltip="Activate">
+                                            <mat-icon>unarchive</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p *ngIf="archivedTours.length === 0" class="empty">No archived tours.</p>
+
+                <div class="pagination-container" *ngIf="archivedTours.length > pageSize">
+                    <button mat-icon-button [disabled]="archivedPage === 1" (click)="changePage('archived', -1)">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <span>Page {{archivedPage}} of {{getTotalPages(archivedTours)}}</span>
+                    <button mat-icon-button [disabled]="archivedPage === getTotalPages(archivedTours)" (click)="changePage('archived', 1)">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
 </div>
-

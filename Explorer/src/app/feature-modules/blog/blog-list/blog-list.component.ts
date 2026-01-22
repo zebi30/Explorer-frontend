@@ -21,7 +21,7 @@ interface BlogWithVotes extends Blog {
 })
 export class BlogListComponent implements OnInit {
   blog: BlogWithVotes[] = [];
-  selectedBlog: Blog;
+  selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
   commentCounts: { [blogId: number]: number } = {};
@@ -65,11 +65,7 @@ export class BlogListComponent implements OnInit {
       this.currentTab = 'Explore';
       this.getAllBlogs();
     }
-
-    this.service.getLocations().subscribe({
-      next: (res: BlogLocationId[]) => this.locations = res,
-      error: (err: any) => console.error('Error loading locations', err)
-    });
+    this.loadLocations();
     
   }
 
@@ -137,7 +133,7 @@ export class BlogListComponent implements OnInit {
         this.totalCount = res.length;
         this.pageIndex = 0;
       },
-      error: err => console.error(err)
+      error: () => {}
     });
   }
 
@@ -191,9 +187,7 @@ export class BlogListComponent implements OnInit {
                   });
               });
           },
-          error: (err) => {
-              console.error('Error loading followers blogs.', err);
-          }
+          error: () => {}
     });
   }
 
@@ -216,9 +210,24 @@ export class BlogListComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  repostBlog(blogId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
+  }
+
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+  }
+
+  retryLoad(): void {
+    if (this.currentTab === 'Explore') {
+      this.getAllBlogs();
+    } else if (this.currentTab === 'Following') {
+      this.getFollowingBlogs();
+    } else if (this.currentTab === 'My Posts') {
+      this.getUsersBlogs();
+    }
+    this.loadLocations();
   }
 
   parseBlogText(description: string): string {
@@ -240,6 +249,13 @@ export class BlogListComponent implements OnInit {
     const tmp = document.createElement('DIV');
     tmp.innerHTML = html;
     return tmp.textContent || tmp.innerText || '';
+  }
+
+  private loadLocations(): void {
+    this.service.getLocations().subscribe({
+      next: (res: BlogLocationId[]) => this.locations = res,
+      error: () => {}
+    });
   }
 
 }

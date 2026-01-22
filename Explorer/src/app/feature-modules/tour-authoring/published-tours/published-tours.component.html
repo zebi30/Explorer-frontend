@@ -127,9 +127,14 @@
             <div class="tour-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
               {{ tour.difficulty }}
             </div>
-            <button class="wishlist-btn" (click)="$event.stopPropagation()">
-              <mat-icon>favorite_border</mat-icon>
-            </button>
+            <div class="image-actions" (click)="$event.stopPropagation()">
+              <button class="wishlist-btn" (click)="$event.stopPropagation()" aria-label="Favorite">
+                <mat-icon>favorite_border</mat-icon>
+              </button>
+              <button class="wishlist-btn" (click)="$event.stopPropagation(); repostTour(tour.id)" aria-label="Repost">
+                <mat-icon>repeat</mat-icon>
+              </button>
+            </div>
           </div>
 
           <div class="tour-card-body">

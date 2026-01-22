@@ -13,7 +13,7 @@ import { TourExecutionModule } from './feature-modules/tour-execution/tour-execu
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
-import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
+import { ApiInterceptor } from './infrastructure/http/api.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
@@ -50,7 +50,7 @@ import { UserFollowsComponent } from './feature-modules/stakeholders/user-follow
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: JwtInterceptor,
+      useClass: ApiInterceptor,
       multi: true,
     },
   ],

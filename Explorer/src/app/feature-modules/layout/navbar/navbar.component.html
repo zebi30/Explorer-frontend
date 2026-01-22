@@ -14,6 +14,7 @@
             routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']"
             routerLinkActive="nav-btn-active">Blog</a>
+              <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
             <mat-icon>arrow_drop_down</mat-icon>
@@ -52,6 +53,7 @@
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
               <button mat-menu-item [routerLink]="['tour-reviews']">My Reviews</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
+              <button mat-menu-item [routerLink]="['/search-distance']">Search tours (distance)</button>
             </ng-container>
           </mat-menu>
         </ng-container>

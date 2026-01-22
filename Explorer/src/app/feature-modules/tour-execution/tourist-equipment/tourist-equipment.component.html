@@ -1,39 +1,56 @@
-<div id="tourist-equipment">
-  <h2>My Equipment</h2>
-  
-  <div *ngIf="loading">Loading...</div>
-
-  <div *ngIf="!loading">
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-      <h3>Equipment I Own ({{ myEquipmentIds.size }})</h3>
+<div class="dashboard-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div class="page-title">
+        <h1 class="h1">My Equipment</h1>
+        <p class="subtitle">Manage the gear you bring on your tours.</p>
+      </div>
       <button mat-raised-button color="primary" (click)="openAddDialog()">
-        <mat-icon>add</mat-icon> Add Equipment
+        <mat-icon>add</mat-icon>
+        Add Equipment
       </button>
-    </div>
-    
-    <div *ngIf="myEquipment.length === 0" class="empty">
-      You currently have no registered equipment.
-    </div>
-    
-    <table *ngIf="myEquipment.length > 0">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let eq of myEquipment">
-          <td>{{ eq.name }}</td>
-          <td>{{ eq.description }}</td>
-          <td>
-            <button mat-icon-button color="warn" (click)="removeEquipment(eq)">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    </header>
+
+    <mat-card class="content-card">
+      <div *ngIf="loading" class="loading-state">Loading your equipment...</div>
+
+      <ng-container *ngIf="!loading">
+        <div class="section-header">
+          <h3 class="section-title">Equipment I Own ({{ myEquipmentIds.size }})</h3>
+        </div>
+
+        <div *ngIf="myEquipment.length === 0" class="empty-state">
+          <mat-icon>inventory_2</mat-icon>
+          <h3 class="h3">No equipment yet</h3>
+          <p class="p">Add equipment to keep track of what you own.</p>
+          <button mat-raised-button color="primary" (click)="openAddDialog()">
+            Add Equipment
+          </button>
+        </div>
+
+        <div *ngIf="myEquipment.length > 0" class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let eq of myEquipment">
+                <td>{{ eq.name }}</td>
+                <td>{{ eq.description }}</td>
+                <td>
+                  <button mat-icon-button color="warn" (click)="removeEquipment(eq)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </mat-card>
   </div>
 </div>

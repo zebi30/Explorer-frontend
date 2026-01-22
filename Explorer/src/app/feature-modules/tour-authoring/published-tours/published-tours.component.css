@@ -5,7 +5,9 @@
 
 /* Hero Section */
 .tours-hero {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #2a5070 100%);
+  background: url('/assets/published tours.jpg');
+  background-size: cover;
+  background-position: center 30%;
   color: #ffffff;
   padding: 80px 0 60px;
   position: relative;
@@ -256,10 +258,17 @@
   backdrop-filter: blur(8px);
 }
 
-.wishlist-btn {
+.image-actions {
   position: absolute;
   top: 12px;
   right: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.image-actions .wishlist-btn {
+  position: static;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -270,15 +279,14 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  z-index: 2;
 }
 
-.wishlist-btn:hover {
+.image-actions .wishlist-btn:hover {
   background: #ffffff;
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
-.wishlist-btn mat-icon {
+.image-actions .wishlist-btn mat-icon {
   color: #ef4444;
   font-size: 22px;
 }
