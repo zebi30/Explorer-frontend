@@ -20,10 +20,12 @@ import { AdminCommentReportsComponent } from './feature-modules/blog/comment-rep
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
 import { UserMessagingModule } from './feature-modules/user-messaging/user-messaging.module';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
 
 @NgModule({
   declarations: [
     AppComponent,
+    UserFollowsComponent,
   ],
   imports: [
     BrowserModule,

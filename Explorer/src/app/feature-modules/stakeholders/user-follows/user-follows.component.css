@@ -1,0 +1,133 @@
+.page-shell {
+    position: relative;
+    padding-bottom: 40px;
+    min-height: 100vh;
+}
+
+.gradient-banner {
+    position: absolute;
+    inset: 0;
+    height: 320px;
+    background: radial-gradient(circle at 20% 20%, #163655 0, transparent 35%), 
+                radial-gradient(circle at 80% 0%, #224f81 0, transparent 40%), 
+                linear-gradient(135deg, #0f2742 0%, #17375c 60%, #1f4b7b 100%);
+    opacity: 0.9;
+    z-index: 0;
+}
+
+.profile-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 16px 0;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(15, 39, 66, 0.12);
+    padding: 20px 24px;
+}
+
+.back-nav {
+    margin-bottom: 15px;
+}
+
+.btn-back {
+    color: white !important;
+}
+
+.user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    transition: all 0.25s ease;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.user-row:hover {
+    background-color: #f8fafc;
+    transform: translateX(4px);
+    cursor: pointer;
+}
+
+.user-row:last-child {
+    border-bottom: none;
+}
+
+.user-meta {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+}
+
+.user-row:hover .avatar-small, 
+.user-row:hover .avatar-small-fallback {
+    transform: scale(1.05);
+}
+
+.avatar-small, .avatar-small-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: none;
+}
+
+.avatar-small-fallback {
+    background-color: #f1f5f9;
+}
+
+.avatar-small-fallback mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-row:hover .full-name {
+    color: #1f4b7b;
+}
+
+.full-name {
+    font-weight: 700;
+    color: #0f2742;
+    font-size: 16px;
+    transition: color 0.2s;
+}
+
+.username-sub {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.muted-info {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+.user-meta:hover .full-name {
+    color: #1f4b7b;
+    text-decoration: underline;
+}
+
+.button-group {
+    position: relative;
+    z-index: 2;
+}

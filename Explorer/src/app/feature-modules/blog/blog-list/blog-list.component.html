@@ -12,7 +12,7 @@
 
     <hr>
 
-    <mat-tab-group (selectedTabChange)="onTabChange($event)" class="blog-tabs">
+    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
         <mat-tab label="Explore"></mat-tab>
         <mat-tab label="Following"></mat-tab>
         <mat-tab label="My Posts"></mat-tab>

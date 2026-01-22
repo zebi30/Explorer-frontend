@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
@@ -36,21 +36,32 @@ export class UserProfileComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar,
     private messagingService: UserMessagingService
   ) {}
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    this.userId = idParam ? Number(idParam) : null;
-    if (!this.userId) return;
+    this.route.paramMap.subscribe(params => {
+        const idParam = params.get('id');
+        this.userId = idParam ? Number(idParam) : null;
+        if (!this.userId) return;
 
-    this.loadProfile();
-    this.loadStats();
-    this.loadPosts();
-    this.checkFollowing();
-    this.loadUserInfo();
+        this.loadProfile();
+        this.loadStats();
+        this.loadPosts();
+        this.checkFollowing();
+        this.loadUserInfo();
+    });
+  }
+
+  openFollows(type: string): void {
+    if (this.userId) {
+      this.router.navigate(['/user-profile', this.userId, 'follows'], { 
+        queryParams: { tab: type } 
+      });
+    }
   }
 
   private loadUserInfo(): void {
