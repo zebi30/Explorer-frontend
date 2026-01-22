@@ -20,26 +20,29 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   isLoading = false;
   errorMessage = '';
   user: User | undefined;
-  positionSelected = false;
-  loadingPosition = false;
 
-  // Position simulator - default Novi Sad coordinates
+  // Position simulator - user clicks on map to set position
   currentPosition: TrackPoint = {
     latitude: 45.2671,
     longitude: 19.8335
   };
+  currentAddress: string = 'Loading address...';
+  nextKeyPointAddress: string = '';
 
-  private positionMap: L.Map | undefined;
-  private positionMarker: L.Marker | undefined;
+  private mainMap: L.Map | undefined;
+  private currentPositionMarker: L.Marker | undefined;
+  private keyPointMarkers: L.Marker[] = [];
   private routingControl: any;
-  private routeMap: L.Map | undefined;
 
-  // Progress Tracking (Osoba 2)
+  // Progress Tracking
   private progressCheckInterval: any;
   progressPercentage: number = 0;
   completedKeyPoints: any[] = [];
   showSecretsModal: boolean = false;
   unlockedSecrets: any[] = [];
+  
+  // Tour started state
+  tourStarted: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -49,7 +52,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Provera da li je korisnik turista
+    // Check if user is tourist
     this.authService.user$.subscribe(user => {
       this.user = user;
       if (user.role !== 'tourist') {
@@ -66,40 +69,119 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Proveravamo da li već postoji aktivna sesija za ovu turu
+    // Check if there's already an active execution for this tour
     this.checkActiveExecution();
-    
-    // Učitaj poziciju iz Position Simulator-a
-    this.loadPositionFromSimulator();
-  }
-
-  loadPositionFromSimulator(): void {
-    this.loadingPosition = true;
-    console.log('Loading position from backend...');
-    
-    // Učitaj poziciju sa backend-a
-    this.executionService.getTouristPosition().subscribe({
-      next: (position) => {
-        console.log('Position received from backend:', position);
-        
-        this.currentPosition = {
-          latitude: position.latitude,
-          longitude: position.longitude
-        };
-        this.positionSelected = true;
-        this.loadingPosition = false;
-        console.log('Position loaded successfully:', this.currentPosition);
-      },
-      error: (err) => {
-        console.error('Error loading position from backend:', err);
-        this.positionSelected = false;
-        this.loadingPosition = false;
-      }
-    });
   }
 
   ngAfterViewInit(): void {
-    // Ne inicijalizujemo mapu ovde, već tek nakon startovanja ture
+    // Don't initialize map here - wait until tour is started
+  }
+
+  private async reverseGeocode(lat: number, lon: number): Promise<string> {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`);
+      const data = await response.json();
+      
+      if (data && data.address) {
+        const addr = data.address;
+        const parts = [];
+        
+        if (addr.road) parts.push(addr.road);
+        if (addr.house_number) parts.push(addr.house_number);
+        if (addr.city || addr.town || addr.village) parts.push(addr.city || addr.town || addr.village);
+        if (addr.country) parts.push(addr.country);
+        
+        return parts.length > 0 ? parts.join(', ') : `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      }
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    } catch (error) {
+      console.error('Reverse geocoding error:', error);
+      return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    }
+  }
+
+  initializeMap(): void {
+    const mapElement = document.getElementById('mainMap');
+    if (!mapElement) {
+      console.error('mainMap element not found in DOM!');
+      return;
+    }
+    
+    if (this.mainMap) {
+      return; // Already initialized
+    }
+    
+    console.log('Initializing map...');
+    
+    // Create map centered on Novi Sad, Serbia (default position)
+    this.mainMap = L.map('mainMap', {
+      center: [this.currentPosition.latitude, this.currentPosition.longitude],
+      zoom: 13,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.mainMap);
+    
+    // Add click handler for position simulation
+    this.mainMap.on('click', (e: L.LeafletMouseEvent) => {
+      this.onMapClick(e);
+    });
+    
+    // Add initial position marker
+    this.updateCurrentPositionMarker();
+    
+    console.log('Map initialized successfully');
+  }
+
+  onMapClick(e: L.LeafletMouseEvent): void {
+    // Update current position to clicked location
+    this.currentPosition = {
+      latitude: e.latlng.lat,
+      longitude: e.latlng.lng
+    };
+    
+    console.log('New position selected:', this.currentPosition);
+    
+    // Update address
+    this.reverseGeocode(e.latlng.lat, e.latlng.lng).then(address => {
+      this.currentAddress = address;
+    });
+    
+    // Update position marker
+    this.updateCurrentPositionMarker();
+    
+    // If tour is started, update route and check progress
+    if (this.tourStarted && this.tourExecution) {
+      this.updateRouteToKeyPoint();
+      this.checkProgress();
+    }
+  }
+
+  updateCurrentPositionMarker(): void {
+    if (!this.mainMap) return;
+    
+    // Remove old marker
+    if (this.currentPositionMarker) {
+      this.mainMap.removeLayer(this.currentPositionMarker);
+    }
+    
+    // Red marker for current position
+    const currentPosIcon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+    
+    this.currentPositionMarker = L.marker(
+      [this.currentPosition.latitude, this.currentPosition.longitude],
+      { icon: currentPosIcon }
+    ).addTo(this.mainMap)
+     .bindPopup('<strong>Your Current Position</strong><br>Click anywhere on the map to change your position');
   }
 
   checkActiveExecution(): void {
@@ -108,7 +190,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         if (response) {
           console.log('Active execution found:', response);
           
-          // Konvertuj response u TourExecution format
+          // Convert response to TourExecution format
           this.tourExecution = {
             id: response.tourExecutionId,
             tourId: response.tourId,
@@ -122,41 +204,40 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
           
           this.firstKeyPoint = response.firstKeyPoint || null;
           this.pathToFirstKeyPoint = response.routeToFirstKeyPoint || [];
+          this.tourStarted = true;
           
-          // Prikaz mape ako postoji putanja
+          // Load addresses
+          this.reverseGeocode(this.currentPosition.latitude, this.currentPosition.longitude).then(addr => {
+            this.currentAddress = addr;
+          });
           if (this.firstKeyPoint) {
-            setTimeout(() => {
-              this.displayRouteOnMap();
-            }, 500);
+            this.reverseGeocode(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude).then(addr => {
+              this.nextKeyPointAddress = addr;
+            });
           }
-
+          
+          // Display map with key points
+          setTimeout(() => {
+            this.initializeMap();
+            this.displayKeyPointsOnMap();
+            this.updateRouteToKeyPoint();
+          }, 500);
           
           this.startProgressTracking();
+        } else {
+          // No active execution, auto-start the tour
+          this.autoStartTour();
         }
       },
       error: (err) => {
-        console.log('No active execution found (this is OK)', err);
+        console.log('No active execution found, auto-starting tour', err);
+        this.autoStartTour();
       }
     });
   }
 
-  onStartTour(): void {
+  autoStartTour(): void {
     if (this.isLoading || this.tourExecution) {
-      return;
-    }
-
-    if (!this.positionSelected) {
-      this.errorMessage = 'Please select your position in Position Simulator first';
-      return;
-    }
-
-    // Confirmation dialog sa upozorenjem o kupovini
-    const confirmed = confirm(
-      'Important: Make sure you have purchased this tour before starting.\n\n' +
-      'Do you want to start the tour?'
-    );
-    
-    if (!confirmed) {
       return;
     }
 
@@ -173,7 +254,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (response: TourExecutionStartResultDto) => {
         console.log('Tour started successfully:', response);
         
-        // Konvertuj response u TourExecution format
+        // Convert response to TourExecution format
         this.tourExecution = {
           id: response.tourExecutionId,
           tourId: response.tourId,
@@ -187,19 +268,29 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         
         this.firstKeyPoint = response.firstKeyPoint || null;
         this.pathToFirstKeyPoint = response.routeToFirstKeyPoint || [];
+        this.tourStarted = true;
 
         console.log('First Key Point received:', this.firstKeyPoint);
         console.log('Current Position:', this.currentPosition);
+        
+        // Load addresses
+        this.reverseGeocode(this.currentPosition.latitude, this.currentPosition.longitude).then(addr => {
+          this.currentAddress = addr;
+        });
+        if (this.firstKeyPoint) {
+          this.reverseGeocode(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude).then(addr => {
+            this.nextKeyPointAddress = addr;
+          });
+        }
 
         this.isLoading = false;
 
-        // Ako imamo putanju, prikažemo je na mapi sa malim odlaganjem
-        if (this.firstKeyPoint) {
-          setTimeout(() => {
-            this.displayRouteOnMap();
-          }, 500);
-        }
-
+        // Display key points and route on map
+        setTimeout(() => {
+          this.initializeMap();
+          this.displayKeyPointsOnMap();
+          this.updateRouteToKeyPoint();
+        }, 500);
         
         this.startProgressTracking();
       },
@@ -218,134 +309,91 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  displayRouteOnMap(): void {
-    console.log('displayRouteOnMap called');
-    console.log('Current position:', this.currentPosition);
-    console.log('First key point:', this.firstKeyPoint);
+  displayKeyPointsOnMap(): void {
+    if (!this.mainMap || !this.firstKeyPoint) return;
     
-    // Kreiraj mapu za prikaz rute
-    setTimeout(() => {
-      console.log('Timeout started, checking for routeMap element...');
-      const mapElement = document.getElementById('routeMap');
-      console.log('Map element found:', mapElement);
+    // Clear existing key point markers
+    this.keyPointMarkers.forEach(marker => {
+      this.mainMap!.removeLayer(marker);
+    });
+    this.keyPointMarkers = [];
+    
+    // Green marker for key points
+    const keyPointIcon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+    
+    // Add marker for first/next key point
+    const marker = L.marker(
+      [this.firstKeyPoint.latitude, this.firstKeyPoint.longitude],
+      { icon: keyPointIcon }
+    ).addTo(this.mainMap)
+     .bindPopup(`
+        <div>
+          <h4>${this.firstKeyPoint.name}</h4>
+          <p>${this.firstKeyPoint.description || ''}</p>
+        </div>
+      `);
+    
+    this.keyPointMarkers.push(marker);
+  }
+
+  updateRouteToKeyPoint(): void {
+    if (!this.mainMap) return;
+    
+    // Remove old routing control first
+    if (this.routingControl) {
+      this.mainMap.removeControl(this.routingControl);
+      this.routingControl = null;
+    }
+    
+    // Don't show route if there's no next key point (tour completed)
+    if (!this.firstKeyPoint) {
+      console.log('No next key point - tour completed, not showing route');
+      return;
+    }
+    
+    console.log('Updating route to key point');
+    console.log('Current position:', this.currentPosition);
+    console.log('Key point:', this.firstKeyPoint);
+    
+    // Create new routing to next key point
+    try {
+      this.routingControl = (L as any).Routing.control({
+        waypoints: [
+          L.latLng(this.currentPosition.latitude, this.currentPosition.longitude),
+          L.latLng(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude)
+        ],
+        routeWhileDragging: false,
+        addWaypoints: false,
+        lineOptions: {
+          styles: [{ color: 'blue', opacity: 0.7, weight: 5 }]
+        },
+        createMarker: () => null,
+        show: false
+      }).addTo(this.mainMap);
       
-      if (!mapElement) {
-        console.error('routeMap element not found in DOM!');
-        return;
-      }
-      
-      if (!this.routeMap) {
-        console.log('Creating new Leaflet map...');
-        
+      // When route is calculated, fit map bounds
+      this.routingControl.on('routesfound', (e: any) => {
+        console.log('Route found!', e);
         try {
-          this.routeMap = L.map('routeMap', {
-            center: [this.currentPosition.latitude, this.currentPosition.longitude],
-            zoom: 13,
-          });
-
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-          }).addTo(this.routeMap);
-          
-          console.log('Map created successfully');
+          const routes = e.routes;
+          if (routes && routes[0] && routes[0].bounds) {
+            const bounds = routes[0].bounds;
+            this.mainMap!.fitBounds(bounds, { padding: [50, 50] });
+          }
         } catch (err) {
-          console.error('Error creating map:', err);
-          return;
+          console.warn('Could not fit bounds:', err);
         }
-      }
-
-      // Crveni marker za trenutnu poziciju
-      const currentPosIcon = L.icon({
-        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41]
       });
-
-      // Zeleni marker za prvu ključnu tačku
-      const keyPointIcon = L.icon({
-        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41]
-      });
-
-      // Dodaj marker za trenutnu poziciju
-      console.log('Adding current position marker...');
-      L.marker([this.currentPosition.latitude, this.currentPosition.longitude], { icon: currentPosIcon })
-        .addTo(this.routeMap!)
-        .bindPopup('<strong>Your Position</strong>');
-
-      // Dodaj marker za prvu ključnu tačku
-      if (this.firstKeyPoint) {
-        console.log('Adding first key point marker...');
-        L.marker([this.firstKeyPoint.latitude, this.firstKeyPoint.longitude], { icon: keyPointIcon })
-          .addTo(this.routeMap!)
-          .bindPopup(`
-            <div>
-              <h4>${this.firstKeyPoint.name}</h4>
-              <p>${this.firstKeyPoint.description || ''}</p>
-            </div>
-          `);
-        
-        console.log('Creating routing control...');
-        console.log('Waypoint 1 (current):', this.currentPosition.latitude, this.currentPosition.longitude);
-        console.log('Waypoint 2 (key point):', this.firstKeyPoint.latitude, this.firstKeyPoint.longitude);
-        
-        // Proveri da li su koordinate validne
-        if (!this.currentPosition.latitude || !this.currentPosition.longitude ||
-            !this.firstKeyPoint.latitude || !this.firstKeyPoint.longitude) {
-          console.error('Invalid coordinates!');
-          return;
-        }
-        
-        // Koristi Leaflet Routing Machine za routing po ulicama
-        try {
-          this.routingControl = (L as any).Routing.control({
-            waypoints: [
-              L.latLng(this.currentPosition.latitude, this.currentPosition.longitude),
-              L.latLng(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude)
-            ],
-            routeWhileDragging: false,
-            addWaypoints: false,
-            lineOptions: {
-              styles: [{ color: 'blue', opacity: 0.7, weight: 5 }]
-            },
-            createMarker: () => null,
-            show: false
-          }).addTo(this.routeMap!);
-          
-          console.log('Routing control added');
-
-          // Kada se ruta izračuna, fituj mapu
-          this.routingControl.on('routesfound', (e: any) => {
-            console.log('Route found!', e);
-            try {
-              const routes = e.routes;
-              if (routes && routes[0] && routes[0].bounds) {
-                const bounds = routes[0].bounds;
-                this.routeMap!.fitBounds(bounds, { padding: [50, 50] });
-              } else {
-                // Fallback: center between two points
-                const centerLat = (this.currentPosition.latitude + this.firstKeyPoint!.latitude) / 2;
-                const centerLng = (this.currentPosition.longitude + this.firstKeyPoint!.longitude) / 2;
-                this.routeMap!.setView([centerLat, centerLng], 13);
-              }
-            } catch (err) {
-                console.warn('Could not fit bounds, using fallback view:', err);
-              // Fallback: center on current position
-              this.routeMap!.setView([this.currentPosition.latitude, this.currentPosition.longitude], 13);
-            }
-          });
-        } catch (err) {
-            console.error('Error creating routing control:', err);
-        }
-      }
-    }, 500);  // Increased timeout to 500ms
+    } catch (err) {
+      console.error('Error creating routing control:', err);
+    }
   }
 
   completeTour(): void {
@@ -353,7 +401,6 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    
     if (this.progressCheckInterval) {
       clearInterval(this.progressCheckInterval);
     }
@@ -408,15 +455,15 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // Progress Tracking Methods (Osoba 2)
+  // Progress Tracking Methods
   startProgressTracking(): void {
-    // Proveri napredak odmah
+    // Check progress immediately
     this.checkProgress();
     
-    // Zatim proveri na svakih 10 sekundi
+    // Then check every 10 seconds
     this.progressCheckInterval = setInterval(() => {
       this.checkProgress();
-    }, 10000); // 10 sekundi
+    }, 10000); // 10 seconds
   }
 
   checkProgress(): void {
@@ -424,75 +471,41 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // 1. Dobij trenutnu poziciju
-    this.executionService.getTouristPosition().subscribe({
-      next: (position) => {
-        // 2. Pozovi backend check-progress endpoint
-        this.executionService.checkProgress(this.tourExecution!.id!, {
-          latitude: position.latitude,
-          longitude: position.longitude
-        }).subscribe({
-          next: (response) => {
-            console.log('Progress response:', response);
-            
-            // 3. Ažuriraj UI - Koristi SVE completed key points iz backend-a
-            this.progressPercentage = response.progressPercentage;
-            this.currentPosition = position;
-            
-            // Ažuriraj completed key points sa KOMPLETNOM listom iz backend-a
-            if (response.allCompletedKeyPoints && response.allCompletedKeyPoints.length > 0) {
-              this.completedKeyPoints = response.allCompletedKeyPoints;
-            }
-            
-            // Ažuriraj sledeću tačku (uvek, ne samo kad je nova kompletirana)
-            if (response.nextKeyPoint) {
-              this.firstKeyPoint = response.nextKeyPoint;
-              this.updateMapWithNewKeyPoint();
-            } else {
-              // Nema više tačaka - sve su kompletиrane
-              this.firstKeyPoint = null;
-            }
-            
-            // 4. Ako je tačka upravo kompletirana, prikaži alert
-            if (response.keyPointCompleted && response.completedKeyPoint) {
-              alert(`🎉 Secret Unlocked!\n\n${response.completedKeyPoint.keyPointName}\n\n${response.completedKeyPoint.unlockedSecret}`);
-            }
-          },
-          error: (err) => {
-            console.error('Error checking progress:', err);
-          }
-        });
+    // Call backend check-progress endpoint with current position
+    this.executionService.checkProgress(this.tourExecution.id, {
+      latitude: this.currentPosition.latitude,
+      longitude: this.currentPosition.longitude
+    }).subscribe({
+      next: (response) => {
+        console.log('Progress response:', response);
+        
+        // Update UI with ALL completed key points from backend
+        this.progressPercentage = response.progressPercentage;
+        
+        // Update completed key points with COMPLETE list from backend
+        if (response.allCompletedKeyPoints && response.allCompletedKeyPoints.length > 0) {
+          this.completedKeyPoints = response.allCompletedKeyPoints;
+        }
+        
+        // Update next key point (always, not just when newly completed)
+        if (response.nextKeyPoint) {
+          this.firstKeyPoint = response.nextKeyPoint;
+          this.displayKeyPointsOnMap();
+          this.updateRouteToKeyPoint();
+        } else {
+          // No more key points - all completed
+          this.firstKeyPoint = null;
+        }
+        
+        // If key point was just completed, show alert
+        if (response.keyPointCompleted && response.completedKeyPoint) {
+          alert(`🎉 Secret Unlocked!\n\n${response.completedKeyPoint.keyPointName}\n\n${response.completedKeyPoint.unlockedSecret}`);
+        }
       },
       error: (err) => {
-        console.error('Error getting position:', err);
+        console.error('Error checking progress:', err);
       }
     });
-  }
-
-  updateMapWithNewKeyPoint(): void {
-    if (!this.routeMap || !this.firstKeyPoint) {
-      return;
-    }
-
-    // Obriši stari routing control
-    if (this.routingControl) {
-      this.routeMap.removeControl(this.routingControl);
-    }
-
-    // Kreiraj novi routing ka sledećoj tački
-    this.routingControl = (L as any).Routing.control({
-      waypoints: [
-        L.latLng(this.currentPosition.latitude, this.currentPosition.longitude),
-        L.latLng(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude)
-      ],
-      routeWhileDragging: false,
-      addWaypoints: false,
-      lineOptions: {
-        styles: [{ color: 'blue', opacity: 0.7, weight: 5 }]
-      },
-      createMarker: () => null,
-      show: false
-    }).addTo(this.routeMap);
   }
 
   viewSecrets(): void {
@@ -517,7 +530,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Zaustavi interval kada korisnik napusti stranicu
+    // Stop interval when user leaves page
     if (this.progressCheckInterval) {
       clearInterval(this.progressCheckInterval);
     }
