@@ -9,6 +9,8 @@ import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { Blog } from '../../blog/model/blog.model';
+import { Router } from '@angular/router';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 
 @Component({
   selector: 'xp-profile',
@@ -52,7 +54,9 @@ export class ProfileComponent implements OnInit {
     private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar,
     private route: ActivatedRoute,
-    private blogService: BlogService
+    private blogService: BlogService,
+    private router: Router,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -89,9 +93,11 @@ export class ProfileComponent implements OnInit {
       next: (profile: UserProfileDto) => {
         this.profile = profile;
         this.userId = profile.userId;
-        this.loadStats(this.profile.userId);
+        if (this.profile && this.profile.userId) {
+          this.loadStats(this.profile.userId);
         this.loadUserInfo();
         this.profileLoading = false;
+        }
       },
       error: (err) => {
         console.error('Failed to get profile', err);
@@ -114,6 +120,14 @@ export class ProfileComponent implements OnInit {
         console.error('Failed to load user info', err);
       }
     });
+  }
+
+  openFollows(type: string): void {
+    if (this.profile && this.profile.userId) {
+      this.router.navigate(['/user-profile', this.profile.userId, 'follows'], { 
+        queryParams: { tab: type } 
+      });
+    }
   }
 
   onEdit(): void {

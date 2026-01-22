@@ -151,6 +151,14 @@ export class StakeholdersService {
   checkIfFollowing(followedId: number): Observable<boolean> {
     return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
   }
+  
+  getFollowers(userId: number): Observable<UserProfileDto[]> {
+      return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-followers/${userId}`);
+  }
+
+  getFollowing(userId: number): Observable<UserProfileDto[]> {
+      return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-following/${userId}`);
+  }
 
   /**
    * Returns the list of users that the provided user is following.
