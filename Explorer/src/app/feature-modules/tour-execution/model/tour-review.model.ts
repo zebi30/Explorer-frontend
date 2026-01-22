@@ -1,6 +1,7 @@
 export interface TourReview {
     id?: number;
     userId: number;
+    userName?: string;
     tourId: number;
     rating: number;
     completedPercent: number;
