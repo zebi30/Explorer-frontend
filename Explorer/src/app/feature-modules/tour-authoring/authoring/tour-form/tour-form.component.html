@@ -16,6 +16,7 @@
 					<mat-form-field appearance="fill">
 						<mat-label>Name:</mat-label>
 						<input matInput formControlName="name" />
+						<mat-error *ngIf="tourForm.get('name')?.invalid && (tourForm.get('name')?.touched || tourForm.get('name')?.dirty)">Name is required</mat-error>
 					</mat-form-field>
 
 					<mat-form-field appearance="fill">
@@ -54,14 +55,14 @@
 
 			<mat-tab>
 				<ng-template mat-tab-label>
-					<span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===1 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Tour Equipment</span>
+					<span class="xp-tab-label" style="font-family:var(--font-main);font-size:var(--text-sm);" [style.color]="selectedTab===2 ? 'var(--color-tertiary)' : 'var(--color-secondary)'">Tour Equipment</span>
 				</ng-template>
 				<xp-tour-equipment [tourId]="tourId"></xp-tour-equipment>
 			</mat-tab>
 		</mat-tab-group>
 
 		<div class="buttons">
-			<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
+			<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()" [disabled]="tourForm.get('name')?.invalid">Save</button>
 			<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 		</div>
 	</ng-container>
@@ -71,6 +72,7 @@
 			<mat-form-field appearance="fill">
 				<mat-label>Name</mat-label>
 				<input matInput formControlName="name" />
+				<mat-error *ngIf="tourForm.get('name')?.invalid && (tourForm.get('name')?.touched || tourForm.get('name')?.dirty)">Name is required</mat-error>
 			</mat-form-field>
 
 			<mat-form-field appearance="fill">
@@ -96,7 +98,7 @@
 			</mat-form-field>
 
 			<div class="buttons">
-				<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
+				<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()" [disabled]="tourForm.get('name')?.invalid">Save</button>
 				<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 			</div>
 		</form>

@@ -1,0 +1,55 @@
+<div class="search-page">
+  <div class="search-container">
+    <header class="page-header">
+      <div class="page-title">
+        <h1 class="h1">Search</h1>
+        <p class="subtitle">Find users, tours, blogs, and clubs in one place.</p>
+      </div>
+    </header>
+
+    <mat-card class="glass-card search-shell">
+      <div class="search-box">
+        <input [(ngModel)]="query" (keyup.enter)="search()" placeholder="Search..." />
+        <button (click)="search()" class="search-btn" type="button">
+          <mat-icon>search</mat-icon>
+        </button>
+      </div>
+
+      <div class="filter-note">Filter results by type</div>
+      <div class="filter-row">
+        <button
+          type="button"
+          *ngFor="let f of filters; let i = index"
+          (click)="toggleFilter(i)"
+          class="filter-pill"
+          [class.selected]="f.selected">
+          <span class="label">{{ f.label }}</span>
+          <mat-icon class="check" *ngIf="f.selected">check</mat-icon>
+        </button>
+      </div>
+
+      <div *ngIf="!hasSelection()" class="selection-warning">
+        Select at least one filter to search.
+      </div>
+    </mat-card>
+
+    <mat-card class="glass-card results-card">
+      <div *ngIf="loading" class="loading">Loading results...</div>
+
+      <div *ngIf="!loading && results.length > 0" class="results-list">
+        <app-search-card *ngFor="let item of results" [item]="item"></app-search-card>
+      </div>
+
+      <div *ngIf="!loading && results.length === 0" class="empty-state">
+        <mat-icon>search_off</mat-icon>
+        <h3 class="h3">No results</h3>
+        <p class="p">Try a different keyword or switch the filter.</p>
+        <div class="hint-chips">
+          <span class="hint-chip">Novi Sad</span>
+          <span class="hint-chip">Hiking</span>
+          <span class="hint-chip">Museum</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+</div>

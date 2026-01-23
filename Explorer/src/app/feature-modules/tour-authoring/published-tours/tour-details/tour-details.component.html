@@ -1,4 +1,4 @@
-<div class="tour-details-page" *ngIf="!isLoading && tourDetails">
+<div class="tour-details-page" *ngIf="!isLoading && tourDetails as tourDetails">
 
   <!-- Back Button -->
   <div class="back-section">
@@ -96,7 +96,7 @@
           </div>
 
           <!-- KEY POINT (SINGLE - FIRST ONLY) -->
-          <div class="keypoints-card card" *ngIf="tourDetails.firstKeyPoint">
+          <div class="keypoints-card card" *ngIf="tourDetails.firstKeyPoint as firstKeyPoint">
             <h2 class="h3">Tour Highlight</h2>
             <p class="p keypoints-intro">1 carefully selected stop</p>
 
@@ -109,16 +109,16 @@
 
                 <div class="keypoint-content">
                   <h4 class="keypoint-title">
-                    {{ tourDetails.firstKeyPoint.name }}
+                    {{ firstKeyPoint.name }}
                   </h4>
 
                   <p class="keypoint-desc">
-                    {{ tourDetails.firstKeyPoint.description }}
+                    {{ firstKeyPoint.description }}
                   </p>
 
                   <div class="keypoint-expanded">
                     <div
-                      *ngIf="tourDetails.firstKeyPoint.imageUrl"
+                      *ngIf="firstKeyPoint.imageUrl"
                       class="keypoint-image"
                       [style.backgroundImage]="'url(' + tourDetails.firstKeyPoint.imageUrl + ')'"
 
@@ -127,14 +127,14 @@
                     <div
                       class="keypoint-coords"
                       *ngIf="
-                        tourDetails.firstKeyPoint.latitude &&
-                        tourDetails.firstKeyPoint.longitude
+                        firstKeyPoint.latitude != null &&
+                        firstKeyPoint.longitude != null
                       "
                     >
                       <mat-icon>place</mat-icon>
                       <span>
-                        {{ tourDetails.firstKeyPoint.latitude.toFixed(4) }},
-                        {{ tourDetails.firstKeyPoint.longitude.toFixed(4) }}
+                        {{ firstKeyPoint.latitude.toFixed(4) }},
+                        {{ firstKeyPoint.longitude.toFixed(4) }}
                       </span>
                     </div>
                   </div>
