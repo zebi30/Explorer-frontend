@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ShoppingCartService } from '../shopping-cart.service';
-import { OrderItem, ShoppingCart } from '../model/shopping-cart.model';
+import { OrderItem, ShoppingCart, BundleOrderItem } from '../model/shopping-cart.model';
 import { SaleService } from '../sale.service';
 import { CouponService } from '../coupon.service';
 import { Coupon } from '../model/coupon.model';
@@ -21,6 +21,7 @@ export class ShoppingCartComponent implements OnInit {
   wallet: Wallet | null = null;
   isLoading = false;
   isRemovingItemId: number | null = null;
+  isRemovingBundleId: number | null = null;
   isProcessingCheckout = false;
   appliedCouponCode: string = '';
   couponInputValue: string = '';
@@ -38,6 +39,10 @@ export class ShoppingCartComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    // Keep the view in sync with cart state immediately
+    this.shoppingCartService.cart$.subscribe(cart => {
+      this.shoppingCart = cart;
+    });
     this.getCart();
     this.getWallet();
     this.loadActiveSales();
@@ -46,12 +51,13 @@ export class ShoppingCartComponent implements OnInit {
   loadActiveSales(): void {
     this.saleService.getActiveSales().subscribe({
       next: (sales) => {
-        // Build discount map for tours
+        // Build discount map for tours (used for display purposes only)
         sales.forEach(sale => {
           sale.tourIds.forEach(tourId => {
             this.saleDiscounts[tourId] = Math.max(this.saleDiscounts[tourId] || 0, sale.discountPercent);
           });
         });
+        // Backend now handles sale pricing in checkout
       },
       error: (error) => {
         console.error('Error loading sales:', error);
@@ -64,6 +70,8 @@ export class ShoppingCartComponent implements OnInit {
     this.shoppingCartService.getCart().subscribe({
       next: (cart) => {
         this.shoppingCart = cart;
+        this.previewTotalPrice = 0;
+        // Backend now returns sale info in OrderItemDto, no need for client-side calculation
         this.isLoading = false;
       },
       error: (error) => {
@@ -141,11 +149,13 @@ export class ShoppingCartComponent implements OnInit {
           this.couponDiscount = coupon.discountPercent;
           this.appliedCouponCode = this.couponInputValue;
           this.couponInputValue = '';
+          this.loadCouponPreview();
           this.snackBar.open(`Kupon primenjen! Popust: ${coupon.discountPercent}%`, 'Zatvori', { duration: 3000 });
         } else {
           this.snackBar.open('Kupon nije validan ili je istekao', 'Zatvori', { duration: 3000 });
           this.couponDiscount = 0;
           this.appliedCouponCode = '';
+          this.previewTotalPrice = 0;
         }
       },
       error: (error) => {
@@ -153,6 +163,7 @@ export class ShoppingCartComponent implements OnInit {
         this.snackBar.open('Kupon nije pronađen', 'Zatvori', { duration: 3000 });
         this.couponDiscount = 0;
         this.appliedCouponCode = '';
+        this.previewTotalPrice = 0;
       }
     });
   }
@@ -161,46 +172,75 @@ export class ShoppingCartComponent implements OnInit {
     this.appliedCouponCode = '';
     this.couponDiscount = 0;
     this.couponInputValue = '';
+    this.previewTotalPrice = 0;
+  }
+
+  private loadCouponPreview(): void {
+    if (!this.appliedCouponCode.trim()) {
+      this.previewTotalPrice = 0;
+      return;
+    }
+
+    this.shoppingCartService.previewCheckoutWithCoupon(this.appliedCouponCode).subscribe({
+      next: (preview) => {
+        const backendTotal = this.getPreviewTotal(preview);
+        if (backendTotal !== null) {
+          this.previewTotalPrice = backendTotal;
+        } else {
+          // Fallback to client-side calculation
+          this.previewTotalPrice = Math.max(0, this.getTotalPrice() - this.getCouponDiscountAmount());
+        }
+      },
+      error: (err) => {
+        console.error('Failed to preview checkout with coupon:', err);
+        this.previewTotalPrice = Math.max(0, this.getTotalPrice() - this.getCouponDiscountAmount());
+      }
+    });
+  }
+
+  private getPreviewTotal(preview: any): number | null {
+    if (preview === null || preview === undefined) {
+      return null;
+    }
+
+    if (typeof preview === 'number') {
+      return preview;
+    }
+
+    const possibleKeys = ['discountedTotal', 'totalAfterDiscount', 'totalPrice', 'finalPrice'];
+    for (const key of possibleKeys) {
+      if (preview[key] !== undefined && typeof preview[key] === 'number') {
+        return preview[key];
+      }
+    }
+
+    return null;
   }
 
   getItemPrice(item: OrderItem): number {
-    // If backend provides discountedPrice, use it
+    // Backend now provides discountedPrice directly in OrderItemDto
     if (item.discountedPrice !== undefined && item.discountedPrice !== null) {
       return item.discountedPrice;
     }
     
-    // If backend provides discountPercent, calculate from it
-    if (item.discountPercent && item.discountPercent > 0) {
-      return item.price - (item.price * (item.discountPercent / 100));
-    }
-    
-    // Otherwise, use client-side sale discount if available
-    const saleDiscount = this.saleDiscounts[item.tourId] || 0;
-    if (saleDiscount > 0) {
-      return item.price - (item.price * (saleDiscount / 100));
-    }
-    
+    // Fallback to original price
     return item.price;
   }
 
   getOriginalTotalPrice(): number {
     if (!this.shoppingCart) return 0;
-    return this.shoppingCart.items.reduce((total, item) => total + item.price, 0);
+    const toursTotal = this.shoppingCart.items.reduce((total, item) => total + item.price, 0);
+    const bundlesTotal = (this.shoppingCart.bundleItems || []).reduce((total, b) => total + b.price, 0);
+    return toursTotal + bundlesTotal;
   }
 
   getTotalSaleDiscount(): number {
     if (!this.shoppingCart) return 0;
     let totalDiscount = 0;
     this.shoppingCart.items.forEach(item => {
-      // Use backend discount if available
-      if (item.discountPercent && item.discountPercent > 0) {
-        totalDiscount += item.price * (item.discountPercent / 100);
-      } else {
-        // Otherwise use client-side sale discount
-        const saleDiscount = this.saleDiscounts[item.tourId] || 0;
-        if (saleDiscount > 0) {
-          totalDiscount += item.price * (saleDiscount / 100);
-        }
+      // Use backend-provided discounted price
+      if (item.discountedPrice !== undefined && item.discountedPrice !== null) {
+        totalDiscount += (item.price - item.discountedPrice);
       }
     });
     return totalDiscount;
@@ -212,24 +252,32 @@ export class ShoppingCartComponent implements OnInit {
     this.shoppingCart.items.forEach(item => {
       total += this.getItemPrice(item);
     });
+    (this.shoppingCart.bundleItems || []).forEach(b => {
+      total += b.price;
+    });
     return total;
   }
 
   getCouponDiscountAmount(): number {
     if (this.couponDiscount <= 0) return 0;
-    return this.getTotalPrice() * (this.couponDiscount / 100);
+    const baseTotal = this.previewTotalPrice > 0 ? this.previewTotalPrice : this.getTotalPrice();
+    return baseTotal * (this.couponDiscount / 100);
   }
 
   getDisplayPrice(): number {
-    let price = this.getTotalPrice();
-    if (this.couponDiscount > 0) {
+    const hasServerPreview = this.previewTotalPrice > 0;
+    let price = hasServerPreview ? this.previewTotalPrice : this.getTotalPrice();
+
+    if (!hasServerPreview && this.couponDiscount > 0) {
       price -= this.getCouponDiscountAmount();
     }
+
     return Math.max(0, price);
   }
 
   checkout(): void {
-    if (!this.shoppingCart || this.shoppingCart.items.length === 0) {
+    const itemCount = (this.shoppingCart?.items?.length || 0) + (this.shoppingCart?.bundleItems?.length || 0);
+    if (!this.shoppingCart || itemCount === 0) {
       return;
     }
 
@@ -247,6 +295,7 @@ export class ShoppingCartComponent implements OnInit {
         this.couponDiscount = 0;
         this.appliedCouponCode = '';
         this.couponInputValue = '';
+        this.previewTotalPrice = 0;
         
         this.dialog.open(CheckoutSuccessComponent, {
           data: { tokens, totalPrice },
@@ -266,6 +315,31 @@ export class ShoppingCartComponent implements OnInit {
         const errorMessage = error.error?.message || 'Payment failed. Please try again.';
         this.snackBar.open(errorMessage, 'Close', {
           duration: 5000,
+        });
+      }
+    });
+  }
+
+  removeBundle(item: BundleOrderItem): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: { message: `Are you sure you want to remove bundle ${item.bundleName} from your cart?` }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.isRemovingBundleId = item.bundleId;
+
+        this.shoppingCartService.removeBundleFromCart(item.bundleId).subscribe({
+          next: (cart) => {
+            this.shoppingCart = cart;
+            this.isRemovingBundleId = null;
+            this.snackBar.open('Bundle is removed from your cart!', 'Close', { duration: 3000 });
+          },
+          error: (error) => {
+            console.error('Failed to remove bundle from cart:', error);
+            this.isRemovingBundleId = null;
+            this.snackBar.open('Could not remove bundle. Please try again.', 'Close', { duration: 3000 });
+          }
         });
       }
     });

@@ -5,7 +5,7 @@
     </div>
 
     <ng-container *ngIf="!isLoading">
-        <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
+        <mat-card *ngIf="shoppingCart && ((shoppingCart.items?.length || 0) + (shoppingCart.bundleItems?.length || 0)) > 0" class="shopping-cart-card">
         <mat-card-header class="card-header">
             <mat-card-title class="card-title">Vaša Korpa</mat-card-title>
         </mat-card-header>
@@ -26,6 +26,20 @@
                         </div>
                     </div>
                     <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete" [disabled]="isRemovingItemId === item.tourId">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+
+                <!-- Bundle items -->
+                <div class="item-list-item" *ngFor="let b of (shoppingCart.bundleItems || [])">
+                    <mat-icon class="item-icon">card_giftcard</mat-icon>
+                    <div class="item-info">
+                        <div class="item-name">{{ b.bundleName }}</div>
+                        <div class="item-price">
+                            <span class="price">{{ b.price | number:'1.0-0' }} AC</span>
+                        </div>
+                    </div>
+                    <button mat-icon-button color="warn" (click)="removeBundle(b)" class="item-delete" [disabled]="isRemovingBundleId === b.bundleId">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
@@ -99,7 +113,7 @@
         </mat-card-actions>
     </mat-card>
 
-    <mat-card *ngIf="!shoppingCart || shoppingCart.items.length === 0" class="empty-cart-card">
+    <mat-card *ngIf="!shoppingCart || ((shoppingCart.items?.length || 0) + (shoppingCart.bundleItems?.length || 0)) === 0" class="empty-cart-card">
         <mat-card-header>
             <mat-card-title class="empty-title">Vaša Korpa je Prazna</mat-card-title>
         </mat-card-header>

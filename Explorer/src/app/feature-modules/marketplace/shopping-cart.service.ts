@@ -35,6 +35,26 @@ export class ShoppingCartService {
     );
   }
 
+  addBundleToCart(bundleId: number): Observable<ShoppingCart> {
+    return this.http.post<ShoppingCart>(`${this.baseRoute}/bundles/${bundleId}`, {}).pipe(
+      tap(cart => this.cartSubject.next(cart)),
+      // Ensure cart state is refreshed from backend after bundle add
+      // in case the POST response omits expanded items
+      // Fetch latest cart and push to subject
+      tap(() => {
+        this.getCart().subscribe();
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  removeBundleFromCart(bundleId: number): Observable<ShoppingCart> {
+    return this.http.delete<ShoppingCart>(`${this.baseRoute}/bundles/${bundleId}`).pipe(
+      tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
+    );
+  }
+
   private handleError = (error: HttpErrorResponse) => {
     console.error('Shopping cart API error:', error);
     return throwError(() => error);
@@ -59,9 +79,17 @@ export class ShoppingCartService {
     );
   }
 
-  purchaseBundle(bundleId: number): Observable<any> {
-    return this.http.post<any>(`${this.baseRoute}/purchase-bundle/${bundleId}`, {}).pipe(
+  previewCheckout(): Observable<any> {
+    return this.http.get<any>(`${this.baseRoute}/checkout-preview`).pipe(
       catchError(this.handleError)
     );
   }
+
+  previewCheckoutWithCoupon(couponCode: string): Observable<any> {
+    return this.http.post<any>(`${this.baseRoute}/checkout-preview-with-coupon`, { couponCode }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // For bundles, checkout happens via the cart flow above
 }

@@ -4,6 +4,7 @@ import { BundleService } from 'src/app/feature-modules/marketplace/bundle.servic
 import { ShoppingCartService } from 'src/app/feature-modules/marketplace/shopping-cart.service';
 import { Bundle, BundleStatus } from 'src/app/feature-modules/marketplace/model/bundle.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { WalletService } from '../wallet.service';
 
 @Component({
   selector: 'app-bundles-catalog',
@@ -15,11 +16,13 @@ export class BundlesCatalogComponent implements OnInit {
   loading = true;
   purchasing = false;
   touristId: number = 0;
+  latestBalance: number | null = null;
 
   constructor(
     private bundleService: BundleService,
     private shoppingCartService: ShoppingCartService,
     private authService: AuthService,
+    private walletService: WalletService,
     private router: Router
   ) {
     this.touristId = this.authService.user$.value.id;
@@ -48,20 +51,24 @@ export class BundlesCatalogComponent implements OnInit {
   }
 
   purchaseBundle(bundle: Bundle): void {
-    if (confirm(`Do you want to purchase bundle "${bundle.name}" for ${bundle.price} AC?`)) {
-      this.purchasing = true;
-      this.shoppingCartService.purchaseBundle(bundle.id).subscribe({
-        next: (result) => {
-          this.purchasing = false;
-          alert('Bundle successfully purchased! Tours have been added to your collection.');
-          this.router.navigate(['/marketplace/my-tours']);
-        },
-        error: (error) => {
-          console.error('Error purchasing bundle:', error);
-          this.purchasing = false;
-          alert('Error purchasing bundle. Check if you have enough AC.');
-        }
-      });
+    if (!bundle) {
+      alert('Bundle not found.');
+      return;
     }
+
+    this.purchasing = true;
+    this.shoppingCartService.addBundleToCart(bundle.id).subscribe({
+      next: (cart) => {
+        this.purchasing = false;
+        alert('Bundle added to your cart. Complete checkout to purchase.');
+        this.router.navigate(['/shopping-cart']);
+      },
+      error: (error) => {
+        console.error('Error adding bundle to cart:', error);
+        this.purchasing = false;
+        const message = error?.error?.message || 'Error adding bundle to cart. Please try again.';
+        alert(message);
+      }
+    });
   }
 }
