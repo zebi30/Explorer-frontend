@@ -121,6 +121,7 @@
                       *ngIf="tourDetails.firstKeyPoint.imageUrl"
                       class="keypoint-image"
                       [style.backgroundImage]="'url(' + tourDetails.firstKeyPoint.imageUrl + ')'"
+
                     ></div>
 
                     <div
@@ -172,7 +173,7 @@
                       {{ comment.authorName.charAt(0).toUpperCase() }}
                     </div>
                     <div class="reviewer-details">
-                      <h4 class="reviewer-name">{{ comment.authorName }}</h4>
+                      <h4 class="reviewer-name">{{ comment?.authorName || 'Anonymous' }}</h4>
                       <span class="review-date">{{ formatReviewDate(comment.date) }}</span>
                     </div>
                   </div>
