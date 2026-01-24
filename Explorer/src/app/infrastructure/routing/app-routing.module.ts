@@ -55,6 +55,7 @@ import { ActiveSocialEncounterComponent } from '../../feature-modules//encounter
 import { SocialEncounterFormComponent } from 'src/app/feature-modules/encounters/social-encounter/social-encounter-form/social-encounter-form.component';
 import { ManageSocialEncountersComponent } from 'src/app/feature-modules/encounters/manage-social-encounters/manage-social-encounters.component';
 import { TouristChallengeCreateComponent } from 'src/app/feature-modules/encounters/social-encounter/tourist-challenge-create/tourist-challenge-create.component';
+import { ClubFormComponent } from 'src/app/feature-modules/stakeholders/club-form/club-form.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -72,6 +73,8 @@ const routes: Routes = [
   { path: 'equipment', component: EquipmentComponent, canActivate: [AuthGuard] },
   { path: 'annual-awards', component: AnnualAwardsComponent, canActivate: [AuthGuard] },
   { path: 'clubs', component: ClubComponent, canActivate: [AuthGuard] },
+  { path: 'club-form', component: ClubFormComponent, canActivate: [AuthGuard] }, 
+  { path: 'club-form/:id', component: ClubFormComponent, canActivate: [AuthGuard] }, 
   { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},

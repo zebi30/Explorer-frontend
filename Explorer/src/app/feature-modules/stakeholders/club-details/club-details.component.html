@@ -1,15 +1,23 @@
 <div class="details-container" *ngIf="club">
-  <mat-card class="club-header-card">
-    <mat-card-header>
-      <mat-card-title>
+  <div class="club-hero" [style.background-image]="'url(' + (club.imageUris[0] || 'https://via.placeholder.com/1200x400') + ')'">
+    <div class="hero-overlay">
+      <div class="hero-content">
         <h1>{{ club.name }}</h1>
-      </mat-card-title>
-      <mat-card-subtitle>
-        {{ club.description }}
-      </mat-card-subtitle>
-    </mat-card-header>
-  </mat-card>
+        <p class="description">{{ club.description }}</p>
+      </div>
+    </div>
+  </div>
 
-  <xp-club-post-list [clubId]="club.id!"></xp-club-post-list>
+  <div class="additional-images" *ngIf="club.imageUris.length > 1">
+      <h3>Club Gallery</h3>
+      <div class="gallery-grid">
+          <div class="gallery-item" *ngFor="let url of club.imageUris.slice(1)">
+              <img [src]="url" (click)="openImage(url)">
+          </div>
+      </div>
+  </div>
+
+  <div class="posts-section">
+    <xp-club-post-list [clubId]="club.id!"></xp-club-post-list>
+  </div>
 </div>
-
