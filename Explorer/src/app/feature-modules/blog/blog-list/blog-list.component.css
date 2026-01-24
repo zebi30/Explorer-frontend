@@ -1,10 +1,103 @@
 .blog {
-  min-height: 100vh;
   background:
     radial-gradient(circle at 12% 12%, rgba(172, 200, 229, 0.3), transparent 45%),
     radial-gradient(circle at 88% 8%, rgba(241, 117, 32, 0.12), transparent 40%),
     #f7f9fc;
-  padding: 32px 0 64px;
+}
+
+.blog-hero {
+    position: relative;
+    padding: 56px 0 36px;
+    overflow: hidden;
+    background: linear-gradient(120deg, #0f2742 0%, #1f3a53 55%, #2b4a6a 100%);
+    color: #ffffff;
+    height: 230px;
+}
+
+.blog-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.12), transparent 55%),
+                      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08), transparent 45%);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.blog-hero-content {
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.header-left {
+    flex: 1;
+}
+
+.blog-hero .main-title {
+    color: #ffffff;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: -7px 0 6px 0;
+    max-width: 720px;
+}
+
+.planner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: #ffffff;
+}
+
+.planner-subtitle {
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 700px;
+    font-size: 20px;
+    line-height: 0.1;
+    margin: 0;
+    font-weight: 200;
+}
+
+.create-btn-hero {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+    padding: 10px 24px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.create-btn-hero:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.create-btn-hero mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
 }
 
 .main-title {
@@ -13,19 +106,6 @@
     margin: 20px 0;
     color: #333;
     margin-left: 20px;
-}
-
-.blog-header {
-    display: flex;
-    justify-content: space-between;
-    padding-right: 20px;
-    align-items: center;
-}
-
-.retry-row {
-    display: flex;
-    justify-content: flex-end;
-    margin: 8px 20px 16px;
 }
 
 .blog-row {

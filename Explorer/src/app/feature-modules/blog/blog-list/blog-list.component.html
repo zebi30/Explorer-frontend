@@ -1,16 +1,20 @@
 <div class="blog">
-    <div class="blog-header">
-        <div class="header-left">
-            <h1 class="main-title">Stories</h1>
+    <section class="blog-hero">
+        <div class="container blog-hero-content">
+            <div class="header-inner">
+                <div class="header-left">
+                    <span class="planner-badge">Community</span>
+                    <h1 class="main-title">Stories</h1>
+                    <p class="planner-subtitle">Discover amazing stories from our community or share your own adventure.</p>
+                </div>
+
+                <button class="btn-primary create-btn-hero" (click)="onAddClicked()">
+                    <mat-icon>add</mat-icon>
+                    <span>Create a post</span>
+                </button>
+            </div>
         </div>
-
-        <button class="btn-primary" (click)="onAddClicked()">
-            <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add</mat-icon>
-            <span>Create a post</span>
-        </button>
-    </div>
-
-    <hr>
+    </section>
 
     <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
         <mat-tab label="Explore"></mat-tab>
