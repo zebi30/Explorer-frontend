@@ -1,0 +1,41 @@
+<div class="container">
+  <div *ngIf="message" class="message card" style="margin-bottom:12px;padding:12px;">{{ message }}</div>
+
+  <div *ngIf="loading">Loading...</div>
+  <div *ngIf="error">{{ error }}</div>
+
+  <table *ngIf="!loading && !error" class="card">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>XP</th>
+      <th>Status</th>
+      <th>Type</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let challenge of challenges">
+      <td>{{ challenge.title }}</td>
+      <td>{{ challenge.description }}</td>
+      <td>{{ challenge.xp }}</td>
+      <td>{{ challenge.status }}</td>
+      <td>{{ challenge.type }}</td>
+      <td class="actions-cell">
+        <button class="btn-outline-slide" (click)="openDetails(challenge)">Details</button>
+        <button class="btn-secondary" (click)="openEdit(challenge)">Edit</button>
+        <button class="btn-secondary" (click)="onDelete(challenge.id)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+  </table>
+
+  <!-- Detalji -->
+  <div *ngIf="showingDetails" class="panel card" style="margin-top:12px;padding:16px;">
+    <button class="btn-secondary" (click)="closePanels()">Close</button>
+    <app-challenge-details [challengeId]="selectedChallenge?.id"></app-challenge-details>
+  </div>
+
+</div>
+

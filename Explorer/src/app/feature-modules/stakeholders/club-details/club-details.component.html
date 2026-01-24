@@ -1,0 +1,15 @@
+<div class="details-container" *ngIf="club">
+  <mat-card class="club-header-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>{{ club.name }}</h1>
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ club.description }}
+      </mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <xp-club-post-list [clubId]="club.id!"></xp-club-post-list>
+</div>
+

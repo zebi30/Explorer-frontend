@@ -1,9 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Blog, Comment } from './model/blog.model';
+import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
 import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
+import { BlogLocation } from './model/blog-location.model';
+import { BlogLocationId } from './model/blog-location.model';
 
 @Injectable({
   providedIn: 'root'
@@ -22,6 +24,10 @@ export class BlogService {
 
   updateBlog(id: number, blogFormData: FormData): Observable<Blog> {
     return this.http.put<Blog>(environment.apiHost + `blogs/${id}`, blogFormData);
+  }
+
+  updateBlogDescription(id: number, description: string): Observable<Blog> {
+    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { description });
   }
 
   getBlogById(id: number): Observable<Blog> {
@@ -45,60 +51,88 @@ export class BlogService {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/archive`, null); 
   }
 
-  updateBlogDescription(id: number, newDescription: string) {
-    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
+  getComments(blogId: number): Observable<Comment[]> {
+    return this.http.get<Comment[]>(environment.apiHost + `blogs/${blogId}/comments`);
   }
 
-  getComments(id: number): Observable<Comment[]>
-  {
-    return this.http.get<Comment[]>
-    (
-      environment.apiHost + `blogs/${id}/comments`
-    );
+  addComment(blogId: number, dto: { text: string }): Observable<Comment> {
+    return this.http.post<Comment>(environment.apiHost + `blogs/${blogId}/comments`, dto);
   }
 
-  addComment(id: number, dto: { text: string }): Observable<Comment>
+  editComment(id: number, commentId: number, dto: { text: string }): Observable<void>
   {
-    return this.http.post<Comment>
-    (
-      environment.apiHost + `blogs/${id}/comments`, dto
-    );
-  }
-
-  editComment(id: number, commentId: number, dto: { text: string }): Observable<Comment>
-  {
-    return this.http.put<Comment>
+    return this.http.put<void>
     (
       environment.apiHost + `blogs/${id}/comments/${commentId}`, dto
     );
   }
 
-  deleteComment(id: number, commentId: number): Observable<Comment>
+  deleteComment(id: number, commentId: number): Observable<void>
   {
-    return this.http.delete<Comment>
+    return this.http.delete<void>
     (
       environment.apiHost + `blogs/${id}/comments/${commentId}`
     );
   }
 
-  voteBlog(blogId: number, type: 1 | -1 | null): Observable<VoteResponse> {
-    const payload = { voteType: type };
-    return this.http.post<VoteResponse>(
-      `${environment.apiHost}blogs/${blogId}/vote`,
-      payload,
-      { headers: { 'Content-Type': 'application/json' } }
-    );
+  getVotes(blogId: number): Observable<VoteResponse> {
+    return this.http.get<VoteResponse>(environment.apiHost + `blogs/${blogId}/votes`);
+  }
+
+  voteBlog(blogId: number, type: 1 | -1): Observable<VoteResponse> {
+    return this.http.post<VoteResponse>(environment.apiHost + `blogs/${blogId}/votes`, { type });
   }
 
   removeVote(blogId: number): Observable<VoteResponse> {
     return this.http.delete<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`);
   }
 
-  getVotes(blogId: number): Observable<VoteResponse> {
-    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
+  getLocations(): Observable<BlogLocationId[]> {
+    return this.http.get<BlogLocationId[]>(`${environment.apiHost}blog-locations`);
   }
 
-  getBlogsByQuality(status: string) {
-    return this.http.get<Blog[]>(`${environment.apiHost}/blogs/filter-by-quality?status=${status}`);
+  getFilteredBlogs(filter: any): Observable<Blog[]> {
+    let params = new HttpParams();
+
+    Object.keys(filter).forEach((k) => {
+      const v = filter[k];
+      if (v !== null && v !== undefined && v !== '') {
+        params = params.set(k, v);
+      }
+    });
+
+    return this.http.get<Blog[]>(`${environment.apiHost}blogs/filter`, { params });
+  }
+  
+  toggleCommentLike(blogId: number, commentId: number): Observable<{ liked: boolean; count: number }> {
+    return this.http.post<{ liked: boolean; count: number }>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/like`,
+      null
+    );
+  }
+
+  reportComment(blogId: number, commentId: number, dto: CommentReportCreate)
+  {
+    return this.http.post<void>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/report`, dto
+    );
+  }
+
+  getReportStatus(blogId: number, commentId: number)
+  {
+    return this.http.get<CommentReportStatus>(
+      `${environment.apiHost}blogs/${blogId}/comments/${commentId}/report/status`
+    );
+  }
+
+  getFollowingBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(environment.apiHost + 'blogs/following', {
+      params: {
+        page: 1,     
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
+    );
   }
 }

@@ -1,0 +1,119 @@
+.dashboard-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(172, 200, 229, 0.3), transparent 45%),
+    radial-gradient(circle at 88% 8%, rgba(241, 117, 32, 0.12), transparent 40%),
+    #f7f9fc;
+  padding: 32px 0 64px;
+}
+
+.page-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: rgba(31, 58, 83, 0.7);
+}
+
+.content-card {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+  padding: 24px;
+  backdrop-filter: blur(16px);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.data-table th {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(31, 58, 83, 0.7);
+}
+
+.data-table tbody tr:hover {
+  background: rgba(248, 250, 252, 0.8);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-state mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: rgba(31, 58, 83, 0.35);
+}
+
+.loading-state {
+  text-align: center;
+  padding: 24px 0;
+  color: rgba(31, 58, 83, 0.7);
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
