@@ -219,17 +219,6 @@ export class BlogListComponent implements OnInit {
     this.pageSize = event.pageSize;
   }
 
-  retryLoad(): void {
-    if (this.currentTab === 'Explore') {
-      this.getAllBlogs();
-    } else if (this.currentTab === 'Following') {
-      this.getFollowingBlogs();
-    } else if (this.currentTab === 'My Posts') {
-      this.getUsersBlogs();
-    }
-    this.loadLocations();
-  }
-
   parseBlogText(description: string): string {
     try {
       const blocks = JSON.parse(description);

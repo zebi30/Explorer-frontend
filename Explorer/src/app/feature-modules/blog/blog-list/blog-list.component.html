@@ -17,9 +17,6 @@
         <mat-tab label="Following"></mat-tab>
         <mat-tab label="My Posts"></mat-tab>
     </mat-tab-group>
-    <div class="retry-row">
-        <button mat-stroked-button color="primary" (click)="retryLoad()">Retry</button>
-    </div>
 
     <div *ngIf="currentTab === 'Explore'">
         <div class="top-picks-container">
@@ -66,74 +63,66 @@
         <hr class="section-divider">
 
         <div class="explore-latest-grid">
-            <div class="section-header-row full-width">
+            <div class="section-header-row-explore full-width">
                 <h2 class="section-subtitle">Latest Stories</h2>
                     
                 <div class="filters-row">
-
-                    <!-- Quality -->
                     <mat-form-field appearance="outline" class="filter-field">
-                        <mat-label>Quality Status</mat-label>
-                        <mat-select
-                            [(ngModel)]="blogFilter.QualityStatus"
-                        >
-                        <mat-option [value]="null">All</mat-option>
-                        <mat-option [value]="BlogQualityStatus.ACTIVE">Active</mat-option>
-                        <mat-option [value]="BlogQualityStatus.FAMOUS">Famous</mat-option>
-                        <mat-option [value]="BlogQualityStatus.CLOSED">Closed</mat-option>
+                        <mat-label>Quality</mat-label>
+                        <mat-select [(ngModel)]="blogFilter.QualityStatus">
+                            <mat-option [value]="null">All</mat-option>
+                            <mat-option [value]="BlogQualityStatus.ACTIVE">Active</mat-option>
+                            <mat-option [value]="BlogQualityStatus.FAMOUS">Famous</mat-option>
                         </mat-select>
                     </mat-form-field>
 
-                    <!-- Location -->
                     <mat-form-field appearance="outline" class="filter-field">
                         <mat-label>Location</mat-label>
                         <mat-select [(ngModel)]="blogFilter.LocationId">
-                        <mat-option [value]="null">All locations</mat-option>
-                        <mat-option *ngFor="let l of locations" [value]="l.id">
-                            {{ l.city }}, {{ l.country }}
-                        </mat-option>
+                            <mat-option [value]="null">All locations</mat-option>
+                            <mat-option *ngFor="let l of locations" [value]="l.id">{{ l.city }}</mat-option>
                         </mat-select>
                     </mat-form-field>
 
-                    <!-- Min comments -->
-                    <mat-form-field appearance="outline" class="filter-field small">
-                        <mat-label>Min comments</mat-label>
-                        <input matInput type="number" min="0" [(ngModel)]="blogFilter.MinComments">
-                    </mat-form-field>
-
-                    <!-- Min score -->
-                    <mat-form-field appearance="outline" class="filter-field small">
-                        <mat-label>Min score</mat-label>
-                        <input matInput type="number" [(ngModel)]="blogFilter.MinScore">
-                    </mat-form-field>
-
-                    <!-- Sort by -->
                     <mat-form-field appearance="outline" class="filter-field">
                         <mat-label>Sort by</mat-label>
                         <mat-select [(ngModel)]="blogFilter.SortBy">
-                        <mat-option [value]="BlogSortBy.CREATEDAT">Newest</mat-option>
-                        <mat-option [value]="BlogSortBy.SCORE">Score</mat-option>
-                        <mat-option [value]="BlogSortBy.COMMENTCOUNT">Comments</mat-option>
+                            <mat-option [value]="BlogSortBy.CREATEDAT">Newest</mat-option>
+                            <mat-option [value]="BlogSortBy.SCORE">Score</mat-option>
                         </mat-select>
                     </mat-form-field>
 
-                    <!-- Direction -->
-                    <mat-form-field appearance="outline" class="filter-field small">
-                        <mat-label>Direction</mat-label>
-                        <mat-select [(ngModel)]="blogFilter.SortDirection">
-                        <mat-option [value]="SortDirection.DESC">Descending</mat-option>
-                        <mat-option [value]="SortDirection.ASC">Ascending</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-
-                    <button mat-raised-button color="primary" class="apply-btn" (click)="applyFilters()">
-                        Apply
+                    <button mat-stroked-button [matMenuTriggerFor]="moreMenu" class="more-btn">
+                        <mat-icon>tune</mat-icon>
+                        More
                     </button>
 
-                    <button mat-stroked-button class="clear-btn" (click)="clearFilters()">
-                        Clear
-                    </button>
+                    <mat-menu #moreMenu="matMenu" class="filter-menu-panel">
+                        <div class="menu-filter-container" (click)="$event.stopPropagation()">
+                            <mat-form-field appearance="fill" class="full-width">
+                                <mat-label>Min comments</mat-label>
+                                <input matInput type="number" [(ngModel)]="blogFilter.MinComments">
+                            </mat-form-field>
+                            
+                            <mat-form-field appearance="fill" class="full-width">
+                                <mat-label>Min score</mat-label>
+                                <input matInput type="number" [(ngModel)]="blogFilter.MinScore">
+                            </mat-form-field>
 
+                            <mat-form-field appearance="fill" class="full-width">
+                                <mat-label>Direction</mat-label>
+                                <mat-select [(ngModel)]="blogFilter.SortDirection">
+                                    <mat-option [value]="SortDirection.DESC">Descending</mat-option>
+                                    <mat-option [value]="SortDirection.ASC">Ascending</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </mat-menu>
+
+                    <div class="filter-actions">
+                        <button mat-raised-button class="apply-btn" (click)="applyFilters()">Apply</button>
+                        <button mat-stroked-button class="clear-btn" (click)="clearFilters()">Clear</button>
+                    </div>
                 </div>
             </div>
 
