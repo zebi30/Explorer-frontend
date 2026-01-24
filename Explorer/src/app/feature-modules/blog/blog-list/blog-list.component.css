@@ -14,6 +14,18 @@
     height: 230px;
 }
 
+.blog-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0px 20px 64px;
+    background-color: white;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    border-radius: 18px;
+    margin-top: 35px;
+}
+
 .blog-hero::after {
     content: '';
     position: absolute;
@@ -368,11 +380,12 @@
 
 .section-header-row-explore {
     display: flex;
-    justify-content: space-between;
-    align-items: center;           
-    gap: 20px;
+    justify-content: space-between; /* Naslov levo, filteri desno */
+    align-items: center;
     width: 100%;
-    margin-bottom: 30px;          
+    max-width: 1200px; /* Mora biti isto kao blog-container */
+    margin: 0 auto 15px auto; /* Smanjena margina ispod na 15px */
+    padding: 0; /* Sklanjamo padding da se poravna sa ivicom kontejnera */
 }
 
 .section-header-row-explore .section-subtitle {
@@ -387,11 +400,17 @@
 
 .explore-latest-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); 
-    gap: 30px;
-    padding: 0 10%; 
-    margin: 40px auto;
-    max-width: 1450px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    padding: 0; /* UKLONI onih 10% jer to pravi haos sa centriranjem */
+    margin: 20px auto 0 auto; /* Smanjen gornji margin sa 40px na 20px */
+    max-width: 1200px; /* Mora biti isto kao gore */
+}
+
+.section-header-row-explore .section-subtitle {
+    margin: 0; 
+    padding-left: 15px;
+    font-size: 1.8rem; /* Blago smanjen da ostane mesta za filtere */
 }
 
 .full-width {
@@ -522,7 +541,6 @@
 .top-picks-container {
     max-width: 1550px;
 }
-
 
 .blog-list-simple {
     display: grid;
@@ -683,77 +701,118 @@
     z-index: 10;
 }
 
-.filters-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 12px;
-  padding: 8px 16px;
-  border-radius: 12px;
-  background: #f8f9fa;
-  border: 1px solid rgba(172, 200, 229, 0.4);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  margin-bottom: 20px;
+.section-header-row-explore {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px !important;
 }
 
-::ng-deep .filters-row .mat-mdc-form-field-subscript-wrapper {
-  display: none !important;
+.title-with-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-::ng-deep .filters-row .mat-mdc-form-field-bottom-align {
-  display: none !important;
+.filter-trigger-btn {
+    background: #f1f5f9 !important;
+    color: #0f2742 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
 }
 
-::ng-deep .filters-row .mat-mdc-text-field-wrapper {
-  height: 48px !important;
-  display: flex;
-  align-items: center;
+.modern-filter-menu {
+    border-radius: 12px;
+    margin-top: 8px;
 }
 
-.filters-row .filter-field {
-  flex: 1;
-  min-width: 140px;
+.menu-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f2742;
+    padding-bottom: 2px;
 }
 
-.filters-row .more-btn,
-.filters-row .apply-btn,
-.filters-row .clear-btn {
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  font-weight: 400;
-  white-space: nowrap;
+::ng-deep .modern-filter-menu.mat-mdc-menu-panel {
+    max-width: none !important;
+    width: auto !important;
+    min-width: 300px !important;
 }
 
-.filters-row .more-btn {
-  gap: 8px;
-  color: var(--color-primary);
-}
-
-.filters-row .filter-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.filters-row .apply-btn {
-  background-color: var(--color-tertiary) !important;
-  color: white !important;
-  padding: 0 20px;
-}
-
-.filters-row .clear-btn {
-  border: 1px solid rgba(31, 58, 83, 0.2) !important;
-  color: var(--color-primary) !important;
-  padding: 0 20px;
+::ng-deep .modern-filter-menu .mat-mdc-menu-content {
+    padding: 0 !important;
+    overflow: visible !important;
 }
 
 .menu-filter-container {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 240px;
+    padding: 24px;
+    width: 300px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.menu-title {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.filter-group mat-form-field {
+    width: 100%;
+}
+
+.filter-row-compact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+
+.filter-row-compact mat-form-field {
+    width: 100%;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.menu-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+    margin-top: 3px;
+    padding-top: 2px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.apply-btn {
+    background-color: #3b82f6 !important;
+    color: white !important;
+}
+
+::ng-deep .modern-filter-menu .mat-mdc-text-field-wrapper {
+    background-color: white;
+}
+
+::ng-deep .modern-filter-menu .mat-mdc-form-field {
+    width: 100%;
+}
+
+::ng-deep .modern-filter-menu .mat-mdc-form-field-infix {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    min-height: 48px;
+}
+
+::ng-deep .cdk-overlay-pane {
+    max-width: none !important;
 }

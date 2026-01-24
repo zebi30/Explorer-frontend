@@ -1,236 +1,144 @@
 <div class="blog">
-    <section class="blog-hero">
-        <div class="container blog-hero-content">
-            <div class="header-inner">
-                <div class="header-left">
-                    <span class="planner-badge">Community</span>
-                    <h1 class="main-title">Stories</h1>
-                    <p class="planner-subtitle">Discover amazing stories from our community or share your own adventure.</p>
+        <section class="blog-hero">
+            <div class="container blog-hero-content">
+                <div class="header-inner">
+                    <div class="header-left">
+                        <span class="planner-badge">Community</span>
+                        <h1 class="main-title">Stories</h1>
+                        <p class="planner-subtitle">Discover amazing stories from our community or share your own adventure.</p>
+                    </div>
+
+                    <button class="btn-primary create-btn-hero" (click)="onAddClicked()">
+                        <mat-icon>add</mat-icon>
+                        <span>Create a post</span>
+                    </button>
                 </div>
-
-                <button class="btn-primary create-btn-hero" (click)="onAddClicked()">
-                    <mat-icon>add</mat-icon>
-                    <span>Create a post</span>
-                </button>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
-        <mat-tab label="Explore"></mat-tab>
-        <mat-tab label="Following"></mat-tab>
-        <mat-tab label="My Posts"></mat-tab>
-    </mat-tab-group>
+    <div class="blog-container">
+        <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
+            <mat-tab label="Explore"></mat-tab>
+            <mat-tab label="Following"></mat-tab>
+            <mat-tab label="My Posts"></mat-tab>
+        </mat-tab-group>
 
-    <div *ngIf="currentTab === 'Explore'">
-        <div class="top-picks-container">
-            <h2 class="section-subtitle">Top Picks</h2>
-            <div class="blog-list-simple">
-                <div class="blog-row mini-row" *ngFor="let b of topPicks" (click)="onBlogClicked(b)">
-                    <div class="blog-main">
-                        <div class="title-row">
-                            <div class="title">{{ b.title }}</div>
-                            <div class="location" *ngIf="b.location">
-                            <mat-icon class="location-icon">location_on</mat-icon>
-                            <span>{{ b.location.city }}, {{ b.location.country }}</span>
+        <div *ngIf="currentTab === 'Explore'">
+            <div class="top-picks-container">
+                <h2 class="section-subtitle">Top Picks</h2>
+                <div class="blog-list-simple">
+                    <div class="blog-row mini-row" *ngFor="let b of topPicks" (click)="onBlogClicked(b)">
+                        <div class="blog-main">
+                            <div class="title-row">
+                                <div class="title">{{ b.title }}</div>
+                                <div class="location" *ngIf="b.location">
+                                <mat-icon class="location-icon">location_on</mat-icon>
+                                <span>{{ b.location.city }}, {{ b.location.country }}</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="description">{{ parseBlogText(b.description) | slice:0:120 }}...</div>
-                        
-                        <div class="engagement top-picks-engagement">
-                            <span class="count">
-                                Written by 
-                                <strong class="author-link" (click)="goToUserProfile(b.userId, $event)">
-                                    {{b.username}}
-                                </strong>
-                            </span>
-                            <div class="stat-mini">
-                                <mat-icon>thumb_up</mat-icon> 
-                                <span>{{ b.votes?.upvotes || 0 }}</span>
-                            </div>
+                            <div class="description">{{ parseBlogText(b.description) | slice:0:120 }}...</div>
+                            
+                            <div class="engagement top-picks-engagement">
+                                <span class="count">
+                                    Written by 
+                                    <strong class="author-link" (click)="goToUserProfile(b.userId, $event)">
+                                        {{b.username}}
+                                    </strong>
+                                </span>
+                                <div class="stat-mini">
+                                    <mat-icon>thumb_up</mat-icon> 
+                                    <span>{{ b.votes?.upvotes || 0 }}</span>
+                                </div>
 
-                            <div class="stat-mini">
-                                <mat-icon>chat_bubble</mat-icon> 
-                                <span>{{ b.visibleCommentCount || 0 }}</span>
-                            </div>
-                            <div class="stat-mini">
-                                <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
-                                    <mat-icon>repeat</mat-icon>
-                                </button>
+                                <div class="stat-mini">
+                                    <mat-icon>chat_bubble</mat-icon> 
+                                    <span>{{ b.visibleCommentCount || 0 }}</span>
+                                </div>
+                                <div class="stat-mini">
+                                    <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                        <mat-icon>repeat</mat-icon>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <hr class="section-divider">
+            <hr class="section-divider">
 
-        <div class="explore-latest-grid">
-            <div class="section-header-row-explore full-width">
-                <h2 class="section-subtitle">Latest Stories</h2>
-                    
-                <div class="filters-row">
-                    <mat-form-field appearance="outline" class="filter-field">
-                        <mat-label>Quality</mat-label>
-                        <mat-select [(ngModel)]="blogFilter.QualityStatus">
-                            <mat-option [value]="null">All</mat-option>
-                            <mat-option [value]="BlogQualityStatus.ACTIVE">Active</mat-option>
-                            <mat-option [value]="BlogQualityStatus.FAMOUS">Famous</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+            <div class="explore-latest-grid">
+                <div class="section-header-row-explore full-width">
+                    <div class="title-with-filter">
+                        <h2 class="section-subtitle">Latest Stories</h2>
+                        <button mat-icon-button 
+                                [matMenuTriggerFor]="filterMenu" 
+                                class="filter-trigger-btn"
+                                yPosition="below" 
+                                xPosition="before">
+                            <mat-icon>tune</mat-icon>
+                        </button>
+                    </div>
 
-                    <mat-form-field appearance="outline" class="filter-field">
-                        <mat-label>Location</mat-label>
-                        <mat-select [(ngModel)]="blogFilter.LocationId">
-                            <mat-option [value]="null">All locations</mat-option>
-                            <mat-option *ngFor="let l of locations" [value]="l.id">{{ l.city }}</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-
-                    <mat-form-field appearance="outline" class="filter-field">
-                        <mat-label>Sort by</mat-label>
-                        <mat-select [(ngModel)]="blogFilter.SortBy">
-                            <mat-option [value]="BlogSortBy.CREATEDAT">Newest</mat-option>
-                            <mat-option [value]="BlogSortBy.SCORE">Score</mat-option>
-                        </mat-select>
-                    </mat-form-field>
-
-                    <button mat-stroked-button [matMenuTriggerFor]="moreMenu" class="more-btn">
-                        <mat-icon>tune</mat-icon>
-                        More
-                    </button>
-
-                    <mat-menu #moreMenu="matMenu" class="filter-menu-panel">
+                    <mat-menu #filterMenu="matMenu" class="modern-filter-menu">
                         <div class="menu-filter-container" (click)="$event.stopPropagation()">
-                            <mat-form-field appearance="fill" class="full-width">
-                                <mat-label>Min comments</mat-label>
-                                <input matInput type="number" [(ngModel)]="blogFilter.MinComments">
-                            </mat-form-field>
+                            <h4 class="menu-title">Filter & Sort</h4>
                             
-                            <mat-form-field appearance="fill" class="full-width">
-                                <mat-label>Min score</mat-label>
-                                <input matInput type="number" [(ngModel)]="blogFilter.MinScore">
-                            </mat-form-field>
+                            <div class="filter-group">
+                                <mat-form-field appearance="outline" class="full-width">
+                                    <mat-label>Post quality</mat-label>
+                                    <mat-select [(ngModel)]="blogFilter.QualityStatus">
+                                        <mat-option [value]="null">All Statuses</mat-option>
+                                        <mat-option [value]="BlogQualityStatus.ACTIVE">Active</mat-option>
+                                        <mat-option [value]="BlogQualityStatus.FAMOUS">Famous</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
 
-                            <mat-form-field appearance="fill" class="full-width">
-                                <mat-label>Direction</mat-label>
-                                <mat-select [(ngModel)]="blogFilter.SortDirection">
-                                    <mat-option [value]="SortDirection.DESC">Descending</mat-option>
-                                    <mat-option [value]="SortDirection.ASC">Ascending</mat-option>
-                                </mat-select>
-                            </mat-form-field>
+                                <mat-form-field appearance="outline" class="full-width">
+                                    <mat-label>Location</mat-label>
+                                    <mat-select [(ngModel)]="blogFilter.LocationId">
+                                        <mat-option [value]="null">All locations</mat-option>
+                                        <mat-option *ngFor="let l of locations" [value]="l.id">{{ l.city }}</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="filter-row-compact">
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Min comments</mat-label>
+                                    <input matInput type="number" [(ngModel)]="blogFilter.MinComments">
+                                </mat-form-field>
+
+                                <mat-form-field appearance="outline">
+                                    <mat-label>Min likes</mat-label>
+                                    <input matInput type="number" [(ngModel)]="blogFilter.MinScore">
+                                </mat-form-field>
+                            </div>
+
+                            <div class="filter-group">
+                                <mat-form-field appearance="outline" class="full-width">
+                                    <mat-label>Sort by</mat-label>
+                                    <mat-select [(ngModel)]="blogFilter.SortBy">
+                                        <mat-option [value]="BlogSortBy.CREATEDAT">Newest</mat-option>
+                                        <mat-option [value]="BlogSortBy.SCORE">Score</mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="menu-actions">
+                                <button mat-button (click)="clearFilters()">Reset</button>
+                                <button class="apply-btn" mat-raised-button color="primary" (click)="applyFilters()">Apply</button>
+                            </div>
                         </div>
                     </mat-menu>
-
-                    <div class="filter-actions">
-                        <button mat-raised-button class="apply-btn" (click)="applyFilters()">Apply</button>
-                        <button mat-stroked-button class="clear-btn" (click)="clearFilters()">Clear</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
-                <div class="card-image-minimal">
-                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
                 </div>
 
-                <div class="card-content-minimal">
-                    <div class="meta-info">
-                        <div class="author-date">
-                            Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
-                        </div>
-
-                        <div class="blog-location" *ngIf="b.location">
-                            {{ b.location.city }}, {{ b.location.country }}
-                        </div>
+                <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
+                    <div class="card-image-minimal">
+                        <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
                     </div>
 
-                    <h3 class="card-title-centered">{{ b.title }}</h3>
-
-                    <p class="card-description-centered">
-                    {{ parseBlogText(b.description) | slice:0:120 }}...
-                    </p>
-
-                    <div class="card-footer-minimal">
-                        <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                        <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
-                            <div class="stat">
-                                <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
-                                    <mat-icon>repeat</mat-icon>
-                                </button>
-                            </div>
-
-                        <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
-                            <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
-                            <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
-                        </div>
-                    </div>
-                </div>
-                </div>
-            </div>
-
-        <div class="pagination-wrapper">
-            <mat-paginator 
-                [length]="totalCount"
-                [pageSize]="pageSize"
-                [pageSizeOptions]="[6, 12, 18]"
-                (page)="onPageChange($event)"
-                class="blog-paginator">
-            </mat-paginator>
-        </div>
-    </div>
-
-    <div class="blog-following-container" *ngIf="currentTab === 'Following'">
-        <div class="following-centered-wrapper" *ngFor="let b of blog">
-            <div class="blog-card following-card" (click)="onBlogClicked(b)">
-                <div class="blog-location-top-right" *ngIf="b.location">
-                    {{ b.location.city }}, {{ b.location.country }}
-                </div>
-
-                <div class="card-image">
-                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
-                </div>
-                <div class="card-user-info">
-                    <div class="user-details">
-                        <img class="user-avatar" [src]="b.authorProfilePicture ? b.authorProfilePicture : 'assets/images/default-avatar.png'" alt="avatar">
-                        <span class="username">{{ b.username }}</span>
-                    </div>
-                    <span class="date">{{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
-                </div>
-                <h3 class="card-title">{{ b.title }}</h3>
-                <p class="card-description">{{ parseBlogText(b.description) | slice:0:200 }}...</p>
-                <div class="card-footer">
-                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                    <div class="stat"><mat-icon>chat_bubble</mat-icon><span>{{ b.visibleCommentCount || 0 }}</span></div>
-                        <div class="stat">
-                            <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
-                                <mat-icon>repeat</mat-icon>
-                            </button>
-                        </div>
-                </div>
-            </div>
-        </div>
-        <div class="pagination-wrapper">
-            <mat-paginator 
-                [length]="totalCount"
-                [pageSize]="pageSize"
-                [pageSizeOptions]="[6, 12, 18]"
-                (page)="onPageChange($event)"
-                class="blog-paginator">
-            </mat-paginator>
-        </div>
-    </div>
-
-    <div *ngIf="currentTab === 'My Posts'">
-        <div class="blog-grid">
-            <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
-                        
-                        <div class="card-image-minimal">
-                            <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
-                        </div>
-
-                        <div class="card-content-minimal">
+                    <div class="card-content-minimal">
                         <div class="meta-info">
                             <div class="author-date">
                                 Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
@@ -241,91 +149,186 @@
                             </div>
                         </div>
 
-                            <h3 class="card-title-centered">{{ b.title }}</h3>
+                        <h3 class="card-title-centered">{{ b.title }}</h3>
 
-                            <p class="card-description-centered">
-                                {{ parseBlogText(b.description) | slice:0:150 }}
-                            </p>
+                        <p class="card-description-centered">
+                        {{ parseBlogText(b.description) | slice:0:120 }}...
+                        </p>
 
-                            <div class="card-footer-minimal">
-                                <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
-                                <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
+                        <div class="card-footer-minimal">
+                            <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                            <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
                                 <div class="stat">
                                     <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
                                         <mat-icon>repeat</mat-icon>
                                     </button>
                                 </div>
 
-                                <div class="status-indicator">
-                                    <div class="blog-status">
-                                        <span *ngIf="b.status === 0">DRAFT</span>
-                                        <span *ngIf="b.status === 1">PUBLISHED</span>
-                                        <span *ngIf="b.status === 2">ARCHIVED</span>
-                                    </div>
-                                    
-                                    <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
-                                    <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                            <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
+                                <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
+                                <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+            <div class="pagination-wrapper">
+                <mat-paginator 
+                    [length]="totalCount"
+                    [pageSize]="pageSize"
+                    [pageSizeOptions]="[6, 12, 18]"
+                    (page)="onPageChange($event)"
+                    class="blog-paginator">
+                </mat-paginator>
+            </div>
+        </div>
+
+        <div class="blog-following-container" *ngIf="currentTab === 'Following'">
+            <div class="following-centered-wrapper" *ngFor="let b of blog">
+                <div class="blog-card following-card" (click)="onBlogClicked(b)">
+                    <div class="blog-location-top-right" *ngIf="b.location">
+                        {{ b.location.city }}, {{ b.location.country }}
+                    </div>
+
+                    <div class="card-image">
+                        <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
+                    </div>
+                    <div class="card-user-info">
+                        <div class="user-details">
+                            <img class="user-avatar" [src]="b.authorProfilePicture ? b.authorProfilePicture : 'assets/images/default-avatar.png'" alt="avatar">
+                            <span class="username">{{ b.username }}</span>
+                        </div>
+                        <span class="date">{{ b.createdAt | date: 'd. MMMM yyyy' }}</span>
+                    </div>
+                    <h3 class="card-title">{{ b.title }}</h3>
+                    <p class="card-description">{{ parseBlogText(b.description) | slice:0:200 }}...</p>
+                    <div class="card-footer">
+                        <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                        <div class="stat"><mat-icon>chat_bubble</mat-icon><span>{{ b.visibleCommentCount || 0 }}</span></div>
+                            <div class="stat">
+                                <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                    <mat-icon>repeat</mat-icon>
+                                </button>
                             </div>
                     </div>
                 </div>
             </div>
+            <div class="pagination-wrapper">
+                <mat-paginator 
+                    [length]="totalCount"
+                    [pageSize]="pageSize"
+                    [pageSizeOptions]="[6, 12, 18]"
+                    (page)="onPageChange($event)"
+                    class="blog-paginator">
+                </mat-paginator>
+            </div>
         </div>
-        
-        <div class="pagination-wrapper">
-            <mat-paginator 
-                [length]="totalCount"
-                [pageSize]="pageSize"
-                [pageSizeOptions]="[6, 12, 18]"
-                (page)="onPageChange($event)"
-                class="blog-paginator">
-            </mat-paginator>
-        </div>
-    </div>
 
-    <div>
-        <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>
+        <div *ngIf="currentTab === 'My Posts'">
+            <div class="blog-grid">
+                <div class="blog-card explore-card" *ngFor="let b of blog" (click)="onBlogClicked(b)">
+                            
+                            <div class="card-image-minimal">
+                                <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
+                            </div>
+
+                            <div class="card-content-minimal">
+                            <div class="meta-info">
+                                <div class="author-date">
+                                    Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                                </div>
+
+                                <div class="blog-location" *ngIf="b.location">
+                                    {{ b.location.city }}, {{ b.location.country }}
+                                </div>
+                            </div>
+
+                                <h3 class="card-title-centered">{{ b.title }}</h3>
+
+                                <p class="card-description-centered">
+                                    {{ parseBlogText(b.description) | slice:0:150 }}
+                                </p>
+
+                                <div class="card-footer-minimal">
+                                    <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
+                                    <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
+                                    <div class="stat">
+                                        <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                            <mat-icon>repeat</mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <div class="status-indicator">
+                                        <div class="blog-status">
+                                            <span *ngIf="b.status === 0">DRAFT</span>
+                                            <span *ngIf="b.status === 1">PUBLISHED</span>
+                                            <span *ngIf="b.status === 2">ARCHIVED</span>
+                                        </div>
+                                        
+                                        <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
+                                        <mat-icon *ngIf="b.qualityStatus === 2" class="icon-famous">stars</mat-icon>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pagination-wrapper">
+                <mat-paginator 
+                    [length]="totalCount"
+                    [pageSize]="pageSize"
+                    [pageSizeOptions]="[6, 12, 18]"
+                    (page)="onPageChange($event)"
+                    class="blog-paginator">
+                </mat-paginator>
+            </div>
+        </div>
+
+        <div>
+            <xp-blog-form *ngIf="shouldRenderBlogForm" [blog]="selectedBlog" (blogUpdated)="getUsersBlogs()"></xp-blog-form>
+        </div>
     </div>
 </div>
-
-<footer class="site-footer">
-  <div class="container footer-grid">
-    <div class="footer-col">
-      <h4 class="h4">Explorer</h4>
-      <p class="p">Plan and enjoy unique tours, discover hidden gems, and share experiences with the community.</p>
-      <div class="footer-meta p-sm">© {{ currentYear }} Explorer. All rights reserved.</div>
+    <footer class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-col">
+        <h4 class="h4">Explorer</h4>
+        <p class="p">Plan and enjoy unique tours, discover hidden gems, and share experiences with the community.</p>
+        <div class="footer-meta p-sm">© {{ currentYear }} Explorer. All rights reserved.</div>
+        </div>
+        <div class="footer-col">
+        <h5 class="h5">Tours</h5>
+        <ul class="footer-links">
+            <li><a routerLink="/author-tours">Author Tours</a></li>
+            <li><a routerLink="/blog">Blogs</a></li>
+            <li><a routerLink="/my-equipment">My Equipment</a></li>
+            <li><a routerLink="/clubs">Clubs</a></li>
+        </ul>
+        </div>
+        <div class="footer-col">
+        <h5 class="h5">Support</h5>
+        <ul class="footer-links">
+            <li><a href="#" aria-disabled="true">Help Center</a></li>
+            <li><a href="#" aria-disabled="true">Safety & Privacy</a></li>
+            <li><a href="#" aria-disabled="true">Terms</a></li>
+        </ul>
+        </div>
+        <div class="footer-col">
+        <h5 class="h5">Stay in Touch</h5>
+        <div class="social-row">
+            <button class="social-btn" aria-label="Facebook"><mat-icon>facebook</mat-icon></button>
+            <button class="social-btn" aria-label="Instagram"><mat-icon>photo_camera</mat-icon></button>
+            <button class="social-btn" aria-label="X"><mat-icon>close</mat-icon></button>
+            <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
+        </div>
+        <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
+        </div>
+        <div class="footer-col footer-top-col">
+        <button class="footer-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
+            <mat-icon>north</mat-icon>
+            <span>TO TOP</span>
+        </button>
+        </div>
     </div>
-    <div class="footer-col">
-      <h5 class="h5">Tours</h5>
-      <ul class="footer-links">
-        <li><a routerLink="/author-tours">Author Tours</a></li>
-        <li><a routerLink="/blog">Blogs</a></li>
-        <li><a routerLink="/my-equipment">My Equipment</a></li>
-        <li><a routerLink="/clubs">Clubs</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h5 class="h5">Support</h5>
-      <ul class="footer-links">
-        <li><a href="#" aria-disabled="true">Help Center</a></li>
-        <li><a href="#" aria-disabled="true">Safety & Privacy</a></li>
-        <li><a href="#" aria-disabled="true">Terms</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h5 class="h5">Stay in Touch</h5>
-      <div class="social-row">
-        <button class="social-btn" aria-label="Facebook"><mat-icon>facebook</mat-icon></button>
-        <button class="social-btn" aria-label="Instagram"><mat-icon>photo_camera</mat-icon></button>
-        <button class="social-btn" aria-label="X"><mat-icon>close</mat-icon></button>
-        <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
-      </div>
-      <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
-    </div>
-    <div class="footer-col footer-top-col">
-      <button class="footer-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
-        <mat-icon>north</mat-icon>
-        <span>TO TOP</span>
-      </button>
-    </div>
-  </div>
-</footer>
+    </footer>
