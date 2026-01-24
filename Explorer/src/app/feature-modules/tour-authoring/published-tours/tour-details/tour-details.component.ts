@@ -20,6 +20,7 @@ interface Review {
   helpful: number;
   pictureUrl?: string;
   completedPercent: number;
+  hasMarkedHelpful?: boolean;
 }
 
 @Component({
@@ -40,6 +41,7 @@ export class TourDetailsComponent implements OnInit {
   newCommentText = '';
   newCommentRating = 5;
   currentUserId: number = 0;
+  currentUsername: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -57,6 +59,7 @@ export class TourDetailsComponent implements OnInit {
     // Dobavi trenutnog korisnika
     const user = this.authService.user$.getValue();
     this.currentUserId = user?.id || 0;
+    this.currentUsername = user?.username || '';
 
     if (id) {
       this.loadTourDetails(id);
@@ -89,14 +92,15 @@ export class TourDetailsComponent implements OnInit {
     next: (reviews: TourReview[]) => {
       this.comments = reviews.map(r => ({
         id: r.id || 0,
-        authorName: r.userName || this.getUserName(r.userId), 
+        authorName: this.getDisplayName(r.userId, r.userName), 
         userId: r.userId,
         rating: r.rating,
         text: r.comment || '',
         date: r.createdAt ? new Date(r.createdAt) : new Date(),
-        helpful: 0,
+        helpful: r.helpfulCount || 0,  // DODANO: Koristi iz response-a
         pictureUrl: r.pictureUrl,
-        completedPercent: r.completedPercent
+        completedPercent: r.completedPercent,
+        hasMarkedHelpful: false
       }));
       this.isLoadingReviews = false;
     },
@@ -109,8 +113,12 @@ export class TourDetailsComponent implements OnInit {
 }
 
   // Privremena funkcija - idealno bi bilo da backend vraća i ime korisnika
- getUserName(userId: number, userName?: string): string {
-  if (userName && userName !== 'Anonymous') {
+ getDisplayName(userId: number, userName?: string): string {
+  if (userId === this.currentUserId) {
+    return this.currentUsername || 'You';
+  }
+  
+  if (userName && userName !== 'Anonymous' && userName.trim() !== '') {
     return userName;
   }
   
@@ -205,14 +213,15 @@ export class TourDetailsComponent implements OnInit {
         // Dodaj novi review u listu
         this.comments.unshift({
           id: createdReview.id || Date.now(),
-          authorName: 'You',
+          authorName: this.currentUsername || 'You',
           userId: this.currentUserId,
           rating: createdReview.rating,
           text: createdReview.comment || '',
           date: new Date(),
-          helpful: 0,
+          helpful: createdReview.helpfulCount || 0,  // DODANO
           pictureUrl: createdReview.pictureUrl,
-          completedPercent: createdReview.completedPercent
+          completedPercent: createdReview.completedPercent,
+          hasMarkedHelpful: false
         });
 
         // Resetuj formu
@@ -228,9 +237,35 @@ export class TourDetailsComponent implements OnInit {
 
   markAsHelpful(commentId: number): void {
     const comment = this.comments.find(c => c.id === commentId);
-    if (comment) {
-      comment.helpful++;
-      // Ovde možeš dodati API poziv za čuvanje helpful count-a ako dodaš to u backend
+    if (!comment) return;
+
+    if (comment.hasMarkedHelpful) {
+      // Ukloni glas
+      this.tourReviewService.removeHelpful(commentId).subscribe({
+        next: (response) => {
+          comment.helpful = response.helpfulCount;
+          comment.hasMarkedHelpful = false;
+        },
+        error: (err) => {
+          console.error('Error removing helpful vote:', err);
+        }
+      });
+    } else {
+      // Dodaj glas
+      this.tourReviewService.markAsHelpful(commentId).subscribe({
+        next: (response) => {
+          comment.helpful = response.helpfulCount;
+          comment.hasMarkedHelpful = true;
+        },
+        error: (err) => {
+          if (err.status === 409) {
+            // Već glasao - možda toggle ili samo postavi
+            comment.hasMarkedHelpful = true;
+          } else {
+            console.error('Error marking as helpful:', err);
+          }
+        }
+      });
     }
   }
 

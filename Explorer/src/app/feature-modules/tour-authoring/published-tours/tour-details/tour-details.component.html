@@ -190,7 +190,7 @@
                 <div class="review-actions">
                   <button class="helpful-btn" (click)="markAsHelpful(comment.id)">
                     <mat-icon>thumb_up</mat-icon>
-                    <span>Helpful ({{ comment.helpful }})</span>
+                    <span>{{ comment.hasMarkedHelpful ? 'Remove helpful' : 'Helpful' }} ({{ comment.helpful }})</span>
                   </button>
                 </div>
               </div>

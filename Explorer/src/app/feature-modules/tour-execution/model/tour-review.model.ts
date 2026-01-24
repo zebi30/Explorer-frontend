@@ -9,4 +9,5 @@ export interface TourReview {
     createdAt?: Date;
     updatedAt?: Date;
     pictureUrl: string;
+    helpfulCount?: number;  // DODANO
 }

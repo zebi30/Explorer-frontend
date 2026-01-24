@@ -33,4 +33,19 @@ export class TourReviewService {
     deleteReview(id: number): Observable<TourReview> {
         return this.http.delete<TourReview>(environment.apiHost + 'tourist/tour-reviews/' + id);
     }
+
+    // DODANO: Mark as helpful
+    markAsHelpful(reviewId: number): Observable<{ helpfulCount: number }> {
+        return this.http.post<{ helpfulCount: number }>(environment.apiHost + 'tourist/tour-reviews/' + reviewId + '/helpful', {});
+    }
+
+    // DODANO: Remove helpful vote
+    removeHelpful(reviewId: number): Observable<{ helpfulCount: number }> {
+        return this.http.delete<{ helpfulCount: number }>(environment.apiHost + 'tourist/tour-reviews/' + reviewId + '/helpful');
+    }
+
+    // DODANO: Get helpful status
+    getHelpfulStatus(reviewId: number): Observable<{ helpfulCount: number; hasVoted: boolean }> {
+        return this.http.get<{ helpfulCount: number; hasVoted: boolean }>(environment.apiHost + 'tourist/tour-reviews/' + reviewId + '/helpful');
+    }
 }
