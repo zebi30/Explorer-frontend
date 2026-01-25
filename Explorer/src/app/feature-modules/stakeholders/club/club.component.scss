@@ -1,102 +1,109 @@
-.dashboard-page {
-  min-height: 100vh;
-  background: radial-gradient(circle at 12% 12%, rgba(172, 200, 229, 0.3), transparent 45%),
-              radial-gradient(circle at 88% 8%, rgba(241, 117, 32, 0.12), transparent 40%),
-              #f7f9fc;
-  padding: 32px 0 64px;
+:host {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    font-family: var(--font-main);
+    color: var(--color-primary);
+    background: #f7f9fc; 
 }
 
 .page-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 1.5rem auto;
+    padding: 0 1.5rem;
+    box-sizing: border-box;
 }
 
 .page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
 }
 
-.page-title {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.subtitle {
-  font-size: 18px;
-  color: rgba(31, 58, 83, 0.7);
-}
-
-.content-card {
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
-  padding: 24px;
-  backdrop-filter: blur(16px);
-}
-
-.table-wrapper {
-  margin-top: 20px;
+.h1 {
+    font-family: var(--font-heading) !important;
+    font-size: var(--text-xl) !important;
+    font-weight: 700 !important;
+    color: var(--color-primary) !important;
+    margin: 0;
 }
 
 .data-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed; 
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    box-shadow: 0 0 0.75rem rgba(0, 0, 0, 0.08);
+    background: white;
+}
 
-  th, td {
-    padding: 16px;
+thead tr {
+    background-color: var(--color-primary);
+}
+
+th {
+    padding: 0.8rem 0.75rem;
+    color: white !important;
+    font-size: var(--text-sm) !important;
     text-align: left;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+th:nth-child(4){
+    text-align: right;
+    padding-right: 1.5rem;
+}
+
+td {
+    padding: 0.5rem 0.75rem;
+    color: var(--color-primary) !important;
+    font-size: var(--text-sm) !important;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  th:nth-child(1), td:nth-child(1) { width: 25%; } // Name
-  th:nth-child(2), td:nth-child(2) { width: 40%; } // Description
-  th:nth-child(3), td:nth-child(3) { width: 15%; } // Status
-  th:nth-child(4), td:nth-child(4) { width: 20%; text-align: right; } // Actions
-
-  th {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(31, 58, 83, 0.7);
-  }
-
-  .action-buttons {
-    display: flex;
-    justify-content: flex-end; 
-    align-items: center;
-    gap: 4px;
-
-    button {
-      margin: 0;
-    }
-  }
+    height: 60px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
 }
+
+tbody tr:nth-of-type(even) {
+    background-color: #fafafa;
+}
+
+th:nth-child(1), td:nth-child(1) { width: 20%; } 
+th:nth-child(2), td:nth-child(2) { width: 45%; } 
+th:nth-child(3), td:nth-child(3) { width: 15%; } 
+th:nth-child(4), td:nth-child(4) { width: 20%; } 
 
 .club-name-cell a {
-  color: #3f51b5;
-  font-weight: 600;
-  text-decoration: none;
-  &:hover { text-decoration: underline; }
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+    &:hover {
+        color: var(--color-tertiary);
+        text-decoration: underline;
+    }
 }
 
-.status-active { color: #2e7d32; font-weight: 500; }
-.status-closed { color: #d32f2f; font-weight: 500; }
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding-right: 0.75rem;
+}
 
-.empty-state {
-  text-align: center;
-  padding: 32px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.status-active { color: #2e7d32; font-weight: 600; }
+.status-closed { color: #d32f2f; font-weight: 600; }
+
+button[mat-raised-button].btn-primary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.page-header button[mat-raised-button] {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
 }
