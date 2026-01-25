@@ -132,6 +132,15 @@
     margin-right: 20px;
 }
 
+.blog-row.mini-row {
+    display: flex;
+    flex-direction: column;
+    min-height: 80px;
+    height: 100%;
+    justify-content: space-between;
+    border-radius: 8px;
+}
+
 .blog-row:hover {
     background: #f0f0f0;
 }
@@ -240,7 +249,7 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    min-height: 450px;
+    min-height: 250px;
     position: relative;
 }
 
@@ -380,12 +389,12 @@
 
 .section-header-row-explore {
     display: flex;
-    justify-content: space-between; /* Naslov levo, filteri desno */
+    justify-content: space-between;
     align-items: center;
     width: 100%;
-    max-width: 1200px; /* Mora biti isto kao blog-container */
-    margin: 0 auto 15px auto; /* Smanjena margina ispod na 15px */
-    padding: 0; /* Sklanjamo padding da se poravna sa ivicom kontejnera */
+    max-width: 1200px;
+    margin: 0 auto 15px auto; 
+    padding: 0;
 }
 
 .section-header-row-explore .section-subtitle {
@@ -402,15 +411,15 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 25px;
-    padding: 0; /* UKLONI onih 10% jer to pravi haos sa centriranjem */
-    margin: 20px auto 0 auto; /* Smanjen gornji margin sa 40px na 20px */
-    max-width: 1200px; /* Mora biti isto kao gore */
+    padding: 0; 
+    margin: 20px auto 0 auto;
+    max-width: 1200px;
 }
 
 .section-header-row-explore .section-subtitle {
     margin: 0; 
     padding-left: 15px;
-    font-size: 1.8rem; /* Blago smanjen da ostane mesta za filtere */
+    font-size: 1.8rem; 
 }
 
 .full-width {
@@ -430,19 +439,19 @@
     align-items: center;
     width: 100%;
     gap: 20px;
-    padding: 40px 20px;
+    padding: 20px;
 }
 
 .following-centered-wrapper {
     width: 100%;
-    max-width: 700px;
+    max-width: 500px; 
     display: flex;
     justify-content: center;
 }
 
 .following-card .card-image img {
     width: 100%;
-    height: 350px;
+    height: 280px;
     object-fit: cover;
 }
 
@@ -815,4 +824,17 @@
 
 ::ng-deep .cdk-overlay-pane {
     max-width: none !important;
+}
+
+.my-post-border {
+    border-left: 2px solid #ff9800;
+}
+
+.author-name {
+    font-weight: 500;
+}
+
+.my-post-border .author-name {
+    color: #3f51b5;
+    font-style: italic;
 }

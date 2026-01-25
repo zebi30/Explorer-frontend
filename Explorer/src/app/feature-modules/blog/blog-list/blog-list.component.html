@@ -133,7 +133,10 @@
                     </mat-menu>
                 </div>
 
-                <div class="blog-card explore-card" *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" (click)="onBlogClicked(b)">
+                <div class="blog-card explore-card" 
+                    [class.my-post-border]="currentUser && b.userId === currentUser.id"
+                    *ngFor="let b of latestStories | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" 
+                    (click)="onBlogClicked(b)">
                     <div class="card-image-minimal">
                         <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
                     </div>
@@ -141,7 +144,7 @@
                     <div class="card-content-minimal">
                         <div class="meta-info">
                             <div class="author-date">
-                                Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                                Written by <span class="author-name">{{ b.userId === currentUser?.id ? 'you' : b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
                             </div>
 
                             <div class="blog-location" *ngIf="b.location">
@@ -236,7 +239,7 @@
                             <div class="card-content-minimal">
                             <div class="meta-info">
                                 <div class="author-date">
-                                    Written by <span class="author-name">{{ b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                                    Written by <span class="author-name">{{ b.userId === currentUser?.id ? 'you' : b.username }}</span> • {{ b.createdAt | date: 'd. MMMM yyyy' }}
                                 </div>
 
                                 <div class="blog-location" *ngIf="b.location">
