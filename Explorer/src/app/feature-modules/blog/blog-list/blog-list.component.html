@@ -17,10 +17,30 @@
         </section>
 
     <div class="blog-container">
-        <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
-            <mat-tab label="Explore"></mat-tab>
-            <mat-tab label="Following"></mat-tab>
-            <mat-tab label="My Posts"></mat-tab>
+        <mat-tab-group [(selectedIndex)]="selectedTabIndex" 
+                    (selectedTabChange)="onTabChange($event)" 
+                    class="blog-tabs">
+            
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <mat-icon class="tab-icon">explore</mat-icon>
+                    <span>Explore</span>
+                </ng-template>
+            </mat-tab>
+
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <mat-icon class="tab-icon">people</mat-icon>
+                    <span>Following</span>
+                </ng-template>
+            </mat-tab>
+
+            <mat-tab>
+                <ng-template mat-tab-label>
+                    <mat-icon class="tab-icon">person</mat-icon>
+                    <span>My Posts</span>
+                </ng-template>
+            </mat-tab>
         </mat-tab-group>
 
         <div *ngIf="currentTab === 'Explore'">
