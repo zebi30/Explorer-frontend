@@ -54,7 +54,9 @@ getPublishedTours(): Observable<PublishedTour[]> {
         return dtos.map((dto: any) => {
           const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
           
-          const resolvedImage = this.resolveImagePath(firstKp?.imagePath);
+          // Koristi coverImage ako postoji, inače fallback na prvu key point
+          const imageToUse = dto.coverImage || firstKp?.imagePath;
+          const resolvedImage = this.resolveImagePath(imageToUse);
            
           return {
             id: dto.id,

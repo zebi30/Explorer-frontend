@@ -137,6 +137,18 @@ export class MyToursComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
+    // Prioritet: coverImage iz Tour modela
+    if (tour.coverImage) {
+      // Proveri da li počinje sa http, ako ne, dodaj apiRoot
+      if (tour.coverImage.startsWith('http')) {
+        return tour.coverImage;
+      }
+      // Ukloni trailing slash sa apiRoot pre spajanja
+      const baseUrl = 'https://localhost:44333';
+      return baseUrl + tour.coverImage;
+    }
+
+    // Fallback na ostale varijante
     const imageUrl =
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
