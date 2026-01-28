@@ -32,6 +32,16 @@
   margin-top: 40px;
 }
 
+.profile-card { position: relative; }
+
+.role-badges {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
 .profile-top {
   display: flex;
   gap: 20px;

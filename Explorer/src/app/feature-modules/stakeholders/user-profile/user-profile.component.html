@@ -2,6 +2,10 @@
     <div class="gradient-banner"></div>
     <div class="profile-shell">
         <section class="card profile-card">
+            <div class="role-badges" *ngIf="showAuthorRecentTours || showTouristRecentTours">
+                <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
+                <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+            </div>
             <div class="profile-top">
                 <div class="avatar-wrap large">
                     <ng-container *ngIf="profile.profilePicture; else noPic">
@@ -29,8 +33,10 @@
                             <p class="muted quote">{{ profile.quote || '' }}</p>
                         </div>
                             <div class="meta-actions">
-                                <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
-                                <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+                                <button mat-stroked-button color="primary" [routerLink]="['/stakeholders','achievements']" [queryParams]="{ userId: userId }" aria-label="Achievements">
+                                    <mat-icon>emoji_events</mat-icon>
+                                    <span>Achievements</span>
+                                </button>
                                 <button 
                                     mat-flat-button 
                                     (click)="onSendMessage()" 
