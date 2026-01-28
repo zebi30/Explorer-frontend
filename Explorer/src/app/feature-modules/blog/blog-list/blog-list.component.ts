@@ -164,15 +164,21 @@ export class BlogListComponent implements OnInit {
   }
 
   onTabChange(event: any): void {
-    this.currentTab = event.tab.textLabel;
+      const tabIndices: { [key: number]: string } = {
+          0: 'Explore',
+          1: 'Following',
+          2: 'My Posts'
+      };
 
-    if (this.currentTab === 'Explore') {
-            this.getAllBlogs();
-        } else if (this.currentTab === 'Following') {
-            this.getFollowingBlogs();
-        } else if (this.currentTab === 'My Posts') {
-            this.getUsersBlogs();
-        }
+      this.currentTab = tabIndices[event.index];
+
+      if (this.currentTab === 'Explore') {
+          this.getAllBlogs();
+      } else if (this.currentTab === 'Following') {
+          this.getFollowingBlogs();
+      } else if (this.currentTab === 'My Posts') {
+          this.getUsersBlogs();
+      }
   }
 
   getFollowingBlogs(): void {
@@ -217,17 +223,6 @@ export class BlogListComponent implements OnInit {
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
-  }
-
-  retryLoad(): void {
-    if (this.currentTab === 'Explore') {
-      this.getAllBlogs();
-    } else if (this.currentTab === 'Following') {
-      this.getFollowingBlogs();
-    } else if (this.currentTab === 'My Posts') {
-      this.getUsersBlogs();
-    }
-    this.loadLocations();
   }
 
   parseBlogText(description: string): string {
