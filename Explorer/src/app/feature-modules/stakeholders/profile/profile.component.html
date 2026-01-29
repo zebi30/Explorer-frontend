@@ -23,6 +23,10 @@
 
       <ng-container *ngIf="!profileLoading && !profileError && profile">
         <section class="card profile-card">
+          <div class="role-badges" *ngIf="showAuthorRecentTours || showTouristRecentTours">
+            <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
+            <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+          </div>
           <div class="profile-top">
             <div class="avatar-wrap large">
               <ng-container *ngIf="profile.profilePicture; else noPic">
@@ -51,6 +55,10 @@
                 </div>
                 <div class="meta-actions">
                   <span class="chip chip-ghost">Active</span>
+                  <button mat-stroked-button color="primary" [routerLink]="['/stakeholders','achievements']" [queryParams]="{ userId: profile.userId }" aria-label="Achievements">
+                    <mat-icon>emoji_events</mat-icon>
+                    <span>Achievements</span>
+                  </button>
                   <button mat-stroked-button color="primary" (click)="onEdit()">Edit profile</button>
                 </div>
               </div>
