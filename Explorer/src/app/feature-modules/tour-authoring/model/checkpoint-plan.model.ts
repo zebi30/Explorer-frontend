@@ -4,4 +4,5 @@ export interface CheckpointPlan {
   plannerId: number; // Corresponds to PlannerItemId in backend
   keyPointId: number | null; // Corresponds to KeyPointId, can be null for "Self point"
   plannedAt: Date;
+  durationInMinutes?: number;
 }

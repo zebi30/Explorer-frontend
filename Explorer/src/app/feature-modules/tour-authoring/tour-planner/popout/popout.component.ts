@@ -154,14 +154,26 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
   }
 
+  refreshPopout(): void {
+    this.loadData();
+  }
+
   private loadData(): void {
     if (!this.item) return;
 
     // 1. Get scheduled plans
     this.tourPlannerService.getAllCheckpointPlansForPlannerTour(this.item.id).subscribe({
       next: (plans: CheckpointPlan[]) => {
-        this.scheduledCheckpointPlans = plans;
-
+                    this.scheduledCheckpointPlans = plans;
+                    
+                    this.scheduledCheckpointPlans.forEach(plan => {
+                      if (plan.id) { 
+                        const durationStr = localStorage.getItem(`checkpoint-duration-${plan.id}`);
+                        if (durationStr) {
+                          plan.durationInMinutes = parseInt(durationStr, 10);
+                        }
+                      }
+                    });
         // 2. Get all key points for the tour
         this.tourPlannerService.getTourKeyPoints(this.item!.tourId).subscribe({
           next: (keyPoints: KeyPoint[]) => {
@@ -179,14 +191,14 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
           },
           error: (err: any) => {
             console.error('Failed to load key points', err);
-            // Still update calendar even if key points fail
+            
             this.updateDetailCalendarEvents();
           }
         });
       },
       error: (err: any) => {
         console.error('Failed to load scheduled checkpoint plans', err);
-        // If plans fail, load all key points as available
+       
         this.tourPlannerService.getTourKeyPoints(this.item!.tourId).subscribe({
           next: (keyPoints: KeyPoint[]) => {
             this.allTourKeyPoints = keyPoints || [];
@@ -200,16 +212,23 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private updateDetailCalendarEvents(): void {
-    const events = this.scheduledCheckpointPlans.map(plan => ({
-      id: plan.id?.toString(),
-      title: this.getCheckpointPlanTitle(plan),
-      start: plan.plannedAt,
-      extendedProps: {
-        checkpointPlanId: plan.id,
-        keyPointId: plan.keyPointId,
-        plannerId: plan.plannerId
-      }
-    }));
+    const events = this.scheduledCheckpointPlans.map(plan => {
+      const start = new Date(plan.plannedAt); 
+      const duration = plan.durationInMinutes || 60;
+      const end = new Date(start.getTime() + duration * 60 * 1000);
+
+      return {
+        id: plan.id?.toString(),
+        title: this.getCheckpointPlanTitle(plan),
+        start: start,
+        end: end,
+        extendedProps: {
+          checkpointPlanId: plan.id,
+          keyPointId: plan.keyPointId,
+          plannerId: plan.plannerId
+        }
+      };
+    });
     this.detailCalendarOptions = { ...this.detailCalendarOptions, events };
   }
 
@@ -233,13 +252,27 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
         info.event.setExtendedProp('checkpointPlanId', newPlan.id);
         info.event.setExtendedProp('keyPointId', newPlan.keyPointId);
         info.event.setExtendedProp('plannerId', newPlan.plannerId);
+        
+       
+        newPlan.durationInMinutes = 60; 
+        if (newPlan.id) {
+          localStorage.setItem(`checkpoint-duration-${newPlan.id}`, newPlan.durationInMinutes.toString());
+        }
+        
         this.scheduledCheckpointPlans.push(newPlan);
+
+        
+        const eventApi = info.event;
+        const endDate = new Date(new Date(newPlan.plannedAt).getTime() + (newPlan.durationInMinutes || 60) * 60 * 1000);
+        eventApi.setEnd(endDate);
+
         if (newPlan.keyPointId) {
           this.selectedTourKeyPoints = this.selectedTourKeyPoints.filter(
             (kp) => kp.id !== newPlan.keyPointId
           );
           this.refreshKeyPointDraggable();
         }
+        this.updateDetailCalendarEvents(); 
       },
       error: (err: any) => {
         console.error('Failed to create checkpoint plan', err);
@@ -262,7 +295,21 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
         const index = this.scheduledCheckpointPlans.findIndex(p => p.id === checkpointPlanId);
         if (index !== -1) {
           this.scheduledCheckpointPlans[index].plannedAt = plannedAt;
+          
+         
+          const endAt = info.event.end;
+          let duration = 60; 
+          if (endAt && plannedAt) {
+            const diff = endAt.getTime() - plannedAt.getTime();
+            duration = Math.round(diff / (1000 * 60));
+          }
+          this.scheduledCheckpointPlans[index].durationInMinutes = duration;
+          if (checkpointPlanId) { 
+            localStorage.setItem(`checkpoint-duration-${checkpointPlanId}`, duration.toString());
+          }
         }
+        this.updateDetailCalendarEvents();
+        this.attachDeleteListener(info.el, info.event); 
       },
       error: (err: any) => {
         console.error('Failed to update checkpoint plan', err);
@@ -285,17 +332,30 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     };
   }
 
-  handleEventDidMount(info: any): void {
-    const deleteButton = info.el.querySelector('.checkpoint-event-delete-btn');
-    if (deleteButton) {
-      deleteButton.addEventListener('click', (event: Event) => {
-        event.stopPropagation();
-        const checkpointPlanId = info.event.extendedProps['checkpointPlanId'];
-        if (checkpointPlanId) {
-          this.deleteCheckpointPlanEvent(checkpointPlanId);
+  private attachDeleteListener(eventEl: HTMLElement, eventApi: any): void {
+    requestAnimationFrame(() => {
+      const deleteButton = eventEl.querySelector('.checkpoint-event-delete-btn');
+      if (deleteButton) {
+        const oldListener = (deleteButton as any)['__deleteClickListener'];
+        if (oldListener) {
+          deleteButton.removeEventListener('click', oldListener);
         }
-      });
-    }
+
+        const newListener = (event: Event) => {
+          event.stopPropagation();
+          const checkpointPlanId = eventApi.extendedProps['checkpointPlanId'];
+          if (checkpointPlanId) {
+            this.deleteCheckpointPlanEvent(checkpointPlanId);
+          }
+        };
+        deleteButton.addEventListener('click', newListener);
+        (deleteButton as any)['__deleteClickListener'] = newListener;
+      }
+    });
+  }
+
+  handleEventDidMount(info: any): void {
+    this.attachDeleteListener(info.el, info.event);
   }
 
   deleteCheckpointPlanEvent(checkpointPlanId: number): void {
@@ -309,6 +369,8 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
           (plan) => plan.id !== checkpointPlanId
         );
         this.updateDetailCalendarEvents();
+        // Remove duration from localStorage
+        localStorage.removeItem(`checkpoint-duration-${checkpointPlanId}`);
 
         if (planToDelete && planToDelete.keyPointId) {
           const keyPointToAdd = this.allTourKeyPoints.find(kp => kp.id === planToDelete.keyPointId);
