@@ -493,4 +493,25 @@ export class BlogDetailsComponent implements OnInit {
       this.router.navigate(['/stakeholders/user-profile', userId]);
     }
   }
+
+  toggleBookmark(): void {
+    if (!this.blog || !this.currentUser) return;
+
+    if (this.blog.isBookmarked) {
+      this.service.removeBookmark(this.blog.id).subscribe({
+        next: () => {
+          this.blog.isBookmarked = false;
+        },
+        error: (err) => console.error('Error removing bookmark', err)
+      });
+    } else {
+      this.service.bookmarkBlog(this.blog.id).subscribe({
+        next: () => {
+          this.blog.isBookmarked = true;
+        },
+        error: (err) => console.error('Error adding bookmark', err)
+      });
+    }
+  }
+  
 }

@@ -85,8 +85,14 @@
         <mat-icon>repeat</mat-icon>
       </button>
 
-      <button mat-icon-button class="star-btn">
-        <mat-icon>star</mat-icon>
+      <button mat-icon-button 
+              class="bookmark-btn" 
+              (click)="toggleBookmark()" 
+              [disabled]="!currentUser"
+              [title]="blog.isBookmarked ? 'Remove from saved' : 'Save blog'">
+        <mat-icon [ngStyle]="{'color': blog.isBookmarked ? '#F17520' : ''}">
+          {{ blog.isBookmarked ? 'bookmark' : 'bookmark_border' }}
+        </mat-icon>
       </button>
       
     </div>
