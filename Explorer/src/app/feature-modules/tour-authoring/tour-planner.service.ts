@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/env/environment';
 import { TourPlannerItem } from './model/tour-planner.model';
+import { KeyPoint } from './authoring/model/key-point.model';
 
 @Injectable({
   providedIn: 'root'
@@ -30,5 +31,9 @@ export class TourPlannerService {
   }
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  getTourKeyPoints(tourId: number): Observable<KeyPoint[]> {
+    return this.http.get<KeyPoint[]>(`${environment.apiRoot}api/tourist/tours/${tourId}/key-points`);
   }
 }
