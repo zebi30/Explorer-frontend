@@ -107,3 +107,42 @@ button[mat-raised-button].btn-primary {
     background-color: var(--color-tertiary) !important;
     color: white !important;
 }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: var(--color-primary);
+    opacity: 0.2;
+    margin-bottom: 1.5rem;
+  }
+
+  h3 {
+    font-family: var(--font-heading);
+    color: var(--color-primary);
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 2rem;
+  }
+
+  button[mat-raised-button] {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+    padding: 0.5rem 2rem;
+  }
+}
