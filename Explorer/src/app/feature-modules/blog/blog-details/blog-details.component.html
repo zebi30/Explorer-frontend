@@ -65,6 +65,7 @@
       <button mat-icon-button
           (click)="onVote(1)"
           [disabled]="!currentUser || isClosed"
+          title="Upvote"
           [ngStyle]="{'color': votes.userVote?.type === 1 ? '#F17520' : ''}">
         <mat-icon>thumb_up</mat-icon>
       </button>
@@ -72,16 +73,17 @@
       <button mat-icon-button
           (click)="onVote(-1)"
           [disabled]="!currentUser || isClosed"
+          title="Downvote"
           [ngStyle]="{'color': votes.userVote?.type === -1 ? '#F17520' : ''}">
         <mat-icon>thumb_down</mat-icon>
       </button>
 
-      <button mat-icon-button (click)="toggleComments()">
+      <button mat-icon-button (click)="toggleComments()" title="Show comments">
         <mat-icon>chat_bubble</mat-icon>
       </button>
       <span class="count">{{ visibleComments.length || 0 }}</span>
 
-      <button mat-icon-button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(blog.id)">
+      <button mat-icon-button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(blog.id)" title="Repost blog">
         <mat-icon>repeat</mat-icon>
       </button>
 
@@ -102,6 +104,7 @@
               class="icon-only-btn edit-icon" 
               (click)="onEditClicked(blog)" 
               [disabled]="isClosed" 
+              title="Edit blog"
               mat-icon-button>
         <mat-icon>edit</mat-icon>
       </button>
@@ -109,6 +112,7 @@
       <button class="icon-only-btn delete-icon" 
               (click)="deleteBlog(blog.id || 0)" 
               [disabled]="isClosed" 
+              title="Delete blog"
               mat-icon-button>
         <mat-icon>delete_outline</mat-icon>
       </button>
@@ -117,6 +121,7 @@
               class="icon-only-btn archive-icon" 
               (click)="archiveBlog(blog.id || 0)" 
               [disabled]="isClosed" 
+              title="Archive blog"
               mat-icon-button>
         <mat-icon>archive</mat-icon>
       </button>
@@ -157,6 +162,7 @@
                     mat-icon-button
                     class="icon-btn"
                     (click)="toggleLike(c.id)"
+                    [title]="c.isLikedByMe ? 'Unlike' : 'Like'"
                     [disabled]="isClosed">
                     <mat-icon class="comment-action-icon">
                       {{ c.isLikedByMe ? 'favorite' : 'favorite_border' }}
@@ -169,6 +175,7 @@
                 <button
                   mat-icon-button
                   class="icon-btn"
+                  title="More options"
                   [matMenuTriggerFor]="commentMenu">
                   <mat-icon class="comment-action-icon">more_vert</mat-icon>
                 </button>
