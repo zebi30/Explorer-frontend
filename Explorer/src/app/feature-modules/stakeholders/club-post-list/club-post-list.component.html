@@ -21,8 +21,17 @@
   <div *ngIf="clubPosts.length > 0; else noPosts" class="post-list">
     <mat-card *ngFor="let post of clubPosts" class="post-card">
       <mat-card-header>
-        <div mat-card-avatar class="post-avatar"></div>
-        <mat-card-title>Author: {{ post.authorId }}</mat-card-title>
+        <img mat-card-avatar
+              [src]="post.authorProfilePicture || 
+        'https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png'"
+               class="post-avatar-img"
+        onerror="this.src='https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png'"
+        >
+
+        <mat-card-title>
+          {{ post.authorUsername || 'Author: ' + post.authorId }}
+        </mat-card-title>
+
         <mat-card-subtitle>
           {{ post.updatedAt ? (post.updatedAt | date:'medium') : (post.createdAt | date:'medium') }}
           <span *ngIf="post.updatedAt">(edited)</span>

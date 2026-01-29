@@ -27,12 +27,6 @@
   background: white;
 }
 
-.post-avatar {
-  background-image: url('https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png');
-  background-size: cover;
-  border: 2px solid #f0f0f0;
-}
-
 .spacer {
   flex: 1 1 auto;
 }
@@ -141,4 +135,13 @@ button.mat-flat-button.mat-primary {
 .add-post-section button[mat-flat-button] {
     background-color: var(--color-tertiary) !important;
     color: white !important;
+}
+
+.post-avatar-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ddd;
+  margin-right: 12px;
 }
