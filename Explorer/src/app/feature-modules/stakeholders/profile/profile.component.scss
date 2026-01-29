@@ -21,8 +21,6 @@
     linear-gradient(135deg, #0f2742 0%, #17375c 60%, #1f4b7b 100%);
   opacity: 0.85;
   z-index: 0;
-  border-bottom-left-radius: 24px;
-  border-bottom-right-radius: 24px;
 }
 
 .profile-shell {
@@ -70,6 +68,16 @@
 
 .profile-card {
   margin-top: 32px;
+}
+
+.profile-card { position: relative; }
+
+.role-badges {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
 }
 
 .profile-top {
@@ -192,6 +200,19 @@
   align-items: center;
   gap: 12px;
 }
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.role-badge.author { background: #F17520; }
+.role-badge.tourist { background: #1F3A53; }
 
 .profile-meta .title {
   margin: 4px 0 6px;

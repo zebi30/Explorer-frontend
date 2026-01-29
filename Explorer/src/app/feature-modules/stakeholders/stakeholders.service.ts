@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Achievement } from './model/achievement.model';
 import { UserProfileDto } from './model/user-profile.model';
 import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
@@ -166,6 +167,27 @@ export class StakeholdersService {
    */
   getFollowingUsers(userId: number): Observable<UserDto[]> {
     return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
+  }
+
+  // Achievements
+  getAllAchievements(): Observable<Achievement[]> {
+    return this.http.get<Achievement[]>(environment.apiHost + 'achievements');
+  }
+
+  getTouristAchievements(): Observable<Achievement[]> {
+    return this.getAllAchievements().pipe(
+      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(2) !== -1))
+    );
+  }
+
+  getAuthorAchievements(): Observable<Achievement[]> {
+    return this.getAllAchievements().pipe(
+      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(1) !== -1))
+    );
+  }
+
+  getUsersAchievements(userId: number): Observable<Achievement[]> {
+    return this.http.get<Achievement[]>(environment.apiHost + `profile/${userId}/achievements`);
   }
 
 }
