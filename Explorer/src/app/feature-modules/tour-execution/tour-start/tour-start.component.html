@@ -25,7 +25,7 @@
             <span class="label">Status:</span>
             <span class="value status-badge">{{ tourExecution.status === 0 ? 'Active' : 'Inactive' }}</span>
           </div>
-          <div class="info-row">
+          <div class="info-row" *ngIf="tourExecution.startTime">
             <span class="label">Start time:</span>
             <span class="value">{{ tourExecution.startTime | date:'dd.MM.yyyy HH:mm' }}</span>
           </div>
