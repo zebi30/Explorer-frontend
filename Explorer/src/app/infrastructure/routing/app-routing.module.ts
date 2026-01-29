@@ -46,6 +46,7 @@ import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/t
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
 import { UserFollowsComponent } from 'src/app/feature-modules/stakeholders/user-follows/user-follows.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
+import { BlogBookmarkedComponent } from '../../feature-modules/blog/blog-bookmarked/blog-bookmarked.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -66,6 +67,7 @@ const routes: Routes = [
   { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
+  { path: 'blog/bookmarked', component: BlogBookmarkedComponent, canActivate: [AuthGuard],},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },

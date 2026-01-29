@@ -253,4 +253,8 @@ export class BlogListComponent implements OnInit {
     });
   }
 
+  onSavedClicked(): void {
+    this.router.navigate(['blog/bookmarked']); 
+  }
+
 }
