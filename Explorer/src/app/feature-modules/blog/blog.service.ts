@@ -134,4 +134,23 @@ export class BlogService {
       map((response: any) => response.results)
     );
   }
+
+  bookmarkBlog(id: number): Observable<void> {
+    return this.http.post<void>(`${environment.apiHost}blogs/${id}/bookmark`, null);
+  }
+
+  removeBookmark(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}blogs/${id}/bookmark`);
+  }
+
+  getSavedBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(`${environment.apiHost}blogs/saved`, {
+      params: {
+        page: 0,
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
+    );
+  }
 }
