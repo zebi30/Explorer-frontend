@@ -4,6 +4,83 @@
       <div class="hero-content">
         <h1>{{ club.name }}</h1>
         <p class="description">{{ club.description }}</p>
+        <div class="status-badge" *ngIf="club.status" [class.active]="club.status === 'Active'" [class.closed]="club.status === 'Closed'">
+          {{ club.status }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Controls -->
+  <div class="owner-controls" *ngIf="isOwner">
+    <h2>Club Management (Owner Only)</h2>
+    
+    <!-- Status Toggle -->
+    <div class="status-control">
+      <label>Club Status:</label>
+      <button 
+        class="status-toggle-btn" 
+        [class.active]="club.status === 'Active'"
+        [class.closed]="club.status === 'Closed'"
+        (click)="toggleClubStatus()">
+        {{ club.status || 'Active' }}
+      </button>
+      <span class="status-hint">Click to toggle between Active and Closed</span>
+    </div>
+
+    <!-- Members Section -->
+    <div class="members-section">
+      <h3>Club Members ({{ members.length }})</h3>
+      
+      <!-- Invite Member Button -->
+      <button 
+        class="invite-btn" 
+        (click)="toggleInviteForm()"
+        [disabled]="club.status !== 'Active'">
+        {{ showInviteForm ? 'Cancel' : 'Invite Member' }}
+      </button>
+
+      <!-- Invite Form -->
+      <div class="invite-form" *ngIf="showInviteForm">
+        <input 
+          type="number" 
+          [(ngModel)]="inviteUserId" 
+          placeholder="Enter User ID"
+          class="user-id-input">
+        <button 
+          class="submit-invite-btn" 
+          (click)="inviteMember()"
+          [disabled]="!inviteUserId">
+          Send Invite
+        </button>
+      </div>
+
+      <!-- Members List -->
+      <div class="members-list" *ngIf="members.length > 0">
+        <div class="member-card" *ngFor="let member of members">
+          <div class="member-info">
+            <div class="member-name">
+              <strong>{{ member.username || 'User #' + member.userId }}</strong>
+              <span class="member-details" *ngIf="member.name || member.surname">
+                ({{ member.name }} {{ member.surname }})
+              </span>
+            </div>
+            <div class="member-meta">
+              <span *ngIf="member.email">{{ member.email }}</span>
+              <span *ngIf="member.joinedAt">Joined: {{ member.joinedAt | date:'short' }}</span>
+            </div>
+          </div>
+          <button 
+            class="remove-btn" 
+            (click)="removeMember(member.id)"
+            [disabled]="club.status !== 'Active'">
+            Remove
+          </button>
+        </div>
+      </div>
+
+      <div class="no-members" *ngIf="members.length === 0">
+        <p>No members yet. Invite someone to join!</p>
       </div>
     </div>
   </div>
