@@ -114,6 +114,10 @@ export class TourComponent implements OnInit {
     this.router.navigate(['/author-tours/form']);
   }
 
+  repostTour(tourId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostTourId: tourId } });
+  }
+
   isAuthor(t: Tour): boolean {
     return !!(t && typeof t.authorId === 'number' && t.authorId === this.currentUserId);
   }

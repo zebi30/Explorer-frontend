@@ -47,7 +47,9 @@ import { TourDetailsComponent } from '../../feature-modules/tour-authoring/publi
 import { SearchComponent } from '../../shared/search/search.component';
 import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
+import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/tour-distance-search/tour-distance-search.component';
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
+import { UserFollowsComponent } from 'src/app/feature-modules/stakeholders/user-follows/user-follows.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 import { SocialEncounterMapComponent } from '../../feature-modules/encounters/social-encounter/social-encounter-map/social-encounter-map.component';
 import { ActiveSocialEncounterComponent } from '../../feature-modules//encounters/social-encounter/active-social-encounter/active-social-encounter.component';
@@ -116,6 +118,7 @@ const routes: Routes = [
   { path: 'quizzes', component: TouristQuizListComponent, canActivate: [AuthGuard] },
   { path: 'quizzes/:id/solve', component: TouristQuizSolveComponent, canActivate: [AuthGuard] },
   { path: 'position-simulator', component: PositionSimulatorComponent, canActivate: [AuthGuard] },
+  { path: 'search-distance', component: TourDistanceSearchComponent, canActivate: [AuthGuard] },
   { path: 'published-tours', component: PublishedToursComponent },
   { path: 'published-tours/:id', component: TourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
@@ -124,6 +127,7 @@ const routes: Routes = [
   { path: 'administrator/social-encounters', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
   { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] },
+  { path: 'user-profile/:id/follows', component: UserFollowsComponent },
   { path: 'administrator/social-encounters/:id', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] }},
   { path: 'tourist/create-challenge', component: TouristChallengeCreateComponent,canActivate: [AuthGuard], data: { role: 'tourist' } }
 ];

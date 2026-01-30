@@ -12,11 +12,14 @@
 
     <hr>
 
-    <mat-tab-group (selectedTabChange)="onTabChange($event)" class="blog-tabs">
+    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedTabChange)="onTabChange($event)" class="blog-tabs">
         <mat-tab label="Explore"></mat-tab>
         <mat-tab label="Following"></mat-tab>
         <mat-tab label="My Posts"></mat-tab>
     </mat-tab-group>
+    <div class="retry-row">
+        <button mat-stroked-button color="primary" (click)="retryLoad()">Retry</button>
+    </div>
 
     <div *ngIf="currentTab === 'Explore'">
         <div class="top-picks-container">
@@ -48,6 +51,11 @@
                             <div class="stat-mini">
                                 <mat-icon>chat_bubble</mat-icon> 
                                 <span>{{ b.visibleCommentCount || 0 }}</span>
+                            </div>
+                            <div class="stat-mini">
+                                <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                    <mat-icon>repeat</mat-icon>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -154,6 +162,11 @@
                     <div class="card-footer-minimal">
                         <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
                         <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
+                            <div class="stat">
+                                <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                    <mat-icon>repeat</mat-icon>
+                                </button>
+                            </div>
 
                         <div class="status-indicator" *ngIf="b.qualityStatus !== 0">
                             <mat-icon *ngIf="b.qualityStatus === 1" class="icon-active">bolt</mat-icon>                           
@@ -197,6 +210,11 @@
                 <div class="card-footer">
                     <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
                     <div class="stat"><mat-icon>chat_bubble</mat-icon><span>{{ b.visibleCommentCount || 0 }}</span></div>
+                        <div class="stat">
+                            <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                <mat-icon>repeat</mat-icon>
+                            </button>
+                        </div>
                 </div>
             </div>
         </div>
@@ -239,6 +257,11 @@
                             <div class="card-footer-minimal">
                                 <div class="stat"><mat-icon>thumb_up</mat-icon> <span>{{ b.votes?.upvotes || 0 }}</span></div>
                                 <div class="stat"><mat-icon>chat_bubble</mat-icon> <span>{{ b.visibleCommentCount || 0 }}</span></div>
+                                <div class="stat">
+                                    <button class="repost-btn" (click)="$event.stopPropagation(); repostBlog(b.id)" aria-label="Repost">
+                                        <mat-icon>repeat</mat-icon>
+                                    </button>
+                                </div>
 
                                 <div class="status-indicator">
                                     <div class="blog-status">

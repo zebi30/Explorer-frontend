@@ -2,6 +2,10 @@
     <div class="gradient-banner"></div>
     <div class="profile-shell">
         <section class="card profile-card">
+            <div class="role-badges" *ngIf="showAuthorRecentTours || showTouristRecentTours">
+                <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
+                <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+            </div>
             <div class="profile-top">
                 <div class="avatar-wrap large">
                     <ng-container *ngIf="profile.profilePicture; else noPic">
@@ -17,11 +21,11 @@
                             <p class="eyebrow">User profile</p>
                             <h2 class="title">{{ profile.name }} {{ profile.surname }}</h2>
                             <div class="header-right stats-container">
-                                <div class="stat-item">
+                                <div class="stat-item clickable" (click)="openFollows('following')">
                                     <span class="stat-label">Following: </span>
                                     <span class="stat-value">{{ followingCount || 0 }}</span>
                                 </div>
-                                <div class="stat-item">
+                                <div class="stat-item clickable" (click)="openFollows('followers')">
                                     <span class="stat-label">Followers: </span>
                                     <span class="stat-value">{{ followersCount || 0 }}</span>
                                 </div>
@@ -29,8 +33,17 @@
                             <p class="muted quote">{{ profile.quote || '' }}</p>
                         </div>
                             <div class="meta-actions">
-                                <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
-                                <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+                                <button mat-stroked-button color="primary" [routerLink]="['/stakeholders','achievements']" [queryParams]="{ userId: userId }" aria-label="Achievements">
+                                    <mat-icon>emoji_events</mat-icon>
+                                    <span>Achievements</span>
+                                </button>
+                                <button 
+                                    mat-flat-button 
+                                    (click)="onSendMessage()" 
+                                    [disabled]="!isFollowing"
+                                    [style.background-color]="isFollowing ? '#e0e0e0' : '#f5f5f5'">
+                                    <mat-icon>message</mat-icon> Message
+                                </button>
                                 <button *ngIf="!isFollowing" mat-stroked-button color="primary" (click)="onFollow()">Follow</button>
                                 <button *ngIf="isFollowing" mat-stroked-button color="warn" (click)="onUnfollow()">Unfollow</button>
                             </div>
@@ -57,18 +70,45 @@
 
             <div class="post-card" *ngFor="let post of posts">
                 <div class="post-meta">
-                    <div class="meta-left">
-                        <span class="dot"></span>
-                        <span>{{ post.createdAt | date:'short' }}</span>
-                        <span *ngIf="post.resourceType !== null && post.resourceType !== undefined" class="badge">
-                            {{ post.resourceType === ProfileResourceType.Tour ? 'Tour' : 'Blog' }} #{{ post.resourceId }}
-                        </span>
+                        <div class="meta-left">
+                            
+                        </div>
                     </div>
+
+                    <div class="post-body">
+                        <p>{{ post.text }}</p>
+                        <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
+                            <p class="eyebrow small muted">About:</p>
+                            <div class="repost-indented">
+                                <a [routerLink]="post.preview.type === ProfileResourceType.Blog ? ['/blog', post.resourceId] : ['/published-tours', post.resourceId]" class="repost-card-link">
+                                    <div class="repost-card">
+                                        <div class="repost-image-wrap">
+                                            <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
+                                        </div>
+                                        <div class="repost-body">
+                                            <h4 class="repost-title">{{ post.preview.title }}</h4>
+                                            <p class="repost-snippet">{{ post.preview.snippet }}</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="post-date">{{ post.createdAt | date:'short' }}</span>
+            </div>
+   
+            <div class="pagination-row" *ngIf="postsTotalPages > 1">
+                <button mat-icon-button (click)="setPostsPage(-1)" [disabled]="postsPage <= 1" aria-label="Previous page">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+
+                <div class="page-numbers">
+                    <button mat-button *ngFor="let p of postsPageNumbers" (click)="setPostsPage(p, true)" [color]="p === postsPage ? 'primary' : undefined" [class.active]="p === postsPage">{{ p }}</button>
                 </div>
 
-                <div class="post-body">
-                    <p>{{ post.text }}</p>
-                </div>
+                <button mat-icon-button (click)="setPostsPage(1)" [disabled]="postsPage >= postsTotalPages" aria-label="Next page">
+                    <mat-icon>chevron_right</mat-icon>
+                </button>
             </div>
         </section>
 

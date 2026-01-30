@@ -17,6 +17,12 @@
     align-items: center;
 }
 
+.retry-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 20px 16px;
+}
+
 .blog-row {
     display: flex;
     background: #fafafa;
@@ -230,6 +236,21 @@
     font-size: 18px;
     width: 18px;
     height: 18px;
+}
+
+.repost-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.repost-btn mat-icon {
+  color: #666;
+  font-size: 18px;
 }
 
 .following-card {
