@@ -8,10 +8,16 @@
                         <p class="planner-subtitle">Discover amazing stories from our community or share your own adventure.</p>
                     </div>
 
-                    <button class="btn-primary create-btn-hero" (click)="onAddClicked()">
-                        <mat-icon>add</mat-icon>
-                        <span>Create a post</span>
-                    </button>
+                    <div class="header-actions">
+                        <button class="btn-primary create-btn-hero" (click)="onAddClicked()">
+                            <mat-icon>add</mat-icon>
+                            <span>Create a post</span>
+                        </button>
+                        <button class="btn-primary saved-btn-hero" (click)="onSavedClicked()">
+                            <mat-icon>bookmark_border</mat-icon>
+                            <span>Saved Posts</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>

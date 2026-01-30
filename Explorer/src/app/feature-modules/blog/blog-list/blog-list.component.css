@@ -85,7 +85,8 @@
     font-weight: 200;
 }
 
-.create-btn-hero {
+.create-btn-hero,
+.saved-btn-hero {
     background: rgba(255, 255, 255, 0.1);
     color: white;
     border: 1px solid rgba(255, 255, 255, 0.3);
@@ -100,13 +101,15 @@
     white-space: nowrap;
 }
 
-.create-btn-hero:hover {
+.create-btn-hero:hover,
+.saved-btn-hero:hover {
     background: rgba(255, 255, 255, 0.2);
     border-color: rgba(255, 255, 255, 0.5);
     transform: translateY(-2px);
 }
 
-.create-btn-hero mat-icon {
+.create-btn-hero mat-icon,
+.saved-btn-hero mat-icon {
     font-size: 20px;
     width: 20px;
     height: 20px;
@@ -521,6 +524,7 @@
     margin: 15px 0;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -855,4 +859,10 @@
 ::ng-deep .blog-tabs .mat-mdc-tab-labels {
     justify-content: center; 
     padding: 10px 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
 }

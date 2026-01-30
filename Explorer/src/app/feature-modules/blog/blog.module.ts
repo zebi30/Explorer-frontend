@@ -14,6 +14,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { BlogBookmarkedComponent } from './blog-bookmarked/blog-bookmarked.component';
 
 @NgModule({
   declarations: [
@@ -21,7 +22,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     BlogDetailsComponent,
     BlogFormComponent,
     BlogCreationComponent,
-    AdminCommentReportsComponent
+    AdminCommentReportsComponent,
+    BlogBookmarkedComponent
   ],
   imports: [
     CommonModule,

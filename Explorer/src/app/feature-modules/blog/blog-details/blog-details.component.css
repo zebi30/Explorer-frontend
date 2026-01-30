@@ -359,20 +359,31 @@
 
 .repost-btn {
     padding: 0;
-    margin-left: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.2s ease;
 }
 
 .repost-btn mat-icon {
     color: #1F3A53;
-    font-size: 22px;
-    transform: translate(-3px, 0px);
-    transition: transform 0.12s ease;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
-/* Nudge star icon up slightly to better align with other engagement icons */
+.repost-btn:hover:not(:disabled) {
+    color: #F17520 !important;
+    background: rgba(241, 117, 32, 0.1) !important;
+}
+
+.repost-btn:hover mat-icon {
+    color: #F17520;
+    transform: scale(1.1);
+}
+
 .star-btn mat-icon {
     transform: translateY(-2px);
 }
@@ -698,4 +709,12 @@
     max-width: 100%;
     height: auto;
     display: block;
+}
+
+.bookmark-btn mat-icon {
+    transition: transform 0.2s ease-in-out;
+}
+
+.bookmark-btn:hover mat-icon {
+    transform: scale(1.1);
 }
