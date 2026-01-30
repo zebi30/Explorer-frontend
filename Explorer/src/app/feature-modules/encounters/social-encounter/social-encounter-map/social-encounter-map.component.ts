@@ -92,10 +92,13 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   }
 
   loadCompletedChallenges(): void {
+    console.log('🔍 Loading completed challenges from backend...');
     this.encountersService.getCompletedEncounters()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (completions) => {
+          console.log('⚠️⚠️⚠️ BACKEND RESPONSE - Completed encounters:', completions);
+          console.log('⚠️⚠️⚠️ Number of completed challenges returned by backend:', completions.length);
           this.completedChallengeIds = completions.map(c => c.challengeId);
           console.log('MAP - Completed encounters from backend:', completions);
           console.log('MAP - Completed challenge IDs:', this.completedChallengeIds);
@@ -157,29 +160,56 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
                   .pipe(takeUntil(this.destroy$))
                   .subscribe({
                     next: (socialEncounter) => {
-                      this.markers.push({
-                        challenge,
-                        socialEncounter,
-                        latitude: challenge.latitude,
-                        longitude: challenge.longitude,
-                        isInRadius: false,
-                        radiusMeters: socialEncounter.radiusMeters,
-                        isCompleted
-                      });
+                      // Proveri da li je response validan
+                      if (socialEncounter && socialEncounter.radiusMeters) {
+                        this.markers.push({
+                          challenge,
+                          socialEncounter,
+                          latitude: challenge.latitude,
+                          longitude: challenge.longitude,
+                          isInRadius: false,
+                          radiusMeters: socialEncounter.radiusMeters,
+                          isCompleted
+                        });
+                      } else {
+                        // Backend vratio success ali sa null/undefined - koristi radius sa challenge-a ili default
+                        const radius = challenge.activationRadiusMeters || 100;
+                        console.log(`ℹ️ Challenge ${challenge.id} (${challenge.title}) using radius from challenge: ${radius}m`);
+                        this.markers.push({
+                          challenge,
+                          latitude: challenge.latitude,
+                          longitude: challenge.longitude,
+                          isInRadius: false,
+                          radiusMeters: radius,
+                          isCompleted
+                        });
+                      }
                       this.updateDistances();
                     },
                     error: (err) => {
-                      console.error('Error loading social encounter config:', err);
+                      // Backend vratio error (404) - koristi radius sa challenge-a ili default
+                      const radius = challenge.activationRadiusMeters || 100;
+                      console.log(`ℹ️ Challenge ${challenge.id} (${challenge.title}) using radius from challenge: ${radius}m`);
+                      this.markers.push({
+                        challenge,
+                        latitude: challenge.latitude,
+                        longitude: challenge.longitude,
+                        isInRadius: false,
+                        radiusMeters: radius,
+                        isCompleted
+                      });
+                      this.updateDistances();
                     }
                   });
               } else {
-                // For non-Social encounters, add directly with default radius
+                // For non-Social encounters, add directly with radius from challenge or default
+                const radius = challenge.activationRadiusMeters || 100;
                 this.markers.push({
                   challenge,
                   latitude: challenge.latitude,
                   longitude: challenge.longitude,
                   isInRadius: false,
-                  radiusMeters: 100, // Default radius for non-social encounters
+                  radiusMeters: radius,
                   isCompleted
                 });
                 this.updateDistances();

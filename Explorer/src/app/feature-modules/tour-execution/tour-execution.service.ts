@@ -137,6 +137,13 @@ export class TourExecutionService {
     );
   }
 
+  completeKeyPoint(executionId: number, keyPointId: number): Observable<any> {
+    return this.http.post<any>(
+      environment.apiHost + `tours/execution/${executionId}/complete-keypoint/${keyPointId}`,
+      {}
+    );
+  }
+
   getExecutions(): Observable<TourExecutionResultDto[]> {
     return this.http.get<TourExecutionResultDto[]>(
       environment.apiHost + 'tours/execution/all'

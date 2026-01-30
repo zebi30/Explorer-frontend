@@ -101,6 +101,9 @@ export interface ProgressResponseDto {
   progressPercentage: number;
   nextKeyPoint: NextKeyPointDto | null;
   lastActivity: string;
+  allCompletedKeyPoints?: CompletedKeyPointDto[];
+  hasAvailableChallenges?: boolean;
+  availableChallengeIds?: number[];
 }
 
 export interface UnlockedSecretsDto {

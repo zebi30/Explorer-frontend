@@ -76,7 +76,9 @@
     <!-- Location-specific fields -->
     <div *ngIf="form.get('type')?.value === 'Location'">
       <div style="margin-bottom: 20px;">
-        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">Challenge Image</label>
+        <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #333;">
+          Challenge Image <span style="color: red;">*</span>
+        </label>
         <input 
           type="file" 
           accept="image/jpeg,image/jpg,image/png" 
@@ -92,7 +94,7 @@
         >
           📷 Choose Image
         </button>
-        <span style="margin-left: 10px; color: #666; font-size: 14px;">JPG/PNG, max 5MB</span>
+        <span style="margin-left: 10px; color: #666; font-size: 14px;">JPG/PNG, max 5MB (Required)</span>
         
         <div *ngIf="imagePreview" style="margin-top: 15px; position: relative; display: inline-block;">
           <img [src]="imagePreview" alt="Preview" style="max-width: 300px; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
