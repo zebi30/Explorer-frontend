@@ -137,10 +137,21 @@ export class ChallengeFormComponent implements OnInit, OnChanges, AfterViewInit,
   onSubmit(): void {
     if (this.form.valid) {
       this.errorMessage = null;
-      console.log('ChallengeForm submit', { ...this.challenge, ...this.form.value });
+      
+      // Proveri da li je slika obavezna za Location tip
+      const formValue = this.form.value;
+      if (formValue.type === 'Location') {
+        // Za Location tip, slika je obavezna
+        if (!this.selectedImage && !this.challenge?.imagePath) {
+          this.errorMessage = 'Image is required for Hidden Location challenges.';
+          this.form.markAllAsTouched();
+          return;
+        }
+      }
+      
+      console.log('ChallengeForm submit', { ...this.challenge, ...formValue });
       
       // No need to emit file here anymore - already emitted in onImageSelected
-      const formValue = this.form.value;
       const challengeData: any = { ...this.challenge, ...formValue };
       
       // Add social encounter specific data if type is Social

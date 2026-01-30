@@ -11,4 +11,6 @@ export interface ChallengeDto {
   isCreatedByTourist?: boolean;
   imagePath?: string;
   activationRadiusMeters?: number;
+  keyPointId?: number;
+  isRequiredForSecret?: boolean;
 }

@@ -92,10 +92,26 @@
     <div class="completed-keypoints" *ngIf="completedKeyPoints.length > 0">
       <div class="keypoints-header">
         <h4>Completed Key Points ({{ completedKeyPoints.length }})</h4>
-        <button mat-raised-button color="accent" (click)="viewSecrets()" class="view-secrets-btn">
-          <mat-icon>lock_open</mat-icon>
-          View All Secrets
-        </button>
+        <div class="header-buttons">
+          <button mat-raised-button color="primary" (click)="viewAvailableChallenges()" 
+                  *ngIf="hasRequiredChallenges()" class="view-challenges-btn">
+            <mat-icon>emoji_events</mat-icon>
+            View Challenges
+          </button>
+          <button mat-raised-button color="accent" (click)="viewSecrets()" 
+                  class="view-secrets-btn"
+                  *ngIf="!hasRequiredChallenges()">
+            <mat-icon>lock_open</mat-icon>
+            View All Secrets
+          </button>
+          <button mat-stroked-button color="warn" disabled
+                  class="view-secrets-btn"
+                  *ngIf="hasRequiredChallenges()"
+                  matTooltip="Complete required challenges to unlock secrets">
+            <mat-icon>lock</mat-icon>
+            Secrets Locked
+          </button>
+        </div>
       </div>
       <ul>
         <li *ngFor="let kp of completedKeyPoints">
@@ -152,6 +168,97 @@
     
     <div class="modal-footer">
       <button mat-raised-button color="primary" (click)="closeSecretsModal()">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Secret Unlocked Notification Toast -->
+<div class="modal-overlay" *ngIf="showSecretUnlockedNotification" (click)="closeSecretUnlockedNotification()">
+  <div class="secret-notification-toast" (click)="$event.stopPropagation()">
+    <div class="toast-header">
+      <mat-icon class="secret-icon">lock_open</mat-icon>
+      <h3>🎉 Secret Unlocked!</h3>
+      <button mat-icon-button (click)="closeSecretUnlockedNotification()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="toast-body" *ngIf="unlockedSecretMessage">
+      <h4>{{ unlockedSecretMessage.keyPointName }}</h4>
+      <div class="secret-text">
+        <p>{{ unlockedSecretMessage.secret }}</p>
+      </div>
+    </div>
+    <div class="toast-footer">
+      <button mat-raised-button color="primary" (click)="closeSecretUnlockedNotification()">
+        Got it!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Challenges Notification (KeyPoint Challenges) -->
+<div class="modal-overlay" *ngIf="showChallengesNotification" (click)="closeChallengesNotification()">
+  <div class="modal-content challenges-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🎯 Challenges Available!</h3>
+      <button mat-icon-button (click)="closeChallengesNotification()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="challenges-intro" *ngIf="hasRequiredChallenges()">
+        ⚠️ <strong>Complete required challenges to unlock the secret!</strong>
+      </p>
+      <p class="challenges-intro" *ngIf="!hasRequiredChallenges()">
+        You've reached a key point with optional challenges!
+      </p>
+      
+      <div class="challenge-card" *ngFor="let challenge of availableChallenges">
+        <div class="challenge-icon">
+          <mat-icon [color]="challenge.type === 'Location' ? 'primary' : challenge.type === 'Social' ? 'accent' : 'warn'">
+            {{ challenge.type === 'Location' ? 'place' : challenge.type === 'Social' ? 'people' : 'emoji_events' }}
+          </mat-icon>
+        </div>
+        <div class="challenge-details">
+          <h4>{{ challenge.title }}</h4>
+          <p class="challenge-description">{{ challenge.description }}</p>
+          <div class="challenge-meta">
+            <span class="challenge-type">
+              <mat-icon>{{ challenge.type === 'Location' ? 'explore' : challenge.type === 'Social' ? 'groups' : 'star' }}</mat-icon>
+              {{ challenge.type }}
+            </span>
+            <span class="challenge-xp">
+              <mat-icon>stars</mat-icon>
+              {{ challenge.xp }} XP
+            </span>
+            <span class="challenge-required" *ngIf="challenge.isRequiredForSecret">
+              <mat-icon>lock</mat-icon>
+              Required
+            </span>
+          </div>
+          <img *ngIf="challenge.imagePath" [src]="challenge.imagePath" alt="{{ challenge.title }}" class="challenge-image">
+        </div>
+        <div class="challenge-actions">
+          <button mat-raised-button color="primary" (click)="activateChallenge(challenge)">
+            <mat-icon>check_circle</mat-icon>
+            Complete Challenge
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button mat-raised-button color="accent" 
+              (click)="unlockSecret()" 
+              [disabled]="!canUnlockSecret()"
+              *ngIf="currentKeyPointId">
+        <mat-icon>lock_open</mat-icon>
+        {{ canUnlockSecret() ? 'Unlock Secret' : 'Complete Required Challenges First' }}
+      </button>
+      <button mat-stroked-button (click)="closeChallengesNotification()">
         Close
       </button>
     </div>

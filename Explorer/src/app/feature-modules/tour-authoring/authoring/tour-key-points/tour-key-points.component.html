@@ -1,6 +1,9 @@
 <div class="key-points-container">
   
   <div class="map-section">
+    <div class="map-instruction">
+      Click on the desired location to create a key point
+    </div>
     <app-map 
         [center]="[45.2396, 19.8227]" 
         [zoom]="13"
@@ -12,21 +15,18 @@
 
   <div class="info-section">
 
-    <h3>Key Points</h3>
-
     <!-- Tab Navigation -->
-    <div class="tab-buttons" style="margin-bottom: 20px;">
-      <button mat-raised-button 
-              [color]="activeTab === 'create' ? 'primary' : ''" 
-              (click)="switchTab('create')"
-              style="margin-right: 8px;">
-        <mat-icon>add_location</mat-icon> Create New
-      </button>
-      <button mat-raised-button 
-              [color]="activeTab === 'public' ? 'primary' : ''" 
-              (click)="switchTab('public')">
-        <mat-icon>public</mat-icon> Add Public Key Point
-      </button>
+    <div class="tabs-container">
+      <div class="tab" 
+           [class.active]="activeTab === 'all'" 
+           (click)="switchTab('all')">
+        All Key Points
+      </div>
+      <div class="tab" 
+           [class.active]="activeTab === 'public'" 
+           (click)="switchTab('public')">
+        Public Key Points
+      </div>
     </div>
 
     <span class="distance-badge">
@@ -39,83 +39,40 @@
         {{ carDurationMinutes }} minutes
     </span>
 
-    <div class="points-list" *ngIf="keyPoints.length > 0; else noPoints">
-        <div class="point-item" *ngFor="let kp of keyPoints; let i = index">
-            <div class="point-header">
-                <strong>{{ i + 1 }}. {{ kp.name }}</strong>
-            </div>
-            <p class="small-desc">{{ kp.description }}</p>
-            <img *ngIf="kp.imagePath" [src]="getImagePath(kp.imagePath)" alt="{{ kp.name }}" class="point-img">
-        </div>
-    </div>
-
-    <ng-template #noPoints>
-        <div class="no-points-msg">
-            <mat-icon>location_on</mat-icon>
-            <p>No key points added yet.</p> 
-            <p>Click on the map to add the first point.</p>
-        </div>
-    </ng-template>
-
-    <!-- Create New Key Point Tab -->
-    <div *ngIf="activeTab === 'create'">
-      <div class="add-form" *ngIf="isFormVisible">
-        <h4>New Key Point</h4>
-        <form [formGroup]="keyPointForm" (ngSubmit)="addKeyPoint()">
-            
-            <mat-form-field appearance="outline">
-                <mat-label>Name</mat-label>
-                <input matInput formControlName="name">
-                <mat-error *ngIf="keyPointForm.get('name')?.hasError('required')">Name is required</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-                <mat-label>Description</mat-label>
-                <textarea matInput formControlName="description" rows="3"></textarea>
-                <mat-error *ngIf="keyPointForm.get('description')?.hasError('required')">Description is required</mat-error>
-            </mat-form-field>
-
-            <div class="image-upload-container" style="margin-bottom: 15px;">
-                <div class="upload-btn-wrapper">
-                    <button mat-stroked-button type="button" (click)="fileInput.click()">
-                        <mat-icon>add_photo_alternate</mat-icon> 
-                        Choose Image
-                    </button>
-                    <input hidden #fileInput type="file" (change)="onFileSelected($event)" accept="image/*">
-                </div>
-
-                <div *ngIf="currentImagePreview" style="margin-top: 10px;">
-                    <img [src]="currentImagePreview" alt="Selected image" 
-                         style="max-height: 200px; max-width: 100%; border-radius: 4px; border: 1px solid #ccc;">
-                </div>
-
-                <input type="hidden" formControlName="imagePath">
-                <mat-error *ngIf="keyPointForm.get('imagePath')?.invalid && keyPointForm.get('imagePath')?.touched" style="font-size: 75%; margin-top: 5px; color: #f44336;">
-                    Image is required
-                </mat-error>
-            </div>
-
-            <mat-form-field appearance="outline">
-                <mat-label>Secret</mat-label>
-                <textarea matInput formControlName="secret" rows="2"></textarea>
-                <mat-error *ngIf="keyPointForm.get('secret')?.hasError('required')">Secret is required</mat-error>
-            </mat-form-field>
-
-            <div class="coords">
-                Lat: {{ keyPointForm.value.latitude | number:'1.4-4' }}, 
-                Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
-            </div>
-
-            <mat-checkbox formControlName="makePublic" style="margin-bottom: 16px;">
-                <span style="font-size: 14px;">Request to make this key point public (requires admin approval)</span>
-            </mat-checkbox>
-
-            <div class="buttons">
-                <button mat-stroked-button color="warn" type="button" (click)="isFormVisible = false">Cancel</button>
-                <button mat-raised-button color="primary" type="submit" [disabled]="keyPointForm.invalid">Add Point</button>
-            </div>
-        </form>
+    <!-- All Key Points Tab -->
+    <div *ngIf="activeTab === 'all'">
+      <div class="points-list" *ngIf="keyPoints.length > 0; else noPoints">
+          <div class="point-item" *ngFor="let kp of keyPoints; let i = index">
+              <div class="point-header">
+                  <strong>{{ i + 1 }}. {{ kp.name }}</strong>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                      <span *ngIf="kp.id && getChallengeCount(kp.id) > 0" 
+                            class="challenge-count-badge"
+                            (click)="viewChallenges(kp)"
+                            style="cursor: pointer;"
+                            title="Click to view/edit challenges ({{ getChallengeCount(kp.id) }} challenge(s))">
+                          <mat-icon style="font-size: 16px; width: 16px; height: 16px;">emoji_events</mat-icon>
+                          {{ getChallengeCount(kp.id) }}
+                      </span>
+                      <button class="btn-add-challenge" 
+                              (click)="openChallengeForm(kp)"
+                              *ngIf="kp.id">
+                          <mat-icon>emoji_events</mat-icon> Add Challenge
+                      </button>
+                  </div>
+              </div>
+              <p class="small-desc">{{ kp.description }}</p>
+              <img *ngIf="kp.imagePath" [src]="getImagePath(kp.imagePath)" alt="{{ kp.name }}" class="point-img">
+          </div>
       </div>
+
+      <ng-template #noPoints>
+          <div class="no-points-msg">
+              <mat-icon>location_on</mat-icon>
+              <p>No key points added yet.</p> 
+              <p>Click on the map to add the first point.</p>
+          </div>
+      </ng-template>
     </div>
 
     <!-- Add Public Key Point Tab -->
@@ -158,5 +115,243 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- Challenge Creation Dialog/Overlay -->
+<div *ngIf="isChallengeFormVisible" class="challenge-overlay">
+  <div class="challenge-dialog">
+    <div class="dialog-header">
+      <h3>{{ editingChallenge ? 'Edit Challenge' : 'Add Challenge to ' + selectedKeyPointForChallenge?.name }}</h3>
+      <button mat-icon-button (click)="closeChallengeForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <form [formGroup]="challengeForm" class="challenge-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Challenge Title</mat-label>
+        <input matInput formControlName="title" placeholder="e.g., Photo Challenge">
+        <mat-error *ngIf="challengeForm.get('title')?.hasError('required')">Title is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="3" placeholder="Describe what tourists need to do"></textarea>
+        <mat-error *ngIf="challengeForm.get('description')?.hasError('required')">Description is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Challenge Type</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="Location">Hidden Location</mat-option>
+          <mat-option value="Social">Social</mat-option>
+          <mat-option value="Misc">Miscellaneous</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>XP Points</mat-label>
+        <input matInput type="number" formControlName="xp" min="1">
+        <mat-error *ngIf="challengeForm.get('xp')?.hasError('required')">XP is required</mat-error>
+        <mat-error *ngIf="challengeForm.get('xp')?.hasError('min')">XP must be at least 1</mat-error>
+      </mat-form-field>
+
+      <!-- Activation Radius - only for Hidden Location challenges -->
+      <mat-form-field appearance="outline" *ngIf="challengeForm.get('type')?.value === 'Location'">
+        <mat-label>Activation Radius (meters)</mat-label>
+        <input matInput type="number" formControlName="activationRadiusMeters" min="1">
+        <mat-hint>Distance from key point where challenge becomes available</mat-hint>
+        <mat-error *ngIf="challengeForm.get('activationRadiusMeters')?.hasError('required')">Radius is required</mat-error>
+      </mat-form-field>
+
+      <!-- Social challenge specific fields -->
+      <mat-form-field appearance="outline" *ngIf="challengeForm.get('type')?.value === 'Social'">
+        <mat-label>Required Number of People</mat-label>
+        <input matInput type="number" formControlName="requiredNumberOfPeople" min="1">
+        <mat-hint>Number of people needed to complete this social encounter</mat-hint>
+        <mat-error *ngIf="challengeForm.get('requiredNumberOfPeople')?.hasError('min')">At least 1 person required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" *ngIf="challengeForm.get('type')?.value === 'Social'">
+        <mat-label>Social Radius (meters)</mat-label>
+        <input matInput type="number" formControlName="socialRadiusMeters" min="1">
+        <mat-hint>Radius within which tourists can join the social encounter</mat-hint>
+        <mat-error *ngIf="challengeForm.get('socialRadiusMeters')?.hasError('min')">At least 1 meter required</mat-error>
+      </mat-form-field>
+
+      <mat-checkbox formControlName="isRequiredForSecret" style="margin-bottom: 16px;">
+        <span style="font-size: 14px;">Required to unlock secret (tourist must complete this challenge)</span>
+      </mat-checkbox>
+
+      <!-- Image upload only for Hidden Location challenges -->
+      <div class="image-upload-container" style="margin-bottom: 15px;" *ngIf="challengeForm.get('type')?.value === 'Location'">
+        <div class="upload-btn-wrapper">
+          <button mat-stroked-button type="button" (click)="challengeImageInput.click()">
+            <mat-icon>add_photo_alternate</mat-icon> 
+            {{ challengeImagePreview || editingChallenge?.imagePath ? 'Change' : 'Choose' }} Hidden Location Image <span style="color: red;">*</span>
+          </button>
+          <input hidden #challengeImageInput type="file" (change)="onChallengeImageSelected($event)" accept="image/*">
+        </div>
+
+        <!-- Show preview for newly selected image -->
+        <div *ngIf="challengeImagePreview" style="margin-top: 10px;">
+          <p style="font-size: 12px; color: #666; margin-bottom: 5px;">Selected image preview:</p>
+          <img [src]="challengeImagePreview" alt="Challenge image" 
+               style="max-height: 200px; max-width: 100%; border-radius: 4px; border: 1px solid #ccc;">
+        </div>
+        
+        <!-- Show existing image when editing (if no new image selected) -->
+        <div *ngIf="!challengeImagePreview && editingChallenge?.imagePath" style="margin-top: 10px;">
+          <p style="font-size: 12px; color: #666; margin-bottom: 5px;">Current image:</p>
+          <img [src]="getFullImageUrl(editingChallenge!.imagePath)" alt="Challenge image" 
+               style="max-height: 200px; max-width: 100%; border-radius: 4px; border: 1px solid #ccc;">
+        </div>
+        
+        <!-- Required indicator when no image -->
+        <p *ngIf="!challengeImagePreview && !editingChallenge?.imagePath" 
+           style="font-size: 12px; color: #d32f2f; margin-top: 5px;">
+          <mat-icon style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">warning</mat-icon>
+          Image is required for Hidden Location challenges
+        </p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn-cancel" type="button" (click)="closeChallengeForm()">Cancel</button>
+        <button class="btn-submit" type="button" 
+                (click)="createChallenge()" 
+                [disabled]="challengeForm.invalid">
+          {{ editingChallenge ? 'Update Challenge' : 'Create Challenge' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div><!-- Key Point Modal -->
+<div *ngIf="isFormVisible" class="keypoint-overlay">
+  <div class="keypoint-dialog">
+    <div class="dialog-header">
+      <h3>New Key Point</h3>
+      <button mat-icon-button (click)="cancelKeyPointForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <form [formGroup]="keyPointForm" (ngSubmit)="addKeyPoint()" class="keypoint-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name">
+        <mat-error *ngIf="keyPointForm.get('name')?.hasError('required')">Name is required</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="description" rows="3"></textarea>
+        <mat-error *ngIf="keyPointForm.get('description')?.hasError('required')">Description is required</mat-error>
+      </mat-form-field>
+      <div class="image-upload-container" style="margin-bottom: 15px;">
+        <div class="upload-btn-wrapper">
+          <button mat-stroked-button type="button" (click)="fileInput.click()">
+            <mat-icon>add_photo_alternate</mat-icon> Choose Image
+          </button>
+          <input hidden #fileInput type="file" (change)="onFileSelected($event)" accept="image/*">
+        </div>
+        <div *ngIf="currentImagePreview" style="margin-top: 10px;">
+          <img [src]="currentImagePreview" alt="Selected image" style="max-height: 200px; max-width: 100%; border-radius: 4px; border: 1px solid #ccc;">
+        </div>
+        <input type="hidden" formControlName="imagePath">
+        <mat-error *ngIf="keyPointForm.get('imagePath')?.invalid && keyPointForm.get('imagePath')?.touched" style="font-size: 75%; margin-top: 5px; color: #f44336;">Image is required</mat-error>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Secret</mat-label>
+        <textarea matInput formControlName="secret" rows="2"></textarea>
+        <mat-error *ngIf="keyPointForm.get('secret')?.hasError('required')">Secret is required</mat-error>
+      </mat-form-field>
+      <div class="coords">
+        Lat: {{ keyPointForm.value.latitude | number:'1.4-4' }}, Lng: {{ keyPointForm.value.longitude | number:'1.4-4' }}
+      </div>
+      <mat-checkbox formControlName="makePublic" style="margin-bottom: 16px;">
+        <span style="font-size: 14px;">Request to make this key point public (requires admin approval)</span>
+      </mat-checkbox>
+      <div class="dialog-actions">
+        <button class="btn-cancel" type="button" (click)="cancelKeyPointForm()">Cancel</button>
+        <button class="btn-submit" type="submit" [disabled]="keyPointForm.invalid">Add Point</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Challenge List Dialog -->
+<div *ngIf="isChallengeListVisible" class="challenge-overlay">
+  <div class="challenge-dialog-list">
+    <div class="dialog-header-list">
+      <div>
+        <h2><mat-icon>emoji_events</mat-icon> Challenges for {{ selectedKeyPointForChallenge?.name }}</h2>
+        <p class="subtitle">Manage challenges for this key point</p>
+      </div>
+      <button mat-icon-button (click)="closeChallengeList()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    
+    <div class="challenge-list-content">
+      <div *ngIf="selectedKeyPointChallenges.length === 0" class="empty-state">
+        <mat-icon>emoji_events</mat-icon>
+        <h3>No challenges yet</h3>
+        <p>Add your first challenge to this key point</p>
+      </div>
+      
+      <div *ngFor="let challenge of selectedKeyPointChallenges" class="challenge-card">
+        <div class="challenge-card-header">
+          <div class="challenge-title-section">
+            <h3>{{ challenge.title }}</h3>
+            <div class="badge-container">
+              <span class="type-badge" [class.location]="challenge.type === 'Location'" 
+                    [class.social]="challenge.type === 'Social'" 
+                    [class.misc]="challenge.type === 'Misc'">
+                <mat-icon>{{ challenge.type === 'Location' ? 'location_on' : challenge.type === 'Social' ? 'people' : 'stars' }}</mat-icon>
+                {{ challenge.type }}
+              </span>
+              <span *ngIf="challenge.isRequiredForSecret" class="required-badge">
+                <mat-icon>lock</mat-icon> Required
+              </span>
+            </div>
+          </div>
+          <div class="challenge-card-actions">
+            <button mat-mini-fab color="primary" (click)="editChallenge(challenge)" 
+                    *ngIf="canEditChallenge(challenge)" title="Edit challenge">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-mini-fab color="warn" (click)="deleteChallenge(challenge)" 
+                    *ngIf="canEditChallenge(challenge)" title="Delete challenge">
+              <mat-icon>delete</mat-icon>
+            </button>
+            <span *ngIf="!canEditChallenge(challenge)" class="owner-label">
+              <mat-icon>lock</mat-icon> Created by another user
+            </span>
+          </div>
+        </div>
+        
+        <p class="challenge-card-description">{{ challenge.description }}</p>
+        
+        <div class="challenge-card-stats">
+          <div class="stat-item">
+            <mat-icon>stars</mat-icon>
+            <span>{{ challenge.xp }} XP</span>
+          </div>
+          <div class="stat-item" *ngIf="challenge.activationRadiusMeters">
+            <mat-icon>my_location</mat-icon>
+            <span>{{ challenge.activationRadiusMeters }}m radius</span>
+          </div>
+        </div>
+        
+        <div *ngIf="challenge.imagePath" class="challenge-card-image">
+          <img [src]="getFullImageUrl(challenge.imagePath)" alt="{{ challenge.title }}">
+        </div>
+      </div>
+    </div>
+    
+    <div class="dialog-footer">
+      <button mat-raised-button color="primary" (click)="closeChallengeList(); openChallengeForm(selectedKeyPointForChallenge!)">
+        <mat-icon>add_circle</mat-icon> Add New Challenge
+      </button>
+      <button mat-stroked-button (click)="closeChallengeList()">Close</button>
+    </div>
   </div>
 </div>

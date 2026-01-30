@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
   SocialEncounterDto,
   ActivateSocialEncounterRequest,
@@ -40,7 +41,19 @@ export class SocialEncounterService {
 
   getSocialEncounterByChallengeIdPublic(challengeId: number): Observable<SocialEncounterDto> {
     // Koristi TOURIST endpoint
-    return this.http.get<SocialEncounterDto>(`${this.touristUrl}/challenge/${challengeId}`);
+    // Tiho hendluj 404 greške (challenge označen kao Social ali nema social encounter config)
+    return this.http.get<SocialEncounterDto>(`${this.touristUrl}/challenge/${challengeId}`)
+      .pipe(
+        catchError((error) => {
+          // Ako je 404, vrati null umesto da propagira grešku
+          if (error.status === 404) {
+            console.log(`ℹ️ Social encounter config not found for challenge ${challengeId} (expected for non-social or misconfigured challenges)`);
+            return of(null as any); // Vrati null kao success
+          }
+          // Za druge greške, propagiraj dalje
+          throw error;
+        })
+      );
   }
 
   deleteSocialEncounter(id: number): Observable<void> {

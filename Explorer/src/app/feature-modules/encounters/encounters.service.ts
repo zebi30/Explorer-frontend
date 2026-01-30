@@ -20,6 +20,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class EncountersService {
   private readonly apiUrl = environment.apiHost + 'encounters/challenges';
+  private readonly authorApiUrl = environment.apiHost + 'author/challenges';
   private readonly touristApiUrl = environment.apiHost + 'tourist/encounters';
   private readonly hiddenLocationApiUrl = environment.apiHost + 'encounters/hidden-location';
 
@@ -58,6 +59,28 @@ export class EncountersService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  // ====== Author Challenge Management ======
+
+  createByAuthor(challenge: ChallengeDto): Observable<ChallengeDto> {
+    return this.http.post<ChallengeDto>(this.authorApiUrl, challenge);
+  }
+
+  createByAuthorWithImage(formData: FormData): Observable<ChallengeDto> {
+    return this.http.post<ChallengeDto>(this.authorApiUrl, formData);
+  }
+
+  updateByAuthor(id: number, challenge: ChallengeDto): Observable<ChallengeDto> {
+    return this.http.put<ChallengeDto>(`${this.authorApiUrl}/${id}`, challenge);
+  }
+
+  updateByAuthorWithImage(id: number, formData: FormData): Observable<ChallengeDto> {
+    return this.http.put<ChallengeDto>(`${this.authorApiUrl}/${id}`, formData);
+  }
+
+  deleteByAuthor(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.authorApiUrl}/${id}`);
   }
 
   
@@ -145,6 +168,14 @@ export class EncountersService {
   getHiddenLocationAttemptHistory(challengeId: number): Observable<HiddenLocationAttempt[]> {
     return this.http.get<HiddenLocationAttempt[]>(
       `${this.hiddenLocationApiUrl}/attempts/${challengeId}`
+    );
+  }
+
+  // ====== KeyPoint Challenges ======
+
+  getKeyPointChallenges(keyPointId: number): Observable<ChallengeDto[]> {
+    return this.http.get<ChallengeDto[]>(
+      `${this.apiUrl}/keypoint/${keyPointId}`
     );
   }
 }
