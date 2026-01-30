@@ -1,0 +1,218 @@
+<!-- src/app/feature-modules/encounters/leaderboard/leaderboard.component.html -->
+
+<div class="leaderboard-container">
+  <!-- Header -->
+  <div class="leaderboard-header">
+    <div class="header-content">
+      <mat-icon class="trophy-icon">emoji_events</mat-icon>
+      <h1 class="title">Leaderboard</h1>
+    </div>
+    <button mat-icon-button (click)="refresh()" class="refresh-btn" matTooltip="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group [selectedIndex]="activeTab === 'all' ? 0 : 1" (selectedIndexChange)="onTabChange($event)">
+    
+    <!-- All Tourists Tab -->
+    <mat-tab label="All Tourists">
+      <!-- Time Filters -->
+      <div class="filters-section">
+        <mat-chip-listbox [(ngModel)]="selectedFilter" (change)="onFilterChange($event.value)">
+          <mat-chip-option 
+            *ngFor="let filter of timeFilters" 
+            [value]="filter.value"
+            [selected]="selectedFilter === filter.value">
+            {{ filter.label }}
+          </mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading leaderboard...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="errorMessage && !isLoading" class="error-container">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ errorMessage }}</p>
+        <button mat-raised-button color="primary" (click)="refresh()">Try Again</button>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div *ngIf="!isLoading && !errorMessage" class="leaderboard-table">
+        <div class="table-header">
+          <div class="col-rank">Rank</div>
+          <div class="col-username">Player</div>
+          <div class="col-xp">Total XP</div>
+          <div class="col-challenges">Challenges</div>
+          <div class="col-tours">Tours</div>
+          <div class="col-coins">Coins</div>
+        </div>
+
+        <!-- Leaderboard Entries -->
+        <div 
+          *ngFor="let entry of leaderboardEntries" 
+          class="leaderboard-entry"
+          [class.current-user]="isCurrentUser(entry.userId)"
+          [ngClass]="getRankClass(entry.currentRank)">
+          
+          <!-- Rank -->
+          <div class="col-rank">
+            <span class="rank-number" *ngIf="entry.currentRank > 3">
+              {{ entry.currentRank }}<sup>{{ getRankSuffix(entry.currentRank) }}</sup>
+            </span>
+            <span class="medal" *ngIf="entry.currentRank <= 3">
+              {{ getMedalIcon(entry.currentRank) }}
+            </span>
+          </div>
+
+          <!-- Username -->
+          <div class="col-username">
+            <div class="username-container">
+              <span class="username">{{ entry.username }}</span>
+              <mat-icon *ngIf="isCurrentUser(entry.userId)" class="you-badge" matTooltip="This is you!">
+                person
+              </mat-icon>
+            </div>
+          </div>
+
+          <!-- Total XP -->
+          <div class="col-xp">
+            <mat-icon class="stat-icon">star</mat-icon>
+            <span>{{ entry.totalXP | number }}</span>
+          </div>
+
+          <!-- Completed Challenges -->
+          <div class="col-challenges">
+            <mat-icon class="stat-icon">flag</mat-icon>
+            <span>{{ entry.completedChallenges }}</span>
+          </div>
+
+          <!-- Completed Tours -->
+          <div class="col-tours">
+            <mat-icon class="stat-icon">tour</mat-icon>
+            <span>{{ entry.completedTours }}</span>
+          </div>
+
+          <!-- Adventure Coins -->
+          <div class="col-coins">
+            <mat-icon class="stat-icon">monetization_on</mat-icon>
+            <span>{{ entry.adventureCoins | number }}</span>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="leaderboardEntries.length === 0" class="empty-state">
+          <mat-icon>leaderboard</mat-icon>
+          <p>No entries found</p>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!isLoading && totalPages > 1" class="pagination">
+        <button 
+          mat-icon-button 
+          [disabled]="currentPage === 1" 
+          (click)="onPageChange(currentPage - 1)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        
+        <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+        
+        <button 
+          mat-icon-button 
+          [disabled]="currentPage === totalPages" 
+          (click)="onPageChange(currentPage + 1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </mat-tab>
+
+    <!-- My Stats Tab -->
+    <mat-tab label="My Stats">
+      <div class="my-stats-container">
+        <!-- Loading State -->
+        <div *ngIf="isLoadingMyStats" class="loading-container">
+          <mat-spinner></mat-spinner>
+          <p>Loading your stats...</p>
+        </div>
+
+        <!-- My Stats Card -->
+        <div *ngIf="!isLoadingMyStats && myStats" class="my-stats-card">
+          <!-- Rank Badge -->
+          <div class="rank-badge" [ngClass]="getRankClass(myStats.currentRank)">
+            <span class="rank-number" *ngIf="myStats.currentRank > 3">
+              #{{ myStats.currentRank }}
+            </span>
+            <span class="medal-large" *ngIf="myStats.currentRank <= 3">
+              {{ getMedalIcon(myStats.currentRank) }}
+            </span>
+            <p class="rank-label">Your Rank</p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <!-- Total XP -->
+            <div class="stat-item primary">
+              <mat-icon>star</mat-icon>
+              <div class="stat-content">
+                <p class="stat-value">{{ myStats.totalXP | number }}</p>
+                <p class="stat-label">Total XP</p>
+              </div>
+            </div>
+
+            <!-- Completed Challenges -->
+            <div class="stat-item">
+              <mat-icon>flag</mat-icon>
+              <div class="stat-content">
+                <p class="stat-value">{{ myStats.completedChallenges }}</p>
+                <p class="stat-label">Challenges</p>
+              </div>
+            </div>
+
+            <!-- Completed Tours -->
+            <div class="stat-item">
+              <mat-icon>tour</mat-icon>
+              <div class="stat-content">
+                <p class="stat-value">{{ myStats.completedTours }}</p>
+                <p class="stat-label">Tours</p>
+              </div>
+            </div>
+
+            <!-- Adventure Coins -->
+            <div class="stat-item">
+              <mat-icon>monetization_on</mat-icon>
+              <div class="stat-content">
+                <p class="stat-value">{{ myStats.adventureCoins | number }}</p>
+                <p class="stat-label">Adventure Coins</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Last Updated -->
+          <div class="last-updated">
+            <mat-icon>update</mat-icon>
+            <span>Last updated: {{ myStats.lastUpdated | date: 'medium' }}</span>
+          </div>
+
+          <!-- Club Info (if applicable) -->
+          <div *ngIf="myStats.clubId" class="club-info">
+            <mat-icon>groups</mat-icon>
+            <span>Member of Club #{{ myStats.clubId }}</span>
+          </div>
+        </div>
+
+        <!-- No Stats State -->
+        <div *ngIf="!isLoadingMyStats && !myStats" class="empty-state">
+          <mat-icon>analytics</mat-icon>
+          <p>No stats available yet</p>
+          <p class="hint">Complete challenges and tours to start earning XP!</p>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

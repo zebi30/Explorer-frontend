@@ -56,7 +56,7 @@ import { ActiveSocialEncounterComponent } from '../../feature-modules//encounter
 import { SocialEncounterFormComponent } from 'src/app/feature-modules/encounters/social-encounter/social-encounter-form/social-encounter-form.component';
 import { ManageSocialEncountersComponent } from 'src/app/feature-modules/encounters/manage-social-encounters/manage-social-encounters.component';
 import { TouristChallengeCreateComponent } from 'src/app/feature-modules/encounters/social-encounter/tourist-challenge-create/tourist-challenge-create.component';
-
+import { LeaderboardComponent } from '../../feature-modules/encounters/leaderboard/leaderboard.component';
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
   {path: 'home', component: HomeComponent},
@@ -104,7 +104,7 @@ const routes: Routes = [
   { path: 'encounters/available', component: TouristEncountersComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'encounters/create', component: TouristChallengeFormComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   { path: 'encounters/hidden/:id', component: HiddenLocationEncounterComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
-  
+  { path: 'leaderboard', component: LeaderboardComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] } },
   // Admin Encounter Routes
   { path: 'admin/encounters/approvals', component: AdminChallengeApprovalComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   

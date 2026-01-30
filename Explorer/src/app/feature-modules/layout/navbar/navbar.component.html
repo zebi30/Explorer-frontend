@@ -14,7 +14,15 @@
             routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']"
             routerLinkActive="nav-btn-active">Blog</a>
-              <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
+          <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
+          
+          <!-- NEW: Leaderboard Link for Tourists -->
+          <a *ngIf="user.role === 'tourist'" class="nav-btn nav-btn-special" [routerLink]="['/leaderboard']"
+            routerLinkActive="nav-btn-active" matTooltip="View Leaderboard">
+            <mat-icon>emoji_events</mat-icon>
+            <span>Leaderboard</span>
+          </a>
+          
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
             <mat-icon>arrow_drop_down</mat-icon>
@@ -56,11 +64,7 @@
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
               <button mat-menu-item [routerLink]="['tour-reviews']">My Reviews</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
-<<<<<<< HEAD
               <button mat-menu-item [routerLink]="['/all-encounters']">Start Encounters</button>
-=======
-              <button mat-menu-item [routerLink]="['/search-distance']">Search tours (distance)</button>
->>>>>>> 9fe9a7748aec210410e4ed994ce2ac7f730ae452
             </ng-container>
           </mat-menu>
         </ng-container>

@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialModule } from '../../infrastructure/material/material.module';
 import { ChallengeListComponent } from './challenge-list/challenge-list.component';
 import { ChallengeDetailsComponent } from './challenge-details/challenge-details.component';
@@ -21,6 +21,9 @@ import { TouristEncountersComponent } from './tourist-encounters/tourist-encount
 import { TouristChallengeFormComponent } from './tourist-challenge-form/tourist-challenge-form.component';
 import { AdminChallengeApprovalComponent } from './admin-challenge-approval/admin-challenge-approval.component';
 import { HiddenLocationEncounterComponent } from './hidden-location-encounter/hidden-location-encounter.component';
+import { LeaderboardComponent } from './leaderboard/leaderboard.component';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatChipsModule } from '@angular/material/chips';
 
 @NgModule({
   declarations: [
@@ -42,11 +45,11 @@ import { HiddenLocationEncounterComponent } from './hidden-location-encounter/hi
     SocialEncounterFormComponent,
      ManageSocialEncountersComponent,
      TouristChallengeCreateComponent,
-
+    LeaderboardComponent,
     HiddenLocationEncounterComponent,
 
   ],
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, SharedModule, MaterialModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, SharedModule, MaterialModule, MatTabsModule, MatChipsModule],
   exports: [
     ChallengeListComponent,
     ChallengeDetailsComponent,
