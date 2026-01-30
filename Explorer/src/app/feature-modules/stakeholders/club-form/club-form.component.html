@@ -1,15 +1,68 @@
-<form [formGroup]="clubForm" (ngSubmit)="shouldEdit ? updateClub() : addClub()">
-    <mat-form-field>
-        <input matInput placeholder="Name" formControlName="name">
-    </mat-form-field>
-    <mat-form-field>
-        <textarea matInput placeholder="Description" formControlName="description"></textarea>
-    </mat-form-field>
-    <mat-form-field>
-        <input matInput placeholder="Image URIs (comma-separated)" formControlName="imageUris">
-    </mat-form-field>
-    
-    <button mat-raised-button color="primary" type="submit" [disabled]="clubForm.invalid">
-        {{ shouldEdit ? 'Save Changes' : 'Add Club' }}
-    </button>
-</form>
+<div class="form-container-page">
+    <mat-card class="form-card">
+        <mat-card-header>
+            <mat-card-title>
+                <h2>{{ shouldEdit ? 'Edit Club Settings' : 'Create a New Community' }}</h2>
+            </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <form [formGroup]="clubForm" (ngSubmit)="submit()">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Club Name</mat-label>
+                    <input matInput placeholder="Enter club name" formControlName="name">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Description</mat-label>
+                    <textarea matInput placeholder="What is this club about?" formControlName="description" rows="4"></textarea>
+                </mat-form-field>
+
+                <div class="image-gallery-container" *ngIf="allImageUris.length > 0 || previewUrls.length > 0">
+                    <label class="file-label">Club Images ({{allImageUris.length + previewUrls.length}})</label>
+                    <div class="image-grid">
+                        <div class="image-item" *ngFor="let url of allImageUris; let i = index">
+                            <img [src]="url" alt="Existing image">
+                            <button type="button" class="remove-btn" (click)="removeExistingImage(i)">
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                        </div>
+                        <div class="image-item preview" *ngFor="let url of previewUrls; let i = index">
+                            <img [src]="url" alt="New preview">
+                            <button type="button" class="remove-btn" (click)="removeNewImage(i)">
+                                <mat-icon>cancel</mat-icon>
+                            </button>
+                            <div class="new-label">New</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="file-upload-section">
+                    <label class="file-label">Add More Images</label>
+                    <div class="upload-controls">
+                        <button type="button" mat-stroked-button (click)="fileInput.click()">
+                            <mat-icon>library_add</mat-icon>
+                            Select Images from Computer
+                        </button>
+                        <input #fileInput type="file" (change)="onFilesSelected($event)" hidden accept="image/*" multiple>
+                    </div>
+                    <p class="help-text">You can select multiple images at once.</p>
+                </div>
+
+                <div class="status-section" *ngIf="shouldEdit">
+                    <mat-slide-toggle formControlName="isActive" color="primary">
+                        Club is Active
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="form-actions">
+                    <button mat-raised-button color="primary" type="submit" 
+                        [disabled]="clubForm.invalid || (allImageUris.length === 0 && selectedFiles.length === 0)">
+                        <mat-icon>save</mat-icon> {{ shouldEdit ? 'Save Changes' : 'Create Club' }}
+                    </button>
+                    <button mat-button type="button" routerLink="/clubs">Cancel</button>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</div>

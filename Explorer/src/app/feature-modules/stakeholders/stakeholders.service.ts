@@ -148,4 +148,10 @@ export class StakeholdersService {
     return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
   }
 
+  searchResources(query: string, type: number): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiHost}community/clubs/1/posts/search-resources`, {
+        params: { query, type }
+    });
+}
+
 }
