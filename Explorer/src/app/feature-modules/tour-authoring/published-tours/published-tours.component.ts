@@ -12,6 +12,7 @@ export class PublishedToursComponent implements OnInit {
 
   publishedTours: PublishedTour[] = [];
   filteredTours: PublishedTour[] = [];
+  savedTourIds: number[] = [];
   isLoading = true;
   errorMessage = '';
 
@@ -36,7 +37,13 @@ export class PublishedToursComponent implements OnInit {
       next: (tours: PublishedTour[]) => {
         this.publishedTours = tours;
         this.filteredTours = [...tours];
-        this.isLoading = false;
+        this.publishedToursService.getSavedTours().subscribe({
+          next: (savedTours: PublishedTour[]) => {
+            this.savedTourIds = savedTours.map(t => t.id);
+            this.isLoading = false;
+          },
+          error: () => { this.isLoading = false; }
+        });
       },
       error: (error: any) => {
         console.error('Error loading tours:', error);
@@ -46,31 +53,27 @@ export class PublishedToursComponent implements OnInit {
     });
   }
 
- applyFilters(): void {
-  this.filteredTours = this.publishedTours.filter(tour => {
-    const matchesDifficulty =
-      this.selectedDifficulty === 'all' ||
-      tour.difficulty.toLowerCase() === this.selectedDifficulty;
+  applyFilters(): void {
+    this.filteredTours = this.publishedTours.filter(tour => {
+      const matchesDifficulty =
+        this.selectedDifficulty === 'all' ||
+        tour.difficulty.toLowerCase() === this.selectedDifficulty;
 
-    const matchesPrice =
-      this.selectedPriceRange === 'all' ||
-      this.checkPriceRange(tour.price, this.selectedPriceRange);
+      const matchesPrice =
+        this.selectedPriceRange === 'all' ||
+        this.checkPriceRange(tour.price, this.selectedPriceRange);
 
-    const matchesSearch =
-      !this.searchQuery ||
-      tour.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-      tour.description.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-      tour.tags.some(tag =>
-        tag.toLowerCase().includes(this.searchQuery.toLowerCase())
-      );
+      const matchesSearch =
+        !this.searchQuery ||
+        tour.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        tour.description.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        tour.tags.some(tag =>
+          tag.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
 
-    return matchesDifficulty && matchesPrice && matchesSearch;
-  });
-}
-
-
-
-
+      return matchesDifficulty && matchesPrice && matchesSearch;
+    });
+  }
 
   checkPriceRange(price: number, range: string): boolean {
     switch (range) {
@@ -111,12 +114,35 @@ export class PublishedToursComponent implements OnInit {
   }
 
   getDifficultyColor(difficulty: string): string {
-  switch (difficulty.toLowerCase()) {
-    case 'easy': return '#34d399';       // zeleno
-    case 'moderate': return '#fbbf24';   // žuto
-    case 'challenging': return '#f87171'; // crveno
-    default: return '#94a3b8';            // sivo
+    switch (difficulty.toLowerCase()) {
+      case 'easy': return '#34d399';       // zeleno
+      case 'moderate': return '#fbbf24';   // žuto
+      case 'challenging': return '#f87171'; // crveno
+      default: return '#94a3b8';            // sivo
+    }
   }
-}
+
+  toggleBookmark(tourId: number, event: Event): void {
+    event.stopPropagation();
+    const isSaved = this.savedTourIds.includes(tourId);
+
+    if (isSaved) {
+      this.publishedToursService.removeBookmark(tourId).subscribe(() => {
+        this.savedTourIds = this.savedTourIds.filter(id => id !== tourId);
+      });
+    } else {
+      this.publishedToursService.bookmarkTour(tourId).subscribe(() => {
+        this.savedTourIds.push(tourId);
+      });
+    }
+  }
+
+  isSaved(tourId: number): boolean {
+    return this.savedTourIds.includes(tourId);
+  }
+
+  goToSavedTours(): void {
+    this.router.navigate(['/saved-tours']);
+  }
 
 }

@@ -6,6 +6,12 @@
         <p class="eyebrow">Curated by Local Experts</p>
         <h1 class="h1">Published Tours</h1>
         <p class="p-lg">Explore unique tours created by passionate travelers and local guides</p>
+        <div class="hero-actions">
+        <button class="btn-outline-slide hero-cta" (click)="goToSavedTours()">
+          <mat-icon>favorite_border</mat-icon>
+          <span>Saved Tours</span>
+        </button>
+      </div>
       </div>
     </div>
   </section>
@@ -128,8 +134,10 @@
               {{ tour.difficulty }}
             </div>
             <div class="image-actions" (click)="$event.stopPropagation()">
-              <button class="wishlist-btn" (click)="$event.stopPropagation()" aria-label="Favorite">
-                <mat-icon>favorite_border</mat-icon>
+              <button class="wishlist-btn" (click)="toggleBookmark(tour.id, $event)" aria-label="Favorite">
+                <mat-icon>
+                  {{ isSaved(tour.id) ? 'favorite' : 'favorite_border' }}
+                </mat-icon>
               </button>
               <button class="wishlist-btn" (click)="$event.stopPropagation(); repostTour(tour.id)" aria-label="Repost">
                 <mat-icon>repeat</mat-icon>
