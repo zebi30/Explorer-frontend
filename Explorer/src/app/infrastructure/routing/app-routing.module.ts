@@ -47,6 +47,7 @@ import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-
 import { UserFollowsComponent } from 'src/app/feature-modules/stakeholders/user-follows/user-follows.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 import { BlogBookmarkedComponent } from '../../feature-modules/blog/blog-bookmarked/blog-bookmarked.component';
+import { SavedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/saved-tours/saved-tours.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -106,7 +107,8 @@ const routes: Routes = [
   { path: 'admin/problems', component: AdminProblemListComponent, canActivate: [AuthGuard] },
   { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
   { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] },
-  { path: 'user-profile/:id/follows', component: UserFollowsComponent }
+  { path: 'user-profile/:id/follows', component: UserFollowsComponent },
+  { path: 'saved-tours', component: SavedToursComponent, canActivate: [AuthGuard] }
 
 ];
 
