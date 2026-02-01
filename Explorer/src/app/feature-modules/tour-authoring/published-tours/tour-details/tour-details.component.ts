@@ -97,6 +97,7 @@ export class TourDetailsComponent implements OnInit {
     }
   ];
 
+  savedTourIds: number[] = [];
   newCommentText = '';
   newCommentRating = 5;
 
@@ -112,6 +113,7 @@ export class TourDetailsComponent implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.loadTourDetails(id);
+      this.loadSavedTourStatus();
     }
     this.shoppingCartService.cart$.subscribe(cart => {
       this.shoppingCart = cart;
@@ -251,5 +253,33 @@ export class TourDetailsComponent implements OnInit {
 
   contactAuthor(): void {
     console.log('Contact author:', this.tourDetails?.authorName);
+  }
+  
+  loadSavedTourStatus(): void {
+    this.publishedToursService.getSavedTours().subscribe(tours => {
+      this.savedTourIds = tours.map(t => t.id);
+    });
+  }
+
+  isSaved(tourId: number): boolean {
+    return this.savedTourIds.includes(tourId);
+  }
+
+  toggleBookmark(tourId: number): void {
+    if (this.isSaved(tourId)) {
+      this.publishedToursService.removeBookmark(tourId).subscribe({
+        next: () => {
+          this.savedTourIds = this.savedTourIds.filter(id => id !== tourId);
+          this.snackBar.open('Removed from saved tours', 'Close', { duration: 2000 });
+        }
+      });
+    } else {
+      this.publishedToursService.bookmarkTour(tourId).subscribe({
+        next: () => {
+          this.savedTourIds.push(tourId);
+          this.snackBar.open('Added to saved tours!', 'Close', { duration: 2000 });
+        }
+      });
+    }
   }
 }
