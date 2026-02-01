@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PublishedToursService } from '../published-tours.service';
 import { PublishedTour } from '../../model/published-tours.model';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 @Component({
   selector: 'xp-saved-tours',
@@ -14,7 +15,8 @@ export class SavedToursComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private stakeholdersService: StakeholdersService
   ) {}
 
   ngOnInit(): void {
@@ -26,11 +28,27 @@ export class SavedToursComponent implements OnInit {
     this.publishedToursService.getSavedTours().subscribe({
       next: (tours: PublishedTour[]) => {
         this.savedTours = tours;
+        
+        this.savedTours.forEach(tour => {
+          console.log('Tura:', tour.name, 'AuthorID:', tour.authorId);
+
+          // IZMENA JE OVDE: Proveravamo da li je ID definisan, čak i ako je 0
+          if (tour.authorId !== undefined && tour.authorId !== null) {
+            this.stakeholdersService.getUser(tour.authorId).subscribe({
+              next: (user: any) => { 
+                console.log('Stigao korisnik za ID ' + tour.authorId + ':', user);
+                tour.authorName = user.username;
+              },
+              error: (err) => {
+                console.error('Greška pri dobavljanju korisnika:', err);
+                tour.authorName = 'Unknown Author';
+              }
+            });
+          }
+        });
         this.isLoading = false;
       },
-      error: () => {
-        this.isLoading = false;
-      }
+      error: () => { this.isLoading = false; }
     });
   }
 

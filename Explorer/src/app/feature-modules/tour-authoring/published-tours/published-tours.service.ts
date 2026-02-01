@@ -40,6 +40,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
               duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
               firstKeyPoint: firstKp || null,
               imageUrl: '', // placeholder
+              authorId: dto.authorId || dto.AuthorId,
               authorName: 'Anonymous', // placeholder
               publishedDate: new Date().toISOString() // placeholder
             };
@@ -76,6 +77,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
               duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
               firstKeyPoint: firstKp || null,
               imageUrl: '', 
+              authorId: dto.authorId || dto.AuthorId,
               authorName: 'Anonymous',
               publishedDate: new Date().toISOString()
             };
