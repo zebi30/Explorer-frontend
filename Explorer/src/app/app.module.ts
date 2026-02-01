@@ -5,6 +5,7 @@ import { AppComponent } from './app.component';
 import { LayoutModule } from './feature-modules/layout/layout.module';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MaterialModule } from './infrastructure/material/material.module';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdministrationModule } from './feature-modules/administration/administration.module';
 import { BlogModule } from './feature-modules/blog/blog.module';
 import { MarketplaceModule } from './feature-modules/marketplace/marketplace.module';
@@ -18,6 +19,7 @@ import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { NoopMatSnackBar } from './shared/noop-snack-bar.service';
 
 @NgModule({
   declarations: [
@@ -47,6 +49,10 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
       useClass: ApiInterceptor,
       multi: true,
     },
+    {
+      provide: MatSnackBar,
+      useClass: NoopMatSnackBar
+    }
   ],
   bootstrap: [AppComponent]
 })
