@@ -1,1 +1,88 @@
-<p>saved-tours works!</p>
+<div class="saved-tours-page">
+  <section class="saved-hero">
+    <div class="container">
+      <div class="hero-content">
+        <p class="eyebrow">Your Personal Collection</p>
+        <h1 class="h1">Saved Tours</h1>
+        <p class="p-lg">The world is waiting for you. Here are the adventures you've bookmarked for later.</p>
+        <div class="hero-actions">
+          <button class="back-btn" routerLink="/published-tours">
+            <mat-icon>arrow_back</mat-icon>
+            <span>Back to All Tours</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tours-listing">
+    <div class="container">
+      
+      <div *ngIf="isLoading" class="loading-state">
+        <mat-icon class="spinning">refresh</mat-icon>
+        <p class="p">Loading your saved tours...</p>
+      </div>
+
+      <div *ngIf="!isLoading && savedTours.length === 0" class="empty-state">
+        <mat-icon>favorite_border</mat-icon>
+        <h3 class="h3">No saved tours yet</h3>
+        <p class="p">Start exploring and save the tours you love by clicking the heart icon</p>
+        <button class="btn-outline-slide browse-tours-btn" routerLink="/published-tours">
+          Browse Tours
+        </button>
+      </div>
+
+      <div *ngIf="!isLoading && savedTours.length > 0" class="tours-grid">
+        <article 
+          *ngFor="let tour of savedTours" 
+          class="tour-card-detailed"
+          (click)="openTourDetails(tour.id)">
+          
+          <div class="tour-image-wrapper">
+            <img [src]="tour.imageUrl" [alt]="tour.name" loading="lazy" />
+            <div class="tour-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
+              {{ tour.difficulty }}
+            </div>
+            <div class="image-actions" (click)="$event.stopPropagation()">
+              <button class="wishlist-btn" (click)="removeBookmark(tour.id, $event)" aria-label="Remove from saved">
+                <mat-icon>favorite</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="tour-card-body">
+            <div class="tour-tags">
+              <span class="tag" *ngFor="let tag of tour.tags">{{ tag }}</span>
+            </div>
+
+            <h3 class="h3 tour-title">{{ tour.name }}</h3>
+            <p class="p tour-description">{{ tour.description }}</p>
+
+            <div class="tour-meta">
+              <div class="meta-item">
+                <mat-icon>straighten</mat-icon>
+                <span>{{ tour.distance }} km</span>
+              </div>
+              <div class="meta-item">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ formatDuration(tour.duration) }}</span>
+              </div>
+            </div>
+
+            <div class="tour-footer">
+              <div class="author-info">
+                <div class="author-avatar"></div>
+                <div>
+                  <p class="author-name">{{ tour.authorName || 'Anonymous' }}</p>
+                </div>
+              </div>
+              <div class="tour-price">
+                <span class="price-amount">€{{ tour.price }}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
