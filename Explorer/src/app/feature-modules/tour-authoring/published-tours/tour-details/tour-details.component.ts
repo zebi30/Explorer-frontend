@@ -294,4 +294,10 @@ export class TourDetailsComponent implements OnInit {
       });
     }
   }
+
+  goToAuthorProfile(authorId: number | undefined): void {
+    if (authorId) {
+      this.router.navigate(['/user-profile', authorId]);
+    }
+  }
 }

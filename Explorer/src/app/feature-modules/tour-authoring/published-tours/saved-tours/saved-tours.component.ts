@@ -77,4 +77,9 @@ export class SavedToursComponent implements OnInit {
       default: return '#94a3b8';
     }
   }
+
+  goToAuthorProfile(authorId: number, event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/user-profile', authorId]);
+  }
 }

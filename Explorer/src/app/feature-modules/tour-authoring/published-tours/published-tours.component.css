@@ -427,6 +427,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  cursor: pointer;
+}
+
+.author-link:hover {
+  text-decoration: underline;
+  color: var(--color-tertiary);
 }
 
 .author-avatar {

@@ -173,10 +173,10 @@
             </div>
 
             <div class="tour-footer">
-              <div class="author-info">
+              <div class="author-info" (click)="goToAuthorProfile(tour.authorId, $event)">
                 <div class="author-avatar"></div>
                 <div>
-                  <p class="author-name">{{ tour.authorName || 'Anonymous' }}</p>
+                  <p class="author-name author-link">{{ tour.authorName || 'Anonymous' }}</p>
                   <p class="author-date">{{ tour.publishedDate | date: 'MMM d, y' }}</p>
                 </div>
               </div>

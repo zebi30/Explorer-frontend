@@ -159,4 +159,9 @@ export class PublishedToursComponent implements OnInit {
     this.router.navigate(['/saved-tours']);
   }
 
+  goToAuthorProfile(authorId: number, event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/user-profile', authorId]);
+  }
+
 }
