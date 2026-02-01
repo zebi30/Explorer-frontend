@@ -26,7 +26,15 @@
             </span>
           </div>
 
-          <h1 class="h1">{{ tourDetails.name }}</h1>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="h1">{{ tourDetails.name }}</h1>
+            <button 
+              class="wishlist-btn-detail" 
+              [class.is-saved]="isSaved(tourDetails.id)"
+              (click)="toggleBookmark(tourDetails.id)">
+              <mat-icon>{{ isSaved(tourDetails.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+            </button>
+          </div>
 
           <div class="tour-meta-hero">
             <span
@@ -235,10 +243,21 @@
           </div>
 
           <!-- Author -->
-          <div class="author-card card">
-            <h3 class="h3">
-              {{ tourDetails.authorName || 'Author Name' }}
-            </h3>
+          <div class="author-card card clickable-author" (click)="goToAuthorProfile(tourDetails.authorId)">
+            <div class="author-profile-layout">
+              <div class="author-avatar-large">
+                {{ (tourDetails.authorName || 'A').charAt(0).toUpperCase() }}
+              </div>
+              <div class="author-info-main">
+                <p class="author-label">Created by</p>
+                <h3 class="h3 author-name-link">{{ tourDetails.authorName || 'Anonymous' }}</h3>
+              </div>
+              <div class="author-action">
+                <button class="btn-outline-sm">
+                  View Profile
+                </button>
+              </div>
+            </div>
           </div>
 
         </div>

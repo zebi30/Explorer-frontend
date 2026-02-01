@@ -14,4 +14,5 @@ export interface PublishedTour {
   duration: number;           
   firstKeyPoint: KeyPointDto;
   imageUrl?: string;
+  authorId: number;
 }

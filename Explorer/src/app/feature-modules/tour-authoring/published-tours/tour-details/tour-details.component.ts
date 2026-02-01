@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ShoppingCart } from '../../../marketplace/model/shopping-cart.model';
 import { ShoppingCartService } from '../../../marketplace/shopping-cart.service';
 import { Tour } from '../../authoring/model/tour.model';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 interface Review {
   id: number;
@@ -97,6 +98,7 @@ export class TourDetailsComponent implements OnInit {
     }
   ];
 
+  savedTourIds: number[] = [];
   newCommentText = '';
   newCommentRating = 5;
 
@@ -104,7 +106,8 @@ export class TourDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private publishedToursService: PublishedToursService,
-    private shoppingCartService: ShoppingCartService, 
+    private shoppingCartService: ShoppingCartService,
+    private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar 
   ) {}
 
@@ -112,6 +115,7 @@ export class TourDetailsComponent implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (id) {
       this.loadTourDetails(id);
+      this.loadSavedTourStatus();
     }
     this.shoppingCartService.cart$.subscribe(cart => {
       this.shoppingCart = cart;
@@ -124,6 +128,16 @@ export class TourDetailsComponent implements OnInit {
     this.publishedToursService.getPublishedTours().subscribe({
       next: (tours) => {
         this.tourDetails = tours.find(t => t.id === tourId) || null;
+        if (this.tourDetails && this.tourDetails.authorId) {
+          this.stakeholdersService.getUser(this.tourDetails.authorId).subscribe({
+            next: (user: any) => {
+              if (this.tourDetails) this.tourDetails.authorName = user.username;
+            },
+            error: () => {
+              if (this.tourDetails) this.tourDetails.authorName = 'Unknown Author';
+            }
+          });
+        }
         this.isLoading = false;
       },
       error: () => {
@@ -251,5 +265,39 @@ export class TourDetailsComponent implements OnInit {
 
   contactAuthor(): void {
     console.log('Contact author:', this.tourDetails?.authorName);
+  }
+  
+  loadSavedTourStatus(): void {
+    this.publishedToursService.getSavedTours().subscribe(tours => {
+      this.savedTourIds = tours.map(t => t.id);
+    });
+  }
+
+  isSaved(tourId: number): boolean {
+    return this.savedTourIds.includes(tourId);
+  }
+
+  toggleBookmark(tourId: number): void {
+    if (this.isSaved(tourId)) {
+      this.publishedToursService.removeBookmark(tourId).subscribe({
+        next: () => {
+          this.savedTourIds = this.savedTourIds.filter(id => id !== tourId);
+          this.snackBar.open('Removed from saved tours', 'Close', { duration: 2000 });
+        }
+      });
+    } else {
+      this.publishedToursService.bookmarkTour(tourId).subscribe({
+        next: () => {
+          this.savedTourIds.push(tourId);
+          this.snackBar.open('Added to saved tours!', 'Close', { duration: 2000 });
+        }
+      });
+    }
+  }
+
+  goToAuthorProfile(authorId: number | undefined): void {
+    if (authorId) {
+      this.router.navigate(['/user-profile', authorId]);
+    }
   }
 }
