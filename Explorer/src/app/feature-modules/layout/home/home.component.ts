@@ -1,11 +1,14 @@
 ﻿import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subscription, of } from 'rxjs';
+import { catchError, finalize, take } from 'rxjs/operators';
 import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { PublishedTour } from '../../tour-authoring/model/published-tours.model';
 import { PublishedToursService } from '../../tour-authoring/published-tours/published-tours.service';
+import { ToursApiService } from 'src/app/shared/tours-api.service';
+import { Tour } from '../../tour-authoring/authoring/model/tour.model';
+import { NotificationService } from 'src/app/shared/notification.service';
 
 type UserRole = 'tourist' | 'author' | 'administrator' | '';
 
@@ -63,6 +66,10 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   errorMessage: string | null = null;
   homeTours: PublishedTour[] = [];
   isNavigating = false;
+
+  recommendedTours: Tour[] = [];
+  recommendedLoading = false;
+  recommendedError: string | null = null;
 
   isAuthenticated = false;
   currentUserRole: UserRole = '';
@@ -163,7 +170,9 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private toursApi: ToursApiService,
+    private notifier: NotificationService
   ) { }
 
   ngOnInit(): void {
@@ -172,6 +181,12 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.userSubscription = this.authService.user$.subscribe(user => {
       this.isAuthenticated = !!user?.username;
       this.currentUserRole = (user?.role || '').toLowerCase() as UserRole;
+      if (this.isAuthenticated && this.currentUserRole === 'tourist') {
+        this.loadRecommendedTours();
+      } else {
+        this.recommendedTours = [];
+        this.recommendedError = null;
+      }
     });
 
     this.authService.checkIfUserExists();
@@ -248,6 +263,35 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     return this.homeTours.length > 0;
   }
 
+  loadRecommendedTours(): void {
+    if (!this.isAuthenticated || this.currentUserRole !== 'tourist') {
+      return;
+    }
+    this.recommendedLoading = true;
+    this.recommendedError = null;
+
+    this.toursApi.getRecommendedTours(6).pipe(
+      catchError(error => {
+        this.notifier.handleHttpError(error);
+        this.recommendedError = 'Ne mogu da ucitam preporuke. Pokusajte ponovo.';
+        return of([]);
+      }),
+      finalize(() => {
+        this.recommendedLoading = false;
+      })
+    ).subscribe(tours => {
+      this.recommendedTours = tours || [];
+    });
+  }
+
+  retryRecommended(): void {
+    this.loadRecommendedTours();
+  }
+
+  get hasRecommendedTours(): boolean {
+    return this.recommendedTours.length > 0;
+  }
+
   navigateTo(route: string, fallbackRoute: string = '/published-tours'): void {
     if (this.isNavigating) {
       return;
@@ -262,6 +306,10 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.navigateTo(`/published-tours/${tourId}`, '/published-tours');
   }
 
+  openRecommendedAll(): void {
+    this.navigateTo('/available-tours?applyPreferences=true', '/available-tours');
+  }
+
   formatDuration(minutes: number | undefined): string {
     if (minutes === undefined || minutes === null) {
       return '';
@@ -270,6 +318,11 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return m ? `${h}h ${m}min` : `${h}h`;
+  }
+
+  getFirstDurationMinutes(tour: Tour): number | undefined {
+    const first = tour.durations && tour.durations.length > 0 ? tour.durations[0] : undefined;
+    return first ? first.minutes : undefined;
   }
 
   scrollToNextSection(): void {

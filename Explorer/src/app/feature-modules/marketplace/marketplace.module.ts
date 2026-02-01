@@ -18,6 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
 import { TourDistanceSearchComponent } from './tour-distance-search/tour-distance-search.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @NgModule({
   declarations: [
@@ -41,7 +42,8 @@ import { ReactiveFormsModule } from '@angular/forms';
     AdministrationModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MatSlideToggleModule
   ]
 })
 export class MarketplaceModule { }

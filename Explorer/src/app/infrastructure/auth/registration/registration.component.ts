@@ -3,6 +3,8 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Registration } from '../model/registration.model';
 import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { NotificationService } from 'src/app/shared/notification.service';
 
 @Component({
   selector: 'xp-registration',
@@ -15,7 +17,8 @@ export class RegistrationComponent implements AfterViewInit {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private notifier: NotificationService
   ) {}
 
   registrationForm = new FormGroup({
@@ -45,10 +48,21 @@ export class RegistrationComponent implements AfterViewInit {
     };
 
     if (this.registrationForm.valid) {
-      this.authService.register(registration).subscribe({
-        next: () => {
-          this.router.navigate(['home']);
-        },
+      this.authService.register(registration).pipe(
+        catchError(error => {
+          this.notifier.handleHttpError(error);
+          return of(null);
+        })
+      ).subscribe(result => {
+        if (!result) {
+          return;
+        }
+        const user = this.authService.user$.getValue();
+        if ((user.role || '').toLowerCase() === 'tourist') {
+          this.router.navigate(['/onboarding/preferences']);
+          return;
+        }
+        this.router.navigate(['home']);
       });
     }
   }

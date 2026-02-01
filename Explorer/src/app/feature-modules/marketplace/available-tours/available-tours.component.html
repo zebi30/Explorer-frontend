@@ -1,5 +1,8 @@
 <div class="container">
   <h1>Explore Available Tours</h1>
+  <div class="tour-actions">
+    <mat-slide-toggle [formControl]="applyPreferencesControl">Primeni moje preference</mat-slide-toggle>
+  </div>
   <div class="tour-grid" *ngIf="tours.length > 0; else noTours">
     <mat-card *ngFor="let tour of tours" class="tour-card">
       <mat-card-header>

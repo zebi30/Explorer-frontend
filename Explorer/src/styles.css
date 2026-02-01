@@ -260,3 +260,8 @@ svg.leaflet-zoom-animated path {
   background: #b91c1c;
   color: #ffffff;
 }
+
+.snackbar-success {
+  background: #15803d;
+  color: #ffffff;
+}

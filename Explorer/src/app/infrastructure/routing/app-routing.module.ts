@@ -45,12 +45,17 @@ import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-de
 import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/tour-distance-search/tour-distance-search.component';
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
+import { OnboardingPreferencesComponent } from '../../feature-modules/onboarding/onboarding-preferences/onboarding-preferences.component';
+import { OnboardingGuard } from '../auth/onboarding.guard';
+import { NotificationsComponent } from '../../feature-modules/layout/notifications/notifications.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
+  {path: 'onboarding/preferences', component: OnboardingPreferencesComponent, canActivate: [OnboardingGuard]},
+  {path: 'notifications', component: NotificationsComponent, canActivate: [AuthGuard]},
   {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard],},
   {
     path: 'tour-authoring',

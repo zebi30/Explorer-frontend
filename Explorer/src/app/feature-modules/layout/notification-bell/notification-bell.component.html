@@ -6,14 +6,18 @@
   <div class="notification-dropdown" *ngIf="showNotifications">
     <div *ngIf="notifications.length > 0; else noNotifications">
       <div *ngFor="let notification of notifications" class="notification-item" (click)="onNotificationClick(notification)">
-        <p>{{ notification.content }}</p>
-        <span class="notification-time">{{ notification.timestamp | date:'shortTime' }}</span>
+        <p class="notification-title">{{ notification.title || 'Obavestenje' }}</p>
+        <p class="notification-body">{{ notification.message || notification.content }}</p>
+        <span class="notification-time">{{ (notification.createdAt || notification.timestamp) | date:'short' }}</span>
       </div>
     </div>
     <ng-template #noNotifications>
       <div class="notification-item">
-        <p>No unread notifications.</p>
+        <p>Nema novih notifikacija.</p>
       </div>
     </ng-template>
+    <div class="notification-footer">
+      <button mat-button type="button" (click)="openNotifications()">Vidi sve</button>
+    </div>
   </div>
 </div>

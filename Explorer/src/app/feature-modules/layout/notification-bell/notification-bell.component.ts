@@ -1,11 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EMPTY, interval, Subscription } from 'rxjs';
-import { startWith, switchMap, take } from 'rxjs/operators';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { EMPTY, interval, of, Subscription } from 'rxjs';
+import { catchError, startWith, switchMap, take } from 'rxjs/operators';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { AuthorProblemService } from 'src/app/feature-modules/tour-authoring/author-problem.service';
+import { NotificationsApiService } from 'src/app/shared/notifications-api.service';
+import { NotificationService } from 'src/app/shared/notification.service';
 
 @Component({
   selector: 'app-notification-bell',
@@ -19,7 +20,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   private pollSubscription: Subscription;
 
   constructor(
-    private notificationService: NotificationService,
+    private notificationsApi: NotificationsApiService,
+    private notifier: NotificationService,
     private router: Router,
     private authService: AuthService,
     private authorProblemService: AuthorProblemService
@@ -35,12 +37,19 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         }
         return interval(30000).pipe(
           startWith(0),
-          switchMap(() => this.notificationService.getUnreadNotifications())
+          switchMap(() =>
+            this.notificationsApi.getMyNotifications(20).pipe(
+              catchError(error => {
+                this.notifier.handleHttpError(error);
+                return of([]);
+              })
+            )
+          )
         );
       })
     ).subscribe(notifications => {
-      this.notifications = notifications;
-      this.unreadCount = notifications.length;
+      this.notifications = notifications || [];
+      this.unreadCount = this.getUnreadCount(this.notifications);
     });
   }
 
@@ -55,15 +64,20 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   onNotificationClick(notification: NotificationDto): void {
-    this.notificationService.markAsRead(notification.id).subscribe(() => {
-      // After marking as read, refresh the list
-      this.notificationService.getUnreadNotifications().subscribe(notifications => {
-        this.notifications = notifications;
-        this.unreadCount = notifications.length;
-      });
+    this.notificationsApi.markAsRead(notification.id).pipe(
+      catchError(error => {
+        this.notifier.handleHttpError(error);
+        return of(undefined);
+      })
+    ).subscribe(() => {
+      this.refreshNotifications();
     });
 
     const problemId = notification.referenceId;
+    if (!problemId) {
+      this.openNotifications();
+      return;
+    }
 
     this.authService.user$.pipe(take(1)).subscribe(user => {
       if (!user) {
@@ -107,5 +121,36 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       this.router.navigate(['/problems'], { queryParams: { problemId } });
       this.showNotifications = false;
     });
+  }
+
+  openNotifications(): void {
+    this.router.navigate(['/notifications']);
+    this.showNotifications = false;
+  }
+
+  private refreshNotifications(): void {
+    this.notificationsApi.getMyNotifications(20).pipe(
+      catchError(error => {
+        this.notifier.handleHttpError(error);
+        return of([]);
+      })
+    ).subscribe(notifications => {
+      this.notifications = notifications || [];
+      this.unreadCount = this.getUnreadCount(this.notifications);
+    });
+  }
+
+  private getUnreadCount(notifications: NotificationDto[]): number {
+    return notifications.filter(notification => !this.isRead(notification)).length;
+  }
+
+  private isRead(notification: NotificationDto): boolean {
+    if (notification.isRead !== undefined && notification.isRead !== null) {
+      return notification.isRead;
+    }
+    if (notification.status) {
+      return notification.status.toLowerCase() === 'read';
+    }
+    return false;
   }
 }

@@ -1,0 +1,36 @@
+<section class="notifications-page">
+  <div class="notifications-header">
+    <h1>Notifikacije</h1>
+    <button mat-stroked-button type="button" (click)="loadNotifications()">Osvezi</button>
+  </div>
+
+  <div *ngIf="isLoading" class="notifications-state">
+    <mat-progress-spinner [diameter]="32" [strokeWidth]="4" color="primary" mode="indeterminate"></mat-progress-spinner>
+    <p>Ucitavanje...</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="notifications-state error">
+    <p>{{ errorMessage }}</p>
+    <button mat-raised-button color="primary" type="button" (click)="loadNotifications()">Pokusaj ponovo</button>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && notifications.length === 0" class="notifications-state empty">
+    <p>Nemate novih notifikacija.</p>
+  </div>
+
+  <mat-list *ngIf="!isLoading && !errorMessage && notifications.length > 0" class="notifications-list">
+    <mat-list-item *ngFor="let notification of notifications" (click)="markAsRead(notification)">
+      <div class="notification-content" [class.unread]="!isRead(notification)">
+        <div class="notification-title-row">
+          <span class="notification-title">{{ notification.title || 'Obavestenje' }}</span>
+          <span class="notification-time">{{ (notification.createdAt || notification.timestamp) | date:'short' }}</span>
+        </div>
+        <p class="notification-message">{{ notification.message || notification.content }}</p>
+        <span class="notification-status" *ngIf="!isRead(notification)">Neprocitano</span>
+      </div>
+      <button mat-button type="button" (click)="markAsRead(notification, $event)" *ngIf="!isRead(notification)">
+        Oznaci kao procitano
+      </button>
+    </mat-list-item>
+  </mat-list>
+</section>

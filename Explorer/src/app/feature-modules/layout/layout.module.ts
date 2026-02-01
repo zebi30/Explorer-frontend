@@ -7,12 +7,14 @@ import { RouterModule } from '@angular/router';
 import { SharedModule } from '../../shared/shared.module';
 import { MatBadgeModule } from '@angular/material/badge';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
+import { NotificationsComponent } from './notifications/notifications.component';
 
 @NgModule({
   declarations: [
     HomeComponent,
     NavbarComponent,
-    NotificationBellComponent
+    NotificationBellComponent,
+    NotificationsComponent
   ],
   imports: [
     CommonModule,

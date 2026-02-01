@@ -18,6 +18,7 @@ import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { OnboardingModule } from './feature-modules/onboarding/onboarding.module';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
+    OnboardingModule,
     MarkdownModule.forRoot({ loader: HttpClient })
   ],
   providers: [

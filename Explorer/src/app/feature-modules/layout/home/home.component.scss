@@ -681,3 +681,11 @@
 .blogs-wrapper .like-btn {
   cursor: pointer;
 }
+
+.recommended-section .tours-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
