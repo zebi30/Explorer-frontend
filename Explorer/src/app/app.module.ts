@@ -13,7 +13,6 @@ import { TourExecutionModule } from './feature-modules/tour-execution/tour-execu
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
-import { ApiInterceptor } from './infrastructure/http/api.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
@@ -21,6 +20,7 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
 import { UserMessagingModule } from './feature-modules/user-messaging/user-messaging.module';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
+import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 
 @NgModule({
   declarations: [
@@ -50,10 +50,9 @@ import { UserFollowsComponent } from './feature-modules/stakeholders/user-follow
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: ApiInterceptor,
+      useClass: JwtInterceptor,
       multi: true,
-    },
-  ],
+    },],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
