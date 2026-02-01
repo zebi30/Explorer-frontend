@@ -30,17 +30,12 @@ export class SavedToursComponent implements OnInit {
         this.savedTours = tours;
         
         this.savedTours.forEach(tour => {
-          console.log('Tura:', tour.name, 'AuthorID:', tour.authorId);
-
-          // IZMENA JE OVDE: Proveravamo da li je ID definisan, čak i ako je 0
           if (tour.authorId !== undefined && tour.authorId !== null) {
             this.stakeholdersService.getUser(tour.authorId).subscribe({
               next: (user: any) => { 
-                console.log('Stigao korisnik za ID ' + tour.authorId + ':', user);
                 tour.authorName = user.username;
               },
-              error: (err) => {
-                console.error('Greška pri dobavljanju korisnika:', err);
+              error: () => {
                 tour.authorName = 'Unknown Author';
               }
             });
@@ -48,7 +43,9 @@ export class SavedToursComponent implements OnInit {
         });
         this.isLoading = false;
       },
-      error: () => { this.isLoading = false; }
+      error: () => { 
+        this.isLoading = false; 
+      }
     });
   }
 

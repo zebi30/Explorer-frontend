@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ShoppingCart } from '../../../marketplace/model/shopping-cart.model';
 import { ShoppingCartService } from '../../../marketplace/shopping-cart.service';
 import { Tour } from '../../authoring/model/tour.model';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 interface Review {
   id: number;
@@ -105,7 +106,8 @@ export class TourDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private publishedToursService: PublishedToursService,
-    private shoppingCartService: ShoppingCartService, 
+    private shoppingCartService: ShoppingCartService,
+    private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar 
   ) {}
 
@@ -126,6 +128,16 @@ export class TourDetailsComponent implements OnInit {
     this.publishedToursService.getPublishedTours().subscribe({
       next: (tours) => {
         this.tourDetails = tours.find(t => t.id === tourId) || null;
+        if (this.tourDetails && this.tourDetails.authorId) {
+          this.stakeholdersService.getUser(this.tourDetails.authorId).subscribe({
+            next: (user: any) => {
+              if (this.tourDetails) this.tourDetails.authorName = user.username;
+            },
+            error: () => {
+              if (this.tourDetails) this.tourDetails.authorName = 'Unknown Author';
+            }
+          });
+        }
         this.isLoading = false;
       },
       error: () => {

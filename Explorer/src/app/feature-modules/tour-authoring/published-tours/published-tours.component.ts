@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PublishedToursService } from './published-tours.service';
 import { PublishedTour } from '../model/published-tours.model';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 @Component({
   selector: 'xp-published-tours',
@@ -23,7 +24,8 @@ export class PublishedToursComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private stakeholdersService: StakeholdersService
   ) {}
 
   ngOnInit(): void {
@@ -37,6 +39,18 @@ export class PublishedToursComponent implements OnInit {
       next: (tours: PublishedTour[]) => {
         this.publishedTours = tours;
         this.filteredTours = [...tours];
+        this.publishedTours.forEach(tour => {
+          if (tour.authorId) {
+            this.stakeholdersService.getUser(tour.authorId).subscribe({
+              next: (user: any) => {
+                tour.authorName = user.username;
+              },
+              error: () => {
+                tour.authorName = 'Unknown Author';
+              }
+            });
+          }
+        });
         this.publishedToursService.getSavedTours().subscribe({
           next: (savedTours: PublishedTour[]) => {
             this.savedTourIds = savedTours.map(t => t.id);
