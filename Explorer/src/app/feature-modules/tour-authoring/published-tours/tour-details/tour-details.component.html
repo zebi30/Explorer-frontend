@@ -28,12 +28,18 @@
 
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <h1 class="h1">{{ tourDetails.name }}</h1>
-            <button 
-              class="wishlist-btn-detail" 
-              [class.is-saved]="isSaved(tourDetails.id)"
-              (click)="toggleBookmark(tourDetails.id)">
-              <mat-icon>{{ isSaved(tourDetails.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
-            </button>
+            <div class="hero-actions-inline">
+              <button 
+                class="wishlist-btn-detail" 
+                [class.is-saved]="isSaved(tourDetails.id)"
+                (click)="toggleBookmark(tourDetails.id)">
+                <mat-icon>{{ isSaved(tourDetails.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+
+              <button class="wishlist-btn-detail" (click)="$event.stopPropagation(); repostTour(tourDetails.id)" aria-label="Repost">
+                <mat-icon>repeat</mat-icon>
+              </button>
+            </div>
           </div>
 
           <div class="tour-meta-hero">

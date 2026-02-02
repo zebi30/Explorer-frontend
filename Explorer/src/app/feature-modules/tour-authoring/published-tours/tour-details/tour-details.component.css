@@ -87,6 +87,12 @@
   text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
+.hero-actions-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .tour-meta-hero {
   display: flex;
   align-items: center;

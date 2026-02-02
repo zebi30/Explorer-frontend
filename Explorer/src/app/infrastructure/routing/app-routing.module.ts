@@ -15,6 +15,7 @@ import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-lis
 import { BlogDetailsComponent } from '../../feature-modules/blog/blog-details/blog-details.component';
 import { TourComponent } from '../../feature-modules/tour-authoring/authoring/tours/tour.component';
 import { TourFormComponent } from '../../feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
+import { AuthorTourDetailsComponent } from '../../feature-modules/tour-authoring/authoring/tour-details/author-tour-details.component';
 import { TouristEquipmentComponent } from '../../feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
 import { MonumentsComponent } from '../../feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from '../../feature-modules/administration/monuments/monument-details/monument-details.component';
@@ -73,6 +74,7 @@ const routes: Routes = [
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/:id', component: AuthorTourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
   { path: 'tour-planner', component: TourPlannerComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },

@@ -8,6 +8,7 @@ import { SearchCardComponent } from './search/search-card/search-card.component'
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { PopUpComponent } from './pop-up/pop-up.component';
 
 
 @NgModule({
@@ -15,6 +16,8 @@ import { MatCardModule } from '@angular/material/card';
     MapComponent,
     SearchComponent,
     SearchCardComponent
+    ,
+    PopUpComponent
   ],
   imports: [
     CommonModule,
@@ -28,6 +31,8 @@ import { MatCardModule } from '@angular/material/card';
     MapComponent,
     SearchComponent,
     SearchCardComponent
+    ,
+    PopUpComponent
   ]
 })
 export class SharedModule { }

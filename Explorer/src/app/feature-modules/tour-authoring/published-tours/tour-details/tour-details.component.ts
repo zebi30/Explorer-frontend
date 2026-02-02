@@ -295,6 +295,11 @@ export class TourDetailsComponent implements OnInit {
     }
   }
 
+  repostTour(tourId: number | undefined): void {
+    if (!tourId) return;
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostTourId: tourId } });
+  }
+
   goToAuthorProfile(authorId: number | undefined): void {
     if (authorId) {
       this.router.navigate(['/user-profile', authorId]);
