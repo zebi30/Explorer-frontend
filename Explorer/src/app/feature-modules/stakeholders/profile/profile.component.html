@@ -153,7 +153,7 @@
           <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
             <p class="eyebrow small muted">About:</p>
             <div class="repost-indented">
-              <a [routerLink]="post.preview.type === ProfileResourceType.Blog ? ['/blog', post.resourceId] : ['/published-tours', post.resourceId]" class="repost-card-link">
+              <a href="#" class="repost-card-link" (click)="navigatePreview(post.preview.type, post.resourceId, $event)">
                 <div class="repost-card">
                   <div class="repost-image-wrap">
                     <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
@@ -195,8 +195,8 @@
       </div>
 
       <div>
-        <xp-authors-recent-tours *ngIf="showAuthorRecentTours" [userId]="userId"></xp-authors-recent-tours>
-        <xp-tourists-recent-tours *ngIf="showTouristRecentTours" [userId]="userId"></xp-tourists-recent-tours>
+        <xp-authors-recent-tours *ngIf="showAuthorRecentTours" [userId]="userId" (tourClicked)="navigatePreview(ProfileResourceType.Tour, $event)"></xp-authors-recent-tours>
+        <xp-tourists-recent-tours *ngIf="showTouristRecentTours" [userId]="userId" (tourClicked)="navigatePreview(ProfileResourceType.Tour, $event)"></xp-tourists-recent-tours>
         <div *ngIf="!showAuthorRecentTours && !showTouristRecentTours" class="muted">No recent tours section for this user role.</div>
       </div>
     </section>
@@ -237,7 +237,7 @@
       <div *ngIf="repostPreview" class="repost-preview">
       <p class="eyebrow small muted">About:</p>
       <div class="repost-indented">
-        <a [routerLink]="repostPreview.type === ProfileResourceType.Blog ? ['/blog', newPost.resourceId] : ['/published-tours', newPost.resourceId]" class="repost-card-link" (click)="$event.stopPropagation()">
+                <a href="#" class="repost-card-link" (click)="navigatePreview(repostPreview.type, newPost.resourceId, $event)">
           <div class="repost-card">
             <div class="repost-image-wrap">
               <img [src]="repostPreview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
@@ -286,7 +286,7 @@
     <div *ngIf="editRepostPreview" class="repost-preview">
       <p class="eyebrow small muted">About:</p>
       <div class="repost-indented">
-        <a [routerLink]="editRepostPreview.type === ProfileResourceType.Blog ? ['/blog', editingPost?.resourceId] : ['/published-tours', editingPost?.resourceId]" class="repost-card-link" (click)="$event.stopPropagation()">
+        <a href="#" class="repost-card-link" (click)="navigatePreview(editRepostPreview.type, editingPost?.resourceId, $event)">
           <div class="repost-card">
             <div class="repost-image-wrap">
               <img [src]="editRepostPreview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>

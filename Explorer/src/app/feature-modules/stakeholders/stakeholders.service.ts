@@ -161,15 +161,11 @@ export class StakeholdersService {
       return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-following/${userId}`);
   }
 
-  /**
-   * Returns the list of users that the provided user is following.
-   * GET api/following/following/{id}
-   */
+ 
   getFollowingUsers(userId: number): Observable<UserDto[]> {
     return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
   }
 
-  // Achievements
   getAllAchievements(): Observable<Achievement[]> {
     return this.http.get<Achievement[]>(environment.apiHost + 'achievements');
   }
