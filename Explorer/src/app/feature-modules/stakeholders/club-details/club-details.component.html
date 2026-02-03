@@ -4,6 +4,9 @@
       <div class="hero-content">
         <h1>{{ club.name }}</h1>
         <p class="description">{{ club.description }}</p>
+        <div class="status-badge" *ngIf="club.status" [class.active]="club.status === 'Active'" [class.closed]="club.status === 'Closed'">
+          {{ club.status }}
+        </div>
       </div>
     </div>
   </div>

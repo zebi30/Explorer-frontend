@@ -5,4 +5,5 @@ export interface Club {
     imageUris: string[];
     ownerId: number;
     isActive?: boolean;
+    status?: 'Active' | 'Closed';
 }

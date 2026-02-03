@@ -49,12 +49,6 @@
                     <p class="help-text">You can select multiple images at once.</p>
                 </div>
 
-                <div class="status-section" *ngIf="shouldEdit">
-                    <mat-slide-toggle formControlName="isActive" color="primary">
-                        Club is Active
-                    </mat-slide-toggle>
-                </div>
-
                 <div class="form-actions">
                     <button mat-raised-button color="primary" type="submit" 
                         [disabled]="clubForm.invalid || (allImageUris.length === 0 && selectedFiles.length === 0)">
@@ -63,6 +57,116 @@
                     <button mat-button type="button" routerLink="/clubs">Cancel</button>
                 </div>
             </form>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Club Management Section (Only for editing and owner) -->
+    <mat-card class="form-card" *ngIf="shouldEdit && isOwner">
+        <mat-card-header>
+            <mat-card-title>
+                <h2>Club Management</h2>
+            </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <!-- Status Control -->
+            <div class="status-control">
+                <label>Club Status:</label>
+                <button 
+                    type="button"
+                    mat-raised-button
+                    [color]="existingClub?.status === 'Active' ? 'primary' : 'warn'"
+                    (click)="toggleClubStatus()">
+                    <mat-icon>{{ existingClub?.status === 'Active' ? 'check_circle' : 'cancel' }}</mat-icon>
+                    {{ existingClub?.status || 'Active' }}
+                </button>
+                <span class="status-hint">Toggle between Active and Closed</span>
+            </div>
+
+            <!-- Members Section -->
+            <div class="members-section">
+                <h3>Club Members ({{ members.length }})</h3>
+                
+                <!-- Invite Member Button -->
+                <button 
+                    type="button"
+                    mat-raised-button
+                    color="accent"
+                    (click)="toggleInviteForm()"
+                    [disabled]="existingClub?.status !== 'Active'">
+                    <mat-icon>{{ showInviteForm ? 'close' : 'person_add' }}</mat-icon>
+                    {{ showInviteForm ? 'Cancel' : 'Invite Member' }}
+                </button>
+
+                <!-- Invite Form -->
+                <div class="invite-form" *ngIf="showInviteForm">
+                    <mat-form-field appearance="outline" class="user-search-field">
+                        <mat-label>Search User by Username</mat-label>
+                        <input 
+                            type="text"
+                            matInput
+                            [formControl]="userSearchControl"
+                            [matAutocomplete]="auto"
+                            placeholder="Type username...">
+                        <mat-autocomplete 
+                            #auto="matAutocomplete" 
+                            [displayWith]="displayUser.bind(this)"
+                            (optionSelected)="onUserSelected($event.option.value)">
+                            <mat-option *ngFor="let user of filteredUsers | async" [value]="user">
+                                <div class="user-option">
+                                    <mat-icon>person</mat-icon>
+                                    <span class="username">{{ user.username }}</span>
+                                    <span class="user-name" *ngIf="user.name || user.surname">
+                                        ({{ user.name }} {{ user.surname }})
+                                    </span>
+                                </div>
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                    <button 
+                        type="button"
+                        mat-raised-button
+                        color="primary"
+                        (click)="inviteMember()"
+                        [disabled]="!selectedUser">
+                        <mat-icon>send</mat-icon>
+                        Send Invite
+                    </button>
+                </div>
+
+                <!-- Members List -->
+                <div class="members-list" *ngIf="members.length > 0">
+                    <div class="member-card" *ngFor="let member of members">
+                        <div class="member-info">
+                            <div class="member-name">
+                                <mat-icon>person</mat-icon>
+                                <strong>{{ member.username || member.name || member.email || 'User #' + member.userId }}</strong>
+                                <span class="member-details" *ngIf="member.name && member.surname && member.username">
+                                    ({{ member.name }} {{ member.surname }})
+                                </span>
+                            </div>
+                            <div class="member-meta" *ngIf="member.email || member.joinedAt">
+                                <span *ngIf="member.email"><mat-icon>email</mat-icon>{{ member.email }}</span>
+                                <span *ngIf="member.joinedAt"><mat-icon>schedule</mat-icon>{{ member.joinedAt | date:'short' }}</span>
+                            </div>
+                        </div>
+                        <button 
+                            type="button"
+                            mat-raised-button
+                            color="warn"
+                            (click)="removeMember(member.id)"
+                            [disabled]="existingClub?.status !== 'Active'">
+                            <mat-icon>remove_circle</mat-icon>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <div class="no-members" *ngIf="members.length === 0">
+                    <mat-icon>people_outline</mat-icon>
+                    <p>No members yet. Invite someone to join!</p>
+                </div>
+            </div>
         </mat-card-content>
     </mat-card>
 </div>
