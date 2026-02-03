@@ -34,7 +34,8 @@ export class ClubDetailsComponent implements OnInit {
       }
     });
   }
- openImage(url: string): void {
+
+  openImage(url: string): void {
     window.open(url, '_blank');
   }
 
