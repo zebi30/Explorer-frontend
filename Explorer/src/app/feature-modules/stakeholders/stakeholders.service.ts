@@ -11,7 +11,6 @@ import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
 import { ClubPost, ResourceType } from './model/club-post.model';
 import { Tour } from '../tour-authoring/authoring/model/tour.model';
 import { RecentTourExecution } from '../tour-execution/model/tour-execution.model';
-import { ClubMember, InviteMemberRequest, ChangeStatusRequest } from './model/club-member.model';
 
 @Injectable({
   providedIn: 'root'
@@ -126,10 +125,7 @@ export class StakeholdersService {
   uploadImage(file: File): Observable<{url: string}> {
     const formData = new FormData();
     formData.append('file', file);
-    // Backend returns plain text (URL string), not JSON
-    return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' }).pipe(
-      map(response => ({ url: response }))
-    );
+    return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
 
   getFollowersCount(userId: number): Observable<number> {
@@ -150,38 +146,6 @@ export class StakeholdersService {
 
   checkIfFollowing(followedId: number): Observable<boolean> {
     return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
-  }
-
-  searchResources(query: string, type: number): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiHost}community/clubs/1/posts/search-resources`, {
-        params: { query, type }
-    });
-  }
-
-  searchUsers(query: string): Observable<UserDto[]> {
-    return this.http.get<UserDto[]>(`${environment.apiHost}users/search`, {
-      params: { query, limit: '10' }
-    });
-  }
-
-  // Club Management Methods
-
-  changeClubStatus(clubId: number, status: 'Active' | 'Closed'): Observable<Club> {
-    const body: ChangeStatusRequest = { status };
-    return this.http.patch<Club>(`${environment.apiHost}tourist/clubs/${clubId}/status`, body);
-  }
-
-  getClubMembers(clubId: number): Observable<ClubMember[]> {
-    return this.http.get<ClubMember[]>(`${environment.apiHost}tourist/clubs/${clubId}/members`);
-  }
-
-  inviteMember(clubId: number, username: string): Observable<ClubMember> {
-    const body: InviteMemberRequest = { username };
-    return this.http.post<ClubMember>(`${environment.apiHost}tourist/clubs/${clubId}/members`, body);
-  }
-
-  removeMember(clubId: number, memberId: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiHost}tourist/clubs/${clubId}/members/${memberId}`);
   }
 
 }

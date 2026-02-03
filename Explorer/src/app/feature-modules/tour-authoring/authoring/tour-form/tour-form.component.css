@@ -231,20 +231,3 @@ button.btn-primary[mat-raised-button] {
 	font-weight: 700 !important;
 }
 
-
-button.btn-primary[disabled], button.btn-primary[mat-stroked-button][disabled], button.btn-primary[mat-raised-button][disabled] {
-	opacity: 0.5;
-	cursor: not-allowed;
-	color: rgba(255,255,255,0.8);
-}
-
-button.btn-secondary[disabled], button.btn-secondary[mat-stroked-button][disabled], button.btn-secondary[mat-raised-button][disabled] {
-	opacity: 0.5;
-	cursor: not-allowed;
-	color: rgba(0,0,0,0.6);
-}
-
-button[disabled] {
-	pointer-events: none;
-}
-

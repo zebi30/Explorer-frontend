@@ -1,11 +1,10 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { EMPTY, Observable } from "rxjs";
+import { Observable } from "rxjs";
 import { AdminMapItem } from "./model/admin-map-item.model";
 import { AdminUpdateLocation } from "./model/admin-update-location.model";
 import { environment } from "src/env/environment";
 import { map } from "rxjs/operators";
-import { NotificationUiService } from "src/app/shared/notification-ui.service";
 
 @Injectable({
     providedIn: 'root'
@@ -13,40 +12,31 @@ import { NotificationUiService } from "src/app/shared/notification-ui.service";
 
 export class AdminMapService {
     
-    constructor(private http: HttpClient, private notifier: NotificationUiService) { }
+    constructor(private http: HttpClient) { }
 
     getAll(): Observable<AdminMapItem[]> {
         return this.http.get<AdminMapItem[]>(environment.apiHost + 'administration/map').pipe(
         map(items => items.map(item => ({
             ...item,
-            numericId: this.extractNumericId(item.id, 'Loading admin map items') ?? 0
+            numericId: this.extractNumericId(item.id)
         })))
     );
     }
 
     updateLocation(type: string, id: string, dto: AdminUpdateLocation): Observable<AdminMapItem> {
-        const numericId = this.extractNumericId(id, 'Updating admin map location');
-        if (numericId === null) {
-            return EMPTY;
-        }
+        const numericId = this.extractNumericId(id);
         return this.http.put<AdminMapItem>(
             `${environment.apiHost}administration/map/${encodeURIComponent(type)}/${numericId}`, 
             dto
         ); 
     } 
 
-    private extractNumericId(id: string, feature: string): number | null {
+    private extractNumericId(id: string): number {
         const match = id.match(/-?(\d+)$/);
         if(!match){
             const parsed = parseInt(id, 10);
             if(isNaN(parsed)){
-                this.notifier.notifyError(
-                    feature,
-                    'Invalid map item identifier.',
-                    'Refresh the page and select a valid item.',
-                    'Retry'
-                );
-                return null;
+                throw new Error(`Invalid ID format: ${id}`);
             }
             
             return parsed;

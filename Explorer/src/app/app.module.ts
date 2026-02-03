@@ -13,7 +13,7 @@ import { TourExecutionModule } from './feature-modules/tour-execution/tour-execu
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
-import { ApiInterceptor } from './infrastructure/http/api.interceptor';
+import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
@@ -44,7 +44,7 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: ApiInterceptor,
+      useClass: JwtInterceptor,
       multi: true,
     },
   ],

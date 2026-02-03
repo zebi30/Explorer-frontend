@@ -1,89 +1,33 @@
-<div class="dashboard-page">
-  <div class="page-container">
-    <header class="page-header">
-      <div class="page-title">
-        <div class="eyebrow">
-          <mat-icon>travel_explore</mat-icon>
-          <span>Explorer library</span>
-        </div>
-        <h1 class="h1">My Tours</h1>
-        <p class="subtitle">Tours you've purchased and can access anytime.</p>
-      </div>
-    </header>
+<div class="container section">
+  <h2 class="h2">My Tours</h2>
 
-    <div *ngIf="loading" class="loading-state glass-card">
-      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-      <p class="p">Loading your tours...</p>
+  <div *ngIf="loading" class="flex-center" style="padding:24px">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  </div>
+
+  <div *ngIf="!loading && tours.length === 0" class="card flex-center" style="padding:24px">
+    <p class="p-lg">You have no purchased tours.</p>
+  </div>
+
+  <div *ngIf="!loading && tours.length > 0" class="tours-grid">
+    <div *ngFor="let tour of tours" class="card tour-card">
+      <div class="tour-card-left">
+        <div class="tour-header">
+          <h3 class="tour-title">{{ tour.name }}</h3>
+          <div class="price">{{ tour.price | currency:'EUR' }}</div>
+        </div>
+
+        <p class="tour-desc">{{ tour.description || 'No description provided.' }}</p>
+        <ul class="tour-meta">
+          <li><strong>Difficulty:</strong> {{ getDifficulty(tour.difficulty) }}</li>
+          <li><strong>Distance:</strong> {{ tour.distanceInKm || '-' }} km</li>
+          <li><strong>Duration:</strong> {{ formatDuration(tour) }}</li>
+        </ul>
+      </div>
+
+      <div class="tour-card-footer">
+        <a *ngIf="tour.id" [routerLink]="['/tour-start', tour.id]" class="btn-primary start-btn">START</a>
+      </div>
     </div>
-
-    <ng-container *ngIf="!loading">
-      <div *ngIf="tours.length === 0" class="empty-state glass-card">
-        <mat-icon>travel_explore</mat-icon>
-        <h3 class="h3">No tours yet</h3>
-        <p class="p">Looks like you haven't purchased any tours.</p>
-        <div class="empty-actions">
-          <a class="btn-primary" routerLink="/published-tours">Explore tours</a>
-        </div>
-      </div>
-
-      <div *ngIf="tours.length > 0">
-        <div class="filters glass-card">
-          <div class="search-field">
-            <mat-icon>search</mat-icon>
-            <input type="text" placeholder="Search by name, tag, or description" (input)="onSearch($event)">
-          </div>
-          <div class="sort-field">
-            <label for="sortSelect">Sort by</label>
-            <select id="sortSelect" (change)="onSortChange($event)">
-              <option value="name-asc">Name (A-Z)</option>
-              <option value="price-asc">Price (low to high)</option>
-              <option value="price-desc">Price (high to low)</option>
-            </select>
-          </div>
-        </div>
-
-        <div *ngIf="filteredTours.length > 0" class="tours-grid">
-          <article *ngFor="let tour of filteredTours; let i = index; trackBy: trackByTourId" class="tour-card glass-card">
-            <div class="tour-image">
-              <img [src]="getTourImage(tour, i)" [alt]="tour.name" loading="lazy">
-            </div>
-            <div class="tour-body">
-              <div class="tour-title-row">
-                <h3 class="tour-title">{{ tour.name }}</h3>
-                <div class="price">{{ tour.price | currency:'EUR':'symbol':'1.0-0' }}</div>
-              </div>
-
-              <p class="tour-desc">{{ tour.description || 'No description provided.' }}</p>
-
-              <div class="tour-chips">
-                <span class="chip" *ngIf="tour.distanceInKm">
-                  <mat-icon>straighten</mat-icon>
-                  {{ tour.distanceInKm | number:'1.0-0' }} km
-                </span>
-                <span class="chip" *ngIf="formatDuration(tour) !== '-'">
-                  <mat-icon>schedule</mat-icon>
-                  {{ formatDuration(tour) }}
-                </span>
-                <span class="chip" *ngIf="getDifficulty(tour.difficulty) !== '-'">
-                  <mat-icon>flag</mat-icon>
-                  {{ getDifficulty(tour.difficulty) }}
-                </span>
-              </div>
-            </div>
-
-            <div class="tour-footer">
-              <button *ngIf="tour.id" (click)="onStartTour(tour)" class="btn-primary card-cta">Start</button>
-              <button *ngIf="!tour.id" class="btn-primary card-cta" type="button" disabled>Start</button>
-            </div>
-          </article>
-        </div>
-
-        <div *ngIf="filteredTours.length === 0" class="empty-results glass-card">
-          <mat-icon>search_off</mat-icon>
-          <h3 class="h3">No matches</h3>
-          <p class="p">Try a different search term.</p>
-        </div>
-      </div>
-    </ng-container>
   </div>
 </div>

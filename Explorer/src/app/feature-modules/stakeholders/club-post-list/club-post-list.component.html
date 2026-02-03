@@ -21,17 +21,8 @@
   <div *ngIf="clubPosts.length > 0; else noPosts" class="post-list">
     <mat-card *ngFor="let post of clubPosts" class="post-card">
       <mat-card-header>
-        <img mat-card-avatar
-              [src]="post.authorProfilePicture || 
-        'https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png'"
-               class="post-avatar-img"
-        onerror="this.src='https://www.shareicon.net/data/512x512/2016/05/24/770137_man_512x512.png'"
-        >
-
-        <mat-card-title>
-          {{ post.authorUsername || 'Author: ' + post.authorId }}
-        </mat-card-title>
-
+        <div mat-card-avatar class="post-avatar"></div>
+        <mat-card-title>Author: {{ post.authorId }}</mat-card-title>
         <mat-card-subtitle>
           {{ post.updatedAt ? (post.updatedAt | date:'medium') : (post.createdAt | date:'medium') }}
           <span *ngIf="post.updatedAt">(edited)</span>
@@ -47,19 +38,14 @@
         </div>
       </mat-card-header>
       <mat-card-content>
-         <p class="post-text">{{ post.text }}</p>
-
-            <div class="linked-resource-card" *ngIf="post.resourceId" (click)="navigateToResource(post)">
-            <div class="resource-icon-box">
-                <mat-icon>{{ post.resourceType === 0 ? 'explore' : 'menu_book' }}</mat-icon>
-             </div>
-           <div class="resource-main-info">
-      <span class="res-type">{{ post.resourceType === 0 ? 'Recommended Tour' : 'Recommended Blog' }}</span>
-      <span class="res-id">Reference ID: #{{ post.resourceId }}</span>
-    </div>
-    <mat-icon class="arrow-icon">chevron_right</mat-icon>
-  </div>
+        <p>{{ post.text }}</p>
       </mat-card-content>
+      <mat-card-actions *ngIf="post.resourceId">
+        <p class="resource-link">
+          <mat-icon>link</mat-icon>
+          Resource: {{ ResourceTypeEnum[post.resourceType!] }} - ID: {{ post.resourceId }}
+        </p>
+      </mat-card-actions>
     </mat-card>
   </div>
 

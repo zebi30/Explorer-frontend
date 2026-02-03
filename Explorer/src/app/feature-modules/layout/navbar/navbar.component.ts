@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { NavigationEnd, Router } from '@angular/router';
-import { distinctUntilChanged, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import { ShoppingCartService } from '../../marketplace/shopping-cart.service';
 
 @Component({
@@ -17,7 +17,7 @@ export class NavbarComponent implements OnInit {
   cartItemCount = 0;
 
   constructor(
-    private authService: AuthService,
+    private authService: AuthService, 
     private router: Router,
     private cartService: ShoppingCartService
   ) {}
@@ -28,10 +28,11 @@ export class NavbarComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.authService.user$.pipe(
-      distinctUntilChanged((prev, next) => prev?.role === next?.role)
-    ).subscribe(user => {
+    this.authService.user$.subscribe(user => {
       this.user = user;
+      if (this.user?.role === 'tourist') {
+        this.cartService.getCart().subscribe();
+      }
     });
 
     this.cartService.cart$.subscribe(cart => {

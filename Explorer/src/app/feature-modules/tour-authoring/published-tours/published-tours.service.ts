@@ -16,46 +16,19 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
   constructor(private http: HttpClient) { }
 
   // GET /api/tourist/tours/published
- private resolveImagePath(imagePath?: string | null): string {
-  
-  if (!imagePath) {
-    return 'assets/picture.jpg';
-  }
 
-  try {
-    const parsed = JSON.parse(imagePath);
-    if (parsed?.url) {
-      return parsed.url;
-    }
-  } catch {}
-
-  if (imagePath.startsWith('http')) {
-    return imagePath;
-  }
-  
-  if (imagePath.startsWith('/images/')) {
-    // Skloni trailing slash ako postoji
-    let baseUrl = environment.apiRoot.replace('/api/', '').replace('/api', '');
-    if (baseUrl.endsWith('/')) {
-      baseUrl = baseUrl.slice(0, -1);
-    }
-    return baseUrl + imagePath;
-  }
-
-  return 'assets/picture.jpg';
-}
 
 getPublishedTours(): Observable<PublishedTour[]> {
   return this.http.get<any>(`${this.baseUrl}/published`)
     .pipe(
       map(response => {
+        // Backend može vratiti ili array ili PagedResults objekat
         const dtos = Array.isArray(response) ? response : (response.results || []);
         
         return dtos.map((dto: any) => {
+          // Ako nema firstKeyPoint, uzmi prvi iz keyPoints liste
           const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
           
-          const resolvedImage = this.resolveImagePath(firstKp?.imagePath);
-           
           return {
             id: dto.id,
             name: dto.name || 'Unknown Tour',
@@ -66,12 +39,13 @@ getPublishedTours(): Observable<PublishedTour[]> {
             distance: dto.distanceInKm || 0,
             duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
             firstKeyPoint: firstKp || null,
-            imageUrl: resolvedImage,
-            authorName: 'Anonymous',
-            publishedDate: new Date().toISOString()
+            imageUrl: '', // placeholder
+            authorName: 'Anonymous', // placeholder
+            publishedDate: new Date().toISOString() // placeholder
           };
         });
       })
     );
 }
+  
 }

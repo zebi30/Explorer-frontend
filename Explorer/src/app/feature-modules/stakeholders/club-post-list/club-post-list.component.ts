@@ -4,7 +4,6 @@ import { StakeholdersService } from '../stakeholders.service';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { Club } from '../model/club.model';
-import { Router } from '@angular/router'; // 1. DODAJ OVAJ IMPORT
 
 @Component({
   selector: 'xp-club-post-list',
@@ -23,8 +22,7 @@ export class ClubPostListComponent implements OnInit {
 
   constructor(
     private stakeholdersService: StakeholdersService,
-    private authService: AuthService,
-    private router: Router // 2. DODAJ ROUTER OVDE
+    private authService: AuthService
   ) { }
 
   ngOnInit(): void {
@@ -89,15 +87,10 @@ export class ClubPostListComponent implements OnInit {
   }
 
   isAuthor(authorId: number): boolean {
-    return this.user?.id === authorId;
+    return this.user.id === authorId;
   }
 
   isClubOwner(): boolean {
-    return this.club?.ownerId === this.user?.id;
-  }
-
-  navigateToResource(post: any): void {
-    const path = post.resourceType === 0 ? '/published-tours' : '/blog';
-    this.router.navigate([path, post.resourceId]);
+    return this.club?.ownerId === this.user.id;
   }
 }

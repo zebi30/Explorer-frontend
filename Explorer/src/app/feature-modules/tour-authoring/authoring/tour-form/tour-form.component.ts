@@ -36,10 +36,6 @@ export class TourFormComponent implements OnInit {
     private router: Router
   ) { }
 
-  get nameControl(): FormControl | null {
-    return this.tourForm.get('name') as FormControl | null;
-  }
-
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (!idParam) return;
@@ -75,7 +71,7 @@ export class TourFormComponent implements OnInit {
           });
         }
       },
-      error: () => {  }
+      error: () => { /* ignore */ }
     });
   }
 
@@ -110,6 +106,7 @@ export class TourFormComponent implements OnInit {
           loaded.durations = normalized;
           return;
         } catch (e) {
+          // ignore
         }
       }
     }

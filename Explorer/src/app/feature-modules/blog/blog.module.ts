@@ -25,7 +25,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
   ],
   imports: [
     CommonModule,
-    FormsModule,
     ReactiveFormsModule,
     RouterModule,    
     MaterialModule,

@@ -1,70 +1,41 @@
-<div class="review-page">
-  <div class="review-container">
-    <header class="page-header">
-      <div class="page-title">
-        <h1 class="h1">Rate Explorer</h1>
-        <p class="subtitle">Your feedback helps improve the platform.</p>
-      </div>
-    </header>
+<div class="review-app-container">
+  <h2>Rate the application</h2>
 
-    <mat-card class="card">
-      <div *ngIf="loading" class="loading-state">
-        <mat-icon>hourglass_empty</mat-icon>
-        <p class="p">Loading your review...</p>
-      </div>
+  <div *ngIf="!review">
+    <p>You have not rated the application yet.</p>
+    <div class="form-row">
+      <label for="rating">Rating (1-5):</label>
+      <input id="rating" type="number" min="1" max="5" [(ngModel)]="rating">
+    </div>
+    <div class="error" *ngIf="!isRatingValid()">
+      Rating must be between 1 and 5.
+    </div>
+    <div class="form-row">
+      <label for="comment">Comment:</label>
+      <textarea id="comment" rows="3" [(ngModel)]="comment"></textarea>
+    </div>
+    <button mat-raised-button color="primary" (click)="create()" [disabled]="!isRatingValid()">Save rating</button>
+  </div>
 
-      <ng-container *ngIf="!loading">
-        <div *ngIf="!review" class="empty-state">
-          <mat-icon>rate_review</mat-icon>
-          <div>
-            <p class="p">You have not rated the application yet.</p>
-            <p class="p">Share your first impression below.</p>
-          </div>
-        </div>
+  <div *ngIf="review">
+    <p>Your current rating: <strong>{{ review.rating }}</strong></p>
+    <p *ngIf="review.comment">Comment: {{ review.comment }}</p>
+    <p>Created at: {{ review.createdAt | date:'short' }}</p>
+    <p *ngIf="review.updatedAt">Last updated: {{ review.updatedAt | date:'short' }}</p>
 
-        <div *ngIf="review" class="empty-state">
-          <mat-icon>stars</mat-icon>
-          <div>
-            <p class="p">Your current rating: <strong>{{ review.rating }}</strong></p>
-            <p class="p" *ngIf="review.comment">Comment: {{ review.comment }}</p>
-            <p class="p">Created at: {{ review.createdAt | date:'short' }}</p>
-            <p class="p" *ngIf="review.updatedAt">Last updated: {{ review.updatedAt | date:'short' }}</p>
-          </div>
-        </div>
+    <div class="form-row">
+      <label for="rating-edit">Updated rating (1-5):</label>
+      <input id="rating-edit" type="number" min="1" max="5" [(ngModel)]="rating">
+    </div>
+    <div class="error" *ngIf="!isRatingValid()">
+      Rating must be between 1 and 5.
+    </div>
+    <div class="form-row">
+      <label for="comment-edit">Updated comment:</label>
+      <textarea id="comment-edit" rows="3" [(ngModel)]="comment"></textarea>
+    </div>
 
-        <div class="form-grid">
-          <mat-form-field appearance="fill" class="full">
-            <mat-label>Rating</mat-label>
-            <mat-select [(ngModel)]="rating">
-              <mat-option [value]="1">1</mat-option>
-              <mat-option [value]="2">2</mat-option>
-              <mat-option [value]="3">3</mat-option>
-              <mat-option [value]="4">4</mat-option>
-              <mat-option [value]="5">5</mat-option>
-            </mat-select>
-            <mat-hint>1 = needs work, 5 = excellent</mat-hint>
-          </mat-form-field>
-
-          <mat-form-field appearance="fill" class="full">
-            <mat-label>Comment</mat-label>
-            <textarea matInput rows="3" maxlength="280" [(ngModel)]="comment"></textarea>
-            <mat-hint align="end">{{ comment.length || 0 }} / 280</mat-hint>
-          </mat-form-field>
-        </div>
-
-        <div class="error" *ngIf="!isRatingValid()">
-          Rating must be between 1 and 5.
-        </div>
-
-        <div class="actions" *ngIf="!review">
-          <button mat-raised-button color="primary" (click)="create()" [disabled]="!isRatingValid()">Save rating</button>
-        </div>
-
-        <div class="actions" *ngIf="review">
-          <button mat-raised-button color="primary" (click)="update()" [disabled]="!isRatingValid()">Save changes</button>
-          <button mat-raised-button color="warn" (click)="delete()">Delete rating</button>
-        </div>
-      </ng-container>
-    </mat-card>
+    <button mat-raised-button color="primary" (click)="update()" [disabled]="!isRatingValid()">Save changes</button>
+    <button mat-raised-button color="warn" (click)="delete()">Delete rating</button>
   </div>
 </div>

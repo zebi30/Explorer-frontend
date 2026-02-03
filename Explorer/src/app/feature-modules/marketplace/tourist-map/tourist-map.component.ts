@@ -8,6 +8,8 @@ import * as L from 'leaflet';
 import { debounceTime, distinctUntilChanged, forkJoin, Subject, Subscription } from 'rxjs';
 import { PublicEntityDto, PublicEntityService, EntityType } from './public-entity-service';
 import { KeyPoint } from '../../tour-authoring/authoring/model/key-point.model';
+import { EncountersService } from 'src/app/feature-modules/encounters/encounters.service';
+import { ChallengeDto } from 'src/app/feature-modules/encounters/challenge.model';
 
 @Component({
     selector: 'xp-tourist-map',
@@ -24,6 +26,7 @@ export class TouristMapComponent implements OnInit, AfterViewInit, OnDestroy {
     monuments: Monument[] = [];
     publicFacilities: Facility[] = [];
     publicKeyPoints: KeyPoint[] = [];
+    challenges: ChallengeDto[] = [];
 
     private markers: L.Marker[] = [];
     private query$ = new Subject<string>();
@@ -35,12 +38,14 @@ export class TouristMapComponent implements OnInit, AfterViewInit, OnDestroy {
 
     constructor(
         private monumentsService: MonumentsService,
-        private publicEntityService: PublicEntityService
+        private publicEntityService: PublicEntityService,
+        private encountersService: EncountersService
     ) { }
 
     private monumentIcon = this.createIcon('red');
     private facilityIcon = this.createIcon('blue');
     private keyPointIcon = this.createIcon('orange');
+    private challengeIcon = this.createIcon('green');
 
     private createIcon(color: 'red' | 'blue' | 'orange' | 'green') {
         return L.icon({
@@ -61,6 +66,17 @@ export class TouristMapComponent implements OnInit, AfterViewInit, OnDestroy {
         );
 
         this.loadMonuments();
+        this.loadChallenges();
+    }
+
+    private loadChallenges(): void {
+        this.encountersService.getAll().subscribe({
+            next: (res) => {
+                this.challenges = res ?? [];
+                this.redrawMarkers();
+            },
+            error: (err) => console.error('Error loading challenges', err)
+        });
     }
 
     ngAfterViewInit(): void {
@@ -117,13 +133,17 @@ export class TouristMapComponent implements OnInit, AfterViewInit, OnDestroy {
             this.publicFacilities = res.facilities ?? [];
             this.publicKeyPoints = res.keyPoints ?? [];
             this.redrawMarkers();
+            // reload challenges so they're always in sync with current bounds/filters
+            this.loadChallenges();
         },
         error: (err) => {
             console.error('Error loading public entities', err);
-            // fallback: clear public lists and still redraw markers (so monuments appear)
+            // fallback: clear public lists and still redraw markers (so monuments/challenges appear)
             this.publicFacilities = [];
             this.publicKeyPoints = [];
             this.redrawMarkers();
+            // reload challenges via public endpoint so tourists still see challenge markers
+            this.loadChallenges();
         }
         });
     }
@@ -194,6 +214,32 @@ export class TouristMapComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.markers.push(marker);
         });
+
+        const showChallenges = this.entityType === '' || this.entityType === 'Challenge';
+        if (showChallenges) {
+            this.challenges.forEach(c => {
+                const lat = (c as any).latitude;
+                const lon = (c as any).longitude;
+                if (lat == null || lon == null) return;
+
+                if (map && map.getBounds) {
+                    const bounds = map.getBounds();
+                    if (!bounds.contains([lat, lon] as any)) return;
+                }
+
+                const marker = L.marker([lat, lon], { icon: this.challengeIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="popup-content">
+                            <h3>${c.title}</h3>
+                            <p>${c.description || ''}</p>
+                            <p><strong>XP:</strong> ${c.xp}</p>
+                            <span class="badge challenge">Challenge</span>
+                        </div>
+                    `);
+                this.markers.push(marker);
+            });
+        }
     }
 
     onQueryChange(e: Event): void {

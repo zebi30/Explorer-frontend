@@ -1,7 +1,6 @@
 export interface TourReview {
     id?: number;
     userId: number;
-    userName?: string;
     tourId: number;
     rating: number;
     completedPercent: number;
@@ -9,5 +8,4 @@ export interface TourReview {
     createdAt?: Date;
     updatedAt?: Date;
     pictureUrl: string;
-    helpfulCount?: number;  // DODANO
 }
