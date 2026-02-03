@@ -1,49 +1,69 @@
-<div id="clubs-container">
-    <div class="header">
-        <p>My Clubs</p>
-        <button mat-raised-button color="primary" (click)="onAddClicked()">
-            <mat-icon>add</mat-icon> New Club
-        </button>
-    </div>
-    <hr>
- 
-    <div class="content-container">
+<div class="dashboard-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div class="page-title">
+        <h1 class="h1">Clubs</h1>
+        <p class="subtitle">Create clubs and manage your communities.</p>
+      </div>
+      <button mat-raised-button color="primary" routerLink="/club-form">
+        <mat-icon>add</mat-icon>
+        New Club
+      </button>
+    </header>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th>Actions</th> 
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let club of clubs">
-                        <td class="club-name-cell"><a [routerLink]="['/clubs', club.id]">{{club.name}}</a></td>
-                        <td>{{club.description}}</td>
-                        <td>
-                            <button mat-icon-button color="primary" (click)="onEditClicked(club)" [disabled]="!isOwner(club.ownerId)">
-                                <mat-icon>edit</mat-icon>
-                            </button>
-                            <button mat-icon-button color="warn" (click)="deleteClub(club.id!)" [disabled]="!isOwner(club.ownerId)">
-                                <mat-icon>delete</mat-icon>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+    <div class="content-grid">
+      <mat-card class="content-card table-card">
+        <div *ngIf="clubs.length > 0" class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let club of clubs">
+                <td class="club-name-cell">
+                  <a [routerLink]="['/clubs', club.id]">{{ club.name }}</a>
+                </td>
+                <td>{{ club.description }}</td>
+                <td>
+                  <span [class]="club.isActive !== false ? 'status-active' : 'status-closed'">
+                    {{ club.isActive !== false ? 'Active' : 'Closed' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button mat-button color="accent" [routerLink]="['/clubs', club.id]">
+                      Details
+                    </button>
+                    <button mat-icon-button color="primary" 
+                            [routerLink]="['/club-form', club.id]" 
+                            [disabled]="!isOwner(club.ownerId)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="deleteClub(club.id!)" 
+                            [disabled]="!isOwner(club.ownerId)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="form-wrapper" *ngIf="shouldRenderClubForm">
-
-            <h3>{{ shouldEdit ? 'Edit Club' : 'Create New Club' }}</h3>
-            <xp-club-form 
-                [club]="selectedClub" 
-                [shouldEdit]="shouldEdit" 
-                (clubUpdated)="getClubs()">
-            </xp-club-form>
+        <div *ngIf="clubs.length === 0" class="empty-state">
+          <mat-icon>groups</mat-icon>
+          <h3 class="h3">No clubs yet</h3>
+          <p class="p">Start a club to connect with other explorers.</p>
+          <button mat-raised-button color="primary" routerLink="/club-form">
+            Create your first club
+          </button>
         </div>
-
+      </mat-card>
     </div>
+  </div>
 </div>
