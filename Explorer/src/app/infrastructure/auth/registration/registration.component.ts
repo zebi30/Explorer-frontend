@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Registration } from '../model/registration.model';
 import { AuthService } from '../auth.service';
@@ -9,9 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.css']
 })
-export class RegistrationComponent implements AfterViewInit {
-
-  @ViewChild('registrationVideo') registrationVideo?: ElementRef<HTMLVideoElement>;
+export class RegistrationComponent {
 
   constructor(
     private authService: AuthService,
@@ -25,15 +23,6 @@ export class RegistrationComponent implements AfterViewInit {
     username: new FormControl('', [Validators.required]),
     password: new FormControl('', [Validators.required]),
   });
-
-  ngAfterViewInit(): void {
-    const video = this.registrationVideo?.nativeElement;
-    if (!video) return;
-    video.muted = true;
-    video.playsInline = true;
-    video.playbackRate = 0.5;
-    video.play().catch(() => undefined);
-  }
 
   register(): void {
     const registration: Registration = {

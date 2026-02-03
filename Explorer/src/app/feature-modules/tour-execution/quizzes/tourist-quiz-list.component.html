@@ -1,151 +1,144 @@
-<section class="dashboard-page">
-  <div class="page-container">
-    <header class="page-header">
-      <div class="page-title">
-        <h1 class="h1">Quizzes</h1>
-        <p class="subtitle">
-          {{ isAuthor ? 'Create and manage quizzes for your tours.' : 'Practice and discover quizzes from Explorer.' }}
-        </p>
-      </div>
-      <div class="header-actions">
-        <button *ngIf="isAuthor" class="primary-btn" type="button" (click)="toggleAddForm()">
-          {{ showAddForm ? 'Close' : 'Add quiz' }}
-        </button>
-        <div class="pill" *ngIf="quizzes.length && !loading && !errorMessage">{{ quizzes.length }} available</div>
-      </div>
-    </header>
+<section class="quiz-list">
+  <div class="header">
+    <div>
+      <p class="eyebrow" *ngIf="isAuthor; else touristEyebrow">Create & manage</p>
+      <ng-template #touristEyebrow><p class="eyebrow">Discover & practice</p></ng-template>
+      <h2>{{ isAuthor ? 'My quizzes' : 'Tourist quizzes' }}</h2>
+    </div>
+    <div class="header-actions">
+      <button *ngIf="isAuthor" class="primary-btn" type="button" (click)="toggleAddForm()">
+        {{ showAddForm ? 'Close' : 'Add quiz' }}
+      </button>
+      <div class="pill" *ngIf="quizzes.length && !loading && !errorMessage">{{ quizzes.length }} available</div>
+    </div>
+  </div>
 
-    <mat-card class="content-card">
-      <div *ngIf="loading" class="info">Loading quizzes...</div>
-      <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-      <div *ngIf="!loading && !errorMessage && !quizzes.length" class="empty-state">
-        <mat-icon>quiz</mat-icon>
-        <h3 class="h3">No quizzes yet</h3>
-        <p class="p">Check back soon or create a new quiz.</p>
-        <button *ngIf="isAuthor" class="primary-btn" type="button" (click)="toggleAddForm()">Add quiz</button>
-      </div>
+  <div *ngIf="loading" class="info card">Loading quizzes...</div>
+  <div *ngIf="errorMessage" class="error card">{{ errorMessage }}</div>
+  <div *ngIf="!loading && !errorMessage && !quizzes.length" class="empty-state card">
+    <p class="muted">No quizzes available yet.</p>
+    <button *ngIf="isAuthor" class="primary-btn" type="button" (click)="toggleAddForm()">Add quiz</button>
+  </div>
 
-      <div *ngIf="isAuthor && showAddForm" class="add-quiz-card">
-        <div class="add-quiz-head">
-          <div>
-            <p class="eyebrow">New quiz</p>
-            <h3>{{ editingQuizId ? 'Edit quiz' : 'Create a new quiz' }}</h3>
-            <p class="muted">Set up your quiz, questions, answers, and feedback for each option.</p>
-          </div>
+  <div *ngIf="isAuthor && showAddForm" class="card add-quiz-card">
+    <div class="add-quiz-head">
+      <div>
+        <p class="eyebrow">New quiz</p>
+        <h3>{{ editingQuizId ? 'Edit quiz' : 'Create a new quiz' }}</h3>
+        <p class="muted">Set up your quiz, questions, answers, and feedback for each option.</p>
+      </div>
+    </div>
+    <form (ngSubmit)="addQuiz()" class="add-quiz-form">
+      <div [formGroup]="createQuizForm" class="form-fields">
+        <label>
+          <span>Title</span>
+          <input formControlName="title" type="text" placeholder="e.g. City Landmarks" />
+          <small class="error-text" *ngIf="createQuizForm.get('title')?.invalid && createQuizForm.get('title')?.touched">
+            Title is required (max 120 chars).
+          </small>
+        </label>
+        <label>
+          <span>Description</span>
+          <textarea formControlName="description" rows="3" placeholder="Short description"></textarea>
+        </label>
+      </div>
+      <div class="questions-block">
+        <div class="questions-head">
+          <h4>Questions</h4>
+          <button type="button" class="ghost-btn" (click)="addQuestion()">Add question</button>
         </div>
-        <form (ngSubmit)="addQuiz()" class="add-quiz-form">
-          <div [formGroup]="createQuizForm" class="form-fields">
-            <label>
-              <span>Title</span>
-              <input formControlName="title" type="text" placeholder="e.g. City Landmarks" />
-              <small class="error-text" *ngIf="createQuizForm.get('title')?.invalid && createQuizForm.get('title')?.touched">
-                Title is required (max 120 chars).
-              </small>
-            </label>
-            <label>
-              <span>Description</span>
-              <textarea formControlName="description" rows="3" placeholder="Short description"></textarea>
-            </label>
-          </div>
-          <div class="questions-block">
-            <div class="questions-head">
-              <h4>Questions</h4>
-              <button type="button" class="ghost-btn" (click)="addQuestion()">Add question</button>
+        <div class="question-card" *ngFor="let q of questions; let qi = index; trackBy: trackByQuestion">
+          <div class="question-top">
+            <div class="question-meta">
+              <span class="pill subtle">Q{{ qi + 1 }}</span>
+              <label class="toggle">
+                <input #multiToggle type="checkbox" [checked]="q.allowsMultipleAnswers" (change)="toggleMultiple(qi, multiToggle.checked)" />
+                <span>Multiple answers</span>
+              </label>
             </div>
-            <div class="question-card" *ngFor="let q of questions; let qi = index; trackBy: trackByQuestion">
-              <div class="question-top">
-                <div class="question-meta">
-                  <span class="pill subtle">Q{{ qi + 1 }}</span>
-                  <label class="toggle">
-                    <input #multiToggle type="checkbox" [checked]="q.allowsMultipleAnswers" (change)="toggleMultiple(qi, multiToggle.checked)" />
-                    <span>Multiple answers</span>
-                  </label>
-                </div>
-                <button type="button" class="ghost-btn danger" (click)="removeQuestion(qi)" *ngIf="questions.length > 1">Remove</button>
-              </div>
+            <button type="button" class="ghost-btn danger" (click)="removeQuestion(qi)" *ngIf="questions.length > 1">Remove</button>
+          </div>
+          <input
+            type="text"
+            [(ngModel)]="q.text"
+            [ngModelOptions]="{ standalone: true }"
+            name="q-text-{{qi}}"
+            placeholder="Question text"
+            class="question-input"
+          />
+          <div class="options-head">
+            <span>Options</span>
+            <button type="button" class="ghost-btn" (click)="addOption(qi)">Add option</button>
+          </div>
+          <div class="option-row" *ngFor="let opt of q.options; let oi = index; trackBy: trackByOption">
+            <div class="option-left">
+              <input
+                [type]="q.allowsMultipleAnswers ? 'checkbox' : 'radio'"
+                [name]="'correct-' + qi"
+                [checked]="opt.isCorrect"
+                (change)="setCorrectOption(qi, oi)"
+              />
               <input
                 type="text"
-                [(ngModel)]="q.text"
+                [(ngModel)]="opt.text"
                 [ngModelOptions]="{ standalone: true }"
-                name="q-text-{{qi}}"
-                placeholder="Question text"
-                class="question-input"
+                name="q{{qi}}-opt{{oi}}"
+                placeholder="Option text"
               />
-              <div class="options-head">
-                <span>Options</span>
-                <button type="button" class="ghost-btn" (click)="addOption(qi)">Add option</button>
-              </div>
-              <div class="option-row" *ngFor="let opt of q.options; let oi = index; trackBy: trackByOption">
-                <div class="option-left">
-                  <input
-                    [type]="q.allowsMultipleAnswers ? 'checkbox' : 'radio'"
-                    [name]="'correct-' + qi"
-                    [checked]="opt.isCorrect"
-                    (change)="setCorrectOption(qi, oi)"
-                  />
-                  <input
-                    type="text"
-                    [(ngModel)]="opt.text"
-                    [ngModelOptions]="{ standalone: true }"
-                    name="q{{qi}}-opt{{oi}}"
-                    placeholder="Option text"
-                  />
-                </div>
-                <div class="option-actions">
-                  <input
-                    type="text"
-                    [(ngModel)]="opt.feedback"
-                    [ngModelOptions]="{ standalone: true }"
-                    name="q{{qi}}-opt{{oi}}-fb"
-                    placeholder="Feedback"
-                  />
-                  <button type="button" class="ghost-btn danger" (click)="removeOption(qi, oi)" *ngIf="q.options.length > 2">Remove</button>
-                </div>
-              </div>
             </div>
-            <p class="error-text" *ngIf="formError">{{ formError }}</p>
+            <div class="option-actions">
+              <input
+                type="text"
+                [(ngModel)]="opt.feedback"
+                [ngModelOptions]="{ standalone: true }"
+                name="q{{qi}}-opt{{oi}}-fb"
+                placeholder="Feedback"
+              />
+              <button type="button" class="ghost-btn danger" (click)="removeOption(qi, oi)" *ngIf="q.options.length > 2">Remove</button>
+            </div>
           </div>
-          <div class="actions">
-            <button type="button" class="ghost-btn" (click)="toggleAddForm()">Cancel</button>
-            <button type="submit" class="primary-btn" [disabled]="createQuizForm.invalid || loading">
-              {{ loading ? (editingQuizId ? 'Saving...' : 'Creating...') : (editingQuizId ? 'Save changes' : 'Create quiz') }}
-            </button>
-          </div>
-        </form>
+        </div>
+        <p class="error-text" *ngIf="formError">{{ formError }}</p>
       </div>
+      <div class="actions">
+        <button type="button" class="ghost-btn" (click)="toggleAddForm()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="createQuizForm.invalid || loading">
+          {{ loading ? (editingQuizId ? 'Saving...' : 'Creating...') : (editingQuizId ? 'Save changes' : 'Create quiz') }}
+        </button>
+      </div>
+    </form>
+  </div>
 
-      <div class="grid" *ngIf="!loading && !errorMessage && quizzes.length">
-        <article class="card" *ngFor="let quiz of quizzes">
-          <div class="card-header">
-            <div>
-              <h3>{{ quiz.title }}</h3>
-              <p class="muted line-clamp">{{ quiz.description || 'No description provided.' }}</p>
-            </div>
-            <span class="tag">Quiz</span>
-          </div>
-          <div class="card-footer">
-            <div class="meta">
-              <span class="dot"></span>
-              <span>{{ (quiz.questions || []).length || 0 }} questions</span>
-            </div>
-            <div class="cta-row">
-              <ng-container *ngIf="!isAuthor; else authorCtas">
-                <a class="primary-btn" [routerLink]="['/quizzes', quiz.id, 'solve']" [state]="{ quiz: quiz }">Solve</a>
-              </ng-container>
-              <ng-template #authorCtas>
-                <button class="primary-btn" type="button" (click)="previewQuiz(quiz)">Preview</button>
-                <button class="ghost-btn" type="button" (click)="startEdit(quiz)">Edit</button>
-                <button class="ghost-btn danger" type="button" *ngIf="confirmDeleteId !== quiz.id" (click)="markForDelete(quiz)">Delete</button>
-                <div class="inline-confirm" *ngIf="confirmDeleteId === quiz.id">
-                  <span>Delete?</span>
-                  <button class="ghost-btn danger" type="button" (click)="deleteQuiz(quiz)">Yes</button>
-                  <button class="ghost-btn" type="button" (click)="cancelDelete()">No</button>
-                </div>
-              </ng-template>
-            </div>
-          </div>
-        </article>
+  <div class="grid" *ngIf="!loading && !errorMessage && quizzes.length">
+    <article class="card" *ngFor="let quiz of quizzes">
+      <div class="card-header">
+        <div>
+          <h3>{{ quiz.title }}</h3>
+          <p class="muted line-clamp">{{ quiz.description || 'No description provided.' }}</p>
+        </div>
+        <span class="tag">Quiz</span>
       </div>
-    </mat-card>
+      <div class="card-footer">
+        <div class="meta">
+          <span class="dot"></span>
+          <span>{{ (quiz.questions || []).length || 0 }} questions</span>
+        </div>
+        <div class="cta-row">
+          <ng-container *ngIf="!isAuthor; else authorCtas">
+            <a class="primary-btn" [routerLink]="['/quizzes', quiz.id, 'solve']" [state]="{ quiz: quiz }">Solve</a>
+          </ng-container>
+          <ng-template #authorCtas>
+            <button class="primary-btn" type="button" (click)="previewQuiz(quiz)">Preview</button>
+            <button class="ghost-btn" type="button" (click)="startEdit(quiz)">Edit</button>
+            <button class="ghost-btn danger" type="button" *ngIf="confirmDeleteId !== quiz.id" (click)="markForDelete(quiz)">Delete</button>
+            <div class="inline-confirm" *ngIf="confirmDeleteId === quiz.id">
+              <span>Delete?</span>
+              <button class="ghost-btn danger" type="button" (click)="deleteQuiz(quiz)">Yes</button>
+              <button class="ghost-btn" type="button" (click)="cancelDelete()">No</button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </article>
   </div>
 </section>

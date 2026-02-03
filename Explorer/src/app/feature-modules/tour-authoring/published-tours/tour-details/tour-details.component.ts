@@ -1,26 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PublishedToursService } from '../published-tours.service';
-import { TourReviewService } from '../../../tour-execution/tour-review.service';
-import { TourReview } from '../../../tour-execution/model/tour-review.model';
 import { PublishedTour } from '../../model/published-tours.model';
 import { KeyPointDto } from '../../model/tourist-tour.dto';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ShoppingCart } from '../../../marketplace/model/shopping-cart.model';
 import { ShoppingCartService } from '../../../marketplace/shopping-cart.service';
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { Tour } from '../../authoring/model/tour.model';
 
 interface Review {
   id: number;
   authorName: string;
-  userId: number;
   rating: number;
   text: string;
   date: Date;
   helpful: number;
-  pictureUrl?: string;
-  completedPercent: number;
-  hasMarkedHelpful?: boolean;
 }
 
 @Component({
@@ -35,37 +29,90 @@ export class TourDetailsComponent implements OnInit {
   selectedKeyPoint: KeyPointDto | null = null;
   shoppingCart: ShoppingCart | null = null;
 
-  comments: Review[] = [];
-  isLoadingReviews = true;
+  // Mock recenzije sa realističnim podacima
+  comments: Review[] = [
+    {
+      id: 1,
+      authorName: 'Marko Petrović',
+      rating: 5,
+      text: 'Neverovatno iskustvo! Vodič je bio veoma informativan i ljubazan. Preporučujem svima!',
+      date: new Date('2024-11-15'),
+      helpful: 12
+    },
+    {
+      id: 2,
+      authorName: 'Sarah Johnson',
+      rating: 4,
+      text: 'Great tour with beautiful views. Only downside was it was a bit crowded, but overall highly recommended!',
+      date: new Date('2024-11-08'),
+      helpful: 8
+    },
+    {
+      id: 3,
+      authorName: 'Ana Jovanović',
+      rating: 5,
+      text: 'Sjajno organizovana tura! Svaka preporuka za porodice sa decom. Deca su bila oduševljena!',
+      date: new Date('2024-10-22'),
+      helpful: 15
+    },
+    {
+      id: 4,
+      authorName: 'Michael Schmidt',
+      rating: 4,
+      text: 'Very interesting historical sites. The guide was knowledgeable. Would have liked more free time at each location.',
+      date: new Date('2024-10-10'),
+      helpful: 5
+    },
+    {
+      id: 5,
+      authorName: 'Jelena Nikolić',
+      rating: 5,
+      text: 'Najbolja tura koju sam ikada imala! Vodič poznaje svaki detalj i priča je fascinantna.',
+      date: new Date('2024-09-28'),
+      helpful: 20
+    },
+    {
+      id: 6,
+      authorName: 'David Brown',
+      rating: 3,
+      text: 'Good tour but a bit overpriced for what you get. The locations were nice though.',
+      date: new Date('2024-09-15'),
+      helpful: 3
+    },
+    {
+      id: 7,
+      authorName: 'Milica Stojanović',
+      rating: 5,
+      text: 'Odlična organizacija, preciznost i puno zanimljivih informacija. Vraćam se sigurno!',
+      date: new Date('2024-08-30'),
+      helpful: 10
+    },
+    {
+      id: 8,
+      authorName: 'Emma Wilson',
+      rating: 4,
+      text: 'Lovely experience! The scenery was breathtaking. Minor issue with timing but nothing major.',
+      date: new Date('2024-08-12'),
+      helpful: 7
+    }
+  ];
 
   newCommentText = '';
   newCommentRating = 5;
-  currentUserId: number = 0;
-  currentUsername: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private publishedToursService: PublishedToursService,
-    private tourReviewService: TourReviewService,
-    private shoppingCartService: ShoppingCartService,
-    private authService: AuthService,
-    private snackBar: MatSnackBar
+    private shoppingCartService: ShoppingCartService, 
+    private snackBar: MatSnackBar 
   ) {}
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    
-    // Dobavi trenutnog korisnika
-    const user = this.authService.user$.getValue();
-    this.currentUserId = user?.id || 0;
-    this.currentUsername = user?.username || '';
-
     if (id) {
       this.loadTourDetails(id);
-      this.loadTourReviews(id);
     }
-
     this.shoppingCartService.cart$.subscribe(cart => {
       this.shoppingCart = cart;
     });
@@ -85,61 +132,25 @@ export class TourDetailsComponent implements OnInit {
     });
   }
 
-  loadTourReviews(tourId: number): void {
-  this.isLoadingReviews = true;
-
-  this.tourReviewService.getReviewsByTour(tourId).subscribe({
-    next: (reviews: TourReview[]) => {
-      this.comments = reviews.map(r => ({
-        id: r.id || 0,
-        authorName: this.getDisplayName(r.userId, r.userName), 
-        userId: r.userId,
-        rating: r.rating,
-        text: r.comment || '',
-        date: r.createdAt ? new Date(r.createdAt) : new Date(),
-        helpful: r.helpfulCount || 0,  // DODANO: Koristi iz response-a
-        pictureUrl: r.pictureUrl,
-        completedPercent: r.completedPercent,
-        hasMarkedHelpful: false
-      }));
-      this.isLoadingReviews = false;
-    },
-    error: (err) => {
-      console.error('Error loading reviews:', err);
-      this.comments = [];
-      this.isLoadingReviews = false;
-    }
-  });
-}
-
-  // Privremena funkcija - idealno bi bilo da backend vraća i ime korisnika
- getDisplayName(userId: number, userName?: string): string {
-  if (userId === this.currentUserId) {
-    return this.currentUsername || 'You';
-  }
-  
-  if (userName && userName !== 'Anonymous' && userName.trim() !== '') {
-    return userName;
-  }
-  
-  return `User ${userId}`;
-}
-
+  // Metoda za izračunavanje prosečne ocene
   getAverageRating(): number {
     if (this.comments.length === 0) return 0;
     const sum = this.comments.reduce((acc, comment) => acc + comment.rating, 0);
-    return Math.round((sum / this.comments.length) * 10) / 10;
+    return Math.round((sum / this.comments.length) * 10) / 10; // Zaokruženo na 1 decimalu
   }
 
+  // Metoda za formatiranje ocene (npr. "4.5/5")
   getFormattedRating(): string {
     const avg = this.getAverageRating();
     return avg > 0 ? `${avg}/5` : 'No reviews yet';
   }
 
+  // Metoda za kreiranje niza zvezdica (za prikazivanje u HTML-u)
   getStarArray(rating: number): boolean[] {
     return Array(5).fill(false).map((_, i) => i < Math.round(rating));
   }
 
+  // Provera da li tura ima recenzije
   hasReviews(): boolean {
     return this.comments.length > 0;
   }
@@ -169,6 +180,7 @@ export class TourDetailsComponent implements OnInit {
     return m ? `${h}h ${m}min` : `${h}h`;
   }
 
+  // Formatiranje datuma recenzije
   formatReviewDate(date: Date): string {
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - date.getTime());
@@ -183,89 +195,26 @@ export class TourDetailsComponent implements OnInit {
   }
 
   submitComment(): void {
-    if (!this.newCommentText.trim()) {
-      this.snackBar.open('Please write a comment', 'Close', { duration: 3000 });
-      return;
-    }
+    if (!this.newCommentText.trim()) return;
 
-    if (!this.currentUserId) {
-      this.snackBar.open('You must be logged in to leave a review', 'Close', { duration: 3000 });
-      return;
-    }
-
-    if (!this.tourDetails?.id) {
-      return;
-    }
-
-    const newReview: TourReview = {
-      userId: this.currentUserId,
-      tourId: this.tourDetails.id,
+    this.comments.unshift({
+      id: Date.now(),
+      authorName: 'Anonymous',
       rating: this.newCommentRating,
-      comment: this.newCommentText,
-      completedPercent: 100, // Možeš dodati input za ovo
-      pictureUrl: '' // Možeš dodati upload slike
-    };
-
-    this.tourReviewService.createReview(newReview).subscribe({
-      next: (createdReview) => {
-        this.snackBar.open('Review submitted successfully!', 'Close', { duration: 3000 });
-        
-        // Dodaj novi review u listu
-        this.comments.unshift({
-          id: createdReview.id || Date.now(),
-          authorName: this.currentUsername || 'You',
-          userId: this.currentUserId,
-          rating: createdReview.rating,
-          text: createdReview.comment || '',
-          date: new Date(),
-          helpful: createdReview.helpfulCount || 0,  // DODANO
-          pictureUrl: createdReview.pictureUrl,
-          completedPercent: createdReview.completedPercent,
-          hasMarkedHelpful: false
-        });
-
-        // Resetuj formu
-        this.newCommentText = '';
-        this.newCommentRating = 5;
-      },
-      error: (err) => {
-        console.error('Error submitting review:', err);
-        this.snackBar.open('Error submitting review. Please try again.', 'Close', { duration: 3000 });
-      }
+      text: this.newCommentText,
+      date: new Date(),
+      helpful: 0
     });
+
+    this.newCommentText = '';
+    this.newCommentRating = 5;
   }
 
+  // Povećanje broja korisnih glasova
   markAsHelpful(commentId: number): void {
     const comment = this.comments.find(c => c.id === commentId);
-    if (!comment) return;
-
-    if (comment.hasMarkedHelpful) {
-      // Ukloni glas
-      this.tourReviewService.removeHelpful(commentId).subscribe({
-        next: (response) => {
-          comment.helpful = response.helpfulCount;
-          comment.hasMarkedHelpful = false;
-        },
-        error: (err) => {
-          console.error('Error removing helpful vote:', err);
-        }
-      });
-    } else {
-      // Dodaj glas
-      this.tourReviewService.markAsHelpful(commentId).subscribe({
-        next: (response) => {
-          comment.helpful = response.helpfulCount;
-          comment.hasMarkedHelpful = true;
-        },
-        error: (err) => {
-          if (err.status === 409) {
-            // Već glasao - možda toggle ili samo postavi
-            comment.hasMarkedHelpful = true;
-          } else {
-            console.error('Error marking as helpful:', err);
-          }
-        }
-      });
+    if (comment) {
+      comment.helpful++;
     }
   }
 
@@ -273,16 +222,16 @@ export class TourDetailsComponent implements OnInit {
     if (this.tourDetails?.id) {
       if (this.shoppingCart && this.shoppingCart.items.some(item => item.tourId === this.tourDetails!.id)) {
         this.snackBar.open(
-          'Tura je već u korpi!',
-          'Zatvori',
-          { duration: 3000 }
+        'Tura je već u korpi!',
+        'Zatvori',
+        { duration: 3000 }
         );
         return;
       }
 
       this.shoppingCartService.addToCart(this.tourDetails.id).subscribe({
         next: () => {
-          this.snackBar.open(
+            this.snackBar.open(
             'Tura je dodata u korpu!',
             'Zatvori',
             { duration: 3000 }
@@ -291,15 +240,15 @@ export class TourDetailsComponent implements OnInit {
         error: (err: any) => {
           const errorMessage = err.error && typeof err.error === 'string' ? err.error : 'An unexpected error occurred.';
           if (errorMessage.includes('Tour is already in the cart.')) {
-            this.snackBar.open('Tura je već u korpi!', 'Zatvori', { duration: 3000 });
+            alert('Tura je već u korpi!');
           } else {
-            this.snackBar.open(`Greška: ${errorMessage}`, 'Zatvori', { duration: 3000 });
+            alert(`Greška: ${errorMessage}`);
           }
         }
       });
     }
   }
- 
+
   contactAuthor(): void {
     console.log('Contact author:', this.tourDetails?.authorName);
   }

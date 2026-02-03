@@ -34,21 +34,21 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
       right: 'dayGridMonth,timeGridWeek,timeGridDay'
     },
     events: [],
-    eventContent: (arg: EventContentArg) => this.renderEventContent(arg),
+    eventContent: (arg) => this.renderEventContent(arg),
  
-    eventReceive: (info: any) => {
+    eventReceive: (info) => {
       this.handleEventReceive(info);
     },
 
-    eventDrop: (info: any) => {
+    eventDrop: (info) => {
       this.handleEventChange(info); 
     }, 
 
-    eventResize: (info: any) => {
+    eventResize: (info) => {
       this.handleEventChange(info);
     },
 
-    eventClick: (info: any) => {
+    eventClick: (info) => {
       this.handleEventClick(info);
     }
   };
@@ -67,7 +67,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     if (containerEl) {
       new Draggable(containerEl, {
         itemSelector: '.fc-event',
-        eventData: (eventEl: HTMLElement) => {
+        eventData: (eventEl) => {
           return JSON.parse(eventEl.getAttribute('data-event') || '{}');
         }
       });

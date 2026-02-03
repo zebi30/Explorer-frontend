@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-journal-list',
   templateUrl: './journal-list.component.html',
-  styleUrls: ['./journal-list.component.scss']
+  styleUrls: ['./journal-list.component.css']
 })
 export class JournalListComponent implements OnInit {
   

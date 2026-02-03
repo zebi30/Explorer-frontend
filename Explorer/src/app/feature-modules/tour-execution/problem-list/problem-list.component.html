@@ -1,151 +1,89 @@
-<div class="dashboard-page">
-  <div class="page-container container">
-    <header class="page-header">
-      <div class="page-title">
-        <h1 class="h1">Tour Issues</h1>
-        <p class="subtitle">Report a problem for tours you've completed.</p>
-      </div>
-    </header>
+<div id="problems">
+    <div class="header-section">
+        <h2>My Reported Problems ({{ problems.length }})</h2>
+        <button class="create-button" (click)="onAddClicked()" *ngIf="!shouldRenderProblemForm">
+            Report Problem
+        </button>
+    </div>
 
-    <section class="tours-section">
-      <div class="search-block card" *ngIf="tours.length > 0">
-        <label class="search-label" for="tourSearch">Search by tour name</label>
-        <div class="search-input-wrapper">
-          <mat-icon>search</mat-icon>
-          <input id="tourSearch" type="text" placeholder="Type a tour name..." (input)="onSearch($event)">
-        </div>
-      </div>
-
-      <div *ngIf="loadingTours" class="loading-state card">
-        <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-        <p class="p">Loading completed tours...</p>
-      </div>
-
-      <div *ngIf="!loadingTours && tours.length === 0" class="empty-state card">
-        <mat-icon>tour</mat-icon>
-        <h3 class="h3">No completed tours</h3>
-        <p class="p">Complete a tour to report an issue.</p>
-      </div>
-
-      <div *ngIf="!loadingTours && filteredTours.length > 0" class="pager-shell">
-        <button class="pager-btn pager-side pager-prev" type="button" (click)="prevPage()" [disabled]="currentPage === 1">&lt;</button>
-        <div class="tours-grid">
-          <article *ngFor="let tour of pagedTours; let i = index; trackBy: trackByTourId" class="tour-card card" (click)="openProblemForm(tour)">
-            <div class="tour-image">
-              <img [src]="getTourImage(tour, i)" [alt]="tour.name" loading="lazy">
+    <div class="content-wrapper">
+        <div class="table-section" [class.with-form]="shouldRenderProblemForm">
+            <div class="table-container" *ngIf="problems.length > 0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tour ID</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Description</th>
+                            <th>Reported At</th>
+                            <th>Resolution</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let problem of problems">
+                            <td>{{ problem.tourId }}</td>
+                            <td>{{ getCategoryName(problem.category) }}</td>
+                            <td>
+                                <span [class]="'priority-badge ' + getPriorityClass(problem.priority)">
+                                    {{ getPriorityName(problem.priority) }}
+                                </span>
+                            </td>
+                            <td>{{ problem.description }}</td>
+                            <td>{{ problem.reportedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
+                            <td>{{ getResolutionLabel(problem.resolutionFeedback) }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-edit" (click)="onEditClicked(problem)">
+                                        EDIT
+                                    </button>
+                                    <button class="btn btn-delete" (click)="deleteProblem(problem.id || 0)">
+                                        DELETE
+                                    </button>
+                                    <button class="btn btn-messages" (click)="onSelectProblem(problem.id!)">
+                                        MESSAGES
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-            <div class="tour-body">
-              <div class="tour-title-row">
-                <h3 class="tour-title">{{ tour.name }}</h3>
-                <div class="price">{{ tour.price | currency:'EUR':'symbol':'1.0-0' }}</div>
-              </div>
+
+            <div class="no-data" *ngIf="problems.length === 0 && !shouldRenderProblemForm">
+                <p>You have no reported problems.</p>
+                <button class="create-button" (click)="onAddClicked()">
+                    Report Your First Problem
+                </button>
             </div>
-            <div class="tour-footer">
-              <button class="btn-primary card-cta" type="button">Report problem</button>
-            </div>
-          </article>
         </div>
-        <button class="pager-btn pager-side pager-next" type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">&gt;</button>
-      </div>
 
-      <div *ngIf="!loadingTours && filteredTours.length > 0" class="page-indicator">
-        Page {{ currentPage }} of {{ totalPages }}
-      </div>
-
-      <div *ngIf="!loadingTours && tours.length > 0 && filteredTours.length === 0" class="empty-results card">
-        <mat-icon>search_off</mat-icon>
-        <h3 class="h3">No matches</h3>
-        <p class="p">Try a different search term.</p>
-      </div>
-    </section>
-
-    <mat-card class="card problems-card">
-      <div *ngIf="problems.length > 0" class="pager-shell">
-        <button class="pager-btn pager-side pager-prev" type="button" (click)="prevProblemPage()" [disabled]="problemCurrentPage === 1">&lt;</button>
-        <div class="table-wrapper">
-        <table class="data-table">
-          <colgroup>
-            <col style="width:18.18%">
-            <col style="width:18.18%">
-            <col style="width:18.18%">
-            <col style="width:18.18%">
-            <col style="width:27.28%">
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Tour</th>
-              <th>Category</th>
-              <th>Priority</th>
-              <th>Resolution</th>
-              <th class="actions-cell">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let problem of pagedProblems">
-              <td>{{ getTourNameById(problem.tourId) }}</td>
-              <td>{{ getCategoryName(problem.category) }}</td>
-              <td>
-                <span [class]="'priority-badge ' + getPriorityClass(problem.priority)">
-                  {{ getPriorityName(problem.priority) }}
-                </span>
-              </td>
-              <td>{{ getResolutionLabel(problem.resolutionFeedback) }}</td>
-              <td class="actions-cell">
-                <div class="action-buttons">
-                  <button mat-stroked-button color="primary" (click)="onViewClicked(problem)">View report</button>
-                  <button mat-stroked-button (click)="onSelectProblem(problem.id!)">Messages</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="form-section" *ngIf="shouldRenderProblemForm">
+            <xp-problem-form 
+                [problem]="selectedProblem" 
+                [shouldEdit]="shouldEdit"
+                (problemUpdated)="onProblemUpdated()">
+            </xp-problem-form>
         </div>
-        <button class="pager-btn pager-side pager-next" type="button" (click)="nextProblemPage()" [disabled]="problemCurrentPage === problemTotalPages">&gt;</button>
-      </div>
-
-      <div *ngIf="problems.length > 0" class="page-indicator">
-        Page {{ problemCurrentPage }} of {{ problemTotalPages }}
-      </div>
-
-      <div class="empty-state" *ngIf="problems.length === 0">
-        <mat-icon>report_problem</mat-icon>
-        <h3 class="h3">No reported problems</h3>
-        <p class="p">You haven't submitted any problems yet.</p>
-      </div>
-    </mat-card>
-  </div>
+    </div>
 </div>
 
-<div class="problem-form-overlay" *ngIf="shouldRenderProblemForm">
-  <div class="problem-form-modal">
-    <button type="button" class="close-btn" (click)="closeProblemForm()">
-      <mat-icon>close</mat-icon>
-    </button>
-    <xp-problem-form
-      [problem]="selectedProblem"
-      [shouldEdit]="shouldEdit"
-      [selectedTour]="selectedTour"
-      [readOnly]="isViewOnly"
-      (problemUpdated)="onProblemUpdated()">
-    </xp-problem-form>
-  </div>
-  <div class="problem-form-backdrop" (click)="closeProblemForm()"></div>
-</div>
-
+<!-- Floating Chat Window -->
 <div class="floating-chat-window" *ngIf="selectedProblemId">
-  <div class="chat-header">
-    <h4>Conversation for Problem #{{ selectedProblemId }}</h4>
-    <button mat-icon-button (click)="closeChat()">
-      <mat-icon>close</mat-icon>
-    </button>
-  </div>
-  <div class="chat-body">
-    <app-message-thread
-      [problemId]="selectedProblemId"
-      *ngIf="selectedProblem"
-      [problem]="selectedProblem"
-      [isTouristOwner]="true"
-      (resolutionChanged)="onResolutionChange($event)">
-    </app-message-thread>
-  </div>
+    <div class="chat-header">
+        <h4>Conversation for Problem #{{selectedProblemId}}</h4>
+        <button mat-icon-button (click)="closeChat()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <div class="chat-body">
+        <app-message-thread 
+            [problemId]="selectedProblemId" 
+            *ngIf="selectedProblem"
+            [problem]="selectedProblem"
+            [isTouristOwner]="true"
+            (resolutionChanged)="onResolutionChange($event)">
+        </app-message-thread>
+    </div>
 </div>

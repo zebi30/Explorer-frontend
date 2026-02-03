@@ -255,8 +255,3 @@ svg.leaflet-zoom-animated path {
     stroke-opacity: 1 !important;
     stroke-width: 4px !important;
 }
-
-.snackbar-error {
-  background: #b91c1c;
-  color: #ffffff;
-}

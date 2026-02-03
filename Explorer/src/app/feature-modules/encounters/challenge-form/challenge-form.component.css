@@ -3,159 +3,31 @@
 }
 
 .form-container {
-  max-width: 100%;
-  margin: 0;
-  padding: 32px;
+  max-width: 40rem;
+  margin: 0.5rem 0;
   font-family: var(--font-main);
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   color: var(--color-primary);
 }
 
 .tour-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-::ng-deep .form-container .mat-mdc-form-field {
-  width: 100%;
-}
-
-::ng-deep .form-container .mat-mdc-text-field-wrapper {
-  background-color: #f8f9fa !important;
-  border-radius: 10px !important;
-  border: 2px solid var(--color-secondary) !important;
-  transition: all 0.3s ease !important;
-}
-
-::ng-deep .form-container .mat-mdc-form-field-focus-overlay {
-  background-color: transparent !important;
-}
-
-::ng-deep .form-container .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 3px rgba(31, 58, 83, 0.1) !important;
-}
-
-::ng-deep .form-container .mat-mdc-form-field-label {
-  color: var(--color-primary) !important;
-  font-weight: 600 !important;
-}
-
-::ng-deep .form-container .mat-mdc-input-element {
-  color: #333 !important;
-  font-size: 15px !important;
-}
-
-::ng-deep .form-container .mat-mdc-select {
-  color: #333 !important;
+  gap: 1rem;
 }
 
 .buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #2c5273 100%) !important;
-  color: white !important;
-  padding: 12px 32px !important;
-  border-radius: 10px !important;
-  font-weight: 700 !important;
-  font-size: 15px !important;
-  text-transform: none !important;
-  letter-spacing: 0.5px !important;
-  box-shadow: 0 4px 16px rgba(31, 58, 83, 0.3) !important;
-  transition: all 0.3s ease !important;
+.btn-primary[mat-raised-button] {
+  background-color: var(--color-tertiary);
+  color: white;
 }
 
-.btn-primary:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 24px rgba(31, 58, 83, 0.4) !important;
-}
-
-.btn-secondary {
-  background: white !important;
-  color: var(--color-primary) !important;
-  padding: 12px 32px !important;
-  border-radius: 10px !important;
-  font-weight: 600 !important;
-  font-size: 15px !important;
-  text-transform: none !important;
-  border: 2px solid var(--color-primary) !important;
-  transition: all 0.3s ease !important;
-}
-
-.btn-secondary:hover {
-  background: var(--color-secondary) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 4px 16px rgba(31, 58, 83, 0.2) !important;
-}
-/* Map Styles */
-.map-section {
-  margin: 24px 0;
-  padding: 24px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  border-radius: 16px;
-  border: 2px solid var(--color-secondary);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.map-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px 0;
-  font-family: var(--font-heading);
+.btn-secondary[mat-stroked-button] {
+  background-color: var(--color-secondary);
   color: var(--color-primary);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.map-title mat-icon {
-  color: var(--color-tertiary);
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
-}
-
-.map-hint {
-  margin: 0 0 16px 0;
-  color: #666;
-  font-size: 14px;
-  font-style: italic;
-}
-
-.challenge-map {
-  width: 100%;
-  height: 450px;
-  border-radius: 12px;
-  border: 2px solid var(--color-secondary);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.address-display {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-  border-radius: 10px;
-  font-size: 15px;
-  color: var(--color-primary);
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(31, 58, 83, 0.1);
-  border: 2px solid var(--color-secondary);
-}
-
-.location-icon {
-  color: var(--color-tertiary);
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
 }

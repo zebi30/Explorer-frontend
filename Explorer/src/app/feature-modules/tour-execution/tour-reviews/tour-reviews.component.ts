@@ -10,7 +10,7 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 @Component({
     selector: 'xp-tour-reviews',
     templateUrl: './tour-reviews.component.html',
-    styleUrls: ['./tour-reviews.component.scss']
+    styleUrls: ['./tour-reviews.component.css']
 })
 export class TourReviewsComponent implements OnInit {
 

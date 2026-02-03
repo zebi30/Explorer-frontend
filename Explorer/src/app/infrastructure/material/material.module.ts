@@ -14,7 +14,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @NgModule({
   declarations: [],
@@ -33,8 +32,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     MatMenuModule,
     MatProgressSpinnerModule,
     MatBadgeModule,
-    MatCardModule,
-    MatSnackBarModule
+    MatCardModule
   ],
   exports: [
     MatToolbarModule,
@@ -50,8 +48,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     MatMenuModule,
     MatProgressSpinnerModule,
     MatBadgeModule,
-    MatCardModule,
-    MatSnackBarModule
+    MatCardModule
   ]
 })
 export class MaterialModule { }
