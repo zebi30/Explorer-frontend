@@ -1,5 +1,5 @@
 <div class="details-container" *ngIf="club">
-  <div class="club-hero" [style.background-image]="'url(' + (club.imageUris[0] || 'https://via.placeholder.com/1200x400') + ')'">
+  <div class="club-hero" [style.background-image]="'url(' + (club.imageUris[0] | imageUrl) + ')'">
     <div class="hero-overlay">
       <div class="hero-content">
         <h1>{{ club.name }}</h1>
@@ -9,10 +9,10 @@
   </div>
 
   <div class="additional-images" *ngIf="club.imageUris.length > 1">
-      <h3>Club Gallery</h3>
+      <h3 class="gallery-title">Club Gallery</h3>
       <div class="gallery-grid">
           <div class="gallery-item" *ngFor="let url of club.imageUris.slice(1)">
-              <img [src]="url" (click)="openImage(url)">
+              <img [src]="url | imageUrl" (click)="openImage(url)" title="Click to enlarge">
           </div>
       </div>
   </div>
