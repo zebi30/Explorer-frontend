@@ -11,7 +11,7 @@ export interface ClubMember {
 }
 
 export interface InviteMemberRequest {
-    userId: number;
+    username: string;
 }
 
 export interface ChangeStatusRequest {

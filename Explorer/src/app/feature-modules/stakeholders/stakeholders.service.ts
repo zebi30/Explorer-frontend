@@ -158,6 +158,12 @@ export class StakeholdersService {
     });
   }
 
+  searchUsers(query: string): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(`${environment.apiHost}users/search`, {
+      params: { query, limit: '10' }
+    });
+  }
+
   // Club Management Methods
 
   changeClubStatus(clubId: number, status: 'Active' | 'Closed'): Observable<Club> {
@@ -169,8 +175,8 @@ export class StakeholdersService {
     return this.http.get<ClubMember[]>(`${environment.apiHost}tourist/clubs/${clubId}/members`);
   }
 
-  inviteMember(clubId: number, userId: number): Observable<ClubMember> {
-    const body: InviteMemberRequest = { userId };
+  inviteMember(clubId: number, username: string): Observable<ClubMember> {
+    const body: InviteMemberRequest = { username };
     return this.http.post<ClubMember>(`${environment.apiHost}tourist/clubs/${clubId}/members`, body);
   }
 
