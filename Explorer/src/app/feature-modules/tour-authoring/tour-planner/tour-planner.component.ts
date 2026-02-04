@@ -80,7 +80,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   }
 
   loadData(): void {
-    this.tourPlannerService.getAllForUser().subscribe(items => {
+    this.tourPlannerService.getAllForUser().subscribe((items: TourPlannerItem[]) => {
       this.scheduledTours = items;
       this.updateCalendarEvents();
       this.loadPurchasedTours();
@@ -88,35 +88,35 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   }
 
   loadPurchasedTours(): void {
-    this.purchasedToursService.getPurchasedTours(1, 100).subscribe(pagedResult => {
+    this.purchasedToursService.getPurchasedTours(1, 100).subscribe((pagedResult: any) => {
       this.purchasedTours = pagedResult.results;
       this.filterAvailableTours();
       this.updateCalendarEvents();
     });
   }
 
-  handleEventReceive(info: any) {
+  handleEventReceive(info: any): void {
     const event = info.event;
     const tourId = event.extendedProps['tourId'];
     const start = event.start;
     const end = event.end || event.start; 
 
     this.tourPlannerService.create(tourId, start, end).subscribe({
-      next: (newItem) => {
+      next: (newItem: TourPlannerItem) => {
         event.setProp('id', newItem.id.toString());
         event.setProp('title', this.getTourName(tourId)); 
         
         this.scheduledTours.push(newItem);
         this.filterAvailableTours(); 
       },
-      error: (err) => {
+      error: (err: any) => {
         info.revert();
         console.error('Failed to schedule tour', err);
       }
     });
   }
 
-  handleEventChange(info: any) {
+  handleEventChange(info: any): void {
     const event = info.event;
     const plannerId = parseInt(event.id); 
     const start = event.start;
@@ -124,14 +124,14 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
     this.tourPlannerService.update(plannerId, start, end).subscribe({
         next: () => { console.log('Termin uspešno ažuriran!'); },
-        error: (err) => {
+        error: (err: any) => {
             console.error('Greška pri ažuriranju:', err);
             info.revert(); 
         }
     });
   }
 
-  handleEventClick(info: any) {
+  handleEventClick(info: any): void {
     const event = info.event;
     const plannerId = parseInt(event.id);
     const item = this.scheduledTours.find(t => t.id === plannerId);
@@ -139,7 +139,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     this.openPopout(item);
   }
 
-  private updateCalendarEvents() {
+  private updateCalendarEvents(): void {
     const events = this.scheduledTours.map(item => this.mapItemToEvent(item));
     this.calendarOptions = {
       ...this.calendarOptions,

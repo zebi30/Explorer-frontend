@@ -11,7 +11,8 @@
         </div>
       </div>
       <div class="planner-popout-actions">
-        <button class="planner-popout-delete" type="button" (click)="deleteSelectedPlannerItem()">Delete</button>
+        <button class="planner-popout-delete" type="button" (click)="deleteSelectedPlannerItem()">Delete Tour</button>
+        <button class="planner-popout-save planner-popout-save-button" type="button" (click)="refreshPopout()">Save</button>
         <button class="planner-popout-close" type="button" (click)="closePopout()">Close</button>
       </div>
     </div>
@@ -24,16 +25,6 @@
         </div>
 
         <div class="planner-popout-list" #keypointList>
-          <div
-            class="planner-keypoint-item planner-keypoint-self"
-            data-keypoint-type="self"
-            data-keypoint-name="Self point"
-          >
-            <div class="planner-keypoint-title">Self point</div>
-            <div class="planner-keypoint-meta">Pause, coffee, or your own stop</div>
-            <button type="button" class="planner-keypoint-eye" (click)="openSelfPointDetail($event)">👁</button>
-          </div>
-
           <div *ngIf="selectedTourKeyPoints.length === 0" class="planner-popout-empty">
             No key points available for this tour.
           </div>

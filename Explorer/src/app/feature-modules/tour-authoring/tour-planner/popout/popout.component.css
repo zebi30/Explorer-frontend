@@ -502,3 +502,20 @@
     border-radius: 0;
   }
 }
+
+.planner-popout-save-button {
+  border: none;
+  background: #0f2742; 
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.planner-popout-save-button:hover {
+  background: #1f3a53;
+}
+

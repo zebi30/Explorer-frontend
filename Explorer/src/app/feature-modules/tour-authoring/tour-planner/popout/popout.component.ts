@@ -19,6 +19,7 @@ import { TourPlannerItem } from '../../model/tour-planner.model';
 import { KeyPoint } from '../../authoring/model/key-point.model';
 import { environment } from 'src/env/environment';
 import { MapComponent } from 'src/app/shared/map/map.component';
+import { CheckpointPlan } from '../../model/checkpoint-plan.model';
 
 @Component({
   selector: 'xp-tour-planner-popout',
@@ -31,7 +32,9 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() closed = new EventEmitter<void>();
   @Output() deleted = new EventEmitter<number>();
 
+  allTourKeyPoints: KeyPoint[] = [];
   selectedTourKeyPoints: KeyPoint[] = [];
+  scheduledCheckpointPlans: CheckpointPlan[] = [];
   keyPointPageSize = 5;
   keyPointPage = 1;
   private detailRangeStart: Date | null = null;
@@ -90,7 +93,12 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     dayHeaderClassNames: (arg: any) => this.getRangeClass(arg.date),
     slotLaneClassNames: (arg: any) => this.getRangeClass(arg.date),
     eventAllow: (dropInfo: any) => this.isInRange(dropInfo.start),
-    events: []
+    events: [],
+    eventReceive: (info: any) => this.handleEventReceive(info),
+    eventDrop: (info: any) => this.handleEventDrop(info),
+    eventContent: (arg: any) => this.renderEventContent(arg),
+    eventClick: (info: any) => this.handleEventClick(info),
+    eventResize: (info: any) => this.handleEventDrop(info),
   };
 
   @ViewChild('keypointList') keypointList?: ElementRef<HTMLDivElement>;
@@ -104,8 +112,10 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (changes['item'] && this.item) {
       this.keyPointPage = 1;
       this.selectedTourKeyPoints = [];
+      this.scheduledCheckpointPlans = [];
+      this.allTourKeyPoints = [];
       this.initDetailCalendar(this.item);
-      this.loadKeyPoints(this.item.tourId);
+      this.loadData();
       setTimeout(() => this.syncDetailCalendarHeight(), 0);
     }
   }
@@ -140,21 +150,216 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
       next: () => {
         this.deleted.emit(plannerId);
       },
-      error: (err) => console.error('Failed to delete', err)
+      error: (err: any) => console.error('Failed to delete', err)
     });
   }
 
-  loadKeyPoints(tourId: number): void {
-    this.tourPlannerService.getTourKeyPoints(tourId).subscribe({
-      next: (keyPoints) => {
-        this.selectedTourKeyPoints = keyPoints || [];
-        this.keyPointPage = 1;
-        this.refreshKeyPointDraggable();
+  refreshPopout(): void {
+    this.loadData();
+  }
+
+  private loadData(): void {
+    if (!this.item) return;
+
+    // 1. Get scheduled plans
+    this.tourPlannerService.getAllCheckpointPlansForPlannerTour(this.item.id).subscribe({
+      next: (plans: CheckpointPlan[]) => {
+                    this.scheduledCheckpointPlans = plans;
+                    
+                    this.scheduledCheckpointPlans.forEach(plan => {
+                      if (plan.id) { 
+                        const durationStr = localStorage.getItem(`checkpoint-duration-${plan.id}`);
+                        if (durationStr) {
+                          plan.durationInMinutes = parseInt(durationStr, 10);
+                        }
+                      }
+                    });
+        // 2. Get all key points for the tour
+        this.tourPlannerService.getTourKeyPoints(this.item!.tourId).subscribe({
+          next: (keyPoints: KeyPoint[]) => {
+            this.allTourKeyPoints = keyPoints || [];
+            
+            // 3. Filter available key points
+            const scheduledKeyPointIds = new Set(this.scheduledCheckpointPlans.map(p => p.keyPointId));
+            this.selectedTourKeyPoints = this.allTourKeyPoints.filter(kp => !scheduledKeyPointIds.has(kp.id ?? null));
+            
+            this.keyPointPage = 1;
+            this.refreshKeyPointDraggable();
+            
+            // 4. Update calendar with correct titles
+            this.updateDetailCalendarEvents();
+          },
+          error: (err: any) => {
+            console.error('Failed to load key points', err);
+            
+            this.updateDetailCalendarEvents();
+          }
+        });
       },
-      error: (err) => {
-        console.error('Failed to load key points', err);
-        this.selectedTourKeyPoints = [];
+      error: (err: any) => {
+        console.error('Failed to load scheduled checkpoint plans', err);
+       
+        this.tourPlannerService.getTourKeyPoints(this.item!.tourId).subscribe({
+          next: (keyPoints: KeyPoint[]) => {
+            this.allTourKeyPoints = keyPoints || [];
+            this.selectedTourKeyPoints = this.allTourKeyPoints;
+            this.keyPointPage = 1;
+            this.refreshKeyPointDraggable();
+          }
+        });
       }
+    });
+  }
+
+  private updateDetailCalendarEvents(): void {
+    const events = this.scheduledCheckpointPlans.map(plan => {
+      const start = new Date(plan.plannedAt); 
+      const duration = plan.durationInMinutes || 60;
+      const end = new Date(start.getTime() + duration * 60 * 1000);
+
+      return {
+        id: plan.id?.toString(),
+        title: this.getCheckpointPlanTitle(plan),
+        start: start,
+        end: end,
+        extendedProps: {
+          checkpointPlanId: plan.id,
+          keyPointId: plan.keyPointId,
+          plannerId: plan.plannerId
+        }
+      };
+    });
+    this.detailCalendarOptions = { ...this.detailCalendarOptions, events };
+  }
+
+  private getCheckpointPlanTitle(plan: CheckpointPlan): string {
+    if (plan.keyPointId === null) return 'Self point';
+    const keyPoint = this.allTourKeyPoints.find(kp => kp.id === plan.keyPointId);
+    return keyPoint ? keyPoint.name : 'Unknown Key Point';
+  }
+
+  handleEventReceive(info: any): void {
+    if (!this.item) {
+      info.revert();
+      return;
+    }
+    const keyPointId = info.event.extendedProps['keyPointId'] === undefined ? null : info.event.extendedProps['keyPointId'];
+    const plannedAt = info.event.start;
+
+    this.tourPlannerService.createCheckpointPlan(this.item.id, keyPointId, plannedAt).subscribe({
+      next: (newPlan: CheckpointPlan) => {
+        info.event.setProp('id', newPlan.id?.toString());
+        info.event.setExtendedProp('checkpointPlanId', newPlan.id);
+        info.event.setExtendedProp('keyPointId', newPlan.keyPointId);
+        info.event.setExtendedProp('plannerId', newPlan.plannerId);
+        
+       
+        newPlan.durationInMinutes = 60; 
+        if (newPlan.id) {
+          localStorage.setItem(`checkpoint-duration-${newPlan.id}`, newPlan.durationInMinutes.toString());
+        }
+        
+        this.scheduledCheckpointPlans.push(newPlan);
+
+        
+        const eventApi = info.event;
+        const endDate = new Date(new Date(newPlan.plannedAt).getTime() + (newPlan.durationInMinutes || 60) * 60 * 1000);
+        eventApi.setEnd(endDate);
+
+        if (newPlan.keyPointId) {
+          this.selectedTourKeyPoints = this.selectedTourKeyPoints.filter(
+            (kp) => kp.id !== newPlan.keyPointId
+          );
+          this.refreshKeyPointDraggable();
+        }
+        this.updateDetailCalendarEvents(); 
+      },
+      error: (err: any) => {
+        console.error('Failed to create checkpoint plan', err);
+        info.revert();
+      }
+    });
+  }
+
+  handleEventDrop(info: any): void {
+    const checkpointPlanId = info.event.extendedProps['checkpointPlanId'];
+    if (!checkpointPlanId) {
+      console.error('CheckpointPlan ID not found for event drop', info.event);
+      info.revert();
+      return;
+    }
+    const plannedAt = info.event.start;
+
+    this.tourPlannerService.updateCheckpointPlan(checkpointPlanId, plannedAt).subscribe({
+      next: () => {
+        const index = this.scheduledCheckpointPlans.findIndex(p => p.id === checkpointPlanId);
+        if (index !== -1) {
+          this.scheduledCheckpointPlans[index].plannedAt = plannedAt;
+          
+         
+          const endAt = info.event.end;
+          let duration = 60; 
+          if (endAt && plannedAt) {
+            const diff = endAt.getTime() - plannedAt.getTime();
+            duration = Math.round(diff / (1000 * 60));
+          }
+          this.scheduledCheckpointPlans[index].durationInMinutes = duration;
+          if (checkpointPlanId) { 
+            localStorage.setItem(`checkpoint-duration-${checkpointPlanId}`, duration.toString());
+          }
+        }
+        this.updateDetailCalendarEvents();
+      },
+      error: (err: any) => {
+        console.error('Failed to update checkpoint plan', err);
+        info.revert();
+      }
+    });
+  }
+
+  renderEventContent(arg: any): { html: string } {
+    const title = arg.event.title;
+    const startTime = arg.timeText;
+
+    return {
+      html: `
+        <div class="checkpoint-event-content">
+          <div class="checkpoint-event-title">${startTime} - ${title}</div>
+        </div>
+      `
+    };
+  }
+
+  private handleEventClick(info: any): void {
+    const checkpointPlanId = info.event.extendedProps['checkpointPlanId'];
+    if (!checkpointPlanId) return;
+    this.deleteCheckpointPlanEvent(checkpointPlanId);
+  }
+
+  deleteCheckpointPlanEvent(checkpointPlanId: number): void {
+    if (!confirm('Are you sure you want to delete this checkpoint from the plan?')) return;
+
+    const planToDelete = this.scheduledCheckpointPlans.find(p => p.id === checkpointPlanId);
+
+    this.tourPlannerService.deleteCheckpointPlan(checkpointPlanId).subscribe({
+      next: () => {
+        this.scheduledCheckpointPlans = this.scheduledCheckpointPlans.filter(
+          (plan) => plan.id !== checkpointPlanId
+        );
+        this.updateDetailCalendarEvents();
+        // Remove duration from localStorage
+        localStorage.removeItem(`checkpoint-duration-${checkpointPlanId}`);
+
+        if (planToDelete && planToDelete.keyPointId) {
+          const keyPointToAdd = this.allTourKeyPoints.find(kp => kp.id === planToDelete.keyPointId);
+          if (keyPointToAdd) {
+            this.selectedTourKeyPoints.push(keyPointToAdd);
+            this.selectedTourKeyPoints.sort((a, b) => (a.id ?? 0) - (b.id ?? 0)); // maintain order
+            this.refreshKeyPointDraggable();
+          }
+        }
+      },
+      error: (err: any) => console.error('Failed to delete checkpoint plan', err)
     });
   }
 
