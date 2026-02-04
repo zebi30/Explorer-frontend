@@ -6,6 +6,9 @@ import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
 import { UserDto } from '../user-model';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { Router } from '@angular/router';
+import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
 
 @Component({
   selector: 'xp-feed',
@@ -25,8 +28,44 @@ export class FeedComponent implements OnInit {
 
   constructor(
     private stakeholdersService: StakeholdersService,
-    private blogService: BlogService
+    private blogService: BlogService,
+    private router: Router,
+    private authService: AuthService,
+    private publishedToursService: PublishedToursService
   ) {}
+
+  get currentUserIsAuthor(): boolean {
+    const role = (this.authService.user$.value?.role || '').toString().toLowerCase();
+    return role === 'author';
+  }
+
+  navigatePreview(type: ProfileResourceType | null, resourceId: number | null | undefined, event?: MouseEvent): void {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    console.debug('navigatePreview(feed) called', { type, resourceId, isAuthor: this.currentUserIsAuthor });
+    if (type === null || type === undefined || resourceId == null) return;
+    const rid = Number(resourceId);
+    if (isNaN(rid) || rid <= 0) { console.warn('invalid resourceId', resourceId); return; }
+    if (type === ProfileResourceType.Blog) {
+      this.router.navigate(['/blog', rid]).then(ok => console.debug('navigated to blog', ok)).catch(err => console.error(err));
+      return;
+    }
+    if (this.currentUserIsAuthor) {
+      this.router.navigate(['/author-tours', rid]).then(ok => console.debug('navigated to author-tours', ok)).catch(err => console.error(err));
+      return;
+    }
+    this.publishedToursService.getPublishedTours().subscribe({
+      next: (tours: any[]) => {
+        const found = (tours || []).some(t => (t && Number(t.id)) === rid);
+        console.debug('published tours check', { rid, found });
+        const target = found ? ['/published-tours', rid] : ['/tour-start', rid];
+        this.router.navigate(target).then(ok => console.debug('navigated to', target, ok)).catch(err => console.error('navigate error', err));
+      },
+      error: (err) => {
+        console.error('failed to fetch published tours', err);
+        this.router.navigate(['/tour-start', rid]).then(ok => console.debug('navigated to tour-start on error', ok)).catch(e => console.error(e));
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.loadFeed();

@@ -110,6 +110,11 @@ export class TourComponent implements OnInit {
     this.router.navigate(['/author-tours', 'form', t.id]);
   }
 
+  goToTourDetails(id: number | undefined): void {
+    if (!id) return;
+    this.router.navigate(['/author-tours', id]);
+  }
+
   onAddClicked(): void {
     this.router.navigate(['/author-tours/form']);
   }

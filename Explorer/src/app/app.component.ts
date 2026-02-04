@@ -4,6 +4,7 @@ import 'leaflet-routing-machine';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { UserMessagingService } from './feature-modules/user-messaging/user-messaging.service';
+import { AchievementsPollingService } from './shared/achievements-polling.service';
 
 @Component({
   selector: 'app-root',
@@ -19,6 +20,7 @@ export class AppComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private messagingService : UserMessagingService
+    , private achievementsPolling: AchievementsPollingService
   ) {}
 
 
@@ -27,7 +29,11 @@ ngOnInit(): void {
   this.authService.user$.subscribe(user => {
     if (user && user.id !== 0) {
       this.messagingService.startUnreadPolling();
+        this.achievementsPolling.start(user.id);
     }
+      if (user && user.id === 0) {
+        this.achievementsPolling.stop();
+      }
   });
 
   this.router.events.pipe(

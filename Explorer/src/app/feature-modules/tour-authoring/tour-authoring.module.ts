@@ -18,6 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
 import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
+import { AuthorTourDetailsComponent } from './authoring/tour-details/author-tour-details.component';
 import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
@@ -50,6 +51,7 @@ const routes: Routes = [
     MeetupInfoComponent,
     TourComponent,
     TourFormComponent,
+    AuthorTourDetailsComponent,
     AuthorProblemListComponent,
     TourEquipmentComponent,
     TourKeyPointsComponent,

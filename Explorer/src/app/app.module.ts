@@ -21,6 +21,7 @@ import { UserMessagingModule } from './feature-modules/user-messaging/user-messa
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
 import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
+import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -46,6 +47,8 @@ import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
     MarkdownModule.forRoot({ loader: HttpClient }),
     UserMessagingModule,
     DragDropModule
+    ,
+    SharedModule
   ],
   providers: [
     {
