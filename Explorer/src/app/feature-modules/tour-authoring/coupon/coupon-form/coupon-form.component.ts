@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CouponService } from 'src/app/feature-modules/marketplace/coupon.service';
-import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketplace.service';
+import { TourAuthoringService } from 'src/app/feature-modules/tour-authoring/tour-authoring.service';
 import { Coupon, CreateCouponDto } from 'src/app/feature-modules/marketplace/model/coupon.model';
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
@@ -26,7 +26,7 @@ export class CouponFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private couponService: CouponService,
-    private marketplaceService: MarketplaceService,
+    private tourAuthoringService: TourAuthoringService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
@@ -52,9 +52,9 @@ export class CouponFormComponent implements OnInit {
   }
 
   loadTours(): void {
-    this.marketplaceService.getTours(0, 100).subscribe({
+    this.tourAuthoringService.getTours().subscribe({
       next: (data) => {
-        this.tours = data.results || [];
+        this.tours = data || [];
       },
       error: (error) => {
         console.error('Error loading tours:', error);
@@ -104,8 +104,9 @@ export class CouponFormComponent implements OnInit {
 
     const dto: CreateCouponDto = {
       discountPercent: formData.discountPercent,
-      tourId: formData.tourId,
-      validUntil: formData.validUntil
+      tourId: formData.tourId || undefined,
+      bundleId: undefined,
+      validUntil: formData.validUntil || undefined
     };
 
     if (this.isEditMode && this.couponId) {

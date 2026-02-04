@@ -4,6 +4,7 @@ export interface Coupon {
   discountPercent: number;
   validUntil?: Date;
   tourId?: number;
+  bundleId?: number;
   isActive?: boolean;
   authorId: number;
   createdAt: Date;
@@ -12,6 +13,7 @@ export interface Coupon {
 export interface CreateCouponDto {
   discountPercent: number;
   tourId?: number;
+  bundleId?: number;
   validUntil?: Date;
 }
 

@@ -48,7 +48,7 @@ export class CouponService {
   }
 
   getByAuthor(authorId: number): Observable<Coupon[]> {
-    return this.http.get<Coupon[]>(`${this.baseUrl}/by-author/${authorId}`).pipe(
+    return this.http.get<Coupon[]>(`${this.baseUrl}`).pipe(
       tap(coupons => this.couponsSubject.next(coupons)),
       catchError(this.handleError)
     );

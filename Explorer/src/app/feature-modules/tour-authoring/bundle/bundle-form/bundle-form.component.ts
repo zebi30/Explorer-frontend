@@ -59,6 +59,10 @@ export class BundleFormComponent implements OnInit {
       next: (data) => {
         this.tours = data || [];
         console.log('Loaded tours:', this.tours);
+        // Recalculate total price after tours are loaded (for edit mode)
+        if (this.isEditMode && this.selectedTours.length > 0) {
+          this.calculateTotalPrice();
+        }
       },
       error: (error) => {
         console.error('Error loading tours:', error);
@@ -69,7 +73,7 @@ export class BundleFormComponent implements OnInit {
   loadBundle(): void {
     if (!this.bundleId) return;
     
-    this.bundleService.getBundle(this.bundleId).subscribe({
+    this.bundleService.getBundleForAuthor(this.bundleId).subscribe({
       next: (data) => {
         this.bundle = data;
         this.selectedTours = data.tourIds;
@@ -78,7 +82,7 @@ export class BundleFormComponent implements OnInit {
           price: data.price,
           tourIds: data.tourIds
         });
-        this.calculateTotalPrice();
+        // Price will be calculated after tours are loaded (in loadTours callback)
         this.loading = false;
       },
       error: (error) => {
@@ -107,14 +111,11 @@ export class BundleFormComponent implements OnInit {
       return;
     }
     
-    this.bundleService.getTotalToursPrice(this.selectedTours).subscribe({
-      next: (price) => {
-        this.totalToursPrice = price;
-      },
-      error: (error) => {
-        console.error('Error calculating total price:', error);
-      }
-    });
+    // Calculate total price from selected tours locally
+    this.totalToursPrice = this.selectedTours.reduce((total, tourId) => {
+      const tour = this.tours.find(t => t.id === tourId);
+      return total + (tour?.price || 0);
+    }, 0);
   }
 
   submit(): void {

@@ -26,6 +26,7 @@ export class ShoppingCartComponent implements OnInit {
   appliedCouponCode: string = '';
   couponInputValue: string = '';
   couponDiscount: number = 0;
+  appliedCoupon: Coupon | null = null;
   previewTotalPrice: number = 0;
   saleDiscounts: { [tourId: number]: number } = {};
 
@@ -144,24 +145,36 @@ export class ShoppingCartComponent implements OnInit {
     }
 
     this.couponService.validateCoupon(this.couponInputValue).subscribe({
-      next: (coupon) => {
-        if (coupon && this.isCouponValid(coupon)) {
-          this.couponDiscount = coupon.discountPercent;
+      next: (response: any) => {
+        // Backend returns validation result with isValid flag
+        if (response && response.isValid) {
+          this.couponDiscount = response.discountPercent || 0;
+          this.appliedCoupon = response as any; // Store the response
           this.appliedCouponCode = this.couponInputValue;
           this.couponInputValue = '';
-          this.loadCouponPreview();
-          this.snackBar.open(`Kupon primenjen! Popust: ${coupon.discountPercent}%`, 'Zatvori', { duration: 3000 });
+          
+          // Use backend-calculated discounted total
+          if (response.discountedTotal !== undefined) {
+            this.previewTotalPrice = response.discountedTotal;
+          }
+          
+          const savings = response.savings || 0;
+          this.snackBar.open(`Kupon primenjen! Ušteda: ${savings} AC`, 'Zatvori', { duration: 3000 });
         } else {
-          this.snackBar.open('Kupon nije validan ili je istekao', 'Zatvori', { duration: 3000 });
+          const message = response?.message || 'Kupon nije validan ili nije primenljiv na stavke u korpi';
+          this.snackBar.open(message, 'Zatvori', { duration: 3000 });
           this.couponDiscount = 0;
+          this.appliedCoupon = null;
           this.appliedCouponCode = '';
           this.previewTotalPrice = 0;
         }
       },
       error: (error) => {
         console.error('Error validating coupon:', error);
-        this.snackBar.open('Kupon nije pronađen', 'Zatvori', { duration: 3000 });
+        const message = error?.error?.message || 'Kupon nije pronađen';
+        this.snackBar.open(message, 'Zatvori', { duration: 3000 });
         this.couponDiscount = 0;
+        this.appliedCoupon = null;
         this.appliedCouponCode = '';
         this.previewTotalPrice = 0;
       }
@@ -171,6 +184,7 @@ export class ShoppingCartComponent implements OnInit {
   removeCoupon(): void {
     this.appliedCouponCode = '';
     this.couponDiscount = 0;
+    this.appliedCoupon = null;
     this.couponInputValue = '';
     this.previewTotalPrice = 0;
   }
@@ -259,9 +273,14 @@ export class ShoppingCartComponent implements OnInit {
   }
 
   getCouponDiscountAmount(): number {
-    if (this.couponDiscount <= 0) return 0;
-    const baseTotal = this.previewTotalPrice > 0 ? this.previewTotalPrice : this.getTotalPrice();
-    return baseTotal * (this.couponDiscount / 100);
+    // Use backend-calculated savings if available
+    if (this.appliedCoupon && (this.appliedCoupon as any).savings !== undefined) {
+      return (this.appliedCoupon as any).savings;
+    }
+    
+    // Fallback: if we only have discount percent but no backend calculation
+    if (this.couponDiscount <= 0 || !this.shoppingCart) return 0;
+    return this.getTotalPrice() * (this.couponDiscount / 100);
   }
 
   getDisplayPrice(): number {
@@ -293,6 +312,7 @@ export class ShoppingCartComponent implements OnInit {
         this.isProcessingCheckout = false;
         this.shoppingCart = { id: 0, touristId: 0, items: [], totalPrice: 0 };
         this.couponDiscount = 0;
+        this.appliedCoupon = null;
         this.appliedCouponCode = '';
         this.couponInputValue = '';
         this.previewTotalPrice = 0;
@@ -345,20 +365,4 @@ export class ShoppingCartComponent implements OnInit {
     });
   }
 
-  private isCouponValid(coupon: Coupon): boolean {
-    // Check if coupon is active
-    if (coupon.isActive === false) {
-      return false;
-    }
-    
-    // Check if coupon is expired
-    if (coupon.validUntil) {
-      const validUntilDate = new Date(coupon.validUntil);
-      if (validUntilDate < new Date()) {
-        return false;
-      }
-    }
-    
-    return true;
-  }
 }

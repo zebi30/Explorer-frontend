@@ -94,6 +94,12 @@ export class BundleService {
     );
   }
 
+  getBundleForAuthor(bundleId: number): Observable<Bundle> {
+    return this.http.get<Bundle>(`${this.baseUrl}/${bundleId}`).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   getTotalToursPrice(tourIds: number[]): Observable<number> {
     return this.http.post<number>(`${this.baseUrl}/total-price`, { tourIds }).pipe(
       catchError(this.handleError)

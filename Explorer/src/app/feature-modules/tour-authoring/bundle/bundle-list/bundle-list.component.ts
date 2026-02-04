@@ -114,6 +114,6 @@ export class BundleListComponent implements OnInit {
   }
 
   canEdit(bundle: Bundle): boolean {
-    return bundle.status === BundleStatus.DRAFT;
+    return bundle.status === BundleStatus.DRAFT || bundle.status === BundleStatus.PUBLISHED;
   }
 }
