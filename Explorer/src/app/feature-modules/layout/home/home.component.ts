@@ -199,9 +199,9 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = null;
 
-    this.publishedToursService.getPublishedTours().pipe(take(1)).subscribe({
+    this.publishedToursService.getPublicPublishedTours().pipe(take(1)).subscribe({
       next: (tours: PublishedTour[]) => {
-        this.homeTours = tours.slice(0, 6);
+        this.homeTours = tours.slice(0, 3);
         this.isLoading = false;
       },
       error: () => {

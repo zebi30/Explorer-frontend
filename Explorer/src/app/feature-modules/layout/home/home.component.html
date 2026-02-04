@@ -35,10 +35,11 @@
   <div class="container">
     <div class="tours-header">
       <div>
-        <p class="eyebrow">Featured tours</p>
-        <h2 class="h2">Start with a trip worth sharing</h2>
-        <p class="eyebrow small muted">Up to 6 curated routes from the marketplace</p>
+        <p class="eyebrow">PLACES TO GO</p>
+        <h2 class="h2">Discover our destinations</h2>
+        <p class="eyebrow small muted">EXPLORE TOP DESTINATIONS</p>
       </div>
+      <button class="btn-outline" type="button" (click)="navigateTo('/published-tours', '/published-tours')" [disabled]="isNavigating">Explore destinations</button>
     </div>
 
     <div *ngIf="isLoading" class="state-card loading-state">
@@ -56,7 +57,9 @@
     </div>
 
     <div *ngIf="!isLoading && !errorMessage && hasTours" class="tours-grid">
-      <article class="tour-card" *ngFor="let tour of homeTours">
+      <article class="tour-card"
+               *ngFor="let tour of homeTours; let i = index"
+               [ngClass]="{'featured': i === 0, 'side-1': i === 1, 'side-2': i === 2}">
         <img [src]="tour.imageUrl || 'assets/tours/Veneciji.jfif'" [alt]="tour.name" loading="lazy">
         <div class="tour-card-content">
           <div>
@@ -121,10 +124,26 @@
 <section class="section community-section">
   <div class="community-overlay"></div>
   <div class="community-content">
-    <p class="eyebrow">Join our community</p>
-    <h2 class="h2">Travel is better together</h2>
-    <p class="p">Meet fellow explorers, share experiences, and build lasting connections.</p>
-    <button class="btn-outline-slide" type="button" (click)="navigateTo('/clubs', '/home')" [disabled]="isNavigating">View clubs</button>
+    <h2 class="h2">Join Our Community Clubs</h2>
+    <div class="community-cards">
+      <div class="community-card">
+        <h3 class="h4">Find your travel crew</h3>
+        <p class="p">Join people who love the same destinations and adventures you'll never travel alone again.</p>
+      </div>
+      <div class="community-card">
+        <h3 class="h4">Community that shares experiences</h3>
+        <p class="p">Exchange pictures, tips, and reccomendations. Inspire each other through real travel stories.</p>
+      </div>
+      <div class="community-card">
+        <h3 class="h4">Meet new people around the world</h3>
+        <p class="p">Each club opens doors to new friendships, and unique perspectives.</p>
+      </div>
+      <div class="community-card">
+        <h3 class="h4">Create your own club and lead your community</h3>
+        <p class="p">Make a group tailored to you-your rules, your topics, your travel values.</p>
+      </div>
+    </div>
+    <button class="btn-outline-slide" type="button" (click)="navigateTo('/clubs', '/home')" [disabled]="isNavigating">View our clubs</button>
   </div>
 </section>
 

@@ -80,4 +80,36 @@ getPublishedTours(): Observable<PublishedTour[]> {
 getPublicTours(): Observable<any[]> {
   return this.http.get<any[]>(environment.apiHost + 'authoring/tours/public');
 }
+
+getPublicPublishedTours(): Observable<PublishedTour[]> {
+  return this.http.get<any>(environment.apiHost + 'authoring/tours/public')
+    .pipe(
+      map(response => {
+        const dtos = Array.isArray(response) ? response : (response?.results || []);
+
+        return dtos.map((dto: any) => {
+          const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
+
+          
+          const imageToUse = dto.coverImage || firstKp?.imagePath;
+          const resolvedImage = this.resolveImagePath(imageToUse);
+
+          return {
+            id: dto.id,
+            name: dto.name || 'Unknown Tour',
+            description: dto.description || '',
+            difficulty: ['Easy', 'Moderate', 'Challenging'][dto.difficulty] || 'Unknown',
+            tags: dto.tags || [],
+            price: dto.price || 0,
+            distance: dto.distanceInKm || 0,
+            duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
+            firstKeyPoint: firstKp || null,
+            imageUrl: resolvedImage,
+            authorName: 'Anonymous',
+            publishedDate: new Date().toISOString()
+          };
+        });
+      })
+    );
+}
 }
