@@ -84,21 +84,6 @@ export class ShoppingCartService {
       catchError(this.handleError)
     );
   }
-  checkoutWithCoupon(couponCode: string): Observable<TourPurchaseToken[]> {
-    return this.http.post<TourPurchaseToken[]>(`${this.baseRoute}/checkout-with-coupon`, { couponCode }).pipe(
-      tap(() => {
-        // Reset cart after successful checkout
-        this.cartSubject.next({ id: 0, touristId: 0, items: [], totalPrice: 0 });
-      }),
-      catchError(this.handleError)
-    );
-  }
-
-  previewCheckout(): Observable<any> {
-    return this.http.get<any>(`${this.baseRoute}/checkout-preview`).pipe(
-      catchError(this.handleError)
-    );
-  }
 
   previewCheckoutWithCoupon(couponCode: string): Observable<any> {
     return this.http.post<any>(`${this.baseRoute}/checkout-preview-with-coupon`, { couponCode }).pipe(

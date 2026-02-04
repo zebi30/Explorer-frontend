@@ -48,7 +48,6 @@
             </ng-container>
             <!-- Tourist Links -->
             <ng-container *ngIf="user.role === 'tourist'">
-              <button mat-menu-item [routerLink]="['encounters/create']">Create Challenge</button>
               <button mat-menu-item [routerLink]="['/available-tours']">Available Tours</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/bundles-catalog']">Bundle Offers</button>
               <button mat-menu-item [routerLink]="['/tour-execution/my-journals']">My Journals</button>
