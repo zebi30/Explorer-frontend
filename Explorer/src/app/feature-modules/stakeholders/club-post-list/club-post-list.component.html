@@ -1,9 +1,13 @@
 <div class="posts-container">
   <div class="add-post-section">
-    <button *ngIf="!shouldRenderClubPostForm" mat-flat-button color="primary" (click)="onAddClicked()">
-      <mat-icon>add_comment</mat-icon>
-      Create New Post
-    </button>
+    <button *ngIf="!shouldRenderClubPostForm" 
+        mat-flat-button 
+        color="primary" 
+        (click)="onAddClicked()"
+        [disabled]="!isClubActive">
+  <mat-icon>add_comment</mat-icon>
+  {{ isClubActive ? 'Create New Post' : 'Club is Closed' }}
+</button>
 
     <div *ngIf="shouldRenderClubPostForm" class="form-container">
       <xp-club-post-form

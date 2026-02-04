@@ -9,6 +9,7 @@ import { forkJoin, of, Observable } from 'rxjs';
 import { debounceTime, switchMap, startWith, map } from 'rxjs/operators';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { NotificationService } from 'src/app/shared/notification.service'; 
+import { ClubMembershipRequest } from '../model/club-membership-request.model';
 
 @Component({
   selector: 'xp-club-form',
@@ -31,6 +32,7 @@ export class ClubFormComponent implements OnInit {
   members: ClubMember[] = [];
   isOwner: boolean = false;
   showInviteForm: boolean = false;
+  pendingRequests: ClubMembershipRequest[] = [];
   
   // Autocomplete for user search
   userSearchControl = new FormControl('');
@@ -95,6 +97,7 @@ export class ClubFormComponent implements OnInit {
           this.checkIfOwner();
           if (this.isOwner) {
             this.loadMembers();
+            this.loadPendingRequests();
           }
         }
       });
@@ -254,7 +257,6 @@ export class ClubFormComponent implements OnInit {
   submit(): void {
     if (this.clubForm.invalid) return;
 
-    // Validate that we have a current user ID for new clubs
     if (!this.shouldEdit && (!this.currentUserId || this.currentUserId === 0)) {
       alert('Unable to create club: User not logged in. Please refresh the page and try again.');
       return;
@@ -273,7 +275,6 @@ export class ClubFormComponent implements OnInit {
         },
         error: (err) => {
           console.error('Image upload error:', err);
-          // Try to save club without new images if upload fails
           if (confirm('Image upload failed. Do you want to save the club without the new images?')) {
             this.saveClub(this.allImageUris);
           }
@@ -294,7 +295,6 @@ export class ClubFormComponent implements OnInit {
       status: this.clubForm.value.isActive ? 'Active' : 'Closed'
     };
 
-    // Only include ID for updates
     if (this.shouldEdit && this.clubId) {
       club.id = this.clubId;
     }
@@ -307,6 +307,39 @@ export class ClubFormComponent implements OnInit {
         const errorMessage = err?.error?.message || err?.error || err?.message || 'Error saving club.';
         alert(errorMessage);
       }
+    });
+  }
+  loadPendingRequests(): void {
+    if (!this.clubId) return;
+    this.service.getPendingRequests(this.clubId).subscribe({
+      next: (requests: ClubMembershipRequest[]) => {
+        this.pendingRequests = requests;
+      },
+      error: (err) => console.error('Error loading pending requests:', err)
+    });
+  }
+  acceptRequest(requestId: number): void {
+    this.service.acceptMembershipRequest(requestId).subscribe({
+      next: () => {
+        alert('Request accepted successfully!');
+        this.loadPendingRequests(); 
+        this.loadMembers(); 
+        this.notificationService.triggerRefresh();
+      },
+      error: (err) => alert('Failed to accept request.')
+    });
+  }
+
+  rejectRequest(requestId: number): void {
+    if (!confirm('Are you sure you want to reject this request?')) return;
+
+    this.service.rejectMembershipRequest(requestId).subscribe({
+      next: () => {
+        alert('Request rejected.');
+        this.loadPendingRequests(); 
+        this.notificationService.triggerRefresh();
+      },
+      error: (err) => alert('Failed to reject request.')
     });
   }
 }

@@ -12,6 +12,7 @@ import { ClubPost, ResourceType } from './model/club-post.model';
 import { Tour } from '../tour-authoring/authoring/model/tour.model';
 import { RecentTourExecution } from '../tour-execution/model/tour-execution.model';
 import { ClubMember, InviteMemberRequest, ChangeStatusRequest } from './model/club-member.model';
+import { ClubMembershipRequest } from './model/club-membership-request.model';
 
 @Injectable({
   providedIn: 'root'
@@ -126,10 +127,7 @@ export class StakeholdersService {
   uploadImage(file: File): Observable<{url: string}> {
     const formData = new FormData();
     formData.append('file', file);
-    // Backend returns plain text (URL string), not JSON
-    return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' }).pipe(
-      map(response => ({ url: response }))
-    );
+    return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
 
   getFollowersCount(userId: number): Observable<number> {
@@ -183,5 +181,26 @@ export class StakeholdersService {
   removeMember(clubId: number, memberId: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiHost}tourist/clubs/${clubId}/members/${memberId}`);
   }
+  // Membership Request Methods 
+
+sendMembershipRequest(clubId: number): Observable<ClubMembershipRequest> {
+  return this.http.post<ClubMembershipRequest>(`${environment.apiHost}community/membership-requests/${clubId}`, {});
+}
+
+withdrawMembershipRequest(requestId: number): Observable<void> {
+  return this.http.delete<void>(`${environment.apiHost}community/membership-requests/${requestId}/withdraw`);
+}
+
+getPendingRequests(clubId: number): Observable<ClubMembershipRequest[]> {
+  return this.http.get<ClubMembershipRequest[]>(`${environment.apiHost}community/membership-requests/club/${clubId}`);
+}
+
+acceptMembershipRequest(requestId: number): Observable<void> {
+  return this.http.post<void>(`${environment.apiHost}community/membership-requests/${requestId}/accept`, {});
+}
+
+rejectMembershipRequest(requestId: number): Observable<void> {
+  return this.http.post<void>(`${environment.apiHost}community/membership-requests/${requestId}/reject`, {});
+}
 
 }

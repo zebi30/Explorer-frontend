@@ -22,7 +22,7 @@
                     <label class="file-label">Club Images ({{allImageUris.length + previewUrls.length}})</label>
                     <div class="image-grid">
                         <div class="image-item" *ngFor="let url of allImageUris; let i = index">
-                            <img [src]="url" alt="Existing image">
+                            <img [src]="url | imageUrl" alt="Existing image">
                             <button type="button" class="remove-btn" (click)="removeExistingImage(i)">
                                 <mat-icon>cancel</mat-icon>
                             </button>
@@ -82,6 +82,23 @@
                 </button>
                 <span class="status-hint">Toggle between Active and Closed</span>
             </div>
+            <div class="requests-section" *ngIf="pendingRequests.length > 0">
+    <h3>Pending Requests ({{ pendingRequests.length }})</h3>
+    <div class="request-card" *ngFor="let req of pendingRequests">
+        <div class="request-info">
+            <strong>{{ req.touristUsername }}</strong>
+            <small>Requested: {{ req.requestedAt | date:'short' }}</small>
+        </div>
+        <div class="request-actions">
+            <button mat-icon-button color="primary" (click)="acceptRequest(req.id)" title="Accept">
+                <mat-icon>check_circle</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="rejectRequest(req.id)" title="Reject">
+                <mat-icon>cancel</mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
 
             <!-- Members Section -->
             <div class="members-section">
