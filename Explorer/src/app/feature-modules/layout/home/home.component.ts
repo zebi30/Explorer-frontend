@@ -8,6 +8,10 @@ import { PublishedTour } from '../../tour-authoring/model/published-tours.model'
 import { PublishedToursService } from '../../tour-authoring/published-tours/published-tours.service';
 import { BlogService } from '../../blog/blog.service';
 import { Blog } from '../../blog/model/blog.model';
+import { PublicEntityRequestService } from '../../tour-authoring/public-entity-request.service';
+import { PurchasedToursService } from '../../tour-authoring/purchased-tours.service';
+import { PurchasedTour } from '../../tour-authoring/model/purchased-tour.model';
+import * as L from 'leaflet';
 
 type UserRole = 'tourist' | 'author' | 'administrator' | '';
 
@@ -36,6 +40,16 @@ interface InfoCard {
   icon: string;
 }
 
+interface KeyPoint {
+  id: number;
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  tourId?: number;
+  order?: number;
+}
+
 @Component({
   selector: 'xp-home',
   templateUrl: './home.component.html',
@@ -55,6 +69,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild('heroSection') heroSectionRef?: ElementRef<HTMLElement>;
   @ViewChild('blogScroller') blogScrollerRef?: ElementRef<HTMLDivElement>;
   @ViewChild('toursSection') toursSection?: ElementRef<HTMLElement>;
+  @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLDivElement>;
 
   currentYear: number = new Date().getFullYear();
   activeSlide = 0;
@@ -86,12 +101,18 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   blogs: BlogPreview[] = [];
   displayBlogs: BlogPreview[] = [];
+  keyPoints: KeyPoint[] = [];
+  map?: L.Map;
+  markers: L.Marker[] = [];
+  purchasedTourIds: number[] = [];
 
   constructor(
     private router: Router,
     private authService: AuthService,
     private publishedToursService: PublishedToursService,
-    private blogService: BlogService
+    private blogService: BlogService,
+    private publicEntityService: PublicEntityRequestService,
+    private purchasedToursService: PurchasedToursService
   ) { }
 
   ngOnInit(): void {
@@ -100,13 +121,27 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.userSubscription = this.authService.user$.subscribe(user => {
       this.isAuthenticated = !!user?.username;
       this.currentUserRole = (user?.role || '').toLowerCase() as UserRole;
+      
+      if (this.currentUserRole === 'tourist') {
+        this.loadPurchasedTours();
+      }
     });
 
     this.authService.checkIfUserExists();
 
     this.loadHomeTours();
     this.loadBlogs();
+    this.loadKeyPoints();
     this.startSlideShow();
+
+    window.addEventListener('navigate-to-tour', ((event: CustomEvent) => {
+      const tourId = event.detail;
+      if (this.currentUserRole === 'tourist' && this.purchasedTourIds.includes(tourId)) {
+        this.navigateTo('/my-tours', '/published-tours');
+      } else {
+        this.navigateTo(`/published-tours/${tourId}`, '/published-tours');
+      }
+    }) as EventListener);
   }
 
   ngOnDestroy(): void {
@@ -116,6 +151,12 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }
+    if (this.map) {
+      this.map.off();
+      this.map.remove();
+      this.map = undefined;
+    }
+    window.removeEventListener('navigate-to-tour', (() => {}) as EventListener);
   }
 
   ngAfterViewInit(): void {
@@ -131,6 +172,8 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     if (this.blogScrollerRef) {
       this.blogScrollerRef.nativeElement.scrollTo({ left: 0 });
     }
+
+    this.initMap();
   }
 
   private buildHeroSlides(): HeroSlide[] {
@@ -210,6 +253,130 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     return date.toLocaleDateString('en-US', options);
   }
 
+  loadKeyPoints(): void {
+    this.publicEntityService.getAllPublicKeyPoints().pipe(take(1)).subscribe({
+      next: (keyPoints: KeyPoint[]) => {
+        this.keyPoints = keyPoints;
+        if (this.map) {
+          this.addKeyPointsToMap();
+        }
+      },
+      error: (error) => {
+        console.error('Error loading key points:', error);
+        this.keyPoints = [];
+      }
+    });
+  }
+
+  private initMap(): void {
+    if (!this.mapContainer) return;
+
+    this.map = L.map(this.mapContainer.nativeElement, {
+      center: [44.0, 21.0],
+      zoom: 7,
+      zoomControl: true
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.map);
+
+    if (this.keyPoints.length > 0) {
+      this.addKeyPointsToMap();
+    }
+  }
+
+  private addKeyPointsToMap(): void {
+    if (!this.map) return;
+
+    this.markers.forEach(marker => marker.remove());
+    this.markers = [];
+
+    const uniqueTours = new Map<number, KeyPoint>();
+    this.keyPoints.forEach(kp => {
+      if (kp.tourId && !uniqueTours.has(kp.tourId)) {
+        uniqueTours.set(kp.tourId, kp);
+      }
+    });
+
+    const icon = L.icon({
+      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    uniqueTours.forEach((keyPoint) => {
+      const marker = L.marker([keyPoint.latitude, keyPoint.longitude], { icon })
+        .addTo(this.map!);
+
+      this.getTourInfo(keyPoint.tourId!).then(tourInfo => {
+        const popupContent = `
+          <div style="min-width: 200px;">
+            <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600;">${tourInfo.name}</h3>
+            <p style="margin: 0 0 12px 0; font-size: 14px; color: #666;">${tourInfo.description}</p>
+            <button 
+              onclick="window.dispatchEvent(new CustomEvent('navigate-to-tour', { detail: ${keyPoint.tourId} }))"
+              style="
+                background: #4a90e2;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                width: 100%;
+              "
+            >
+              View details
+            </button>
+          </div>
+        `;
+        marker.bindPopup(popupContent);
+      });
+
+      this.markers.push(marker);
+    });
+
+    if (this.markers.length > 0) {
+      const group = L.featureGroup(this.markers);
+      this.map!.fitBounds(group.getBounds().pad(0.1));
+    }
+  }
+
+  private async getTourInfo(tourId: number): Promise<{ name: string; description: string }> {
+    try {
+      const tours = await this.publishedToursService.getPublicTours().pipe(take(1)).toPromise();
+      const tour = tours?.find(t => t.id === tourId);
+      return {
+        name: tour?.name || 'Tour',
+        description: tour?.description || 'Explore this amazing tour'
+      };
+    } catch (error) {
+      console.error('Error getting tour info:', error);
+      return {
+        name: 'Tour',
+        description: 'Explore this amazing tour'
+      };
+    }
+  }
+
+  loadPurchasedTours(): void {
+    this.purchasedToursService.getPurchasedTours(1, 1000).pipe(take(1)).subscribe({
+      next: (result) => {
+        this.purchasedTourIds = result.results.map(tour => tour.tourId);
+      },
+      error: (error) => {
+        console.error('Error loading purchased tours:', error);
+        this.purchasedTourIds = [];
+      }
+    });
+  }
+
   get hasTours(): boolean {
     return this.homeTours.length > 0;
   }
@@ -225,7 +392,11 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   openTourDetails(tourId: number): void {
-    this.navigateTo(`/published-tours/${tourId}`, '/published-tours');
+    if (this.currentUserRole === 'tourist' && this.purchasedTourIds.includes(tourId)) {
+      this.navigateTo('/my-tours', '/published-tours');
+    } else {
+      this.navigateTo(`/published-tours/${tourId}`, '/published-tours');
+    }
   }
 
   formatDuration(minutes: number | undefined): string {

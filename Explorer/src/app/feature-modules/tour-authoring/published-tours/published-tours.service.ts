@@ -76,4 +76,8 @@ getPublishedTours(): Observable<PublishedTour[]> {
       })
     );
 }
+
+getPublicTours(): Observable<any[]> {
+  return this.http.get<any[]>(environment.apiHost + 'authoring/tours/public');
+}
 }

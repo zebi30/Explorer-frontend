@@ -681,3 +681,28 @@
 .blogs-wrapper .like-btn {
   cursor: pointer;
 }
+
+.map-section {
+  background: #ffffff;
+  padding: 80px 0;
+}
+
+.map-container {
+  margin-top: 32px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.tour-map {
+  width: 100%;
+  height: 500px;
+  min-height: 500px;
+}
+
+@media (max-width: 768px) {
+  .tour-map {
+    height: 400px;
+    min-height: 400px;
+  }
+}
