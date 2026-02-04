@@ -8,6 +8,7 @@ import { MaterialModule } from 'src/app/infrastructure/material/material.module'
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatInputModule } from '@angular/material/input';
 import { RouterModule, Routes } from '@angular/router';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MeetupInfoComponent } from './meetup-info/meetup-info.component';
@@ -15,6 +16,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
 import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
@@ -30,10 +32,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatCardModule } from '@angular/material/card';
 import { PublishedToursComponent } from './published-tours/published-tours.component';
 import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
-// import { TourPlannerComponent } from './tour-planner/tour-planner.component';
-// import { FullCalendarModule } from '@fullcalendar/angular';
-// import { EventCardComponent } from './tour-planner/event-card/event-card.component';
-// import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
 import { BundleListComponent } from './bundle/bundle-list/bundle-list.component';
 import { BundleFormComponent } from './bundle/bundle-form/bundle-form.component';
 import { CouponListComponent } from './coupon/coupon-list/coupon-list.component';
@@ -45,7 +43,10 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BundlesCatalogComponent } from '../marketplace/bundles-catalog/bundles-catalog.component';
-
+import { TourPlannerComponent } from './tour-planner/tour-planner.component';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { EventCardComponent } from './tour-planner/event-card/event-card.component';
+import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
@@ -88,19 +89,22 @@ const routes: Routes = [
   ],
   imports: [
     CommonModule,
-    MarkdownModule.forRoot(),
+    FormsModule,
     ReactiveFormsModule,
     FormsModule,
+    MarkdownModule.forRoot(),
     MaterialModule,
     MatTabsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatFormFieldModule,
+    MatInputModule,
     MatSnackBarModule,
     MatDialogModule,
     MatButtonModule,
     MatToolbarModule,
     MatSelectModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatCardModule,
@@ -111,8 +115,8 @@ const routes: Routes = [
     // FullCalendarModule,
     RouterModule.forChild(routes),
     SharedModule,
-    ProblemMessagingModule,
-    ],
+    ProblemMessagingModule
+  ],
   exports: [
     TourComponent,
     TourFormComponent,

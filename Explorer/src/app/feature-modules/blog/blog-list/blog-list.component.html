@@ -17,6 +17,9 @@
         <mat-tab label="Following"></mat-tab>
         <mat-tab label="My Posts"></mat-tab>
     </mat-tab-group>
+    <div class="retry-row">
+        <button mat-stroked-button color="primary" (click)="retryLoad()">Retry</button>
+    </div>
 
     <div *ngIf="currentTab === 'Explore'">
         <div class="top-picks-container">
@@ -149,10 +152,6 @@
 
                     <p class="card-description-centered">
                     {{ parseBlogText(b.description) | slice:0:120 }}...
-                    </p>
-
-                    <p class="card-description-centered">
-                        {{ parseBlogText(b.description) | slice:0:120 }}...
                     </p>
 
                     <div class="card-footer-minimal">

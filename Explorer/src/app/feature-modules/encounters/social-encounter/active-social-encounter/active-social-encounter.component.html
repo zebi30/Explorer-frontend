@@ -1,0 +1,114 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <button class="btn-secondary back-btn" (click)="goBack()">
+      ← Back
+    </button>
+    <h2 class="h2">{{ challenge?.title || 'Social Encounter' }}</h2>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="alert error-alert card">
+    <strong>⚠️ {{ error }}</strong>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage && !error" class="alert success-alert card">
+    <strong>✓ {{ successMessage }}</strong>
+  </div>
+
+  <!-- Challenge Info (Before Activation) -->
+  <div *ngIf="!isActive && !isCompleted" class="challenge-info card">
+    <h3>{{ challenge?.title }}</h3>
+    <p>{{ challenge?.description }}</p>
+    
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="label">People Needed:</span>
+        <span class="value">{{ requiredPeople }}</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Radius:</span>
+        <span class="value">{{ socialEncounter?.radiusMeters }}m</span>
+      </div>
+      <div class="info-item">
+        <span class="label">XP Reward:</span>
+        <span class="value">{{ challenge?.xp }}</span>
+      </div>
+    </div>
+
+    <button 
+      class="btn-primary full-width"
+      [disabled]="isActivating || isCompleted"
+      (click)="activateEncounter()">
+      {{ isCompleted ? 'Already Completed' : (isActivating ? 'Activating...' : 'Join Encounter') }}
+    </button>
+  </div>
+
+  <!-- Active Session UI -->
+  <div *ngIf="isActive && !isCompleted" class="active-session card">
+    <div class="status-header">
+      <h3>🎯 Encounter Active</h3>
+      <div class="timer">⏱️ {{ elapsedTime }}</div>
+    </div>
+
+    <!-- People Counter -->
+    <div class="people-counter">
+      <div class="counter-label">People Present</div>
+      <div class="counter-value">
+        <span class="current">{{ currentActiveCount }}</span>
+        <span class="separator">/</span>
+        <span class="required">{{ requiredPeople }}</span>
+      </div>
+      <div class="counter-subtext">
+        {{ requiredPeople - currentActiveCount }} more needed
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <div 
+          class="progress-fill" 
+          [style.width.%]="getProgressPercentage()">
+        </div>
+      </div>
+      <div class="progress-text">{{ getProgressPercentage() | number:'1.0-0' }}%</div>
+    </div>
+
+    <!-- Status Indicators -->
+    <div class="status-indicators">
+      <div class="status-item" [class.active]="stillInRadius">
+        <span class="status-icon">{{ stillInRadius ? '✓' : '✗' }}</span>
+        <span class="status-text">
+          {{ stillInRadius ? 'In Radius' : 'Out of Radius' }}
+        </span>
+      </div>
+      <div class="status-item active">
+        <span class="status-icon">📡</span>
+        <span class="status-text">Tracking Location</span>
+      </div>
+    </div>
+
+    <!-- Leave Button -->
+    <button 
+      class="btn-secondary full-width leave-btn"
+      (click)="leaveEncounter()">
+      Leave Encounter
+    </button>
+  </div>
+
+  <!-- Completion State -->
+  <div *ngIf="isCompleted" class="completion-state card">
+    <div class="completion-icon">🎉</div>
+    <h3>Encounter Completed!</h3>
+    <p>Congratulations! You've successfully completed this Social Encounter.</p>
+    <div class="xp-reward">
+      <span class="xp-label">XP Earned:</span>
+      <span class="xp-value">+{{ xpAwarded }}</span>
+    </div>
+    <button class="btn-primary full-width" (click)="goBack()">
+      Continue
+    </button>
+  </div>
+</div>

@@ -5,7 +5,7 @@ import { ReviewApp } from '../model/review-app.model';
 @Component({
   selector: 'xp-review-app',
   templateUrl: './review-app.component.html',
-  styleUrls: ['./review-app.component.css']
+  styleUrls: ['./review-app.component.scss']
 })
 export class ReviewAppComponent implements OnInit {
 
@@ -14,6 +14,7 @@ export class ReviewAppComponent implements OnInit {
   comment = '';
   ratingError = '';
   isEditing = false;
+  loading = false;
 
   constructor(private reviewService: ReviewAppService) { }
 
@@ -22,6 +23,7 @@ export class ReviewAppComponent implements OnInit {
   }
 
   loadUserReview(): void {
+    this.loading = true;
     this.reviewService.getUserReviews().subscribe({
       next: (reviews: ReviewApp[]) => {
         this.review = reviews.length > 0 ? reviews[0] : undefined;
@@ -34,6 +36,7 @@ export class ReviewAppComponent implements OnInit {
           this.comment = '';
           this.isEditing = false;
         }
+        this.loading = false;
       }
     });
   }

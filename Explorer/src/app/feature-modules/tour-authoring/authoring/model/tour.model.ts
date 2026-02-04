@@ -26,13 +26,13 @@ export interface Tour {
   distanceInKm?: number; 
   keyPoints?: KeyPoint[];
   durations?: { travelType: TravelType, minutes: number }[];
-
   originalPrice?: number;
   discountedPrice?: number;
   discountPercent?: number;
   isOnSale?: boolean;
   saleStartDate?: string;
   saleEndDate?: string;
+  coverImage?: string;
 }
 
 

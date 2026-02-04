@@ -23,6 +23,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSelectModule } from '@angular/material/select';
+import { TourExecutionModule } from '../tour-execution/tour-execution.module';
+import { TourDistanceSearchComponent } from './tour-distance-search/tour-distance-search.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
@@ -32,7 +35,8 @@ import { MatSelectModule } from '@angular/material/select';
     WalletComponent,
     MyToursComponent,
     CheckoutSuccessComponent,
-    BundlesCatalogComponent
+    BundlesCatalogComponent,
+    TourDistanceSearchComponent
   ],
   imports: [
     CommonModule,
@@ -51,7 +55,9 @@ import { MatSelectModule } from '@angular/material/select';
     MatFormFieldModule,
     MatInputModule,
     MatChipsModule,
-    MatSelectModule
+    MatSelectModule,
+    TourExecutionModule,
+    ReactiveFormsModule
   ],
   exports: [
     BundlesCatalogComponent,
