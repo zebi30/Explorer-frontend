@@ -25,6 +25,10 @@ export class NotificationService {
     return this.http.get<NotificationDto[]>(`${this.apiHost}notifications/unread`);
   }
 
+  getAllNotifications(): Observable<NotificationDto[]> {
+    return this.http.get<NotificationDto[]>(`${this.apiHost}notifications`);
+  }
+
   markAsRead(notificationId: number): Observable<NotificationDto> {
     return this.http.put<NotificationDto>(`${this.apiHost}notifications/${notificationId}/mark-as-read`, {});
   }

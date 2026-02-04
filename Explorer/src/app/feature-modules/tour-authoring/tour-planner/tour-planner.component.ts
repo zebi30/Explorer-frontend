@@ -2,7 +2,6 @@ import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CalendarOptions, EventContentArg, EventInput } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
-import timeGridPlugin from '@fullcalendar/timegrid';
 import { TourPlannerService } from '../tour-planner.service';
 import { TourPlannerItem, PlannerTour } from '../model/tour-planner.model';
 import { PurchasedToursService } from '../purchased-tours.service';
@@ -19,8 +18,12 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   purchasedTours: PurchasedTour[] = [];
   availableTours: PlannerTour[] = [];
 
+  isPopoutOpen = false;
+  selectedPlannerItem: TourPlannerItem | null = null;
+  private monthSpacingTimer?: number;
+
   calendarOptions: CalendarOptions = {
-    plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
+    plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
     height: 'auto',
     contentHeight: 560,
@@ -31,10 +34,12 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
-      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      right: 'dayGridMonth'
     },
     events: [],
     eventContent: (arg: EventContentArg) => this.renderEventContent(arg),
+    datesSet: () => this.scheduleMonthEventSpacing(),
+    eventDidMount: () => this.scheduleMonthEventSpacing(),
  
     eventReceive: (info: any) => {
       this.handleEventReceive(info);
@@ -75,7 +80,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   }
 
   loadData(): void {
-    this.tourPlannerService.getAllForUser().subscribe(items => {
+    this.tourPlannerService.getAllForUser().subscribe((items: TourPlannerItem[]) => {
       this.scheduledTours = items;
       this.updateCalendarEvents();
       this.loadPurchasedTours();
@@ -83,35 +88,35 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
   }
 
   loadPurchasedTours(): void {
-    this.purchasedToursService.getPurchasedTours(1, 100).subscribe(pagedResult => {
+    this.purchasedToursService.getPurchasedTours(1, 100).subscribe((pagedResult: any) => {
       this.purchasedTours = pagedResult.results;
       this.filterAvailableTours();
       this.updateCalendarEvents();
     });
   }
 
-  handleEventReceive(info: any) {
+  handleEventReceive(info: any): void {
     const event = info.event;
     const tourId = event.extendedProps['tourId'];
     const start = event.start;
     const end = event.end || event.start; 
 
     this.tourPlannerService.create(tourId, start, end).subscribe({
-      next: (newItem) => {
+      next: (newItem: TourPlannerItem) => {
         event.setProp('id', newItem.id.toString());
         event.setProp('title', this.getTourName(tourId)); 
         
         this.scheduledTours.push(newItem);
         this.filterAvailableTours(); 
       },
-      error: (err) => {
+      error: (err: any) => {
         info.revert();
         console.error('Failed to schedule tour', err);
       }
     });
   }
 
-  handleEventChange(info: any) {
+  handleEventChange(info: any): void {
     const event = info.event;
     const plannerId = parseInt(event.id); 
     const start = event.start;
@@ -119,37 +124,28 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
     this.tourPlannerService.update(plannerId, start, end).subscribe({
         next: () => { console.log('Termin uspešno ažuriran!'); },
-        error: (err) => {
+        error: (err: any) => {
             console.error('Greška pri ažuriranju:', err);
             info.revert(); 
         }
     });
   }
 
-  handleEventClick(info: any) {
+  handleEventClick(info: any): void {
     const event = info.event;
     const plannerId = parseInt(event.id);
-
-    if (confirm('Are you sure you want to remove this tour from the schedule?')) {
-      this.tourPlannerService.delete(plannerId).subscribe({
-        next: () => {
-          event.remove();
-
-          this.scheduledTours = this.scheduledTours.filter(t => t.id !== plannerId);
-
-          this.filterAvailableTours();
-        },
-        error: (err) => console.error('Failed to delete', err)
-      });
-    }
+    const item = this.scheduledTours.find(t => t.id === plannerId);
+    if (!item) return;
+    this.openPopout(item);
   }
 
-  private updateCalendarEvents() {
+  private updateCalendarEvents(): void {
     const events = this.scheduledTours.map(item => this.mapItemToEvent(item));
     this.calendarOptions = {
       ...this.calendarOptions,
       events
     };
+    this.scheduleMonthEventSpacing();
   }
 
   private filterAvailableTours(): void {
@@ -210,5 +206,69 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
   private formatDate(date: Date): string {
     return date.toLocaleDateString();
+  }
+
+  openPopout(item: TourPlannerItem): void {
+    this.selectedPlannerItem = item;
+    this.isPopoutOpen = true;
+  }
+
+  closePopout(): void {
+    this.isPopoutOpen = false;
+    this.selectedPlannerItem = null;
+  }
+
+  handlePopoutDeleted(plannerId: number): void {
+    this.scheduledTours = this.scheduledTours.filter(t => t.id !== plannerId);
+    this.updateCalendarEvents();
+    this.filterAvailableTours();
+    this.closePopout();
+  }
+
+  private scheduleMonthEventSpacing(): void {
+    if (this.monthSpacingTimer) {
+      window.clearTimeout(this.monthSpacingTimer);
+    }
+    this.monthSpacingTimer = window.setTimeout(() => this.applyMonthEventSpacing(), 0);
+  }
+
+  private applyMonthEventSpacing(): void {
+    const calendarHost = document.querySelector('.planner-main-calendar');
+    if (!calendarHost) return;
+    const dayCells = calendarHost.querySelectorAll('.fc-daygrid-day');
+    dayCells.forEach(dayCell => {
+      const eventsContainer = dayCell.querySelector('.fc-daygrid-day-events');
+      if (!eventsContainer) return;
+      const harnesses = Array.from(
+        eventsContainer.querySelectorAll('.fc-daygrid-event-harness-abs')
+      ) as HTMLElement[];
+      if (harnesses.length === 0) return;
+
+      const sorted = harnesses
+        .map(harness => {
+          const baseTop = harness.dataset['baseTop'];
+          const currentTop = baseTop !== undefined ? Number(baseTop) : parseFloat(harness.style.top || '0');
+          if (baseTop === undefined) {
+            harness.dataset['baseTop'] = String(currentTop);
+          }
+          return { harness, baseTop: currentTop };
+        })
+        .sort((a, b) => a.baseTop - b.baseTop);
+
+      sorted.forEach((item, index) => {
+        const newTop = item.baseTop + index * 5;
+        item.harness.style.top = `${newTop}px`;
+      });
+
+      const bottom = eventsContainer.querySelector('.fc-daygrid-day-bottom') as HTMLElement | null;
+      if (bottom) {
+        const baseMargin = bottom.dataset['baseMarginTop'];
+        const currentMargin = baseMargin !== undefined ? Number(baseMargin) : parseFloat(bottom.style.marginTop || '0');
+        if (baseMargin === undefined) {
+          bottom.dataset['baseMarginTop'] = String(currentMargin);
+        }
+        bottom.style.marginTop = `${currentMargin + Math.max(0, sorted.length - 1) * 5}px`;
+      }
+    });
   }
 }
