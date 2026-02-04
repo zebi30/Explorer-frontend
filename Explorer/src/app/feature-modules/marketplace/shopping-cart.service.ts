@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, of, tap, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ShoppingCart, TourPurchaseToken } from './model/shopping-cart.model';
 import { environment } from 'src/env/environment';
 import { TokenStorage } from 'src/app/infrastructure/auth/jwt/token.service';
@@ -22,6 +23,15 @@ export class ShoppingCartService {
     private authService: AuthService,
     private notifier: NotificationUiService
   ) { }
+
+  private ensureTouristAccess(action: string): boolean {
+    const user = this.authService.user$.value;
+    if (!user || user.role !== 'tourist') {
+      this.notifier.notifyInfo(`${action} is only available to tourists`);
+      return false;
+    }
+    return true;
+  }
 
   getCart(): Observable<ShoppingCart> {
     if (!this.ensureTouristAccess('Loading shopping cart')) {

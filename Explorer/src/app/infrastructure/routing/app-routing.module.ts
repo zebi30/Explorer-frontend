@@ -49,7 +49,7 @@ import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comme
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
 import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/tour-distance-search/tour-distance-search.component';
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
-import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
+// import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 import { SocialEncounterMapComponent } from '../../feature-modules/encounters/social-encounter/social-encounter-map/social-encounter-map.component';
 import { ActiveSocialEncounterComponent } from '../../feature-modules//encounters/social-encounter/active-social-encounter/active-social-encounter.component';
 import { SocialEncounterFormComponent } from 'src/app/feature-modules/encounters/social-encounter/social-encounter-form/social-encounter-form.component';

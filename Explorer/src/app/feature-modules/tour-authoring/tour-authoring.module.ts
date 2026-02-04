@@ -40,13 +40,12 @@ import { SaleListComponent } from './sale/sale-list/sale-list.component';
 import { SaleFormComponent } from './sale/sale-form/sale-form.component';
 import { MatTableModule } from '@angular/material/table';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BundlesCatalogComponent } from '../marketplace/bundles-catalog/bundles-catalog.component';
-import { TourPlannerComponent } from './tour-planner/tour-planner.component';
-import { FullCalendarModule } from '@fullcalendar/angular';
-import { EventCardComponent } from './tour-planner/event-card/event-card.component';
-import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
+// import { TourPlannerComponent } from './tour-planner/tour-planner.component';
+// import { FullCalendarModule } from '@fullcalendar/angular';
+// import { EventCardComponent } from './tour-planner/event-card/event-card.component';
+// import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
