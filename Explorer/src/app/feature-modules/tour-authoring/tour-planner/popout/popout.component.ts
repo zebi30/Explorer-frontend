@@ -97,7 +97,7 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     eventReceive: (info: any) => this.handleEventReceive(info),
     eventDrop: (info: any) => this.handleEventDrop(info),
     eventContent: (arg: any) => this.renderEventContent(arg),
-    eventDidMount: (info: any) => this.handleEventDidMount(info),
+    eventClick: (info: any) => this.handleEventClick(info),
     eventResize: (info: any) => this.handleEventDrop(info),
   };
 
@@ -309,7 +309,6 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
           }
         }
         this.updateDetailCalendarEvents();
-        this.attachDeleteListener(info.el, info.event); 
       },
       error: (err: any) => {
         console.error('Failed to update checkpoint plan', err);
@@ -326,36 +325,15 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
       html: `
         <div class="checkpoint-event-content">
           <div class="checkpoint-event-title">${startTime} - ${title}</div>
-          <button class="checkpoint-event-delete-btn" data-checkpoint-plan-id="${arg.event.extendedProps['checkpointPlanId']}">❌</button>
         </div>
       `
     };
   }
 
-  private attachDeleteListener(eventEl: HTMLElement, eventApi: any): void {
-    requestAnimationFrame(() => {
-      const deleteButton = eventEl.querySelector('.checkpoint-event-delete-btn');
-      if (deleteButton) {
-        const oldListener = (deleteButton as any)['__deleteClickListener'];
-        if (oldListener) {
-          deleteButton.removeEventListener('click', oldListener);
-        }
-
-        const newListener = (event: Event) => {
-          event.stopPropagation();
-          const checkpointPlanId = eventApi.extendedProps['checkpointPlanId'];
-          if (checkpointPlanId) {
-            this.deleteCheckpointPlanEvent(checkpointPlanId);
-          }
-        };
-        deleteButton.addEventListener('click', newListener);
-        (deleteButton as any)['__deleteClickListener'] = newListener;
-      }
-    });
-  }
-
-  handleEventDidMount(info: any): void {
-    this.attachDeleteListener(info.el, info.event);
+  private handleEventClick(info: any): void {
+    const checkpointPlanId = info.event.extendedProps['checkpointPlanId'];
+    if (!checkpointPlanId) return;
+    this.deleteCheckpointPlanEvent(checkpointPlanId);
   }
 
   deleteCheckpointPlanEvent(checkpointPlanId: number): void {
