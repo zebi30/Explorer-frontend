@@ -6,6 +6,8 @@ import { take } from 'rxjs/operators';
 import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { PublishedTour } from '../../tour-authoring/model/published-tours.model';
 import { PublishedToursService } from '../../tour-authoring/published-tours/published-tours.service';
+import { BlogService } from '../../blog/blog.service';
+import { Blog } from '../../blog/model/blog.model';
 
 type UserRole = 'tourist' | 'author' | 'administrator' | '';
 
@@ -71,11 +73,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   howItWorks: InfoCard[] = [
     {
-      title: 'Discover tours',
-      description: 'Browse curated routes created by locals and seasoned authors.',
-      icon: 'travel_explore'
-    },
-    {
       title: 'Create tours',
       description: 'Authors publish memorable trips with key points and stories.',
       icon: 'edit_location_alt'
@@ -87,83 +84,14 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   ];
 
-  blogs: BlogPreview[] = [
-    {
-      id: 1,
-      title: 'Taksim Passage',
-      subtitle: 'Historic arcade in Istanbul',
-      description: "Istanbul's 1875 funicular and arcade offer bookstores, restaurants, and wine bars amid historic buildings with a unique atmosphere.",
-      author: 'Aysim',
-      date: 'Nov 24, 2025',
-      image: 'assets/avionTrip.jfif',
-      liked: true
-    },
-    {
-      id: 2,
-      title: '270 Rooftop',
-      subtitle: 'Best view over the city',
-      description: 'Breathtaking view over Valencia and great cocktails make this rooftop a memorable sunset spot.',
-      author: 'Olga',
-      date: 'Nov 24, 2025',
-      image: 'assets/tours/Veneciji.jfif',
-      liked: false
-    },
-    {
-      id: 3,
-      title: 'Votsalakia Beach',
-      subtitle: 'A beach at downtown Piraeus',
-      description: 'Relax near Athens with a view, sports courts, a cafe, an open pool, and even a summer cinema.',
-      author: 'Marlena',
-      date: 'Nov 20, 2025',
-      image: 'assets/tours/Indija.jfif',
-      liked: true
-    },
-    {
-      id: 4,
-      title: 'VseProsto',
-      subtitle: 'Relax here',
-      description: 'A cozy spot in Minsk with soft music, comfy furniture, skilled hookah, and a relaxing vibe.',
-      author: 'Ilya',
-      date: 'Nov 17, 2025',
-      image: 'assets/tours/Indija.jfif',
-      liked: false
-    },
-    {
-      id: 5,
-      title: 'Saint Petersburg',
-      subtitle: 'City to fall in love with',
-      description: "Walk along the canals and explore the museums and palaces of Russia's cultural capital.",
-      author: 'Anna',
-      date: 'Nov 16, 2025',
-      image: 'assets/tours/Veneciji.jfif',
-      liked: false
-    },
-    {
-      id: 6,
-      title: 'Golden Ring',
-      subtitle: 'Ancient towns northeast of Moscow',
-      description: 'Discover a network of ancient towns with unique churches and wooden architecture.',
-      author: 'Dmitri',
-      date: 'Nov 15, 2025',
-      image: 'assets/tours/Indija.jfif',
-      liked: true
-    },
-    {
-      id: 7,
-      title: 'Primrose Hill',
-      subtitle: 'Best views over London skyline',
-      description: 'A cozy spot with stunning sunsets and a relaxed vibe for locals and tourists alike.',
-      author: 'Daniela',
-      date: 'Nov 14, 2025',
-      image: 'assets/avionTrip.jfif',
-      liked: false
-    }
-  ];
+  blogs: BlogPreview[] = [];
+  displayBlogs: BlogPreview[] = [];
 
   constructor(
     private router: Router,
     private authService: AuthService,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private blogService: BlogService
   ) { }
 
   ngOnInit(): void {
@@ -177,6 +105,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.authService.checkIfUserExists();
 
     this.loadHomeTours();
+    this.loadBlogs();
     this.startSlideShow();
   }
 
@@ -244,6 +173,43 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     this.loadHomeTours();
   }
 
+  loadBlogs(): void {
+    this.blogService.getPublicBlogs().pipe(take(1)).subscribe({
+      next: (blogs: Blog[]) => {
+        this.blogs = blogs.map(blog => this.mapBlogToBlogPreview(blog));
+        this.displayBlogs = [...this.blogs, ...this.blogs, ...this.blogs];
+      },
+      error: (error) => {
+        console.error('Error loading blogs:', error);
+        this.blogs = [];
+        this.displayBlogs = [];
+      }
+    });
+  }
+
+  private mapBlogToBlogPreview(blog: Blog): BlogPreview {
+    const locationText = blog.location 
+      ? `${blog.location.city}, ${blog.location.country}` 
+      : '';
+    
+    return {
+      id: blog.id,
+      title: blog.title,
+      subtitle: locationText,
+      description: blog.description,
+      author: blog.username,
+      date: this.formatDate(blog.createdAt),
+      image: blog.images && blog.images.length > 0 ? blog.images[0] : 'assets/avionTrip.jfif',
+      liked: false
+    };
+  }
+
+  private formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+    return date.toLocaleDateString('en-US', options);
+  }
+
   get hasTours(): boolean {
     return this.homeTours.length > 0;
   }
@@ -295,9 +261,23 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   scrollBlogs(direction: 'left' | 'right'): void {
     const el = this.blogScrollerRef?.nativeElement;
     if (!el) return;
+    
     const amount = Math.min(520, el.clientWidth * 0.85);
-    const to = direction === 'left' ? el.scrollLeft - amount : el.scrollLeft + amount;
-    el.scrollTo({ left: to, behavior: 'smooth' });
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    
+    if (direction === 'left') {
+      if (el.scrollLeft <= 0) {
+        el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+      } else {
+        el.scrollTo({ left: el.scrollLeft - amount, behavior: 'smooth' });
+      }
+    } else {
+      if (el.scrollLeft >= maxScroll - 5) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollTo({ left: el.scrollLeft + amount, behavior: 'smooth' });
+      }
+    }
   }
 
   openBlog(blogId: number): void {

@@ -31,25 +31,6 @@
   </button>
 </section>
 
-<section class="section how-section">
-  <div class="container">
-    <div class="section-header">
-      <p class="eyebrow">How it works</p>
-      <h2 class="h2">A platform for tourists and authors</h2>
-      <p class="p">Explore tours, publish your own, and share experiences with the community.</p>
-    </div>
-    <div class="how-grid">
-      <article class="how-card" *ngFor="let item of howItWorks">
-        <div class="how-icon" aria-hidden="true">
-          <mat-icon>{{ item.icon }}</mat-icon>
-        </div>
-        <h3 class="h3">{{ item.title }}</h3>
-        <p class="p">{{ item.description }}</p>
-      </article>
-    </div>
-  </div>
-</section>
-
 <section #toursSection class="tours-section section">
   <div class="container">
     <div class="tours-header">
@@ -144,13 +125,6 @@
     <h2 class="h2">Travel is better together</h2>
     <p class="p">Meet fellow explorers, share experiences, and build lasting connections.</p>
     <button class="btn-outline-slide" type="button" (click)="navigateTo('/clubs', '/home')" [disabled]="isNavigating">View clubs</button>
-  </div>
-</section>
-
-<section class="section authors-strip">
-  <div class="container authors-row">
-    <p class="p">For authors: publish tours and build your following.</p>
-    <a class="text-link" routerLink="/author-tours">Learn about authoring</a>
   </div>
 </section>
 
