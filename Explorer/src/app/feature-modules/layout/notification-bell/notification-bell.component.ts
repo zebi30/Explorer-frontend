@@ -16,6 +16,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   notifications: NotificationDto[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
+  pageSize: number = 10;
+  visibleCount: number = 10;
   private pollSubscription: Subscription;
   private refreshSubscription: Subscription;
 
@@ -32,16 +34,16 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         if (!user || !user.role) {
           this.notifications = [];
           this.unreadCount = 0;
+          this.visibleCount = this.pageSize;
           return EMPTY;
         }
         return interval(30000).pipe(
           startWith(0),
-          switchMap(() => this.notificationService.getUnreadNotifications())
+          switchMap(() => this.notificationService.getAllNotifications())
         );
       })
     ).subscribe(notifications => {
-      this.notifications = notifications;
-      this.unreadCount = notifications.length;
+      this.setNotifications(notifications);
     });
     
     // Subscribe to manual refresh triggers
@@ -60,9 +62,8 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   refreshNotifications(): void {
-    this.notificationService.getUnreadNotifications().subscribe(notifications => {
-      this.notifications = notifications;
-      this.unreadCount = notifications.length;
+    this.notificationService.getAllNotifications().subscribe(notifications => {
+      this.setNotifications(notifications);
     });
   }
 
@@ -72,11 +73,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   onNotificationClick(notification: NotificationDto): void {
     this.notificationService.markAsRead(notification.id).subscribe(() => {
-      // After marking as read, refresh the list
-      this.notificationService.getUnreadNotifications().subscribe(notifications => {
-        this.notifications = notifications;
-        this.unreadCount = notifications.length;
-      });
+      this.refreshNotifications();
     });
 
     const problemId = notification.referenceId;
@@ -123,5 +120,19 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       this.router.navigate(['/problems'], { queryParams: { problemId } });
       this.showNotifications = false;
     });
+  }
+
+  get displayedNotifications(): NotificationDto[] {
+    return this.notifications.slice(0, this.visibleCount);
+  }
+
+  loadMore(): void {
+    this.visibleCount = Math.min(this.visibleCount + this.pageSize, this.notifications.length);
+  }
+
+  private setNotifications(notifications: NotificationDto[]): void {
+    this.notifications = notifications;
+    this.unreadCount = notifications.filter(n => n.status === 'Unread').length;
+    this.visibleCount = Math.min(this.pageSize, notifications.length);
   }
 }
