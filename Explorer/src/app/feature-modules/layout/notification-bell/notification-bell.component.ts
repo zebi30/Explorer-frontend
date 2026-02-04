@@ -155,7 +155,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     }
 
     if (this.isReportedCommentMessage(msg)) {
-      this.router.navigate(['/admin/reported-comments'], { queryParams: { commentId: refId } });
+      this.router.navigate(['/admin/comment-reports'], { queryParams: { commentId: refId } });
       return true;
     }
 
@@ -177,6 +177,10 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   private isReportedCommentMessage(msg: string): boolean {
     return msg.includes('reported a comment on blog post');
+  }
+
+  private isRepostMessage(msg: string): boolean {
+    return msg.includes('reposted ypur blog');
   }
 
   private isBlogMessage(msg: string): boolean {
