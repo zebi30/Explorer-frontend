@@ -22,7 +22,7 @@
           <div class="planner-sidebar-slot">
             <xp-tour-planner-sidebar [tours]="availableTours"></xp-tour-planner-sidebar>
           </div>
-          <div class="calendar-shell">
+          <div class="calendar-shell planner-main-calendar">
             <full-calendar [options]="calendarOptions"></full-calendar>
           </div>
         </div>
@@ -30,3 +30,11 @@
     </div>
   </section>
 </div>
+
+<xp-tour-planner-popout
+  *ngIf="isPopoutOpen"
+  [item]="selectedPlannerItem"
+  [tourName]="selectedPlannerItem ? getTourName(selectedPlannerItem.tourId) : 'Tour'"
+  (closed)="closePopout()"
+  (deleted)="handlePopoutDeleted($event)"
+></xp-tour-planner-popout>
