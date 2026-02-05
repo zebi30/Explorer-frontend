@@ -248,3 +248,40 @@ button[disabled] {
 	pointer-events: none;
 }
 
+.image-upload-section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin: 1rem 0;
+}
+
+.image-label {
+	font-size: var(--text-sm);
+	font-weight: 600;
+	color: var(--color-primary);
+	font-family: var(--font-main);
+}
+
+.image-preview-container {
+	position: relative;
+	width: 100%;
+	max-width: 400px;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.image-preview {
+	width: 100%;
+	height: auto;
+	max-height: 300px;
+	object-fit: cover;
+	display: block;
+}
+
+.remove-image-btn {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	background-color: rgba(255, 255, 255, 0.9);
+}

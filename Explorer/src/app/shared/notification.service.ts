@@ -32,4 +32,10 @@ export class NotificationService {
   markAsRead(notificationId: number): Observable<NotificationDto> {
     return this.http.put<NotificationDto>(`${this.apiHost}notifications/${notificationId}/mark-as-read`, {});
   }
+
+  markAsReadAndRefresh(notificationId: number): Observable<NotificationDto> {
+    const result = this.http.put<NotificationDto>(`${this.apiHost}notifications/${notificationId}/mark-as-read`, {});
+    result.subscribe(() => this.triggerRefresh());
+    return result;
+  }
 }

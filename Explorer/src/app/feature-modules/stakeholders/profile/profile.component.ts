@@ -1,16 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, ActivationEnd } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service'; 
+import { SocialEncounterService } from '../../encounters/social-encounter/social-encounter.service';
+import { TouristXpProfileDto } from '../../encounters/social-encounter/social-encounter.model';
+import { Subject } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { Blog } from '../../blog/model/blog.model';
-import { Router } from '@angular/router';
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
 
 @Component({
@@ -18,12 +22,15 @@ import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/pu
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   
   profile: UserProfileDto;
   profileLoading = false;
   profileError = false;
   isEditing: boolean = false;
+  xpProfile?: TouristXpProfileDto; 
+  isTourist = false;
+  private destroy$ = new Subject<void>();
   followersCount: number = 0;
   followingCount: number = 0;
   posts: ProfilePost[] = [];
@@ -58,6 +65,7 @@ export class ProfileComponent implements OnInit {
     private blogService: BlogService,
     private router: Router,
     private authService: AuthService,
+    private socialEncounterService: SocialEncounterService,
     private publishedToursService: PublishedToursService
   ) {}
 
@@ -68,7 +76,14 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.getProfile();
-    this.loadPosts();
+    
+    this.authService.user$.subscribe(user => {
+      if (user?.role === 'tourist') {
+        this.isTourist = true;
+        this.loadXpProfile();
+      }
+    });
+   this.loadPosts();
     this.route.queryParams.subscribe(params => {
       const repostTourId = params['repostTourId'];
       if (repostTourId) {
@@ -90,6 +105,46 @@ export class ProfileComponent implements OnInit {
           this.loadRepostPreview();
         }
       }
+    });
+
+    // Reload XP profile when component becomes active (user navigates to profile)
+    this.router.events
+      .pipe(
+        filter(event => event instanceof ActivationEnd && event.snapshot.component === ProfileComponent),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        console.log('Profile component activated - refreshing XP');
+        if (this.isTourist) {
+          this.loadXpProfile();
+        }
+      });
+  }
+  
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadXpProfile(): void {
+    this.socialEncounterService.getProfile().subscribe({
+      next: (xpProfile) => {
+        this.xpProfile = xpProfile;
+        console.log('XP Profile loaded:', xpProfile);
+      },
+      error: (err) => {
+        console.error('Failed to load XP profile', err);
+      }
+    });
+  }
+
+  formatDate(timestamp: string): string {
+    return new Date(timestamp).toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric', 
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   }
 
@@ -182,6 +237,18 @@ export class ProfileComponent implements OnInit {
         });
       }
     });
+  }
+
+  onCreateChallenge(): void {
+    if (!this.xpProfile?.canCreateEncounters) {
+      this.snackBar.open('You need to reach level 10 to create challenges!', 'Close', {
+        duration: 3000,
+      });
+      return;
+    }
+    
+    // Navigate to challenge creation
+    this.router.navigate(['/encounters/create']);
   }
 
   loadStats(userId: number): void {

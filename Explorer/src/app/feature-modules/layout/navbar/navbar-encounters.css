@@ -1,0 +1,25 @@
+/* Additional styles for encounter menu items */
+.mat-menu-item mat-icon {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.mat-divider {
+  margin: 8px 0 !important;
+}
+
+/* Highlight important encounter items */
+.mat-menu-item:has(mat-icon[fontIcon="emoji_events"]) {
+  background-color: rgba(255, 193, 7, 0.1);
+  border-left: 3px solid #ffc107;
+}
+
+.mat-menu-item:has(mat-icon[fontIcon="explore"]) {
+  background-color: rgba(76, 175, 80, 0.1);
+  border-left: 3px solid #4caf50;
+}
+
+.mat-menu-item:has(mat-icon[fontIcon="add_circle"]) {
+  background-color: rgba(33, 150, 243, 0.1);
+  border-left: 3px solid #2196f3;
+}

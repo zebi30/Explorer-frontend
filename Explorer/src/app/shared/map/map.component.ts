@@ -297,7 +297,60 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
     setTimeout(() => this.map?.invalidateSize(), 100);
   }
+// 👇 DODAJ OVU NOVU METODU (posle setWaypoints metode)
+setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
+  if (!this.map) return;
 
+  // Ukloni stare markere (samo ove custom, ne diraj waypoint markere)
+  this.markers.forEach(marker => marker.removeFrom(this.map!));
+  this.markers = [];
+
+  // Definiši ikone za različite tipove
+  const getMarkerIcon = (type: string, name?: string) => {
+    // Specijalna boja za korisnikovu poziciju
+    if (name && name.includes('Your Position')) {
+      return L.icon({
+        iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png`,
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+      });
+    }
+    
+    const iconColors: { [key: string]: string } = {
+      'Social': 'blue',
+      'Misc': 'orange',
+      'Location': 'green'
+    };
+    const color = iconColors[type] || 'red';
+    
+    return L.icon({
+      iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`,
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+  };
+
+  // Dodaj nove markere BEZ rutiranja
+  markers.forEach(m => {
+    const latLng = L.latLng(m.latitude, m.longitude);
+    const markerIcon = m.type ? getMarkerIcon(m.type, m.name) : undefined;
+    const marker = L.marker(latLng, markerIcon ? { icon: markerIcon } : {}).addTo(this.map!);
+    marker.bindPopup(`<b>${m.name}</b><br>${m.description || ''}`);
+    this.markers.push(marker);
+  });
+
+  // Fituj mapu da prikaže sve markere samo ako je traženo
+  if (fitBounds && this.markers.length > 0) {
+    const group = L.featureGroup(this.markers);
+    this.map!.fitBounds(group.getBounds().pad(0.1));
+  }
+}
   private travelTypes: { mode: TravelType, profile: string }[] = [
     { mode: TravelType.CAR, profile: 'driving' }
   ];

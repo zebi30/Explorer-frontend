@@ -16,7 +16,34 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
   constructor(private http: HttpClient) { }
 
   // GET /api/tourist/tours/published
+ private resolveImagePath(imagePath?: string | null): string {
+  
+  if (!imagePath) {
+    return 'assets/picture.jpg';
+  }
 
+  try {
+    const parsed = JSON.parse(imagePath);
+    if (parsed?.url) {
+      return parsed.url;
+    }
+  } catch {}
+
+  if (imagePath.startsWith('http')) {
+    return imagePath;
+  }
+  
+  if (imagePath.startsWith('/images/')) {
+    // Skloni trailing slash ako postoji
+    let baseUrl = environment.apiRoot.replace('/api/', '').replace('/api', '');
+    if (baseUrl.endsWith('/')) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
+    return baseUrl + imagePath;
+  }
+
+  return 'assets/picture.jpg';
+}
 
   getPublishedTours(): Observable<PublishedTour[]> {
     return this.http.get<any>(`${this.baseUrl}/published`)
@@ -28,6 +55,9 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
           return dtos.map((dto: any) => {
             // Ako nema firstKeyPoint, uzmi prvi iz keyPoints liste
             const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
+            // Koristi coverImage ako postoji, inače fallback na prvu key point
+          const imageToUse = dto.coverImage || firstKp?.imagePath;
+          const resolvedImage = this.resolveImagePath(imageToUse);
             
             return {
               id: dto.id,
@@ -39,7 +69,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
               distance: dto.distanceInKm || 0,
               duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
               firstKeyPoint: firstKp || null,
-              imageUrl: '', // placeholder
+              imageUrl: resolvedImage, // placeholder
               authorId: dto.authorId || dto.AuthorId,
               authorName: 'Anonymous', // placeholder
               publishedDate: new Date().toISOString() // placeholder
