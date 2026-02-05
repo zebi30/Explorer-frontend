@@ -34,6 +34,8 @@ export class TourDetailsComponent implements OnInit {
   isLoading = true;
   selectedKeyPoint: KeyPointDto | null = null;
   shoppingCart: ShoppingCart | null = null;
+  currentUserRole: string = '';
+  isAuthenticated = false;
 
   comments: Review[] = [];
   isLoadingReviews = true;
@@ -60,6 +62,8 @@ export class TourDetailsComponent implements OnInit {
     const user = this.authService.user$.getValue();
     this.currentUserId = user?.id || 0;
     this.currentUsername = user?.username || '';
+    this.currentUserRole = (user?.role || '').toLowerCase();
+    this.isAuthenticated = !!user?.username;
 
     if (id) {
       this.loadTourDetails(id);
@@ -74,7 +78,11 @@ export class TourDetailsComponent implements OnInit {
   loadTourDetails(tourId: number): void {
     this.isLoading = true;
 
-    this.publishedToursService.getPublishedTours().subscribe({
+    const tours$ = this.currentUserRole === 'tourist'
+      ? this.publishedToursService.getPublishedTours()
+      : this.publishedToursService.getPublicPublishedTours();
+
+    tours$.subscribe({
       next: (tours) => {
         this.tourDetails = tours.find(t => t.id === tourId) || null;
         this.isLoading = false;
@@ -142,6 +150,10 @@ export class TourDetailsComponent implements OnInit {
 
   hasReviews(): boolean {
     return this.comments.length > 0;
+  }
+
+  get canBookTour(): boolean {
+    return this.isAuthenticated && this.currentUserRole === 'tourist';
   }
 
   goBack(): void {

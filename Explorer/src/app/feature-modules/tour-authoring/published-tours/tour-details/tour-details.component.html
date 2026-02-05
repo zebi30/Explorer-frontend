@@ -269,7 +269,7 @@
               </span>
             </div>
 
-            <button class="btn-primary btn-large" (click)="bookTour()">
+            <button class="btn-primary btn-large" (click)="bookTour()" [disabled]="!canBookTour">
               <mat-icon>calendar_today</mat-icon>
               Book this tour
             </button>
