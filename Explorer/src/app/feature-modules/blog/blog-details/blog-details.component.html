@@ -191,6 +191,11 @@
                     <span>Delete</span>
                   </button>
 
+                  <button mat-menu-item *ngIf="isOwnComment(c) && !canManageComment(c)" disabled>
+                    <mat-icon>schedule</mat-icon>
+                    <span style="color: #999;">Edit time expired (15 min)</span>
+                  </button>
+
                   <button
                     mat-menu-item
                     *ngIf="canReportComment(c)"
