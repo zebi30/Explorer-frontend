@@ -40,16 +40,29 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     eventContent: (arg: EventContentArg) => this.renderEventContent(arg),
     datesSet: () => this.scheduleMonthEventSpacing(),
     eventDidMount: () => this.scheduleMonthEventSpacing(),
+    eventAllow: (dropInfo: any) => !this.isPastDateRange(dropInfo.start, dropInfo.end),
  
     eventReceive: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventReceive(info);
     },
 
     eventDrop: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventChange(info); 
     }, 
 
     eventResize: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventChange(info);
     },
 
@@ -224,6 +237,13 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
   private formatDate(date: Date): string {
     return date.toLocaleDateString();
+  }
+
+  private isPastDateRange(start: Date | null, end: Date | null): boolean {
+    if (!start) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return start < today;
   }
 
   openPopout(item: TourPlannerItem): void {

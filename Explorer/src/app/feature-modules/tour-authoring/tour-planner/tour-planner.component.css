@@ -167,6 +167,23 @@
   margin-bottom: 5px;
 }
 
+:host ::ng-deep .planner-main-calendar .fc .fc-day-past {
+  background-color: #f0f2f6;
+  color: #9aa3af;
+}
+
+:host ::ng-deep .planner-main-calendar .fc .fc-day-past .fc-daygrid-day-number {
+  color: #9aa3af;
+}
+
+:host ::ng-deep .planner-main-calendar .fc .fc-day-past .fc-daygrid-day-top {
+  color: #9aa3af;
+}
+
+:host ::ng-deep .planner-main-calendar .fc .fc-day-past .fc-daygrid-day-frame {
+  opacity: 0.8;
+}
+
 :host ::ng-deep .event-card {
   background: var(--calendar-event-bg);
   color: var(--calendar-event-text);
