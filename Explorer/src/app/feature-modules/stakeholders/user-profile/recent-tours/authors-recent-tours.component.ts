@@ -2,6 +2,7 @@ import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { StakeholdersService } from '../../stakeholders.service';
 import { UserDto } from '../../user-model';
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-authors-recent-tours',
@@ -36,20 +37,7 @@ export class AuthorsRecentToursComponent implements OnInit {
       next: (apiTours: Tour[]) => {
         this.tours = (apiTours || []).slice(0, 6).map(t => {
           const rawImg = (t as any).image_url ?? (t.keyPoints && t.keyPoints.length > 0 ? t.keyPoints[0].imagePath : '');
-          let image = '/assets/avionTrip.jfif';
-          if (rawImg) {
-            let s = String(rawImg).trim();
-            try {
-              const parsed = JSON.parse(s);
-              if (parsed && (parsed.url || parsed.image_url)) {
-                s = parsed.url || parsed.image_url;
-              }
-            } catch (_) {
-            }
-            s = s.replace(/^\{"url":\"?/,'').replace(/\"?\}$/,'').replace(/^\"|\"$/g, '');
-            s = s.trim();
-            if (s) image = s;
-          }
+          const image = resolveImageUrl(rawImg, '/assets/avionTrip.jfif');
 
           return {
             id: t.id,

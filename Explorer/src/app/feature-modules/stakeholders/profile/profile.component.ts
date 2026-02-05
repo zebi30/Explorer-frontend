@@ -13,6 +13,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { Blog } from '../../blog/model/blog.model';
 import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
@@ -570,6 +571,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
     s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
     if (s && s.startsWith('/')) return environment.apiRoot + s;
     return s;
+  }
+
+  getProfileImage(path?: string | null): string {
+    return resolveImageUrl(path, 'assets/images/default-avatar.png');
   }
 
   private stripHtml(html: string): string {
