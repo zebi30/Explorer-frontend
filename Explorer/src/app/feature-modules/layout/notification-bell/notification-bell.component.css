@@ -65,21 +65,3 @@
   color: #888;
   align-self: flex-end; /* Align timestamp to the right */
 }
-
-.notification-load-more {
-  display: flex;
-  justify-content: center;
-  padding: 8px 0 12px;
-}
-
-.notification-load-more button {
-  border: 1px solid #ccc;
-  background: #fff;
-  padding: 6px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.notification-load-more button:hover {
-  background: #f5f5f5;
-}

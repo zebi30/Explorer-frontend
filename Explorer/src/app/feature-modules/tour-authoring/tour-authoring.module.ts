@@ -20,6 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
 import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
+import { AuthorTourDetailsComponent } from './authoring/tour-details/author-tour-details.component';
 import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
@@ -46,6 +47,7 @@ import { TourPlannerComponent } from './tour-planner/tour-planner.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { EventCardComponent } from './tour-planner/event-card/event-card.component';
 import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
+import { SavedToursComponent } from './published-tours/saved-tours/saved-tours.component';
 import { PopoutComponent } from './tour-planner/popout/popout.component';
 
 const routes: Routes = [
@@ -70,6 +72,7 @@ const routes: Routes = [
     MeetupInfoComponent,
     TourComponent,
     TourFormComponent,
+    AuthorTourDetailsComponent,
     AuthorProblemListComponent,
     TourEquipmentComponent,
     TourKeyPointsComponent,
@@ -86,6 +89,7 @@ const routes: Routes = [
     TourPlannerComponent,
     EventCardComponent,
     SidebarComponent,
+    SavedToursComponent,
     PopoutComponent
   ],
   imports: [

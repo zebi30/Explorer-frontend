@@ -4,7 +4,14 @@
     <div class="container">
       <div class="hero-content">
         <p class="eyebrow">Curated by Local Experts</p>
-        <h1 class="h1 h1-subtitle">Explore unique tours created by passionate travelers and local guides</h1>
+        <h1 class="h1">Published Tours</h1>
+        <p class="p-lg">Explore unique tours created by passionate travelers and local guides</p>
+        <div class="hero-actions">
+        <button class="btn-outline-slide hero-cta" (click)="goToSavedTours()">
+          <mat-icon>favorite_border</mat-icon>
+          <span>Saved Tours</span>
+        </button>
+      </div>
       </div>
     </div>
   </section>
@@ -161,9 +168,16 @@
                 -{{ tour.discountPercent }}%
               </div>
             </div>
-            <button class="wishlist-btn" (click)="$event.stopPropagation()">
-              <mat-icon>favorite_border</mat-icon>
-            </button>
+            <div class="image-actions" (click)="$event.stopPropagation()">
+              <button class="wishlist-btn" (click)="toggleBookmark(tour.id, $event)" aria-label="Favorite">
+                <mat-icon>
+                  {{ isSaved(tour.id) ? 'favorite' : 'favorite_border' }}
+                </mat-icon>
+              </button>
+              <button class="wishlist-btn" (click)="$event.stopPropagation(); repostTour(tour.id)" aria-label="Repost">
+                <mat-icon>repeat</mat-icon>
+              </button>
+            </div>
           </div>
 
           <div class="tour-card-body">
@@ -194,10 +208,10 @@
             </div>
 
             <div class="tour-footer">
-              <div class="author-info">
+              <div class="author-info" (click)="goToAuthorProfile(tour.authorId, $event)">
                 <div class="author-avatar"></div>
                 <div>
-                  <p class="author-name">{{ tour.authorName || 'Anonymous' }}</p>
+                  <p class="author-name author-link">{{ tour.authorName || 'Anonymous' }}</p>
                   <p class="author-date">{{ tour.publishedDate | date: 'MMM d, y' }}</p>
                 </div>
               </div>

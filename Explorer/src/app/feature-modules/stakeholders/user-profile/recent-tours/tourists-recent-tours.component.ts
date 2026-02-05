@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { StakeholdersService } from '../../stakeholders.service';
 import { RecentTourExecution } from 'src/app/feature-modules/tour-execution/model/tour-execution.model';
 
@@ -9,6 +9,8 @@ import { RecentTourExecution } from 'src/app/feature-modules/tour-execution/mode
 })
 export class TouristsRecentToursComponent implements OnInit {
   @Input() userId!: number | null;
+
+  @Output() tourClicked = new EventEmitter<number>();
 
   loading = false;
   tours: Array<{ id?: number; name: string; description?: string; imageUrl?: string; progressPercentage?: number; lastActivity?: string }> = [];

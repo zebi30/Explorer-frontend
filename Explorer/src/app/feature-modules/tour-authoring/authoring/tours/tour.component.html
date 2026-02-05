@@ -23,7 +23,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let t of getPaginatedTours(draftTours, draftPage)">
+                        <tr class="clickable-row" *ngFor="let t of getPaginatedTours(draftTours, draftPage)" (click)="goToTourDetails(t.id)">
                             <td>{{t.name}}</td>
                             <td>{{t.description}}</td>
                             <td>{{formatDifficulty(t.difficulty)}}</td>
@@ -32,17 +32,17 @@
                             <td class="actions-column">
                                 <div class="action-slots-container">
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="deleteTour(t.id || 0)" mat-icon-button matTooltip="Delete">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="$event.stopPropagation(); deleteTour(t.id || 0)" mat-icon-button matTooltip="Delete">
                                             <mat-icon>delete</mat-icon>
                                         </button>
                                     </div>
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="$event.stopPropagation(); onEditClicked(t)" mat-icon-button matTooltip="Edit">
                                             <mat-icon>edit</mat-icon>
                                         </button>
                                     </div>
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="confirmTour(t)" mat-icon-button matTooltip="Confirm">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="$event.stopPropagation(); confirmTour(t)" mat-icon-button matTooltip="Confirm">
                                             <mat-icon>check_circle</mat-icon>
                                         </button>
                                     </div>
@@ -80,7 +80,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let t of getPaginatedTours(confirmedTours, confirmedPage)">
+                        <tr class="clickable-row" *ngFor="let t of getPaginatedTours(confirmedTours, confirmedPage)" (click)="goToTourDetails(t.id)">
                             <td>{{t.name}}</td>
                             <td>{{t.description}}</td>
                             <td>{{formatDifficulty(t.difficulty)}}</td>
@@ -89,17 +89,22 @@
                             <td class="actions-column">
                                 <div class="action-slots-container">
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" color="primary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                        <button *ngIf="isAuthor(t)" color="primary" (click)="$event.stopPropagation(); onEditClicked(t)" mat-icon-button matTooltip="Edit">
                                             <mat-icon>edit</mat-icon>
                                         </button>
                                     </div>
                                     <div class="action-slot">
-                                        <button color="primary" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button matTooltip="Reported problems">
+                                        <button color="primary" (click)="$event.stopPropagation()" [routerLink]="['/author-tours/problems', t.id]" mat-icon-button matTooltip="Reported problems">
                                             <mat-icon>bug_report</mat-icon>
                                         </button>
                                     </div>
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
+                                        <button class="btn-secondary" (click)="$event.stopPropagation(); repostTour(t.id!)" mat-icon-button matTooltip="Repost tour">
+                                            <mat-icon>repeat</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div class="action-slot">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="$event.stopPropagation(); archiveTour(t.id || 0)" mat-icon-button matTooltip="Archive tour">
                                             <mat-icon>archive</mat-icon>
                                         </button>
                                     </div>
@@ -137,7 +142,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let t of getPaginatedTours(archivedTours, archivedPage)">
+                        <tr class="clickable-row" *ngFor="let t of getPaginatedTours(archivedTours, archivedPage)" (click)="goToTourDetails(t.id)">
                             <td>{{t.name}}</td>
                             <td>{{t.description}}</td>
                             <td>{{formatDifficulty(t.difficulty)}}</td>
@@ -146,12 +151,12 @@
                             <td class="actions-column">
                                 <div class="action-slots-container">
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="onEditClicked(t)" mat-icon-button matTooltip="Edit">
+                                        <button *ngIf="isAuthor(t)" class="btn-secondary" (click)="$event.stopPropagation(); onEditClicked(t)" mat-icon-button matTooltip="Edit">
                                             <mat-icon>edit</mat-icon>
                                         </button>
                                     </div>
                                     <div class="action-slot">
-                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="activateTour(t.id || 0)" mat-icon-button matTooltip="Activate">
+                                        <button *ngIf="isAuthor(t)" class="btn-tertiary" (click)="$event.stopPropagation(); activateTour(t.id || 0)" mat-icon-button matTooltip="Activate">
                                             <mat-icon>unarchive</mat-icon>
                                         </button>
                                     </div>

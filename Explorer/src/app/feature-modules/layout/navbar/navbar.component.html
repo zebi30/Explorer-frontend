@@ -14,6 +14,7 @@
             routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']"
             routerLinkActive="nav-btn-active">Blog</a>
+              <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
             <mat-icon>arrow_drop_down</mat-icon>
@@ -88,6 +89,12 @@
           <a *ngIf="user.role === 'tourist'" class="nav-btn wallet-link" [routerLink]="['/wallet']">
             <mat-icon>account_balance_wallet</mat-icon>
           </a>
+          <button mat-icon-button (click)="toggleChat()" class="chat-button">
+            <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" 
+                      matBadgeColor="warn">
+              chat
+            </mat-icon>
+          </button>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>

@@ -3,8 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
-import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
-import { BlogLocation } from './model/blog-location.model';
+import { VoteResponse } from './model/vote-response.model';
 import { BlogLocationId } from './model/blog-location.model';
 
 @Injectable({
@@ -24,10 +23,6 @@ export class BlogService {
 
   updateBlog(id: number, blogFormData: FormData): Observable<Blog> {
     return this.http.put<Blog>(environment.apiHost + `blogs/${id}`, blogFormData);
-  }
-
-  updateBlogDescription(id: number, description: string): Observable<Blog> {
-    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { description });
   }
 
   getBlogById(id: number): Observable<Blog> {
@@ -60,12 +55,24 @@ export class BlogService {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/archive`, null); 
   }
 
-  getComments(blogId: number): Observable<Comment[]> {
-    return this.http.get<Comment[]>(environment.apiHost + `blogs/${blogId}/comments`);
+  updateBlogDescription(id: number, newDescription: string) {
+    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
   }
 
-  addComment(blogId: number, dto: { text: string }): Observable<Comment> {
-    return this.http.post<Comment>(environment.apiHost + `blogs/${blogId}/comments`, dto);
+  getComments(id: number): Observable<Comment[]>
+  {
+    return this.http.get<Comment[]>
+    (
+      environment.apiHost + `blogs/${id}/comments`
+    );
+  }
+
+  addComment(id: number, dto: { text: string }): Observable<Comment>
+  {
+    return this.http.post<Comment>
+    (
+      environment.apiHost + `blogs/${id}/comments`, dto
+    );
   }
 
   editComment(id: number, commentId: number, dto: { text: string }): Observable<void>
@@ -84,16 +91,21 @@ export class BlogService {
     );
   }
 
-  getVotes(blogId: number): Observable<VoteResponse> {
-    return this.http.get<VoteResponse>(environment.apiHost + `blogs/${blogId}/votes`);
-  }
-
-  voteBlog(blogId: number, type: 1 | -1): Observable<VoteResponse> {
-    return this.http.post<VoteResponse>(environment.apiHost + `blogs/${blogId}/votes`, { type });
+  voteBlog(blogId: number, type: 1 | -1 | null): Observable<VoteResponse> {
+    const payload = { voteType: type };
+    return this.http.post<VoteResponse>(
+      `${environment.apiHost}blogs/${blogId}/vote`,
+      payload,
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   }
 
   removeVote(blogId: number): Observable<VoteResponse> {
     return this.http.delete<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`);
+  }
+
+  getVotes(blogId: number): Observable<VoteResponse> {
+    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
   }
 
   getLocations(): Observable<BlogLocationId[]> {
@@ -138,6 +150,25 @@ export class BlogService {
     return this.http.get<any>(environment.apiHost + 'blogs/following', {
       params: {
         page: 1,     
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
+    );
+  }
+
+  bookmarkBlog(id: number): Observable<void> {
+    return this.http.post<void>(`${environment.apiHost}blogs/${id}/bookmark`, null);
+  }
+
+  removeBookmark(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}blogs/${id}/bookmark`);
+  }
+
+  getSavedBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(`${environment.apiHost}blogs/saved`, {
+      params: {
+        page: 0,
         pageSize: 10
       }
     }).pipe(

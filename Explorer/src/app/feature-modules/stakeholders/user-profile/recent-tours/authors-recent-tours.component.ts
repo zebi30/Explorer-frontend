@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { StakeholdersService } from '../../stakeholders.service';
 import { UserDto } from '../../user-model';
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
@@ -10,6 +10,7 @@ import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tou
 })
 export class AuthorsRecentToursComponent implements OnInit {
   @Input() userId!: number | null;
+  @Output() tourClicked = new EventEmitter<number>();
 
   loading = false;
   tours: Array<{ id?: number; name: string; distance?: number; duration?: number; difficulty?: string; description?: string; image_url?: string }> = [];

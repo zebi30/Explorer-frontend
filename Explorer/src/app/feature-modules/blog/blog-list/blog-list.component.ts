@@ -7,7 +7,8 @@ import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { environment } from 'src/env/environment';
-import { BlogLocationId } from '../model/blog-location.model';
+import { BlogLocationId, BlogLocation } from '../model/blog-location.model';
+import { ActivatedRoute } from '@angular/router';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -27,6 +28,7 @@ export class BlogListComponent implements OnInit {
   blogs: Blog[] = [];
   selectedQuality: string = '';
   currentTab: string = 'Explore';
+  selectedTabIndex: number = 0;
   apiRoot = environment.apiRoot;
   topPicks: any[] = [];
   latestStories: any[] = [];
@@ -47,11 +49,22 @@ export class BlogListComponent implements OnInit {
   SortDirection = SortDirection;
   locations: BlogLocationId[] = [];
 
-  constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
+  constructor(private service: BlogService, private router: Router, private authService: AuthService, private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.authService.user$.subscribe(user => this.currentUser = user);
-    this.getAllBlogs();
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+
+    if (tabParam === 'myposts') {
+      this.selectedTabIndex = 2;
+      this.currentTab = 'My Posts';
+      this.getUsersBlogs();
+    } else {
+      this.selectedTabIndex = 0;
+      this.currentTab = 'Explore';
+      this.getAllBlogs();
+    }
     this.loadLocations();
     
   }
@@ -151,15 +164,21 @@ export class BlogListComponent implements OnInit {
   }
 
   onTabChange(event: any): void {
-    this.currentTab = event.tab.textLabel;
+      const tabIndices: { [key: number]: string } = {
+          0: 'Explore',
+          1: 'Following',
+          2: 'My Posts'
+      };
 
-    if (this.currentTab === 'Explore') {
-            this.getAllBlogs();
-        } else if (this.currentTab === 'Following') {
-            this.getFollowingBlogs();
-        } else if (this.currentTab === 'My Posts') {
-            this.getUsersBlogs();
-        }
+      this.currentTab = tabIndices[event.index];
+
+      if (this.currentTab === 'Explore') {
+          this.getAllBlogs();
+      } else if (this.currentTab === 'Following') {
+          this.getFollowingBlogs();
+      } else if (this.currentTab === 'My Posts') {
+          this.getUsersBlogs();
+      }
   }
 
   getFollowingBlogs(): void {
@@ -197,20 +216,13 @@ export class BlogListComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  repostBlog(blogId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
+  }
+
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
-  }
-
-  retryLoad(): void {
-    if (this.currentTab === 'Explore') {
-      this.getAllBlogs();
-    } else if (this.currentTab === 'Following') {
-      this.getFollowingBlogs();
-    } else if (this.currentTab === 'My Posts') {
-      this.getUsersBlogs();
-    }
-    this.loadLocations();
   }
 
   parseBlogText(description: string): string {
@@ -239,6 +251,10 @@ export class BlogListComponent implements OnInit {
       next: (res: BlogLocationId[]) => this.locations = res,
       error: () => {}
     });
+  }
+
+  onSavedClicked(): void {
+    this.router.navigate(['blog/bookmarked']); 
   }
 
 }

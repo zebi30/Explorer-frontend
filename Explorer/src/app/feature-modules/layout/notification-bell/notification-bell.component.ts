@@ -85,6 +85,11 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     const problemId = notification.referenceId;
 
     this.authService.user$.pipe(take(1)).subscribe(user => {
+      if (this.tryHandleNonProblemNotification(notification, user)) {
+        this.showNotifications = false;
+        return;
+      }
+
       if (!user) {
         this.router.navigate(['/problems'], { queryParams: { problemId } });
         this.showNotifications = false;
@@ -137,8 +142,73 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   private setNotifications(notifications: NotificationDto[]): void {
-    this.notifications = notifications;
-    this.unreadCount = notifications.filter(n => n.status === 'Unread').length;
+
+    const filtered = (notifications || []).filter(n => {
+      const content = (n.content || '').toLowerCase();
+      return !content.includes('new message');
+    });
+
+    this.notifications = filtered;
+    this.unreadCount = filtered.filter(n => n.status === 'Unread').length;
     this.visibleCount = Math.min(this.pageSize, notifications.length);
+  }
+
+  private tryHandleNonProblemNotification(notification: NotificationDto, user: any): boolean {
+    const msg = (notification.content || '').toLowerCase();
+    const refId = notification.referenceId;
+
+    if (!msg || refId == null) return false;
+
+    if (this.isTourProblemMessage(msg)) return false;
+
+    if (this.isFollowMessage(msg)) {
+      this.router.navigate(['/user-profile', refId]);
+      return true;
+    }
+
+    if (this.isReportedCommentMessage(msg)) {
+      this.router.navigate(['/admin/comment-reports'], { queryParams: { commentId: refId } });
+      return true;
+    }
+
+    if (this.isBlogMessage(msg)) {
+      this.router.navigate(['/blog', refId]);
+      return true;
+    }
+
+    if (this.isRepostMessage(msg)) {
+      this.router.navigate(['/user-profile', notification.senderId], {
+        queryParams: { post: refId }
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  private isTourProblemMessage(msg: string): boolean {
+    return msg.includes('problem') && (msg.includes('tour') || msg.includes('tura') || msg.includes('problems'));
+  }
+
+  private isFollowMessage(msg: string): boolean {
+    return msg.includes('started following you');
+  }
+
+  private isReportedCommentMessage(msg: string): boolean {
+    return msg.includes('reported a comment on blog post');
+  }
+
+  private isRepostMessage(msg: string): boolean {
+    return msg.includes('reposted your blog');
+  }
+
+  private isBlogMessage(msg: string): boolean {
+    return (
+      msg.includes('posted a new blog') ||
+      msg.includes('left a comment on your blog post') ||
+      (msg.includes('your blog post') && msg.includes('voted')) ||
+      msg.includes('liked your comment on blog post') ||
+      (msg.includes('your comment on') && msg.includes('was removed due to report'))
+    );
   }
 }

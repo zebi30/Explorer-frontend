@@ -71,6 +71,15 @@ tbody tr:nth-of-type(even) {
 	background-color: #fafafa;
 }
 
+/* Clickable row visual affordance */
+.clickable-row {
+    transition: background 0.15s ease, transform 0.08s ease;
+}
+.clickable-row:hover {
+    background: #f1f5f9 !important;
+    cursor: pointer;
+}
+
 th:nth-child(1), td:nth-child(1) { width: 15%; } /* Name */
 th:nth-child(2), td:nth-child(2) { width: 25%; } /* Description */
 th:nth-child(3), td:nth-child(3) { width: 10%; } /* Difficulty */

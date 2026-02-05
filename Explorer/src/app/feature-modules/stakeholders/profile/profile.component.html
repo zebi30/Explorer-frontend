@@ -26,9 +26,18 @@
              NJIHOV KOD POČINJE OVDE - NE DIRATI!
              ======================================== -->
         <section class="card profile-card">
+          <div class="role-badges" *ngIf="showAuthorRecentTours || showTouristRecentTours">
+            <span *ngIf="showAuthorRecentTours" class="role-badge author">Author</span>
+            <span *ngIf="showTouristRecentTours" class="role-badge tourist">Tourist</span>
+          </div>
           <div class="profile-top">
             <div class="avatar-wrap large">
-              <img [src]="profile.profilePicture || 'assets/avatar-placeholder.png'" alt="Profile Image" class="profile-image">
+              <ng-container *ngIf="profile.profilePicture; else noPic">
+                <img [src]="profile.profilePicture" alt="{{ profile.name + ' ' + profile.surname }}" class="profile-image">
+              </ng-container>
+              <ng-template #noPic>
+                <mat-icon class="profile-image placeholder-icon" aria-hidden="false" aria-label="User avatar">account_circle</mat-icon>
+              </ng-template>
             </div>
             <div class="profile-meta">
               <div class="meta-row">
@@ -36,19 +45,23 @@
                   <p class="eyebrow">Your profile</p>
                   <h2 class="title">{{ profile.name }} {{ profile.surname }}</h2>
                   <div class="header-right stats-container">
-                    <div class="stat-item">
-                      <span class="stat-label">Following: </span>
-                      <span class="stat-value">{{ followingCount || 0 }}</span>
-                    </div>
-                    <div class="stat-item">
-                      <span class="stat-label">Followers: </span>
-                      <span class="stat-value">{{ followersCount || 0 }}</span>
-                    </div>
-                  </div>
+                          <div class="stat-item clickable" (click)="openFollows('following')">
+                            <span class="stat-label">Following: </span>
+                            <span class="stat-value">{{ followingCount || 0 }}</span>
+                          </div>
+                          <div class="stat-item clickable" (click)="openFollows('followers')">
+                            <span class="stat-label">Followers: </span>
+                            <span class="stat-value">{{ followersCount || 0 }}</span>
+                          </div>
+                        </div>
                   <p class="muted quote">{{ profile.quote || 'Share a short quote to introduce yourself.' }}</p>
                 </div>
                 <div class="meta-actions">
                   <span class="chip chip-ghost">Active</span>
+                  <button mat-stroked-button color="primary" [routerLink]="['/stakeholders','achievements']" [queryParams]="{ userId: profile.userId }" aria-label="Achievements">
+                    <mat-icon>emoji_events</mat-icon>
+                    <span>Achievements</span>
+                  </button>
                   <button mat-stroked-button color="primary" (click)="onEdit()">Edit profile</button>
                 </div>
               </div>
@@ -60,217 +73,308 @@
           </div>
         </section>
 
-        <section class="card" *ngIf="isEditing">
-          <div class="section-header">
-            <div>
-              <p class="eyebrow small">Edit profile</p>
-              <h3 class="title-sm">Keep your details up to date</h3>
-            </div>
-            <button mat-icon-button (click)="onCancel()" aria-label="Close edit">
-              <mat-icon>close</mat-icon>
+
+    <div *ngIf="isEditing" class="edit-overlay" (click)="onCancel()">
+      <div class="edit-modal" (click)="$event.stopPropagation()">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow small">Edit profile</p>
+            <h3 class="title-sm">Keep your details up to date</h3>
+          </div>
+          <button mat-icon-button (click)="onCancel()" aria-label="Close edit">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <form class="edit-form">
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Name</mat-label>
+            <input matInput [(ngModel)]="profile.name" name="name" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Surname</mat-label>
+            <input matInput [(ngModel)]="profile.surname" name="surname" required>
+          </mat-form-field>
+
+          
+          <div class="form-row-with-button">
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>Profile image URL</mat-label>
+              <input matInput [(ngModel)]="profile.profilePicture" name="profilePicture" placeholder="https://example.com/image.png">
+            </mat-form-field>
+            <button mat-stroked-button color="primary" class="upload-button" (click)="fileInput.click()" aria-label="Upload profile image">
+              <mat-icon>upload</mat-icon>
+              <span>Upload</span>
             </button>
           </div>
+          <input hidden #fileInput type="file" (change)="onFileSelected($event)"/>
 
-          <div class="edit-form">
-            <mat-form-field appearance="fill">
-              <mat-label>Name</mat-label>
-              <input matInput [(ngModel)]="profile.name" required>
-            </mat-form-field>
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Quote</mat-label>
+            <input matInput [(ngModel)]="profile.quote" name="quote">
+          </mat-form-field>
 
-            <mat-form-field appearance="fill">
-              <mat-label>Surname</mat-label>
-              <input matInput [(ngModel)]="profile.surname" required>
-            </mat-form-field>
-
-            <mat-form-field appearance="fill">
-              <mat-label>Profile image</mat-label>
-              <input matInput [(ngModel)]="profile.profilePicture">
-              <button mat-icon-button matSuffix (click)="fileInput.click()">
-                <mat-icon>attachment</mat-icon>
-              </button>
-            </mat-form-field>
-            <input hidden #fileInput type="file" (change)="onFileSelected($event)"/>
-
-            <mat-form-field appearance="fill">
-              <mat-label>Quote</mat-label>
-              <input matInput [(ngModel)]="profile.quote">
-            </mat-form-field>
-
-            <mat-form-field appearance="fill">
-              <mat-label>Biography</mat-label>
-              <textarea matInput [(ngModel)]="profile.biography"></textarea>
-            </mat-form-field>
-          </div>
+          <mat-form-field appearance="fill" class="full-width">
+            <mat-label>Biography</mat-label>
+            <textarea matInput [(ngModel)]="profile.biography" name="biography"></textarea>
+          </mat-form-field>
 
           <div class="edit-actions">
+            <button mat-stroked-button color="primary" (click)="onCancel()">Cancel</button>
             <button mat-raised-button color="primary" (click)="onSave()">Save changes</button>
-            <button mat-button (click)="onCancel()">Cancel</button>
           </div>
-        </section>
+        </form>
+      </div>
+    </div>
 
-        <section class="card posts-card">
-          <div class="section-header">
-            <div>
-              <p class="eyebrow small muted">Profile feed</p>
-              <h3 class="title-sm">Share updates with your followers</h3>
-            </div>
-            <button mat-raised-button color="primary" (click)="toggleComposer()">
-              <mat-icon>add</mat-icon>
-              What's on your mind?
+    <!-- XP section - placed above posts so it displays on the profile page -->
+    <section *ngIf="isTourist && xpProfile" class="card xp-section">
+      <h3>🎯 Experience Progress</h3>
+      
+      <div class="xp-stats">
+        <div class="stat-card">
+          <div class="stat-label">Current Level</div>
+          <div class="stat-value">{{ xpProfile.level }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total XP</div>
+          <div class="stat-value">{{ xpProfile.currentXP }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Level</div>
+          <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-label">
+          Progress to Level {{ xpProfile.level + 1 }}
+        </div>
+        <div class="progress-bar">
+          <div 
+            class="progress-fill" 
+            [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
+          </div>
+        </div>
+        <div class="progress-text">
+          {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
+        </div>
+      </div>
+
+      <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
+        🏆 Congratulations! You can now create your own challenges!
+      </div>
+
+      <!-- Action Button - Create Challenge -->
+      <div class="action-buttons" *ngIf="xpProfile.canCreateEncounters">
+        <button mat-raised-button 
+                class="btn-create-challenge" 
+                (click)="onCreateChallenge()">
+          🏆 Create Challenge
+        </button>
+      </div>
+
+      <!-- Level Up History -->
+      <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
+        <h4>📈 Level Up History</h4>
+        <div class="history-timeline">
+          <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
+            <div class="history-level">Level {{ record.level }}</div>
+            <div class="history-date">{{ formatDate(record.timestamp) }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Posts -->
+    <section class="card posts-card">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow small muted">Profile feed</p>
+        </div>
+      </div>
+
+
+      <div *ngIf="postsLoading" class="muted">Loading posts...</div>
+      <div *ngIf="!postsLoading && posts.length === 0" class="muted">No posts yet.</div>
+
+      <div class="post-card" *ngFor="let post of posts">
+        <div class="post-meta">
+          <div class="meta-left">
+          </div>
+          <div class="post-actions">
+            <button mat-icon-button [matMenuTriggerFor]="postMenu" (menuOpened)="onMenuOpened(post)" aria-label="Post actions">
+              <mat-icon>more_vert</mat-icon>
             </button>
           </div>
+        </div>
 
-          <div *ngIf="showComposer" class="post-composer">
-            <mat-form-field appearance="fill" class="full-width">
-              <mat-label>What's new?</mat-label>
-              <textarea matInput rows="3" maxlength="280" [(ngModel)]="newPost.text"></textarea>
-              <mat-hint align="end">{{ newPost.text.length }} / 280</mat-hint>
-            </mat-form-field>
-
-            <div class="resource-row">
-              <mat-form-field appearance="fill">
-                <mat-label>Resource type</mat-label>
-                <mat-select [(ngModel)]="newPost.resourceType">
-                  <mat-option [value]="null">None</mat-option>
-                  <mat-option *ngFor="let option of resourceTypes" [value]="option.value">{{ option.label }}</mat-option>
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="fill">
-                <mat-label>Resource ID</mat-label>
-                <input matInput type="number" min="1" [(ngModel)]="newPost.resourceId" [disabled]="newPost.resourceType === null || newPost.resourceType === undefined">
-              </mat-form-field>
-            </div>
-
-            <div class="composer-actions">
-              <button mat-stroked-button color="primary" (click)="toggleComposer()">Cancel</button>
-              <button mat-raised-button color="primary" (click)="createPost()">Post</button>
+        <div class="post-body">
+          <p>{{ post.text }}</p>
+          <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
+            <p class="eyebrow small muted">About:</p>
+            <div class="repost-indented">
+              <a href="#" class="repost-card-link" (click)="navigatePreview(post.preview.type, post.resourceId, $event)">
+                <div class="repost-card">
+                  <div class="repost-image-wrap">
+                    <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
+                  </div>
+                  <div class="repost-body">
+                    <h4 class="repost-title">{{ post.preview.title }}</h4>
+                    <p class="repost-snippet">{{ post.preview.snippet }}</p>
+                  </div>
+                </div>
+              </a>
             </div>
           </div>
+        </div>
+        <span class="post-date">{{ post.createdAt | date:'short' }}</span>
+      </div>
+      
+      <div class="pagination-row" *ngIf="postsTotalPages > 1">
+        <button mat-icon-button (click)="setPostsPage(-1)" [disabled]="postsPage <= 1" aria-label="Previous page">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
 
-          <div *ngIf="postsLoading" class="muted">Loading posts...</div>
-          <div *ngIf="!postsLoading && posts.length === 0" class="muted">No posts yet.</div>
+        <div class="page-numbers">
+          <button mat-button *ngFor="let p of postsPageNumbers" (click)="setPostsPage(p, true)" [color]="p === postsPage ? 'primary' : undefined" [class.active]="p === postsPage">{{ p }}</button>
+        </div>
 
-          <div class="post-card" *ngFor="let post of posts">
-            <div class="post-meta">
-              <div class="meta-left">
-                <span class="dot"></span>
-                <span>{{ post.createdAt | date:'short' }}</span>
-                <span *ngIf="post.resourceType !== null && post.resourceType !== undefined" class="badge">
-                  {{ post.resourceType === ProfileResourceType.Tour ? 'Tour' : 'Blog' }} #{{ post.resourceId }}
-                </span>
-              </div>
-              <div class="post-actions">
-                <button mat-icon-button (click)="startEdit(post)" aria-label="Edit post">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button color="warn" (click)="deletePost(post.id)" aria-label="Delete post">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
+        <button mat-icon-button (click)="setPostsPage(1)" [disabled]="postsPage >= postsTotalPages" aria-label="Next page" (click)="setPostsPage(1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+    </section>
+    
+
+    <section class="card recent-tours-card">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow small muted">Recent tours</p>
+        </div>
+      </div>
+
+      <div>
+        <xp-authors-recent-tours *ngIf="showAuthorRecentTours" [userId]="userId" (tourClicked)="navigatePreview(ProfileResourceType.Tour, $event)"></xp-authors-recent-tours>
+        <xp-tourists-recent-tours *ngIf="showTouristRecentTours" [userId]="userId" (tourClicked)="navigatePreview(ProfileResourceType.Tour, $event)"></xp-tourists-recent-tours>
+        <div *ngIf="!showAuthorRecentTours && !showTouristRecentTours" class="muted">No recent tours section for this user role.</div>
+      </div>
+    </section>
+
+    </ng-container>
+
+  </div>
+</div>
+
+<ng-template #loading>
+  <p>Loading profile...</p>
+</ng-template>
+
+<div *ngIf="showComposer" class="composer-overlay" (click)="toggleComposer()">
+  <div class="composer-modal" (click)="$event.stopPropagation()">
+    <h3 class="composer-title">Create a post</h3>
+    <mat-form-field appearance="fill" class="full-width composer-textarea">
+      <mat-label>Share your thoughts!</mat-label>
+      <textarea matInput rows="4" maxlength="280" [(ngModel)]="newPost.text"></textarea>
+      <mat-hint align="end">{{ newPost.text.length }} / 280</mat-hint>
+    </mat-form-field>
+
+    <div *ngIf="!repostPreview" class="resource-row">
+      <mat-form-field appearance="fill">
+        <mat-label>Resource type</mat-label>
+        <mat-select [(ngModel)]="newPost.resourceType">
+          <mat-option [value]="null">None</mat-option>
+          <mat-option *ngFor="let option of resourceTypes" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Resource ID</mat-label>
+        <input matInput type="number" min="1" [(ngModel)]="newPost.resourceId" [disabled]="newPost.resourceType === null || newPost.resourceType === undefined">
+      </mat-form-field>
+    </div>
+
+      <div *ngIf="repostPreview" class="repost-preview">
+      <p class="eyebrow small muted">About:</p>
+      <div class="repost-indented">
+                <a href="#" class="repost-card-link" (click)="navigatePreview(repostPreview.type, newPost.resourceId, $event)">
+          <div class="repost-card">
+            <div class="repost-image-wrap">
+              <img [src]="repostPreview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
             </div>
-
-            <div *ngIf="editingPostId !== post.id" class="post-body">
-              <p>{{ post.text }}</p>
-            </div>
-
-            <div *ngIf="editingPostId === post.id" class="post-body">
-              <mat-form-field appearance="fill" class="full-width">
-                <mat-label>Edit post</mat-label>
-                <textarea matInput rows="3" maxlength="280" [(ngModel)]="editingPost!.text"></textarea>
-                <mat-hint align="end">{{ editingPost ? editingPost.text.length : 0 }} / 280</mat-hint>
-              </mat-form-field>
-
-              <div class="resource-row">
-                <mat-form-field appearance="fill">
-                  <mat-label>Resource type</mat-label>
-                  <mat-select [(ngModel)]="editingPost!.resourceType">
-                    <mat-option [value]="null">None</mat-option>
-                    <mat-option *ngFor="let option of resourceTypes" [value]="option.value">{{ option.label }}</mat-option>
-                  </mat-select>
-                </mat-form-field>
-
-                <mat-form-field appearance="fill">
-                  <mat-label>Resource ID</mat-label>
-                  <input matInput type="number" min="1" [(ngModel)]="editingPost!.resourceId" [disabled]="editingPost?.resourceType === null || editingPost?.resourceType === undefined">
-                </mat-form-field>
-              </div>
-
-              <div class="post-actions">
-                <button mat-button color="primary" (click)="saveEdit()">Save</button>
-                <button mat-button (click)="cancelEdit()">Cancel</button>
-              </div>
+            <div class="repost-body">
+              <h4 class="repost-title">{{ repostPreview.title }}</h4>
+              <p class="repost-snippet">{{ repostPreview.snippet }}</p>
             </div>
           </div>
-        </section>
+        </a>
+      </div>
+    </div>
+
+    <div class="composer-actions">
+      <button mat-stroked-button color="primary" (click)="toggleComposer()">Cancel</button>
+      <button mat-raised-button color="primary" (click)="createPost()">Post</button>
+    </div>
+  </div>
+</div>
+
+
+<div *ngIf="showEditComposer" class="composer-overlay" (click)="toggleEditComposer()">
+  <div class="composer-modal" (click)="$event.stopPropagation()">
+    <h3 class="composer-title">Edit post</h3>
+    <mat-form-field appearance="fill" class="full-width composer-textarea">
+      <mat-label>Edit your post</mat-label>
+      <textarea matInput rows="4" maxlength="280" [(ngModel)]="editingPost!.text"></textarea>
+      <mat-hint align="end">{{ editingPost ? editingPost.text.length : 0 }} / 280</mat-hint>
+    </mat-form-field>
+
+    <div *ngIf="!editRepostPreview" class="resource-row">
+      <mat-form-field appearance="fill">
+        <mat-label>Resource type</mat-label>
+        <mat-select [(ngModel)]="editingPost!.resourceType">
+          <mat-option [value]="null">None</mat-option>
+          <mat-option *ngFor="let option of resourceTypes" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Resource ID</mat-label>
+        <input matInput type="number" min="1" [(ngModel)]="editingPost!.resourceId" [disabled]="editingPost?.resourceType === null || editingPost?.resourceType === undefined">
+      </mat-form-field>
+    </div>
+
+    <div *ngIf="editRepostPreview" class="repost-preview">
+      <p class="eyebrow small muted">About:</p>
+      <div class="repost-indented">
+        <a href="#" class="repost-card-link" (click)="navigatePreview(editRepostPreview.type, editingPost?.resourceId, $event)">
+          <div class="repost-card">
+            <div class="repost-image-wrap">
+              <img [src]="editRepostPreview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
+            </div>
+            <div class="repost-body">
+              <h4 class="repost-title">{{ editRepostPreview.title }}</h4>
+              <p class="repost-snippet">{{ editRepostPreview.snippet }}</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="composer-actions">
         <!-- ========================================
              NJIHOV KOD ZAVRŠAVA OVDE
              ======================================== -->
 
-        <!-- ========================================
-             TVOJ XP KOD POČINJE OVDE
-             ======================================== -->
-        <section *ngIf="isTourist && xpProfile" class="card xp-section">
-          <h3>🎯 Experience Progress</h3>
-          
-          <div class="xp-stats">
-            <div class="stat-card">
-              <div class="stat-label">Current Level</div>
-              <div class="stat-value">{{ xpProfile.level }}</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Total XP</div>
-              <div class="stat-value">{{ xpProfile.currentXP }}</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Next Level</div>
-              <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
-            </div>
-          </div>
-
-          <div class="progress-section">
-            <div class="progress-label">
-              Progress to Level {{ xpProfile.level + 1 }}
-            </div>
-            <div class="progress-bar">
-              <div 
-                class="progress-fill" 
-                [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
-              </div>
-            </div>
-            <div class="progress-text">
-              {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
-            </div>
-          </div>
-
-          <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
-            🏆 Congratulations! You can now create your own challenges!
-          </div>
-
-          <!-- Action Button - Create Challenge -->
-          <div class="action-buttons" *ngIf="xpProfile.canCreateEncounters">
-            <button mat-raised-button 
-                    class="btn-create-challenge" 
-                    (click)="onCreateChallenge()">
-              🏆 Create Challenge
-            </button>
-          </div>
-
-          <!-- Level Up History -->
-          <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
-            <h4>📈 Level Up History</h4>
-            <div class="history-timeline">
-              <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
-                <div class="history-level">Level {{ record.level }}</div>
-                <div class="history-date">{{ formatDate(record.timestamp) }}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <!-- ========================================
-             TVOJ XP KOD ZAVRŠAVA OVDE
-             ======================================== -->
-      </ng-container>
+        <!-- XP section moved out of edit modal so it displays above the feed -->
+      <button mat-stroked-button color="primary" (click)="toggleEditComposer()">Cancel</button>
+      <button mat-raised-button color="primary" (click)="saveEdit()">Save</button>
     </div>
   </div>
 </div>
+
+<mat-menu #postMenu="matMenu">
+  <button mat-menu-item (click)="startEdit(currentMenuPost!)">Edit</button>
+  <button mat-menu-item (click)="currentMenuPost && deletePost(currentMenuPost.id)">Delete</button>
+</mat-menu>

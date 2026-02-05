@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ShoppingCart } from '../../../marketplace/model/shopping-cart.model';
 import { ShoppingCartService } from '../../../marketplace/shopping-cart.service';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 interface Review {
   id: number;
@@ -40,6 +41,7 @@ export class TourDetailsComponent implements OnInit {
   comments: Review[] = [];
   isLoadingReviews = true;
 
+  savedTourIds: number[] = [];
   newCommentText = '';
   newCommentRating = 5;
   currentUserId: number = 0;
@@ -52,6 +54,7 @@ export class TourDetailsComponent implements OnInit {
     private tourReviewService: TourReviewService,
     private shoppingCartService: ShoppingCartService,
     private authService: AuthService,
+    private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar
   ) {}
 
@@ -67,6 +70,7 @@ export class TourDetailsComponent implements OnInit {
 
     if (id) {
       this.loadTourDetails(id);
+      this.loadSavedTourStatus();
       this.loadTourReviews(id);
     }
 
@@ -85,6 +89,16 @@ export class TourDetailsComponent implements OnInit {
     tours$.subscribe({
       next: (tours) => {
         this.tourDetails = tours.find(t => t.id === tourId) || null;
+        if (this.tourDetails && this.tourDetails.authorId) {
+          this.stakeholdersService.getUser(this.tourDetails.authorId).subscribe({
+            next: (user: any) => {
+              if (this.tourDetails) this.tourDetails.authorName = user.username;
+            },
+            error: () => {
+              if (this.tourDetails) this.tourDetails.authorName = 'Unknown Author';
+            }
+          });
+        }
         this.isLoading = false;
       },
       error: () => {
@@ -314,5 +328,44 @@ export class TourDetailsComponent implements OnInit {
  
   contactAuthor(): void {
     console.log('Contact author:', this.tourDetails?.authorName);
+  }
+  
+  loadSavedTourStatus(): void {
+    this.publishedToursService.getSavedTours().subscribe(tours => {
+      this.savedTourIds = tours.map(t => t.id);
+    });
+  }
+
+  isSaved(tourId: number): boolean {
+    return this.savedTourIds.includes(tourId);
+  }
+
+  toggleBookmark(tourId: number): void {
+    if (this.isSaved(tourId)) {
+      this.publishedToursService.removeBookmark(tourId).subscribe({
+        next: () => {
+          this.savedTourIds = this.savedTourIds.filter(id => id !== tourId);
+          this.snackBar.open('Removed from saved tours', 'Close', { duration: 2000 });
+        }
+      });
+    } else {
+      this.publishedToursService.bookmarkTour(tourId).subscribe({
+        next: () => {
+          this.savedTourIds.push(tourId);
+          this.snackBar.open('Added to saved tours!', 'Close', { duration: 2000 });
+        }
+      });
+    }
+  }
+
+  repostTour(tourId: number | undefined): void {
+    if (!tourId) return;
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostTourId: tourId } });
+  }
+
+  goToAuthorProfile(authorId: number | undefined): void {
+    if (authorId) {
+      this.router.navigate(['/user-profile', authorId]);
+    }
   }
 }

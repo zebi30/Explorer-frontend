@@ -14,6 +14,7 @@ import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-lis
 import { BlogDetailsComponent } from '../../feature-modules/blog/blog-details/blog-details.component';
 import { TourComponent } from '../../feature-modules/tour-authoring/authoring/tours/tour.component';
 import { TourFormComponent } from '../../feature-modules/tour-authoring/authoring/tour-form/tour-form.component';
+import { AuthorTourDetailsComponent } from '../../feature-modules/tour-authoring/authoring/tour-details/author-tour-details.component';
 import { TouristEquipmentComponent } from '../../feature-modules/tour-execution/tourist-equipment/tourist-equipment.component';
 import { MonumentsComponent } from '../../feature-modules/administration/monuments/monuments.component';
 import { MonumentDetailsComponent } from '../../feature-modules/administration/monuments/monument-details/monument-details.component';
@@ -49,6 +50,7 @@ import { AdminCommentReportsComponent } from 'src/app/feature-modules/blog/comme
 import { ClubDetailsComponent } from '../../feature-modules/stakeholders/club-details/club-details.component';
 import { TourDistanceSearchComponent } from '../../feature-modules/marketplace/tour-distance-search/tour-distance-search.component';
 import { UserProfileComponent } from 'src/app/feature-modules/stakeholders/user-profile/user-profile.component';
+import { UserFollowsComponent } from 'src/app/feature-modules/stakeholders/user-follows/user-follows.component';
 import { TourPlannerComponent } from '../../feature-modules/tour-authoring/tour-planner/tour-planner.component';
 import { SocialEncounterMapComponent } from '../../feature-modules/encounters/social-encounter/social-encounter-map/social-encounter-map.component';
 import { ActiveSocialEncounterComponent } from '../../feature-modules//encounters/social-encounter/active-social-encounter/active-social-encounter.component';
@@ -56,6 +58,8 @@ import { SocialEncounterFormComponent } from 'src/app/feature-modules/encounters
 import { ManageSocialEncountersComponent } from 'src/app/feature-modules/encounters/manage-social-encounters/manage-social-encounters.component';
 import { TouristChallengeCreateComponent } from 'src/app/feature-modules/encounters/social-encounter/tourist-challenge-create/tourist-challenge-create.component';
 import { ClubFormComponent } from 'src/app/feature-modules/stakeholders/club-form/club-form.component';
+import { BlogBookmarkedComponent } from '../../feature-modules/blog/blog-bookmarked/blog-bookmarked.component';
+import { SavedToursComponent } from 'src/app/feature-modules/tour-authoring/published-tours/saved-tours/saved-tours.component';
 
 const routes: Routes = [
   {path: '', redirectTo: '/home', pathMatch: 'full'},
@@ -78,10 +82,12 @@ const routes: Routes = [
   { path: 'clubs/:id', component: ClubDetailsComponent, canActivate: [AuthGuard] },
   { path: 'blog', component: BlogListComponent, canActivate: [AuthGuard], },
   { path: 'blog/create', component: BlogCreationComponent, canActivate: [AuthGuard]},
+  { path: 'blog/bookmarked', component: BlogBookmarkedComponent, canActivate: [AuthGuard],},
   { path: 'blog/:id', component: BlogDetailsComponent, canActivate: [AuthGuard], },
   { path: 'author-tours', component: TourComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form', component: TourFormComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/form/:id', component: TourFormComponent, canActivate: [AuthGuard] },
+  { path: 'author-tours/:id', component: AuthorTourDetailsComponent, canActivate: [AuthGuard] },
   { path: 'author-tours/problems/:tourId', component: AuthorProblemListComponent, canActivate: [AuthGuard] },
   { path: 'tour-planner', component: TourPlannerComponent, canActivate: [AuthGuard] },
   { path: 'tour-execution', loadChildren: () => import('../../feature-modules/tour-execution/tour-execution.module').then(m => m.TourExecutionModule) },
@@ -131,6 +137,8 @@ const routes: Routes = [
   { path: 'administrator/social-encounters', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] } },
   { path: 'admin/comment-reports', component: AdminCommentReportsComponent, canActivate: [AuthGuard]},
   { path: 'user-profile/:id', component: UserProfileComponent, canActivate: [AuthGuard] },
+  { path: 'user-profile/:id/follows', component: UserFollowsComponent },
+  { path: 'saved-tours', component: SavedToursComponent, canActivate: [AuthGuard] },
   { path: 'administrator/social-encounters/:id', component: SocialEncounterFormComponent, canActivate: [AuthGuard], data: { roles: ['administrator'] }},
   { path: 'tourist/create-challenge', component: TouristChallengeCreateComponent,canActivate: [AuthGuard], data: { role: 'tourist' } }
 ];
