@@ -1,4 +1,4 @@
-<div class="tour-details-page" *ngIf="!isLoading && tourDetails as tourDetails">
+<div class="tour-details-page" *ngIf="!isLoading && tourDetails">
 
   <!-- Back Button -->
   <div class="back-section">
@@ -117,7 +117,7 @@
           </div>
 
           <!-- KEY POINT (SINGLE - FIRST ONLY) -->
-          <div class="keypoints-card card" *ngIf="tourDetails.firstKeyPoint as firstKeyPoint">
+          <div class="keypoints-card card" *ngIf="tourDetails.firstKeyPoint">
             <h2 class="h3">Tour Highlight</h2>
             <p class="p keypoints-intro">1 carefully selected stop</p>
 
@@ -130,11 +130,11 @@
 
                 <div class="keypoint-content">
                   <h4 class="keypoint-title">
-                    {{ firstKeyPoint.name }}
+                    {{ tourDetails.firstKeyPoint.name }}
                   </h4>
 
                   <p class="keypoint-desc">
-                    {{ firstKeyPoint.description }}
+                    {{ tourDetails.firstKeyPoint.description }}
                   </p>
 
                   <div class="keypoint-expanded">
@@ -142,20 +142,19 @@
                       *ngIf="tourDetails.firstKeyPoint.imageUrl"
                       class="keypoint-image"
                       [style.backgroundImage]="'url(' + tourDetails.firstKeyPoint.imageUrl + ')'"
-
                     ></div>
 
                     <div
                       class="keypoint-coords"
                       *ngIf="
-                        firstKeyPoint.latitude != null &&
-                        firstKeyPoint.longitude != null
+                        tourDetails.firstKeyPoint.latitude &&
+                        tourDetails.firstKeyPoint.longitude
                       "
                     >
                       <mat-icon>place</mat-icon>
                       <span>
-                        {{ firstKeyPoint.latitude.toFixed(4) }},
-                        {{ firstKeyPoint.longitude.toFixed(4) }}
+                        {{ tourDetails.firstKeyPoint.latitude.toFixed(4) }},
+                        {{ tourDetails.firstKeyPoint.longitude.toFixed(4) }}
                       </span>
                     </div>
                   </div>
@@ -194,7 +193,7 @@
                       {{ comment.authorName.charAt(0).toUpperCase() }}
                     </div>
                     <div class="reviewer-details">
-                      <h4 class="reviewer-name">{{ comment?.authorName || 'Anonymous' }}</h4>
+                      <h4 class="reviewer-name">{{ comment.authorName }}</h4>
                       <span class="review-date">{{ formatReviewDate(comment.date) }}</span>
                     </div>
                   </div>
@@ -211,7 +210,7 @@
                 <div class="review-actions">
                   <button class="helpful-btn" (click)="markAsHelpful(comment.id)">
                     <mat-icon>thumb_up</mat-icon>
-                    <span>{{ comment.hasMarkedHelpful ? 'Remove helpful' : 'Helpful' }} ({{ comment.helpful }})</span>
+                    <span>Helpful ({{ comment.helpful }})</span>
                   </button>
                 </div>
               </div>

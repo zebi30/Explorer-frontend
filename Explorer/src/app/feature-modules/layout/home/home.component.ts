@@ -1,4 +1,4 @@
-﻿import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -53,7 +53,7 @@ interface KeyPoint {
 @Component({
   selector: 'xp-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss'],
+  styleUrls: ['./home.component.css'],
   animations: [
     trigger('heroTextFade', [
       transition('* => *', [
@@ -165,7 +165,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       video.muted = true;
       video.playsInline = true;
       video.play().catch(error => {
-        console.error('Video autoplay was prevented:', error);
+        console.error("Video autoplay was prevented:", error);
       });
     }
 
@@ -460,6 +460,79 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  blogs = [
+    {
+      id: 1,
+      title: 'Tünel Geçidi Pasajı',
+      subtitle: 'arcade in taksim',
+      description: "Istanbul's 1875 funicular, and its 1883 arcade offer bookstores, restaurants and wine bars amid historic buildings with a unique atmosphere.",
+      author: 'Aysim',
+      date: 'Nov 24, 2025',
+      image: 'assets/avionTrip.jfif',
+      liked: true
+    },
+    {
+      id: 2,
+      title: '270° rooftop',
+      subtitle: 'best view over the city',
+      description: 'Going there, I suspected it would be great, but my visit exceeded expectations. 270° rooftop has a breathtaking view over Valencia and cocktails.',
+      author: 'Olga',
+      date: 'Nov 24, 2025',
+      image: 'assets/tours/Veneciji.jfif',
+      liked: false
+    },
+    {
+      id: 3,
+      title: 'Votsalakia beach',
+      subtitle: 'a beach at downtown piraeus!',
+      description: 'Votsalakia beach is one of my favourite spots to relax near Athens. Enjoy the view, its sports courts, a café, an open pool, and even a summer cinema.',
+      author: 'Marlena',
+      date: 'Nov 20, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: true
+    },
+    {
+      id: 4,
+      title: 'VseProsto',
+      subtitle: 'relax here',
+      description: 'VseProsto, meaning "Everything is Easy", is a cozy spot in Minsk with soft music, comfy furniture, skilled hookah and a relaxing vibe.',
+      author: 'Ilya',
+      date: 'Nov 17, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: false
+    },
+    {
+      id: 5,
+      title: 'Saint Petersburg',
+      subtitle: 'the city you will fall in love',
+      description: 'Walk along the canals and explore the museums and palaces of Russia’s cultural capital.',
+      author: 'Anna',
+      date: 'Nov 16, 2025',
+      image: 'assets/tours/Veneciji.jfif',
+      liked: false
+    },
+    {
+      id: 6,
+      title: 'Golden Ring',
+      subtitle: 'ancient towns northeast of Moscow',
+      description: 'Discover the network of ancient towns with unique churches and wooden architecture.',
+      author: 'Dmitri',
+      date: 'Nov 15, 2025',
+      image: 'assets/tours/Indija.jfif',
+      liked: true
+    },
+    {
+      id: 7,
+      title: 'Primrose Hill',
+      subtitle: 'best views over London skyline',
+      description: 'A cosy spot with stunning sunsets and a relaxed vibe for locals and tourists alike.',
+      author: 'Daniela',
+      date: 'Nov 14, 2025',
+      image: 'assets/avionTrip.jfif',
+      liked: false
+    }
+  ];
+
   scrollBlogs(direction: 'left' | 'right'): void {
     const el = this.blogScrollerRef?.nativeElement;
     if (!el) return;
@@ -483,24 +556,14 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   openBlog(blogId: number): void {
-    const fallbackRoute = this.isAuthenticated ? '/blog' : '/login';
     if (blogId) {
-      this.navigateTo(`/blog/${blogId}`, fallbackRoute);
+      this.router.navigate(['/blog', blogId]).catch(() => this.router.navigate(['/blog']));
     } else {
-      this.navigateTo('/blog', fallbackRoute);
+      this.router.navigate(['/blog']);
     }
-  }
-
-  toggleBlogLike(blog: BlogPreview, event: Event): void {
-    event.stopPropagation();
-    blog.liked = !blog.liked;
   }
 
   startSlideShow(): void {
-    if (!this.heroSlides.length) {
-      return;
-    }
-
     if (this.slideInterval) {
       clearInterval(this.slideInterval);
     }
@@ -508,15 +571,13 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       this.changeSlide(1, false);
     }, 10000);
   }
+  
 
   resetSlideShow(): void {
     this.startSlideShow();
   }
 
   changeSlide(direction: number, manual: boolean = true): void {
-    if (!this.heroSlides.length) {
-      return;
-    }
     this.activeSlide = (this.activeSlide + direction + this.heroSlides.length) % this.heroSlides.length;
     if (manual) {
       this.resetSlideShow();
@@ -524,16 +585,11 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   selectSlide(index: number): void {
-    if (!this.heroSlides.length) {
-      return;
-    }
     this.activeSlide = index;
     this.resetSlideShow();
   }
 
-  get currentSlide(): HeroSlide | undefined {
-    return this.heroSlides[this.activeSlide] || this.heroSlides[0];
+  get currentSlide() {
+    return this.heroSlides[this.activeSlide];
   }
-
 }
-

@@ -7,7 +7,7 @@ import { environment } from 'src/env/environment'
 import { Router } from '@angular/router'; 
 import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { User } from '../../../infrastructure/auth/model/user.model';
-import { VoteResponse } from '../model/vote-response.model';
+import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { ReportReason } from '../model/comment-report-status.enum';
 import { CommentReportCreate } from '../model/blog.model';
@@ -35,8 +35,8 @@ export class BlogDetailsComponent implements OnInit {
 
   parsedBlocks: ContentBlock[] = [];
   comments: Comment[] = [];
-  commentsLoaded = false;
   showComments = false;
+  commentsLoaded = false;
   newCommentText = '';
   editingCommentId: number | null = null;
   editedCommentText = '';
@@ -53,7 +53,7 @@ export class BlogDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.currentUser = user;
-      this.getBlog();
+      this.getBlog(); 
     });
   }
 
@@ -107,7 +107,6 @@ export class BlogDetailsComponent implements OnInit {
 
   archiveBlog(id: number): void {
     if (this.isClosed) return;
-    if (!this.blog) return;
 
     if (this.blog.status !== 1) {
       console.error('Only posted blogs can be archived.');
@@ -150,12 +149,12 @@ export class BlogDetailsComponent implements OnInit {
     if (this.isClosed) return;
 
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
-      next: (updatedBlog: Blog) => {
+      next: (updatedBlog) => {
         this.blog!.description = updatedBlog.description;
         this.parseBlogDescription();
         this.isEditingDescription = false;
       },
-      error: (err: any) => {
+      error: (err) => {
         console.error('Error updating description', err);
       }
     });
@@ -172,40 +171,43 @@ export class BlogDetailsComponent implements OnInit {
 
   private loadComments(id: number): void
   {
-    this.service.getComments(id).subscribe({
-      next: (result) => {
-        this.comments = result.map(c => {
-          if (!c.authorProfilePicture || c.authorProfilePicture === "") {
-            c.authorProfilePicture = "";
-          } else if (!c.authorProfilePicture.startsWith('http')) {
-            c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
-          }
-          return c;
-        });
-        this.commentsLoaded = true;
-
-        if (!this.currentUser) {
-          this.comments.forEach(c => {
-            c.isReportedByMe = false;
-          });
-          return;
-        }
-
-        this.comments.forEach(c => {
-          this.service.getReportStatus(id, c.id).subscribe({
-            next: (status) => {
-              c.isReportedByMe = status.alreadyReported;
-            },
-            error: () => {
-              c.isReportedByMe = false;
+    this.service.getComments(id).subscribe
+    (
+      {
+        next: (result) => {
+          this.comments = result.map(c => {
+            if (!c.authorProfilePicture || c.authorProfilePicture === "") {
+              c.authorProfilePicture = ""; 
+            } else if (!c.authorProfilePicture.startsWith('http')) {
+              c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
             }
+            return c;
           });
-        });
-      },
-      error: (err) => {
-        console.error('Error loading comments', err);
+          this.commentsLoaded = true;
+
+          if (!this.currentUser) {
+            this.comments.forEach(c => {
+              c.isReportedByMe = false;
+            });
+            return;
+          }
+
+          this.comments.forEach(c => {
+            this.service.getReportStatus(id, c.id).subscribe({
+              next: (status) => {
+                c.isReportedByMe = status.alreadyReported; 
+              },
+              error: () => {
+                c.isReportedByMe = false;
+              }
+            });
+          });
+        },
+        error: (err) => {
+          console.error('Error loading comments', err)
+        }
       }
-    });
+    );
   }
   
   showNewComment = false;
@@ -225,7 +227,7 @@ export class BlogDetailsComponent implements OnInit {
         this.loadComments(this.blog!.id);
       },
 
-      error: (err: any) =>
+      error: (err) =>
       {
         console.error('Error adding comment', err);
       }
@@ -288,7 +290,7 @@ export class BlogDetailsComponent implements OnInit {
         this.editingCommentId = null;
         this.editedCommentText = '';
       },
-      error: (err: any) => console.error('Error updating comment', err)
+      error: (err) => console.error('Error updating comment', err)
     });
   }
 
@@ -312,15 +314,15 @@ export class BlogDetailsComponent implements OnInit {
           this.reportReason = ReportReason.SPAM;
         }
       },
-      error: (err: any) => console.error('Error deleting comment', err)
+      error: (err) => console.error('Error deleting comment', err)
     });
   }
 
   loadVotes(): void {
     if (!this.blog) return;
     this.service.getVotes(this.blog.id).subscribe({
-      next: (v: VoteResponse) => this.votes = v,
-      error: (err: any) => console.error('Error loading votes', err)
+      next: v => this.votes = v,
+      error: err => console.error('Error loading votes', err)
     });
   }
 
@@ -331,19 +333,19 @@ export class BlogDetailsComponent implements OnInit {
     const currentVoteType = this.votes.userVote?.type;
     if (currentVoteType === type) {
       this.service.removeVote(this.blog.id).subscribe({
-        next: (res: VoteResponse) => {
+        next: res => {
           this.votes = res;
         },
-        error: (err: any) => {
+        error: (err) => {
           alert("Error removing vote.");
         }
       });
     } else {
       this.service.voteBlog(this.blog.id, type).subscribe({
-        next: (res: VoteResponse) => {
+        next: res => {
           this.votes = res;
         },
-        error: (err: any) => {
+        error: (err) => {
           alert("Error voting.");
         }
       });

@@ -7,8 +7,4 @@ export interface ChallengeDto {
   xp: number;
   status: 'Draft' | 'Active' | 'Archived';
   type: 'Social' | 'Location' | 'Misc';
-  creatorId?: number;
-  isCreatedByTourist?: boolean;
-  imagePath?: string;
-  activationRadiusMeters?: number;
 }

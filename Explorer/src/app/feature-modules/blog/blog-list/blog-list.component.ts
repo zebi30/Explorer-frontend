@@ -21,7 +21,7 @@ interface BlogWithVotes extends Blog {
 })
 export class BlogListComponent implements OnInit {
   blog: BlogWithVotes[] = [];
-  selectedBlog: Blog = {} as Blog;
+  selectedBlog: Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
   commentCounts: { [blogId: number]: number } = {};
@@ -133,7 +133,7 @@ export class BlogListComponent implements OnInit {
         this.totalCount = res.length;
         this.pageIndex = 0;
       },
-      error: () => {}
+      error: err => console.error(err)
     });
   }
 
@@ -193,7 +193,9 @@ export class BlogListComponent implements OnInit {
                   });
               });
           },
-          error: () => {}
+          error: (err) => {
+              console.error('Error loading followers blogs.', err);
+          }
     });
   }
 

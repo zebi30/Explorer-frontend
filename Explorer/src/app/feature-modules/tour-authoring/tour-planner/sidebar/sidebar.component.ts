@@ -24,7 +24,7 @@ export class SidebarComponent implements AfterViewInit, OnDestroy, OnChanges {
     
     this.draggable = new Draggable(this.sidebarList.nativeElement, {
       itemSelector: '.planner-sidebar-item',
-      eventData: (eventEl: HTMLElement) => {
+      eventData: (eventEl) => {
         const tourId = Number(eventEl.getAttribute('data-tour-id'));
         const tourName = eventEl.getAttribute('data-tour-name') ?? 'Tour';
         const price = eventEl.getAttribute('data-tour-price');

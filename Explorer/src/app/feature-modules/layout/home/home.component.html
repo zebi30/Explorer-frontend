@@ -1,31 +1,26 @@
-﻿<section #heroSection class="hero-section">
-  <video #heroVideo class="hero-video" [src]="currentSlide?.video" autoplay loop muted playsinline></video>
+<section #heroSection class="hero-section">
+  <video #heroVideo class="hero-video" [src]="currentSlide.video" autoplay loop muted playsinline></video>
   <div class="hero-overlay">
-    <button class="hero-arrow left" type="button" (click)="changeSlide(-1)" aria-label="Previous slide">
+    <button class="hero-arrow left" (click)="changeSlide(-1)" aria-label="Previous slide">
       <mat-icon>chevron_left</mat-icon>
     </button>
     <div class="hero-text" [@heroTextFade]="activeSlide">
-      <div class="hero-auth" *ngIf="!isAuthenticated">
-        <a routerLink="/login">Login</a>
-        <span class="dot">•</span>
-        <a routerLink="/register">Register</a>
-      </div>
-      <h1 class="h1">{{ currentSlide?.title }}</h1>
-      <p class="p-lg">{{ currentSlide?.subtitle }}</p>
-      <button class="btn-primary" type="button" (click)="navigateTo(currentSlide?.ctaLink || '/published-tours', '/published-tours')" [disabled]="isNavigating">{{ currentSlide?.cta }}</button>
+      <h1 class="h1">{{ currentSlide.title }}</h1>
+      <p class="p-lg">{{ currentSlide.subtitle }}</p>
+      <button class="btn-primary" [routerLink]="currentSlide.ctaLink">{{ currentSlide.cta }}</button>
     </div>
-    <button class="hero-arrow right" type="button" (click)="changeSlide(1)" aria-label="Next slide">
+    <button class="hero-arrow right" (click)="changeSlide(1)" aria-label="Next slide">
       <mat-icon>chevron_right</mat-icon>
     </button>
   </div>
   <div class="hero-indicators">
-    <span *ngFor="let slide of heroSlides; let i = index"
-          class="indicator"
+    <span *ngFor="let slide of heroSlides; let i = index" 
+          class="indicator" 
           [class.active]="i === activeSlide"
           (click)="selectSlide(i)"></span>
   </div>
 
-  <button class="hero-scroll-btn" type="button" (click)="scrollToNextSection()">
+  <button class="hero-scroll-btn" (click)="scrollToNextSection()">
     <span class="explore-text">EXPLORE</span>
     <mat-icon>south</mat-icon>
   </button>
@@ -33,7 +28,7 @@
 
 <section #toursSection class="tours-section section">
   <div class="container">
-    <div class="tours-header">
+    <div class="tours-header flex-between">
       <div>
         <p class="eyebrow">PLACES TO GO</p>
         <h2 class="h2">Discover our destinations</h2>
@@ -63,16 +58,11 @@
         <img [src]="tour.imageUrl || 'assets/tours/Veneciji.jfif'" [alt]="tour.name" loading="lazy">
         <div class="tour-card-content">
           <div>
-            <p class="eyebrow small">{{ tour.tags[0] || '#Tour' }}</p>
-            <h3 class="h3">{{ tour.name }}</h3>
+            <p class="eyebrow small">{{ tour.tag }}</p>
+            <h3 class="h3">{{ tour.title }}</h3>
             <p class="p">{{ tour.description }}</p>
-            <div class="tour-meta">
-              <span *ngIf="tour.distance">Distance: {{ tour.distance | number:'1.0-0' }} km</span>
-              <span *ngIf="tour.duration">Duration: {{ formatDuration(tour.duration) }}</span>
-              <span>Price: {{ tour.price | currency:'EUR':'symbol':'1.0-0' }}</span>
-            </div>
           </div>
-          <button class="btn-secondary btn-pill" type="button" (click)="openTourDetails(tour.id)" [disabled]="isNavigating">View details</button>
+          <button class="btn-secondary btn-pill">Explore</button>
         </div>
       </article>
     </div>
@@ -81,22 +71,18 @@
 
 <section class="section blogs-section">
   <div class="container">
-    <div class="section-header centered">
-      <p class="eyebrow">Travel experiences</p>
-      <h2 class="h2 section-title blogs-title">Stories from Explorer members</h2>
-      <p class="p">Real tips and highlights from the community.</p>
-    </div>
+    <h2 class="h2 section-title blogs-title">Travel experiences</h2>
   </div>
 
   <div class="blogs-wrapper">
-    <button class="carousel-arrow left" type="button" aria-label="Scroll left" (click)="scrollBlogs('left')">
+    <button class="carousel-arrow left" aria-label="Scroll left" (click)="scrollBlogs('left')">
       <mat-icon>chevron_left</mat-icon>
     </button>
 
     <div #blogScroller class="blogs-scroller blur-edges">
       <article class="blog-card clickable" *ngFor="let b of blogs" (click)="openBlog(b.id)">
         <div class="blog-image" [style.backgroundImage]="'url(' + b.image + ')'">
-          <button class="like-btn" type="button" [class.active]="b.liked" aria-label="like" (click)="toggleBlogLike(b, $event)">
+          <button class="like-btn" [class.active]="b.liked" aria-label="like">
             <mat-icon>favorite</mat-icon>
           </button>
         </div>
@@ -115,7 +101,7 @@
       </article>
     </div>
 
-    <button class="carousel-arrow right" type="button" aria-label="Scroll right" (click)="scrollBlogs('right')">
+    <button class="carousel-arrow right" aria-label="Scroll right" (click)="scrollBlogs('right')">
       <mat-icon>chevron_right</mat-icon>
     </button>
   </div>
@@ -160,12 +146,21 @@
   </div>
 </section>
 
+<button [class.visible]="isFabVisible" class="fab btn-primary" routerLink="/author-tours">
+  <img src="assets/map_1.png" alt="Map icon" class="fab-icon">
+  <span class="fab-text">
+    PLAN<br>
+    YOUR<br>
+    TRIP
+  </span>
+</button>
+
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-col">
       <h4 class="h4">Explorer</h4>
       <p class="p">Plan and enjoy unique tours, discover hidden gems, and share experiences with the community.</p>
-      <div class="footer-meta p-sm">(c) {{ currentYear }} Explorer. All rights reserved.</div>
+      <div class="footer-meta p-sm">© {{ currentYear }} Explorer. All rights reserved.</div>
     </div>
     <div class="footer-col">
       <h5 class="h5">Tours</h5>
@@ -179,23 +174,23 @@
     <div class="footer-col">
       <h5 class="h5">Support</h5>
       <ul class="footer-links">
-        <li><a class="disabled-link" aria-disabled="true">Help Center</a></li>
-        <li><a class="disabled-link" aria-disabled="true">Safety &amp; Privacy</a></li>
-        <li><a class="disabled-link" aria-disabled="true">Terms</a></li>
+        <li><a href="#" aria-disabled="true">Help Center</a></li>
+        <li><a href="#" aria-disabled="true">Safety & Privacy</a></li>
+        <li><a href="#" aria-disabled="true">Terms</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h5 class="h5">Stay in Touch</h5>
       <div class="social-row">
-        <a class="social-btn" aria-label="Facebook" href="https://facebook.com" target="_blank" rel="noopener"><mat-icon>facebook</mat-icon></a>
-        <a class="social-btn" aria-label="Instagram" href="https://instagram.com" target="_blank" rel="noopener"><mat-icon>photo_camera</mat-icon></a>
-        <a class="social-btn" aria-label="X" href="https://x.com" target="_blank" rel="noopener"><mat-icon>close</mat-icon></a>
-        <a class="social-btn" aria-label="LinkedIn" href="https://linkedin.com" target="_blank" rel="noopener"><mat-icon>work</mat-icon></a>
+        <button class="social-btn" aria-label="Facebook"><mat-icon>facebook</mat-icon></button>
+        <button class="social-btn" aria-label="Instagram"><mat-icon>photo_camera</mat-icon></button>
+        <button class="social-btn" aria-label="X"><mat-icon>close</mat-icon></button>
+        <button class="social-btn" aria-label="LinkedIn"><mat-icon>work</mat-icon></button>
       </div>
-      <div class="p-sm muted">Language: English (US) | Currency: EUR</div>
+      <div class="p-sm muted">Language: English (US) • Currency: EUR (€)</div>
     </div>
     <div class="footer-col footer-top-col">
-      <button class="footer-top-btn" type="button" (click)="scrollToTop()" aria-label="Scroll to top">
+      <button class="footer-top-btn" (click)="scrollToTop()" aria-label="Scroll to top">
         <mat-icon>north</mat-icon>
         <span>TO TOP</span>
       </button>

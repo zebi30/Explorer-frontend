@@ -16,7 +16,6 @@
 					<mat-form-field appearance="fill">
 						<mat-label>Name:</mat-label>
 						<input matInput formControlName="name" />
-						<mat-error *ngIf="tourForm.get('name')?.invalid && (tourForm.get('name')?.touched || tourForm.get('name')?.dirty)">Name is required</mat-error>
 					</mat-form-field>
 
 					<mat-form-field appearance="fill">
@@ -77,7 +76,7 @@
 		</mat-tab-group>
 
 		<div class="buttons">
-			<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()" [disabled]="tourForm.get('name')?.invalid">Save</button>
+			<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
 			<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 		</div>
 	</ng-container>
@@ -87,7 +86,6 @@
 			<mat-form-field appearance="fill">
 				<mat-label>Name</mat-label>
 				<input matInput formControlName="name" />
-				<mat-error *ngIf="tourForm.get('name')?.invalid && (tourForm.get('name')?.touched || tourForm.get('name')?.dirty)">Name is required</mat-error>
 			</mat-form-field>
 
 			<mat-form-field appearance="fill">
@@ -128,7 +126,7 @@
 			</div>
 
 			<div class="buttons">
-				<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()" [disabled]="tourForm.get('name')?.invalid">Save</button>
+				<button type="button" class="btn-primary" mat-stroked-button color="primary" (click)="onSave()">Save</button>
 				<button type="button" class="btn-secondary" mat-stroked-button color="warn" (click)="onCancel()">Cancel</button>
 			</div>
 		</form>

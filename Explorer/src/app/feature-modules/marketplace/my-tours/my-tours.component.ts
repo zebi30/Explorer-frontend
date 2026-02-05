@@ -1,34 +1,19 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
 import { MarketplaceService } from '../marketplace.service';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { TourDifficulty } from '../../tour-authoring/authoring/model/tour.model';
-import { TourStartConfirmationDialogComponent } from '../../tour-execution/tour-start-confirmation-dialog/tour-start-confirmation-dialog.component';
 
 @Component({
   selector: 'app-my-tours',
   templateUrl: './my-tours.component.html',
-  styleUrls: ['./my-tours.component.scss']
+  styleUrls: ['./my-tours.component.css']
 })
 export class MyToursComponent implements OnInit {
 
   tours: Tour[] = [];
-  filteredTours: Tour[] = [];
   loading = false;
-  searchText = '';
-  sortOption = 'name-asc';
-  private readonly fallbackImages = [
-    'assets/tours/Veneciji.jfif',
-    'assets/tours/Indija.jfif',
-    'assets/tours/Crkva.jpg'
-  ];
 
-  constructor(
-    private marketplaceService: MarketplaceService,
-    private router: Router,
-    private dialog: MatDialog
-  ) { }
+  constructor(private marketplaceService: MarketplaceService) { }
 
   ngOnInit(): void {
     this.loadPurchasedTours();
@@ -77,12 +62,10 @@ export class MyToursComponent implements OnInit {
     this.marketplaceService.getPurchasedTours().subscribe({
       next: (result: Tour[]) => {
         this.tours = result || [];
-        this.applyFilters();
       },
       error: (err: any) => {
         console.error('Error loading purchased tours', err);
         this.loading = false;
-        this.filteredTours = [];
       },
       complete: () => {
         this.loading = false;

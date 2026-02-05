@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { Club } from '../model/club.model';
 import { ClubMember } from '../model/club-member.model';
@@ -16,7 +15,7 @@ import { ClubMembershipRequest } from '../model/club-membership-request.model';
   templateUrl: './club-form.component.html',
   styleUrls: ['./club-form.component.css']
 })
-export class ClubFormComponent implements OnInit {
+export class ClubFormComponent implements OnChanges {
 
   clubId: number | null = null;
   shouldEdit: boolean = false;
@@ -220,14 +219,8 @@ export class ClubFormComponent implements OnInit {
 
     this.service.removeMember(this.clubId, memberId).subscribe({
       next: () => {
-        this.members = this.members.filter(m => m.id !== memberId);
-        // Trigger notification refresh so the removed user sees the notification
-        this.notificationService.triggerRefresh();
-        alert('Member removed successfully');
-      },
-      error: (err) => {
-        console.error('Error removing member:', err);
-        alert('Failed to remove member');
+        this.clubUpdated.emit();
+        this.clubForm.reset(); 
       }
     });
   }

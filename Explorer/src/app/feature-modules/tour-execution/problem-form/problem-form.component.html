@@ -63,12 +63,12 @@
       </div>
     </div>
 
-    <div class="form-actions center-actions">
-      <button *ngIf="!readOnly" type="submit" class="btn btn-primary" [disabled]="problemForm.invalid">
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="problemForm.invalid">
         {{ shouldEdit ? 'Save Changes' : 'Report Problem' }}
       </button>
       <button type="button" class="btn btn-secondary" (click)="onCancel()">
-        {{ readOnly ? 'Close' : 'Cancel' }}
+        Cancel
       </button>
     </div>
 

@@ -4,10 +4,6 @@ import { BehaviorSubject, Observable, of, tap, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ShoppingCart, TourPurchaseToken } from './model/shopping-cart.model';
 import { environment } from 'src/env/environment';
-import { TokenStorage } from 'src/app/infrastructure/auth/jwt/token.service';
-import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { JwtHelperService } from '@auth0/angular-jwt';
-import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 
 @Injectable({
   providedIn: 'root'
@@ -34,31 +30,23 @@ export class ShoppingCartService {
   }
 
   getCart(): Observable<ShoppingCart> {
-    if (!this.ensureTouristAccess('Loading shopping cart')) {
-      const emptyCart = { id: 0, touristId: 0, items: [], totalPrice: 0 };
-      this.cartSubject.next(emptyCart);
-      return of(emptyCart);
-    }
     return this.http.get<ShoppingCart>(this.baseRoute).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
     );
   }
 
   addToCart(tourId: number): Observable<ShoppingCart> {
-    if (!this.ensureTouristAccess('Adding tour to cart')) {
-      return of({ id: 0, touristId: 0, items: [], totalPrice: 0 });
-    }
     return this.http.post<ShoppingCart>(`${this.baseRoute}/items/${tourId}`, {}).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
     );
   }
 
   removeFromCart(tourId: number): Observable<ShoppingCart> {
-    if (!this.ensureTouristAccess('Removing tour from cart')) {
-      return of({ id: 0, touristId: 0, items: [], totalPrice: 0 });
-    }
     return this.http.delete<ShoppingCart>(`${this.baseRoute}/items/${tourId}`).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
     );
   }
 
@@ -87,9 +75,6 @@ export class ShoppingCartService {
     return throwError(() => error);
   };
   checkout(): Observable<TourPurchaseToken[]> {
-    if (!this.ensureTouristAccess('Creating order/payment')) {
-      return of([]);
-    }
     return this.http.post<TourPurchaseToken[]>(`${this.baseRoute}/checkout`, {}).pipe(
       tap(() => {
         // Reset cart after successful checkout
