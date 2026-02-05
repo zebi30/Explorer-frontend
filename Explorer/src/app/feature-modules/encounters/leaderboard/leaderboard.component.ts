@@ -48,6 +48,12 @@ export class LeaderboardComponent implements OnInit {
     this.loadLeaderboard();
     this.loadMyStats();
     
+    // Initialize leaderboard in background
+    this.leaderboardService.initializeLeaderboard().subscribe({
+      next: () => console.log('✅ Leaderboard initialized'),
+      error: (error) => console.error('Error initializing:', error)
+    });
+    
     // Refresh leaderboard when navigating to this page
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
