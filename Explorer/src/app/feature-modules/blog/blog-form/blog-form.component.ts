@@ -139,14 +139,18 @@ export class BlogFormComponent implements OnInit, OnChanges {
         })
       )
     ).subscribe(res => {
-      this.cityOptions = res.features.map((f: any) => ({
-        label: `${f.properties.name}, ${f.properties.country}`,
-        city: f.properties.name,
-        country: f.properties.country,
-        region: f.properties.state,
-        latitude: f.geometry.coordinates[1],
-        longitude: f.geometry.coordinates[0]
-      }));
+      this.cityOptions = res.features.map((f: any) => {
+        const latitude = Number(f.geometry.coordinates[1]);
+        const longitude = Number(f.geometry.coordinates[0]);
+        return {
+          label: `${f.properties.name}, ${f.properties.country}`,
+          city: f.properties.name,
+          country: f.properties.country,
+          region: f.properties.state,
+          latitude,
+          longitude
+        };
+      });
     });
   }
 
@@ -155,7 +159,19 @@ export class BlogFormComponent implements OnInit, OnChanges {
   }
 
   onCitySelected(option: BlogLocation): void {
-    this.selectedCityOption = option;
+    const latitude = Number(option.latitude);
+    const longitude = Number(option.longitude);
+
+    if (!this.isValidCoordinates(latitude, longitude)) {
+      console.error('Invalid coordinates from city selection:', option);
+      return;
+    }
+
+    this.selectedCityOption = {
+      ...option,
+      latitude,
+      longitude
+    };
 
     this.blogForm.patchValue({
       city: option.city,
@@ -163,8 +179,8 @@ export class BlogFormComponent implements OnInit, OnChanges {
       region: option.region
     });
 
-    this.latitude = option.latitude;
-    this.longitude = option.longitude;
+    this.latitude = latitude;
+    this.longitude = longitude;
   }
 
   addTextBlock(index: number): void {
@@ -297,6 +313,11 @@ export class BlogFormComponent implements OnInit, OnChanges {
   private appendLocationToFormData(formData: FormData) {
     if (!this.selectedCityOption) return;
 
+    if (!this.isValidCoordinates(this.selectedCityOption.latitude, this.selectedCityOption.longitude)) {
+      console.error('Invalid coordinates selected:', this.selectedCityOption);
+      return;
+    }
+
     formData.append("city", this.selectedCityOption.city);
     formData.append("country", this.selectedCityOption.country);
     formData.append("region", this.selectedCityOption.region || '');
@@ -304,7 +325,29 @@ export class BlogFormComponent implements OnInit, OnChanges {
     formData.append("longitude", this.selectedCityOption.longitude.toString());
   }
 
+  private isValidCoordinates(latitude: number, longitude: number): boolean {
+    if (Number.isNaN(latitude) || Number.isNaN(longitude)) return false;
+    if (latitude < -90 || latitude > 90) return false;
+    if (longitude < -180 || longitude > 180) return false;
+    return true;
+  }
+
   addBlog(status: BlogStatus): void {
+    this.syncEditorsToBlocks();
+    if (this.blogForm.invalid) {
+      this.blogForm.markAllAsTouched();
+      console.error('Blog form is invalid. Title is required.');
+      return;
+    }
+    if (!this.contentBlocks.some(b => b.type === 'text' && b.content?.trim())) {
+      console.error('Blog content is empty.');
+      return;
+    }
+    if (this.selectedCityOption && !this.isValidCoordinates(this.selectedCityOption.latitude, this.selectedCityOption.longitude)) {
+      console.error('Invalid coordinates selected, please reselect the city.');
+      return;
+    }
+
     const formData = new FormData();
     formData.append("title", this.blogForm.value.title || "");
     formData.append("description", this.buildDescriptionPayload());
@@ -320,10 +363,11 @@ export class BlogFormComponent implements OnInit, OnChanges {
     this.service.addBlog(formData).subscribe({
       next: (response: any) => {
         this.blogUpdated.emit();
-        window.location.href = '/blog'; 
+        window.location.href = '/blog?tab=myposts'; 
       },
       error: (err) => {
-        console.error('Error while adding blog:', err);
+        const details = err?.error?.details || err?.error?.message || err?.message;
+        console.error('Error while adding blog:', details, err);
       }
     });
   }

@@ -3,8 +3,7 @@ import { Injectable } from '@angular/core';
 import { Blog, Comment, CommentReportCreate, CommentReportStatus } from './model/blog.model';
 import { environment } from 'src/env/environment';
 import { map, Observable } from 'rxjs';
-import { VoteResponse, VoteTypeDto } from './model/vote-response.model';
-import { BlogLocation } from './model/blog-location.model';
+import { VoteResponse } from './model/vote-response.model';
 import { BlogLocationId } from './model/blog-location.model';
 
 @Injectable({
@@ -40,6 +39,15 @@ export class BlogService {
       page: 0,
       pageSize: 10
     }
+    }).pipe(map((response: any) => response.results));
+  }
+
+  getPublicBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(environment.apiHost + 'blogs/public', {
+      params: {
+        page: 1,
+        pageSize: 10
+      }
     }).pipe(map((response: any) => response.results));
   }
 
@@ -142,6 +150,25 @@ export class BlogService {
     return this.http.get<any>(environment.apiHost + 'blogs/following', {
       params: {
         page: 1,     
+        pageSize: 10
+      }
+    }).pipe(
+      map((response: any) => response.results)
+    );
+  }
+
+  bookmarkBlog(id: number): Observable<void> {
+    return this.http.post<void>(`${environment.apiHost}blogs/${id}/bookmark`, null);
+  }
+
+  removeBookmark(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}blogs/${id}/bookmark`);
+  }
+
+  getSavedBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(`${environment.apiHost}blogs/saved`, {
+      params: {
+        page: 0,
         pageSize: 10
       }
     }).pipe(

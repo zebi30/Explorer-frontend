@@ -1,13 +1,3 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { UsersListComponent } from './users-list/users-list.component';
-
-const routes: Routes = [
-  { path: 'users', component: UsersListComponent }
-];
-
-@NgModule({
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
-})
-export class StakeholdersRoutingModule {}
+// Duplicate routing file replaced with a stub to avoid multiple module exports.
+// The real routes are defined in `stakeholders-routing.module.ts`.
+export const STAKEHOLDERS_ROUTING_MODULE_STUB = true;

@@ -22,6 +22,9 @@ import { TourReviewsComponent } from './tour-reviews/tour-reviews.component';
 import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { TouristQuizListComponent } from './quizzes/tourist-quiz-list.component';
 import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.component';
+import { TourStartConfirmationDialogComponent } from './tour-start-confirmation-dialog/tour-start-confirmation-dialog.component';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 
 @NgModule({
@@ -36,7 +39,8 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     TourStartComponent,
     TourReviewsComponent,
     TouristQuizListComponent,
-    TouristQuizSolveComponent
+    TouristQuizSolveComponent,
+    TourStartConfirmationDialogComponent
   ],
   imports: [
     CommonModule,
@@ -47,6 +51,8 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
     MatInputModule,
     MatFormFieldModule,
     MatButtonModule,
+    MatDialogModule,
+    MatProgressSpinnerModule,
     MaterialModule,
     ReactiveFormsModule,
     SharedModule,
@@ -55,7 +61,8 @@ import { TouristQuizSolveComponent } from './quizzes/tourist-quiz-solve.componen
   exports: [
     TouristEquipmentComponent,
     ProblemListComponent,
-    ProblemFormComponent
+    ProblemFormComponent,
+    TourStartConfirmationDialogComponent
   ]
 })
 export class TourExecutionModule { }

@@ -1,0 +1,40 @@
+.dialog-container {
+  padding: 8px;
+}
+
+.dialog-icon {
+  text-align: center;
+  margin: 16px 0;
+}
+
+.dialog-icon mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+}
+
+.dialog-message {
+  font-size: 16px;
+  margin: 16px 0;
+  text-align: center;
+}
+
+.dialog-note {
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+mat-dialog-actions {
+  padding: 16px 0 8px;
+  gap: 12px;
+}
+
+.cancel-button {
+  min-width: 80px;
+}
+
+.confirm-button {
+  min-width: 80px;
+}

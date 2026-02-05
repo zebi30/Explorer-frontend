@@ -1,14 +1,329 @@
-form {
+:host {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-main);
+    color: var(--color-primary);
+    background-color: #f5f7fa;
+    min-height: 100vh;
+}
+
+.form-container-page {
+    max-width: 90rem;
+    width: 100%;
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 0 2rem 4rem;
+}
+
+@media (max-width: 1200px) {
+    .form-container-page {
+        grid-template-columns: 1fr;
+        max-width: 50rem;
+    }
+}
+
+.form-card {
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+h2 {
+    font-family: var(--font-heading) !important;
+    font-size: var(--text-lg) !important;
+    font-weight: 700 !important;
+    color: var(--color-primary) !important;
+    margin-bottom: 1rem;
+}
+
+.full-width {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    background: #f9f9f9;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border: 1px solid #eee;
+}
+
+.image-item {
+    height: 100px;
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.image-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.remove-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d32f2f;
+    padding: 0;
+}
+
+.remove-btn mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.new-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--color-tertiary);
+    color: white;
+    font-size: 10px;
+    text-align: center;
+    padding: 2px 0;
+    font-weight: 600;
+}
+
+button.mat-raised-button.mat-primary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.file-upload-section {
+    border: 2px dashed var(--color-secondary);
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    background: white;
+}
+
+.file-label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-sm);
+}
+
+.form-actions button[mat-raised-button][color="primary"] {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+/* Club Management Section */
+.status-control {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #f5f5f5;
+    border-radius: 8px;
+}
+
+.status-control label {
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.status-hint {
+    font-size: 0.85rem;
+    color: #666;
+    font-style: italic;
+}
+
+/* Members Section */
+.members-section {
+    margin-top: 2rem;
+}
+
+.members-section h3 {
+    margin-bottom: 1rem;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.invite-form {
+    display: flex;
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+    align-items: flex-start;
+}
+
+.user-search-field {
+    flex: 1;
+}
+
+.user-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-option mat-icon {
+    color: var(--color-primary);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.user-option .username {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.user-option .user-name {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Members List */
+.members-list {
     display: flex;
     flex-direction: column;
-    gap: 15px; 
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    min-width: 300px; 
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
-button {
-    width: 100%; 
+
+.member-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.member-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.member-info {
+    flex: 1;
+}
+
+.member-name {
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.member-name mat-icon {
+    color: var(--color-primary);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.member-name strong {
+    color: var(--color-primary);
+}
+
+.member-details {
+    color: #666;
+    font-size: 0.9rem;
+    margin-left: 0.5rem;
+}
+
+.member-meta {
+    font-size: 0.85rem;
+    color: #888;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.member-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.member-meta mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.no-members {
+    padding: 2rem;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    background: #f9f9f9;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.no-members mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+}
+.requests-section {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #fff8e1; 
+    border-radius: 8px;
+    border: 1px solid #ffe082;
+}
+
+.request-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.request-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.request-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-tertiary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.member-label {
+    color: #2e7d32;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
 }

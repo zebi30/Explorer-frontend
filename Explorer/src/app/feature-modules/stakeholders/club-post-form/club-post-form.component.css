@@ -1,0 +1,69 @@
+.post-form-card {
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.vertical-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.resource-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.search-field {
+    flex: 2; 
+}
+
+.res-option-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.res-thumbnail-small {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #eee;
+}
+
+.res-info-text {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.res-name-label {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.res-author-label {
+    color: #666;
+    font-size: 0.85em;
+    font-style: italic;
+}
+
+button[type="submit"] {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+mat-icon, mat-spinner {
+    color: var(--color-tertiary) !important;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

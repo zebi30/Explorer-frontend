@@ -1,0 +1,125 @@
+<div class="planner-popout">
+  <div class="planner-popout-backdrop" (click)="closePopout()"></div>
+  <div class="planner-popout-panel">
+    <div class="planner-popout-header">
+      <div>
+        <div class="planner-popout-title">
+          {{ tourName }}
+        </div>
+        <div class="planner-popout-subtitle" *ngIf="item">
+          {{ item.startDate | date:'mediumDate' }} - {{ item.endDate | date:'mediumDate' }}
+        </div>
+      </div>
+      <div class="planner-popout-actions">
+        <button class="planner-popout-delete" type="button" (click)="deleteSelectedPlannerItem()">Delete Tour</button>
+        <button class="planner-popout-save planner-popout-save-button" type="button" (click)="refreshPopout()">Save</button>
+        <button class="planner-popout-close" type="button" (click)="closePopout()">Close</button>
+      </div>
+    </div>
+
+    <div class="planner-popout-content">
+      <aside class="planner-popout-sidebar">
+        <div class="planner-popout-sidebar-header">
+          <div class="planner-popout-sidebar-title">Key points</div>
+          <div class="planner-popout-sidebar-subtitle">Drag into the schedule</div>
+        </div>
+
+        <div class="planner-popout-list" #keypointList>
+          <div *ngIf="selectedTourKeyPoints.length === 0" class="planner-popout-empty">
+            No key points available for this tour.
+          </div>
+
+          <div
+            *ngFor="let kp of pagedKeyPoints"
+            class="planner-keypoint-item"
+            [attr.data-keypoint-id]="kp.id"
+            [attr.data-keypoint-name]="kp.name"
+          >
+            <div class="planner-keypoint-title">{{ kp.name }}</div>
+            <div class="planner-keypoint-meta">{{ kp.description }}</div>
+            <button type="button" class="planner-keypoint-eye" (click)="openKeyPointDetail(kp, $event)">👁</button>
+          </div>
+        </div>
+
+        <div class="planner-popout-pagination">
+          <button
+            class="planner-popout-button"
+            type="button"
+            (click)="previousKeyPointPage()"
+            [disabled]="keyPointPage === 1"
+          >
+            Previous
+          </button>
+          <div class="planner-popout-page">
+            Page {{ keyPointPage }} of {{ keyPointTotalPages }}
+          </div>
+          <button
+            class="planner-popout-button"
+            type="button"
+            (click)="nextKeyPointPage()"
+            [disabled]="keyPointPage === keyPointTotalPages"
+          >
+            Next
+          </button>
+        </div>
+      </aside>
+
+      <div class="planner-popout-calendar" #detailCalendarHost>
+        <full-calendar [options]="detailCalendarOptions"></full-calendar>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isKeyPointDetailOpen" class="keypoint-detail-popout">
+  <div class="keypoint-detail-backdrop" (click)="closeKeyPointDetail()"></div>
+  <div class="keypoint-detail-panel">
+    <div class="keypoint-detail-header">
+      <div class="keypoint-detail-title">
+        {{ selectedKeyPoint?.name || selectedKeyPointFallbackTitle }}
+      </div>
+    </div>
+
+    <div class="keypoint-detail-body">
+      <div class="keypoint-detail-media">
+        <img
+          *ngIf="selectedKeyPoint?.imagePath"
+          class="keypoint-detail-image"
+          [src]="getKeyPointImage(selectedKeyPoint?.imagePath)"
+          [alt]="selectedKeyPoint?.name || 'Key point image'"
+        />
+        <div *ngIf="!selectedKeyPoint?.imagePath && !selectedKeyPoint" class="keypoint-detail-placeholder">
+          No image available
+        </div>
+
+        <div class="keypoint-detail-map" *ngIf="selectedKeyPoint">
+          <app-map
+            #keyPointMap
+            [center]="mapCenter"
+            [zoom]="mapZoom"
+            [singleMarkerMode]="true"
+            (mapReady)="onKeyPointMapReady()"
+          ></app-map>
+        </div>
+      </div>
+
+      <div class="keypoint-detail-content">
+        <div class="keypoint-detail-section">
+          <div class="keypoint-detail-label">Description</div>
+          <div class="keypoint-detail-text clamp-two">
+            {{ selectedKeyPoint?.description || selectedKeyPointFallbackDescription }}
+          </div>
+        </div>
+
+        <div class="keypoint-detail-section" *ngIf="selectedKeyPoint">
+          <div class="keypoint-detail-label">Secret</div>
+          <div class="keypoint-detail-text clamp-two">{{ selectedKeyPoint.secret || '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="keypoint-detail-footer">
+      <button type="button" class="keypoint-detail-close" (click)="closeKeyPointDetail()">Close</button>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,57 @@
 <div class="container">
   <div class="card" style="padding:16px;">
-    <h2 class="h2">Manage Challenges</h2>
-    <app-challenge-list [admin]="true"></app-challenge-list>
+    <div class="header-section">
+      <h2 class="h2">Manage Encounters</h2>
+      <button class="btn-add" (click)="openCreate()">Add new encounter</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'misc'"
+        (click)="switchTab('misc')">
+        Misc Encounters
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'social'"
+        (click)="switchTab('social')">
+        Social Encounters
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'location'"
+        (click)="switchTab('location')">
+        Hidden Location
+      </button>
+      <button 
+        class="tab-button"
+        [class.active]="activeTab === 'approve'"
+        (click)="switchTab('approve')">
+        Approve Requests
+        <span *ngIf="pendingCount > 0" class="badge">{{ pendingCount }}</span>
+      </button>
+    </div>
+
+    <!-- Misc Encounters Tab -->
+    <div *ngIf="activeTab === 'misc'">
+      <app-challenge-list #miscList [admin]="true" [filterType]="'Misc'"></app-challenge-list>
+    </div>
+
+    <!-- Social Encounters Tab -->
+    <div *ngIf="activeTab === 'social'">
+      <app-challenge-list #socialList [admin]="true" [filterType]="'Social'"></app-challenge-list>
+    </div>
+
+    <!-- Hidden Location Tab -->
+    <div *ngIf="activeTab === 'location'">
+      <app-challenge-list #locationList [admin]="true" [filterType]="'Location'"></app-challenge-list>
+    </div>
+
+    <!-- Approve Requests Tab -->
+    <div *ngIf="activeTab === 'approve'">
+      <app-admin-challenge-approval (approvalChanged)="onApprovalChanged()"></app-admin-challenge-approval>
+    </div>
   </div>
 </div>

@@ -1,0 +1,13 @@
+<div class="popup-container">
+  <div class="popup-card" *ngFor="let item of visible" (click)="openAchievements(item)" [class.hidden]="item.dismissed" [class.fading]="item.fading">
+    <button class="close-btn" (click)="dismiss(item, $event)">×</button>
+    <div class="left">
+      <img [src]="item.achievement['imageUrl'] || 'assets/avatar-placeholder.png'" alt="icon" />
+    </div>
+    <div class="right">
+      <div class="title">Achievement unlocked!</div>
+      <div class="name">{{ item.achievement.name }}</div>
+      <div class="desc">{{ item.achievement.description }}</div>
+    </div>
+  </div>
+</div>

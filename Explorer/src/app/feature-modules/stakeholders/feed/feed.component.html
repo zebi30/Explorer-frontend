@@ -1,0 +1,78 @@
+<div class="profile-page">
+  <div class="page-shell">
+    <div class="gradient-banner"></div>
+    <div class="profile-shell">
+      <header class="page-header">
+        <div class="page-title">
+          <h1 class="h1">Feed</h1>
+          <p class="subtitle">See what the people you follow think!</p>
+        </div>
+      </header>
+
+      <section class="card posts-card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow small muted">Following feed</p>
+          </div>
+        </div>
+
+        <div *ngIf="postsLoading" class="muted">Loading feed...</div>
+        <div *ngIf="!postsLoading && allPosts.length === 0" class="muted">No posts from people you follow yet.</div>
+
+        <div class="post-owner" *ngFor="let post of displayedPosts">
+  
+
+          <div class="post-card">
+            <div class="post-meta">
+              <div class="meta-left">
+                
+              </div>
+              <div class="post-actions">
+
+              </div>
+            </div>
+
+            <div class="post-body">
+              <p>
+                <a [routerLink]="['/stakeholders/user-profile', post.user?.id]" class="post-username">@{{ post.user?.username }}</a>: {{ post.text }}
+              </p>
+              <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
+                <p class="eyebrow small muted">About:</p>
+                <div class="repost-indented">
+                  <a href="#" class="repost-card-link" (click)="navigatePreview(post.preview.type, post.resourceId, $event)">
+                    <div class="repost-card">
+                      <div class="repost-image-wrap">
+                        <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>
+                      </div>
+                      <div class="repost-body">
+                        <h4 class="repost-title">{{ post.preview.title }}</h4>
+                        <p class="repost-snippet">{{ post.preview.snippet }}</p>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <span class="post-date">{{ post.createdAt | date:'short' }}</span>
+          </div>
+        </div>
+
+        <div class="pagination-row" *ngIf="postsTotalPages > 1">
+          <button mat-icon-button (click)="setPostsPage(-1)" [disabled]="postsPage <= 1" aria-label="Previous page">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+
+          <div class="page-numbers">
+            <button mat-button *ngFor="let p of postsPageNumbers" (click)="setPostsPage(p, true)" [color]="p === postsPage ? 'primary' : undefined" [class.active]="p === postsPage">{{ p }}</button>
+          </div>
+
+          <button mat-icon-button (click)="setPostsPage(1)" [disabled]="postsPage >= postsTotalPages" aria-label="Next page" (click)="setPostsPage(1)">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+</div>

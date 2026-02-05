@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Tour, TourDifficulty, TourStatus } from '../model/tour.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-tour-form',
@@ -12,6 +13,9 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 export class TourFormComponent implements OnInit {
 
   selectedTab: number = 0;
+  selectedFile: File | null = null;
+  imagePreview: string | null = null;
+  imageRemoved: boolean = false;
 
   tourForm = new FormGroup({
     name: new FormControl('', [Validators.required]),
@@ -36,6 +40,10 @@ export class TourFormComponent implements OnInit {
     private router: Router
   ) { }
 
+  get nameControl(): FormControl | null {
+    return this.tourForm.get('name') as FormControl | null;
+  }
+
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (!idParam) return;
@@ -50,6 +58,9 @@ export class TourFormComponent implements OnInit {
       next: (t: Tour) => {
         if (!t) return;
 
+        console.log('Loaded tour from backend:', t);
+        console.log('CoverImage from backend:', t.coverImage);
+        
         this.originalStatus = t.status;
         this.tourForm.patchValue({
           name: t.name,
@@ -58,6 +69,18 @@ export class TourFormComponent implements OnInit {
           tags: (t.tags || []).join(', '),
           price: t.price
         });
+
+        // Učitaj sliku ako postoji
+        if (t.coverImage) {
+          console.log('Processing coverImage:', t.coverImage);
+          const resolved = resolveImageUrl(t.coverImage, '');
+          this.imagePreview = resolved || null;
+          console.log('ImagePreview set to:', this.imagePreview);
+          this.imageRemoved = false;
+        } else {
+          console.log('No coverImage in tour object');
+          this.imagePreview = null;
+        }
 
         (this as any).loadedTour = t;
         this.normalizeLoadedDurations((this as any).loadedTour);
@@ -71,12 +94,32 @@ export class TourFormComponent implements OnInit {
           });
         }
       },
-      error: () => { /* ignore */ }
+      error: () => {  }
     });
   }
 
   onCancel(): void {
     this.router.navigate(['/author-tours']);
+  }
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      this.selectedFile = file;
+      this.imageRemoved = false;
+      
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.imagePreview = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.selectedFile = null;
+    this.imagePreview = null;
+    this.imageRemoved = true;
   }
   
   private normalizeLoadedDurations(loaded: any): void {
@@ -106,7 +149,6 @@ export class TourFormComponent implements OnInit {
           loaded.durations = normalized;
           return;
         } catch (e) {
-          // ignore
         }
       }
     }
@@ -125,32 +167,86 @@ export class TourFormComponent implements OnInit {
       price: Number(form.price) || 0
     };
 
-    console.log('Saving tour (frontend object):', tour);
-
     if (this.isEdit && this.tourId) {
-      if (this.tourForm.pristine) {
-        this.router.navigate(['/author-tours']);
-        return;
-      }
       const loaded: any = (this as any).loadedTour;
       if (loaded && (loaded.distanceInKm !== undefined)) {
         (tour as any).distanceInKm = loaded.distanceInKm;
       }
-
       if (loaded && Array.isArray((loaded as any).durations) && (loaded as any).durations.length > 0) {
         (tour as any).durations = (loaded as any).durations;
       }
-
       tour.id = this.tourId;
-      this.service.updateTour(tour).subscribe({
-        next: (res) => { console.log('Update success', res); this.router.navigate(['/author-tours']); },
-        error: (err) => { console.error('Update failed', err); }
-      });
+
+      // Ako ima nova slika
+      if (this.selectedFile) {
+        console.log('Uploading new image...');
+        this.service.uploadFile(this.selectedFile).subscribe({
+          next: (imageUrl) => {
+            console.log('Image uploaded:', imageUrl);
+            tour.coverImage = imageUrl;
+            this.service.updateTour(tour).subscribe({
+              next: () => { 
+                console.log('Tour updated with new image');
+                this.router.navigate(['/author-tours']); 
+              },
+              error: (err) => { console.error('Update failed', err); }
+            });
+          },
+          error: (err) => { console.error('Image upload failed', err); }
+        });
+      } else if (this.imageRemoved) {
+        // Ukloni sliku
+        tour.coverImage = null as any;
+        console.log('Removing image');
+        this.service.updateTour(tour).subscribe({
+          next: () => { 
+            console.log('Tour updated, image removed');
+            this.router.navigate(['/author-tours']); 
+          },
+          error: (err) => { console.error('Update failed', err); }
+        });
+      } else {
+        // Zadrži postojeću sliku
+        if (loaded && loaded.coverImage) {
+          tour.coverImage = loaded.coverImage;
+          console.log('Keeping existing image:', tour.coverImage);
+        }
+        this.service.updateTour(tour).subscribe({
+          next: () => { 
+            console.log('Tour updated');
+            this.router.navigate(['/author-tours']); 
+          },
+          error: (err) => { console.error('Update failed', err); }
+        });
+      }
     } else {
-      this.service.addTour(tour).subscribe({
-        next: (res) => { console.log('Add success', res); this.router.navigate(['/author-tours']); },
-        error: (err) => { console.error('Add failed', err); }
-      });
+      // Nova tura
+      if (this.selectedFile) {
+        console.log('Creating tour with image...');
+        this.service.uploadFile(this.selectedFile).subscribe({
+          next: (imageUrl) => {
+            console.log('Image uploaded:', imageUrl);
+            tour.coverImage = imageUrl;
+            this.service.addTour(tour).subscribe({
+              next: () => { 
+                console.log('Tour created with image');
+                this.router.navigate(['/author-tours']); 
+              },
+              error: (err) => { console.error('Add failed', err); }
+            });
+          },
+          error: (err) => { console.error('Image upload failed', err); }
+        });
+      } else {
+        console.log('Creating tour without image...');
+        this.service.addTour(tour).subscribe({
+          next: () => { 
+            console.log('Tour created');
+            this.router.navigate(['/author-tours']); 
+          },
+          error: (err) => { console.error('Add failed', err); }
+        });
+      }
     }
   }
 

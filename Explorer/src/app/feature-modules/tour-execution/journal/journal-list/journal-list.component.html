@@ -1,53 +1,69 @@
-<div class="journal-list-container">
-  
-<div class="controls-section">
-    <button class="create-button" [routerLink]="['/tour-execution/my-journals/new']">
-      Create Journal
-    </button>
-    
-    <input 
-  type="text" 
-  placeholder="Search by name or location..." 
-  class="search-input"
-  [(ngModel)]="searchTerm"
-  (input)="onSearchChange()"
->
+<div class="dashboard-page">
+  <div class="page-container">
+    <header class="page-header">
+      <div class="page-title">
+        <h1 class="h1">My Journals</h1>
+        <p class="subtitle">Keep track of your travel stories and memories.</p>
+      </div>
+      <button mat-raised-button color="primary" [routerLink]="['/tour-execution/my-journals/new']">
+        Create Journal
+      </button>
+    </header>
+
+    <mat-card class="content-card">
+      <div class="toolbar">
+        <mat-form-field appearance="fill" class="search-field">
+          <mat-label>Search journals</mat-label>
+          <input
+            matInput
+            type="text"
+            placeholder="Search by name or location"
+            [(ngModel)]="searchTerm"
+            (input)="onSearchChange()"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <div class="count-pill" *ngIf="journals.length">{{ journals.length }} total</div>
+      </div>
+
+      <div *ngIf="journals.length === 0" class="empty-state">
+        <mat-icon>menu_book</mat-icon>
+        <h3 class="h3">No journals yet</h3>
+        <p class="p">Start a journal to capture your next tour.</p>
+        <button mat-raised-button color="primary" [routerLink]="['/tour-execution/my-journals/new']">
+          Create Journal
+        </button>
+      </div>
+
+      <div *ngIf="journals.length > 0" class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Location</th>
+              <th>Travel Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let journal of journals">
+              <td>{{ journal.name }}</td>
+              <td>{{ journal.location || 'Location Not Specified' }}</td>
+              <td>{{ journal.travelDate | date:'dd.MM.yyyy.' }}</td>
+              <td>
+                <span class="status-badge status-{{ journal.status | lowercase }}">
+                  {{ journal.status === 'Published' ? 'Published' : 'Draft' }}
+                </span>
+              </td>
+              <td class="action-buttons">
+                <button mat-stroked-button color="primary" (click)="onEditJournal(journal.id)">Edit</button>
+                <button mat-stroked-button color="warn" (click)="onDeleteJournal(journal.id)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
   </div>
-
-  <h2>My Journals ({{ journals.length }})</h2>
-  
-  <table class="journals-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Location</th>
-        <th>Travel Date</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      
-      <tr *ngFor="let journal of journals">
-        <td>{{ journal.name }}</td> 
-        <td>{{ journal.location || 'Location Not Specified' }}</td>
-        <td>{{ journal.travelDate | date:'dd.MM.yyyy.' }}</td>
-        <td>
-          <span class="status-badge status-{{ journal.status | lowercase }}">
-            {{ journal.status === 'Published' ? 'Published' : 'Draft' }} 
-            </span>
-        </td>
-        <td class="action-buttons">
-             <button class="edit-button" (click)="onEditJournal(journal.id)">EDIT</button>
-             <button class="delete-button" (click)="onDeleteJournal(journal.id)">DELETE</button>
-         </td>
-      </tr>
-      
-      <tr *ngIf="journals.length === 0">
-        <td colspan="5" class="no-data">No journals created yet. Click "Create Journal" to start.</td>
-      </tr>
-      
-    </tbody>
-  </table>
-
 </div>

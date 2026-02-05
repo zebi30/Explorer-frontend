@@ -1,0 +1,36 @@
+<section class="wallet-section section">
+  <div class="container wallet-shell">
+    <div *ngIf="isLoading" class="wallet-loading">
+      <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+    </div>
+
+    <div *ngIf="!isLoading && wallet" class="wallet-card">
+      <div class="wallet-header">
+        <div class="eyebrow">Wallet</div>
+        <div class="wallet-title-row">
+          <h2 class="h2">Adventure Coins</h2>
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+        <p class="wallet-subtitle">Balance overview for your next trip.</p>
+      </div>
+      <div class="wallet-body">
+        <div class="wallet-balance">
+          <span class="balance-amount">{{ wallet.balanceAc | number:'1.0-2' }}</span>
+          <span class="balance-unit">AC</span>
+        </div>
+        <div class="wallet-pill">Available balance</div>
+        <div class="wallet-meta">
+          <span>Tourist ID: {{ wallet.touristId }}</span>
+        </div>
+      </div>
+      <div class="wallet-actions">
+        <button class="btn-primary" (click)="loadWallet()">Refresh balance</button>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && errorMessage" class="wallet-card wallet-error">
+      <h3 class="h3">Wallet Unavailable</h3>
+      <p class="wallet-subtitle">{{ errorMessage }}</p>
+    </div>
+  </div>
+</section>

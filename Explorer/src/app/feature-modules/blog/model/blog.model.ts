@@ -10,14 +10,15 @@ export interface Blog {
     createdAt: string;
     images: string[];
     userId: number;
-    status: BlogStatus;
     lastModifiedAt?: string;
     comments?: Comment[];
     username: string;
+    status: BlogStatus;
     qualityStatus: BlogQualityStatus;
     authorProfilePicture : string;
     location?: BlogLocation;
     visibleCommentCount?: number;
+    isBookmarked: boolean;
 }
 
 export interface Comment {

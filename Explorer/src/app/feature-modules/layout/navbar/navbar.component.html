@@ -14,6 +14,7 @@
             routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']"
             routerLinkActive="nav-btn-active">Blog</a>
+              <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
             <mat-icon>arrow_drop_down</mat-icon>
@@ -22,7 +23,8 @@
             <!-- Admin Links -->
             <ng-container *ngIf="user.role === 'administrator'">
               
-              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Challenges</button>
+              <button mat-menu-item [routerLink]="['manage-challenges']">Manage Encounters</button>
+
               
               <button mat-menu-item [routerLink]="['manage-accounts']">Manage Accounts</button>
               <button mat-menu-item [routerLink]="['equipment']">Manage Equipment</button>
@@ -31,19 +33,27 @@
               <button mat-menu-item [routerLink]="['annual-awards']">Manage Awards</button>
               <button mat-menu-item [routerLink]="['app-review','admin']">App Ratings</button>
               <button mat-menu-item [routerLink]="['admin-map']">Admin Map</button>
+              <button mat-menu-item [routerLink]="['admin/wallet']">Wallet Top-Up</button>
               <button mat-menu-item [routerLink]="['admin/problems']">Manage Problems</button>
               <button mat-menu-item [routerLink]="['admin/comment-reports']">Manage Comments</button>
               <button mat-menu-item [routerLink]="['admin/requests']">Public Entity Requests</button>
+
             </ng-container>
             <!-- Author Links -->
             <ng-container *ngIf="user.role === 'author'">
               <button mat-menu-item [routerLink]="['author-tours']">Manage Tours</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/bundles']">Manage Bundles</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/coupons']">Manage Coupons</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/sales']">Manage Sales</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/facilities']">Manage Facilities</button>
               <button mat-menu-item [routerLink]="['/tour-authoring/meetups']">Meetups</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Manage Quizzes</button>
             </ng-container>
             <!-- Tourist Links -->
             <ng-container *ngIf="user.role === 'tourist'">
+              <button mat-menu-item [routerLink]="['/available-tours']">Available Tours</button>
+              <button mat-menu-item [routerLink]="['/tour-authoring/bundles-catalog']">Bundle Offers</button>
+              <button mat-menu-item [routerLink]="['encounters/create']">Create Challenge</button>
               <button mat-menu-item [routerLink]="['/tour-execution/my-journals']">My Journals</button>
               <button mat-menu-item [routerLink]="['/tour-planner']">Calendar Planner</button>
               <button mat-menu-item [routerLink]="['my-equipment']">My Equipment</button>
@@ -52,6 +62,8 @@
               <button mat-menu-item [routerLink]="['tourist-map']">Facility/Monument Map</button>
               <button mat-menu-item [routerLink]="['tour-reviews']">My Reviews</button>
               <button mat-menu-item [routerLink]="['/quizzes']">Quizzes</button>
+              <button mat-menu-item [routerLink]="['/all-encounters']">Start Encounters</button>
+              <button mat-menu-item [routerLink]="['/search-distance']">Search tours (distance)</button>
             </ng-container>
           </mat-menu>
         </ng-container>
@@ -71,15 +83,31 @@
           </a>
           <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
             <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}"
-              matBadgeColor="warn">shopping_cart</mat-icon>
+              matBadgeColor="warn"
+              aria-hidden="false"
+              [attr.aria-label]="cartItemCount > 0 ? 'Cart: ' + cartItemCount + ' items' : 'Cart'">
+              shopping_cart
+            </mat-icon>
           </a>
           <app-notification-bell></app-notification-bell>
+          <a *ngIf="user.role === 'tourist'" class="nav-btn wallet-link" [routerLink]="['/wallet']">
+            <mat-icon>account_balance_wallet</mat-icon>
+          </a>
+          <button mat-icon-button (click)="toggleChat()" class="chat-button">
+            <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" 
+                      matBadgeColor="warn"
+                      aria-hidden="false"
+                      [attr.aria-label]="unreadCount > 0 ? 'Chat: ' + unreadCount + ' unread' : 'Chat'">
+              chat
+            </mat-icon>
+          </button>
           <button class="nav-btn" [matMenuTriggerFor]="userMenu">
             <span>{{ user.username }}</span>
             <mat-icon>person</mat-icon>
           </button>
           <mat-menu #userMenu="matMenu">
             <button mat-menu-item [routerLink]="['/stakeholders/profile']">Profile</button>
+            <mat-divider></mat-divider>
             <button *ngIf="user.role !== 'administrator'" mat-menu-item [routerLink]="['app-review']">Rate App</button>
             <button mat-menu-item (click)="onLogout()">Logout</button>
           </mat-menu>

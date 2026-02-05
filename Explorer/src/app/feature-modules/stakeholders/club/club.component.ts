@@ -8,7 +8,7 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 @Component({
   selector: 'xp-club', 
   templateUrl: './club.component.html',
-  styleUrls: ['./club.component.css']
+  styleUrls: ['./club.component.scss']
 })
 
 export class ClubComponent implements OnInit {
@@ -39,14 +39,21 @@ export class ClubComponent implements OnInit {
     });
   }
   deleteClub(id: number): void {
-  this.service.deleteClub(id).subscribe({
-    next: () => {
-      this.getClubs(); 
-    },
-    error: (err: any) => {
-      console.log(err);
-    }
-  });
+   if (confirm('Are you sure you want to delete this club?')) {
+    this.service.deleteClub(id).subscribe({
+      next: () => {
+        this.getClubs(); 
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          alert(err.error); 
+        } else {
+          alert("An error occurred while deleting the club.");
+        }
+        console.error(err);
+      }
+    });
+  }
 }
 isOwner(ownerId: number): boolean {
   return this.user?.id === ownerId;

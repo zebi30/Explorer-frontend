@@ -7,7 +7,7 @@ import { environment } from 'src/env/environment'
 import { Router } from '@angular/router'; 
 import { AuthService } from '../../../infrastructure/auth/auth.service';
 import { User } from '../../../infrastructure/auth/model/user.model';
-import { VoteResponse, VoteTypeDto } from '../model/vote-response.model';
+import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { ReportReason } from '../model/comment-report-status.enum';
 import { CommentReportCreate } from '../model/blog.model';
@@ -35,8 +35,8 @@ export class BlogDetailsComponent implements OnInit {
 
   parsedBlocks: ContentBlock[] = [];
   comments: Comment[] = [];
-  showComments = false;
   commentsLoaded = false;
+  showComments = false;
   newCommentText = '';
   editingCommentId: number | null = null;
   editedCommentText = '';
@@ -53,7 +53,7 @@ export class BlogDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.authService.user$.subscribe(user => {
       this.currentUser = user;
-      this.getBlog(); 
+      this.getBlog();
     });
   }
 
@@ -107,6 +107,7 @@ export class BlogDetailsComponent implements OnInit {
 
   archiveBlog(id: number): void {
     if (this.isClosed) return;
+    if (!this.blog) return;
 
     if (this.blog.status !== 1) {
       console.error('Only posted blogs can be archived.');
@@ -149,12 +150,12 @@ export class BlogDetailsComponent implements OnInit {
     if (this.isClosed) return;
 
     this.service.updateBlogDescription(this.blog.id, this.editedDescription).subscribe({
-      next: (updatedBlog) => {
+      next: (updatedBlog: Blog) => {
         this.blog!.description = updatedBlog.description;
         this.parseBlogDescription();
         this.isEditingDescription = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error updating description', err);
       }
     });
@@ -171,43 +172,40 @@ export class BlogDetailsComponent implements OnInit {
 
   private loadComments(id: number): void
   {
-    this.service.getComments(id).subscribe
-    (
-      {
-        next: (result) => {
-          this.comments = result.map(c => {
-            if (!c.authorProfilePicture || c.authorProfilePicture === "") {
-              c.authorProfilePicture = ""; 
-            } else if (!c.authorProfilePicture.startsWith('http')) {
-              c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
-            }
-            return c;
-          });
-          this.commentsLoaded = true;
-
-          if (!this.currentUser) {
-            this.comments.forEach(c => {
-              c.isReportedByMe = false;
-            });
-            return;
+    this.service.getComments(id).subscribe({
+      next: (result) => {
+        this.comments = result.map(c => {
+          if (!c.authorProfilePicture || c.authorProfilePicture === "") {
+            c.authorProfilePicture = "";
+          } else if (!c.authorProfilePicture.startsWith('http')) {
+            c.authorProfilePicture = this.apiRoot + c.authorProfilePicture;
           }
+          return c;
+        });
+        this.commentsLoaded = true;
 
+        if (!this.currentUser) {
           this.comments.forEach(c => {
-            this.service.getReportStatus(id, c.id).subscribe({
-              next: (status) => {
-                c.isReportedByMe = status.alreadyReported; 
-              },
-              error: () => {
-                c.isReportedByMe = false;
-              }
-            });
+            c.isReportedByMe = false;
           });
-        },
-        error: (err) => {
-          console.error('Error loading comments', err)
+          return;
         }
+
+        this.comments.forEach(c => {
+          this.service.getReportStatus(id, c.id).subscribe({
+            next: (status) => {
+              c.isReportedByMe = status.alreadyReported;
+            },
+            error: () => {
+              c.isReportedByMe = false;
+            }
+          });
+        });
+      },
+      error: (err) => {
+        console.error('Error loading comments', err);
       }
-    );
+    });
   }
   
   showNewComment = false;
@@ -227,7 +225,7 @@ export class BlogDetailsComponent implements OnInit {
         this.loadComments(this.blog!.id);
       },
 
-      error: (err) =>
+      error: (err: any) =>
       {
         console.error('Error adding comment', err);
       }
@@ -290,7 +288,7 @@ export class BlogDetailsComponent implements OnInit {
         this.editingCommentId = null;
         this.editedCommentText = '';
       },
-      error: (err) => console.error('Error updating comment', err)
+      error: (err: any) => console.error('Error updating comment', err)
     });
   }
 
@@ -314,15 +312,15 @@ export class BlogDetailsComponent implements OnInit {
           this.reportReason = ReportReason.SPAM;
         }
       },
-      error: (err) => console.error('Error deleting comment', err)
+      error: (err: any) => console.error('Error deleting comment', err)
     });
   }
 
   loadVotes(): void {
     if (!this.blog) return;
     this.service.getVotes(this.blog.id).subscribe({
-      next: v => this.votes = v,
-      error: err => console.error('Error loading votes', err)
+      next: (v: VoteResponse) => this.votes = v,
+      error: (err: any) => console.error('Error loading votes', err)
     });
   }
 
@@ -333,19 +331,19 @@ export class BlogDetailsComponent implements OnInit {
     const currentVoteType = this.votes.userVote?.type;
     if (currentVoteType === type) {
       this.service.removeVote(this.blog.id).subscribe({
-        next: res => {
+        next: (res: VoteResponse) => {
           this.votes = res;
         },
-        error: (err) => {
+        error: (err: any) => {
           alert("Error removing vote.");
         }
       });
     } else {
       this.service.voteBlog(this.blog.id, type).subscribe({
-        next: res => {
+        next: (res: VoteResponse) => {
           this.votes = res;
         },
-        error: (err) => {
+        error: (err: any) => {
           alert("Error voting.");
         }
       });
@@ -379,6 +377,11 @@ export class BlogDetailsComponent implements OnInit {
       },
       error: (err) => console.error('Error toggling like', err)
     });
+  }
+
+  repostBlog(blogId: number | undefined): void {
+    if (!blogId) return;
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
   }
 
   canReportComment(c: Comment): boolean {
@@ -490,4 +493,29 @@ export class BlogDetailsComponent implements OnInit {
       this.router.navigate(['/stakeholders/user-profile', userId]);
     }
   }
+
+  toggleBookmark(): void {
+    if (!this.blog || !this.currentUser) return;
+
+    if (this.blog.isBookmarked) {
+      this.service.removeBookmark(this.blog.id).subscribe({
+        next: () => {
+          this.blog.isBookmarked = false;
+        },
+        error: (err) => console.error('Error removing bookmark', err)
+      });
+    } else {
+      this.service.bookmarkBlog(this.blog.id).subscribe({
+        next: () => {
+          this.blog.isBookmarked = true;
+        },
+        error: (err) => console.error('Error adding bookmark', err)
+      });
+    }
+  }
+
+  isOwnComment(comment: any): boolean {
+    return comment.userId === this.currentUser?.id;
+  }
+  
 }
