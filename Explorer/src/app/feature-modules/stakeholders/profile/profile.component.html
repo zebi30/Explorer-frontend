@@ -128,6 +128,65 @@
       </div>
     </div>
 
+    <!-- XP section - placed above posts so it displays on the profile page -->
+    <section *ngIf="isTourist && xpProfile" class="card xp-section">
+      <h3>🎯 Experience Progress</h3>
+      
+      <div class="xp-stats">
+        <div class="stat-card">
+          <div class="stat-label">Current Level</div>
+          <div class="stat-value">{{ xpProfile.level }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total XP</div>
+          <div class="stat-value">{{ xpProfile.currentXP }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Level</div>
+          <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-label">
+          Progress to Level {{ xpProfile.level + 1 }}
+        </div>
+        <div class="progress-bar">
+          <div 
+            class="progress-fill" 
+            [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
+          </div>
+        </div>
+        <div class="progress-text">
+          {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
+        </div>
+      </div>
+
+      <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
+        🏆 Congratulations! You can now create your own challenges!
+      </div>
+
+      <!-- Action Button - Create Challenge -->
+      <div class="action-buttons" *ngIf="xpProfile.canCreateEncounters">
+        <button mat-raised-button 
+                class="btn-create-challenge" 
+                (click)="onCreateChallenge()">
+          🏆 Create Challenge
+        </button>
+      </div>
+
+      <!-- Level Up History -->
+      <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
+        <h4>📈 Level Up History</h4>
+        <div class="history-timeline">
+          <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
+            <div class="history-level">Level {{ record.level }}</div>
+            <div class="history-date">{{ formatDate(record.timestamp) }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Posts -->
     <section class="card posts-card">
       <div class="section-header">
@@ -308,69 +367,7 @@
              NJIHOV KOD ZAVRŠAVA OVDE
              ======================================== -->
 
-        <!-- ========================================
-             TVOJ XP KOD POČINJE OVDE
-             ======================================== -->
-        <section *ngIf="isTourist && xpProfile" class="card xp-section">
-          <h3>🎯 Experience Progress</h3>
-          
-          <div class="xp-stats">
-            <div class="stat-card">
-              <div class="stat-label">Current Level</div>
-              <div class="stat-value">{{ xpProfile.level }}</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Total XP</div>
-              <div class="stat-value">{{ xpProfile.currentXP }}</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Next Level</div>
-              <div class="stat-value">{{ xpProfile.xpNeededForNextLevel }} XP</div>
-            </div>
-          </div>
-
-          <div class="progress-section">
-            <div class="progress-label">
-              Progress to Level {{ xpProfile.level + 1 }}
-            </div>
-            <div class="progress-bar">
-              <div 
-                class="progress-fill" 
-                [style.width.%]="(xpProfile.xpProgressInCurrentLevel / xpProfile.xpRequiredForNextLevel) * 100">
-              </div>
-            </div>
-            <div class="progress-text">
-              {{ xpProfile.xpProgressInCurrentLevel }} / {{ xpProfile.xpRequiredForNextLevel }} XP
-            </div>
-          </div>
-
-          <div *ngIf="xpProfile.canCreateEncounters" class="can-create-badge">
-            🏆 Congratulations! You can now create your own challenges!
-          </div>
-
-          <!-- Action Button - Create Challenge -->
-          <div class="action-buttons" *ngIf="xpProfile.canCreateEncounters">
-            <button mat-raised-button 
-                    class="btn-create-challenge" 
-                    (click)="onCreateChallenge()">
-              🏆 Create Challenge
-            </button>
-          </div>
-
-          <!-- Level Up History -->
-          <div *ngIf="xpProfile.levelUpHistory && xpProfile.levelUpHistory.length > 1" class="level-history">
-            <h4>📈 Level Up History</h4>
-            <div class="history-timeline">
-              <div *ngFor="let record of xpProfile.levelUpHistory" class="history-item">
-                <div class="history-level">Level {{ record.level }}</div>
-                <div class="history-date">{{ formatDate(record.timestamp) }}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <!-- ========================================
-             TVOJ XP KOD ZAVRŠAVA OVDE
-             ======================================== -->
+        <!-- XP section moved out of edit modal so it displays above the feed -->
       <button mat-stroked-button color="primary" (click)="toggleEditComposer()">Cancel</button>
       <button mat-raised-button color="primary" (click)="saveEdit()">Save</button>
     </div>

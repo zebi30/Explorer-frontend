@@ -60,6 +60,23 @@
   object-fit: cover;
 }
 
+/* center icon placeholders inside avatar */
+.avatar-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-image.placeholder-icon {
+  width: auto;
+  height: auto;
+  font-size: 72px;
+  color: rgba(31, 75, 123, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .profile-meta {
   flex: 1;
 }
@@ -107,15 +124,32 @@
 
 .stat-label {
   color: #64748b;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
 }
 
 .stat-value {
   color: #0f2742;
-  font-weight: 800;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 14px;
 }
+
+/* small role badges */
+.role-badges {
+  margin-bottom: 8px;
+}
+.role-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #1f4b7b;
+  margin-right: 8px;
+}
+.role-badge.tourist { background: #2d8f6f; }
+.role-badge.author { background: #6b4ef5; }
 
 .meta-actions {
   display: flex;
@@ -179,6 +213,27 @@
   display: flex;
   gap: 10px;
   justify-content: flex-end;
+}
+
+/* Edit profile overlay/modal */
+.edit-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2,6,23,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+.edit-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 860px;
+  margin: 16px;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.35);
+  overflow: auto;
 }
 
 .posts-card .section-header,

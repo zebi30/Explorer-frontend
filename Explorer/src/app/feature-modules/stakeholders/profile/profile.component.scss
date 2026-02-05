@@ -1094,3 +1094,40 @@
     width: 100%;
   }
 }
+
+/* Local overrides: make the page title and XP stat labels white without altering other styles */
+.page-title .h1,
+.page-title .subtitle {
+  color: #ffffff;
+}
+
+.xp-section .stat-label {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.xp-section .stat-value {
+  color: #ffffff;
+}
+
+/* Move role badges into the bottom-left of the profile card */
+.profile-card {
+  position: relative;
+}
+
+.profile-card .role-badges {
+  position: absolute;
+  right: 20px;
+  left: auto;
+  bottom: 20px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+@media (max-width: 720px) {
+  .profile-card .role-badges {
+    right: 12px;
+    left: auto;
+    bottom: 12px;
+  }
+}
