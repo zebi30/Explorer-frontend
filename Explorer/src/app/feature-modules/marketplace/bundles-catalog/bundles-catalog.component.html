@@ -1,0 +1,46 @@
+<div class="bundles-catalog-container">
+  <div class="header">
+    <h2>Tour Bundles</h2>
+    <p class="subtitle">Choose a tour bundle you like and buy all tours at once</p>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && bundles.length === 0" class="no-data">
+    <p>No tour bundles available. Come back later!</p>
+  </div>
+
+  <div class="bundles-grid" *ngIf="!loading && bundles.length > 0">
+    <mat-card *ngFor="let bundle of bundles" class="bundle-card">
+      <mat-card-header>
+        <mat-card-title>{{ bundle.name }}</mat-card-title>
+        <mat-card-subtitle>
+          Autor: ID {{ bundle.authorId }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="bundle-price">
+          <span class="price-label">Bundle Price:</span>
+          <span class="price-value">{{ bundle.price }} AC</span>
+        </div>
+        
+        <div class="bundle-details">
+          <p><strong>Tour Count:</strong> {{ bundle.tourIds.length }}</p>
+          <p><strong>Tour IDs:</strong> {{ bundle.tourIds.join(', ') }}</p>
+          <p *ngIf="bundle.publishedAt"><strong>Published:</strong> {{ bundle.publishedAt | date:'dd.MM.yyyy' }}</p>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button color="accent" (click)="purchaseBundle(bundle)" [disabled]="purchasing">
+          <mat-icon *ngIf="!purchasing">shopping_cart</mat-icon>
+          <mat-spinner *ngIf="purchasing" diameter="20"></mat-spinner>
+          {{ purchasing ? 'Purchasing...' : 'Buy Bundle' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

@@ -25,8 +25,6 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
-    LayoutModule,
     BrowserAnimationsModule,
     MaterialModule,
     AdministrationModule,
@@ -39,7 +37,9 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
-    MarkdownModule.forRoot({ loader: HttpClient })
+    LayoutModule,
+    MarkdownModule.forRoot({ loader: HttpClient }),
+    AppRoutingModule
   ],
   providers: [
     {

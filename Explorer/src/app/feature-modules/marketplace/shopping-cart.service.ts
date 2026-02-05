@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, of, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, of, tap, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ShoppingCart, TourPurchaseToken } from './model/shopping-cart.model';
 import { environment } from 'src/env/environment';
 import { TokenStorage } from 'src/app/infrastructure/auth/jwt/token.service';
@@ -22,6 +23,15 @@ export class ShoppingCartService {
     private authService: AuthService,
     private notifier: NotificationUiService
   ) { }
+
+  private ensureTouristAccess(action: string): boolean {
+    const user = this.authService.user$.value;
+    if (!user || user.role !== 'tourist') {
+      this.notifier.notifyInfo(`${action} is only available to tourists`);
+      return false;
+    }
+    return true;
+  }
 
   getCart(): Observable<ShoppingCart> {
     if (!this.ensureTouristAccess('Loading shopping cart')) {
@@ -51,6 +61,31 @@ export class ShoppingCartService {
       tap(cart => this.cartSubject.next(cart))
     );
   }
+
+  addBundleToCart(bundleId: number): Observable<ShoppingCart> {
+    return this.http.post<ShoppingCart>(`${this.baseRoute}/bundles/${bundleId}`, {}).pipe(
+      tap(cart => this.cartSubject.next(cart)),
+      // Ensure cart state is refreshed from backend after bundle add
+      // in case the POST response omits expanded items
+      // Fetch latest cart and push to subject
+      tap(() => {
+        this.getCart().subscribe();
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  removeBundleFromCart(bundleId: number): Observable<ShoppingCart> {
+    return this.http.delete<ShoppingCart>(`${this.baseRoute}/bundles/${bundleId}`).pipe(
+      tap(cart => this.cartSubject.next(cart)),
+      catchError(this.handleError)
+    );
+  }
+
+  private handleError = (error: HttpErrorResponse) => {
+    console.error('Shopping cart API error:', error);
+    return throwError(() => error);
+  };
   checkout(): Observable<TourPurchaseToken[]> {
     if (!this.ensureTouristAccess('Creating order/payment')) {
       return of([]);
@@ -63,43 +98,27 @@ export class ShoppingCartService {
     );
   }
 
-  getCurrentCart(): ShoppingCart | null {
-    return this.cartSubject.getValue();
+  checkoutWithCoupon(couponCode: string): Observable<TourPurchaseToken[]> {
+    return this.http.post<TourPurchaseToken[]>(`${this.baseRoute}/checkout-with-coupon`, { couponCode }).pipe(
+      tap(() => {
+        // Reset cart after successful checkout
+        this.cartSubject.next({ id: 0, touristId: 0, items: [], totalPrice: 0 });
+      }),
+      catchError(this.handleError)
+    );
   }
 
-  private ensureTouristAccess(feature: string): boolean {
-    const accessToken = this.tokenStorage.getAccessToken();
-    const user = this.authService.user$.getValue();
-    if (!accessToken) {
-      this.notifier.notifyError(
-        feature,
-        'You are not logged in or session expired.',
-        'Login and retry.',
-        'Login'
-      );
-      return false;
-    }
-    const helper = new JwtHelperService();
-    if (helper.isTokenExpired(accessToken)) {
-      this.tokenStorage.clear();
-      this.authService.user$.next({ username: '', id: 0, role: '' });
-      this.notifier.notifyError(
-        feature,
-        'You are not logged in or session expired.',
-        'Login and retry.',
-        'Login'
-      );
-      return false;
-    }
-    if (user.role !== 'tourist' || user.id <= 0) {
-      this.notifier.notifyError(
-        feature,
-        "You don't have permission for this.",
-        'Switch to a tourist account.',
-        'Back'
-      );
-      return false;
-    }
-    return true;
+  previewCheckout(): Observable<any> {
+    return this.http.get<any>(`${this.baseRoute}/checkout-preview`).pipe(
+      catchError(this.handleError)
+    );
   }
+
+  previewCheckoutWithCoupon(couponCode: string): Observable<any> {
+    return this.http.post<any>(`${this.baseRoute}/checkout-preview-with-coupon`, { couponCode }).pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  // For bundles, checkout happens via the cart flow above
 }
