@@ -19,6 +19,7 @@ import { ProblemMessagingModule } from './feature-modules/problem-messaging/prob
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
 import { OnboardingModule } from './feature-modules/onboarding/onboarding.module';
+import { PreferencesModule } from './feature-modules/preferences/preferences.module';
 
 @NgModule({
   declarations: [
@@ -41,6 +42,7 @@ import { OnboardingModule } from './feature-modules/onboarding/onboarding.module
     ProblemMessagingModule,
     EncountersModule,
     OnboardingModule,
+    PreferencesModule,
     MarkdownModule.forRoot({ loader: HttpClient })
   ],
   providers: [

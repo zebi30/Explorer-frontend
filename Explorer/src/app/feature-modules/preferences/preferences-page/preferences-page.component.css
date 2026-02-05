@@ -1,0 +1,168 @@
+.preferences-page {
+  padding: 32px 0 48px;
+  background: #ffffff;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header .h2 {
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  margin: 0;
+  color: #64748b;
+}
+
+.tab-content {
+  padding: 24px 0 8px;
+}
+
+.saved-section {
+  margin-bottom: 24px;
+}
+
+.saved-label {
+  margin-bottom: 12px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-card {
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.summary-title {
+  margin: 0;
+  color: #1f3a53;
+}
+
+.summary-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.form-card {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.form-title {
+  margin: 0 0 16px;
+  color: #1f3a53;
+}
+
+.form-section {
+  margin-bottom: 18px;
+}
+
+.section-label {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #1f3a53;
+}
+
+.difficulty-group {
+  display: flex;
+  gap: 16px;
+}
+
+.transport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.save-message {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.muted {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #f17520;
+  margin-bottom: 8px;
+}
+
+.eyebrow.small {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.eyebrow.muted {
+  color: #9ca3af;
+}
+
+.state-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.loading-state {
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .transport-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .difficulty-group {
+    flex-direction: column;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

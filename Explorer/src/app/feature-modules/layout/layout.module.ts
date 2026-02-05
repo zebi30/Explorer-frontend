@@ -8,6 +8,7 @@ import { SharedModule } from '../../shared/shared.module';
 import { MatBadgeModule } from '@angular/material/badge';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
 import { NotificationsComponent } from './notifications/notifications.component';
+import { PreferencesModule } from '../preferences/preferences.module';
 
 @NgModule({
   declarations: [
@@ -21,7 +22,8 @@ import { NotificationsComponent } from './notifications/notifications.component'
     MaterialModule,
     RouterModule,
     SharedModule,
-    MatBadgeModule
+    MatBadgeModule,
+    PreferencesModule
   ],
   exports: [
     NavbarComponent,

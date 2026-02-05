@@ -35,16 +35,19 @@ export class ApiInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const suppressNotification = request.headers.get('X-Suppress-Notification') === 'true';
     const accessToken = this.tokenStorage.getAccessToken();
     if (accessToken && this.isTokenExpired(accessToken)) {
       this.tokenStorage.clear();
       this.authService.user$.next({ username: '', id: 0, role: '' });
-      this.notifier.notifyError(
-        this.getFeatureLabel(request),
-        'You are not logged in or session expired.',
-        'Login and retry.',
-        'Login'
-      );
+      if (!suppressNotification) {
+        this.notifier.notifyError(
+          this.getFeatureLabel(request),
+          'You are not logged in or session expired.',
+          'Login and retry.',
+          'Login'
+        );
+      }
       this.logDebug(request, {
         status: 401,
         errorCode: 'AUTH_REQUIRED',
@@ -67,7 +70,9 @@ export class ApiInterceptor implements HttpInterceptor {
       const action = accessToken
         ? 'Switch accounts or contact support.'
         : 'Login and retry.';
-      this.notifier.notifyError(feature, reason, action, accessToken ? 'Back' : 'Login');
+      if (!suppressNotification) {
+        this.notifier.notifyError(feature, reason, action, accessToken ? 'Back' : 'Login');
+      }
       this.logDebug(request, {
         status: accessToken ? 403 : 401,
         errorCode: accessToken ? 'FORBIDDEN' : 'AUTH_REQUIRED',
@@ -95,7 +100,7 @@ export class ApiInterceptor implements HttpInterceptor {
         // Don't show notification for expected 404 errors on certain endpoints
         const shouldSuppressNotification = this.shouldSuppressErrorNotification(request, normalized);
         
-        if (!shouldSuppressNotification) {
+        if (!shouldSuppressNotification && !suppressNotification) {
           const { reason, action, actionLabel } = this.mapNotification(normalized);
           this.notifier.notifyError(feature, reason, action, actionLabel);
         }

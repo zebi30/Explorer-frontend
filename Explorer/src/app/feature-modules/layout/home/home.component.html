@@ -50,56 +50,13 @@
   </div>
 </section>
 
-<section class="section recommended-section" *ngIf="isAuthenticated && currentUserRole === 'tourist'">
-  <div class="container">
-    <div class="tours-header">
-      <div>
-        <p class="eyebrow">Preporuke</p>
-        <h2 class="h2">Preporucene ture za tebe</h2>
-        <p class="eyebrow small muted">Na osnovu tvojih preferencija</p>
-      </div>
-      <button class="btn-secondary btn-pill" type="button" (click)="openRecommendedAll()" [disabled]="isNavigating">
-        Vidi sve
-      </button>
-    </div>
-
-    <div *ngIf="recommendedLoading" class="state-card loading-state">
-      <mat-progress-spinner [diameter]="32" [strokeWidth]="4" color="primary" mode="indeterminate"></mat-progress-spinner>
-      <p class="p-sm">Ucitavanje preporuka...</p>
-    </div>
-
-    <div *ngIf="!recommendedLoading && recommendedError" class="state-card error-state">
-      <p class="p-sm">{{ recommendedError }}</p>
-      <button class="btn-primary" type="button" (click)="retryRecommended()">Pokusaj ponovo</button>
-    </div>
-
-    <div *ngIf="!recommendedLoading && !recommendedError && !hasRecommendedTours" class="state-card empty-state">
-      <p class="p-sm">Jos nemamo preporuke — dopuni preference.</p>
-      <a class="text-link" routerLink="/onboarding/preferences">Popuni preference</a>
-    </div>
-
-    <div *ngIf="!recommendedLoading && !recommendedError && hasRecommendedTours" class="tours-grid">
-      <article class="tour-card" *ngFor="let tour of recommendedTours">
-        <img [src]="tour.keyPoints?.[0]?.imagePath || 'assets/tours/Veneciji.jfif'" [alt]="tour.name" loading="lazy">
-        <div class="tour-card-content">
-          <div>
-            <p class="eyebrow small">{{ tour.tags[0] || '#Tour' }}</p>
-            <h3 class="h3">{{ tour.name }}</h3>
-            <p class="p">{{ tour.description }}</p>
-            <div class="tour-meta">
-              <span *ngIf="tour.distanceInKm">Distance: {{ tour.distanceInKm | number:'1.0-0' }} km</span>
-              <span *ngIf="tour.durations?.length">Duration: {{ formatDuration(getFirstDurationMinutes(tour)) }}</span>
-              <span>Price: {{ tour.price | currency:'EUR':'symbol':'1.0-0' }}</span>
-            </div>
-          </div>
-          <button class="btn-secondary btn-pill" type="button" (click)="navigateTo('/available-tours', '/available-tours')" [disabled]="isNavigating">
-            Pogledaj vise
-          </button>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
+<xp-recommended-tours-section
+  *ngIf="isAuthenticated && currentUserRole === 'tourist'"
+  [showCta]="true"
+  [ctaLabel]="'Vidi sve'"
+  [ctaRoute]="'/preferences?tab=recommendations'"
+  [emptyCtaRoute]="'/preferences'">
+</xp-recommended-tours-section>
 
 <section #toursSection class="tours-section section">
   <div class="container">

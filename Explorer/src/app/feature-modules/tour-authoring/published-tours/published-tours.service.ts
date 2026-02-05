@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PublishedTour } from '../model/published-tours.model';
 import { environment } from 'src/env/environment';
@@ -45,8 +45,10 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
   return 'assets/picture.jpg';
 }
 
-getPublishedTours(): Observable<PublishedTour[]> {
-  return this.http.get<any>(`${this.baseUrl}/published`)
+getPublishedTours(suppressNotifications: boolean = false): Observable<PublishedTour[]> {
+  const headers = suppressNotifications ? new HttpHeaders({ 'X-Suppress-Notification': 'true' }) : undefined;
+  const options = headers ? { headers } : undefined;
+  return this.http.get<any>(`${this.baseUrl}/published`, options)
     .pipe(
       map(response => {
         const dtos = Array.isArray(response) ? response : (response.results || []);

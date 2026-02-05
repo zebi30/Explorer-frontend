@@ -5,6 +5,8 @@ import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { NotificationUiService } from 'src/app/shared/notification-ui.service';
+import { MatDialog } from '@angular/material/dialog';
+import { PreferencesOnboardingWizardComponent } from 'src/app/feature-modules/preferences/preferences-onboarding-wizard/preferences-onboarding-wizard.component';
 
 @Component({
   selector: 'xp-registration',
@@ -18,7 +20,8 @@ export class RegistrationComponent implements AfterViewInit {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private notifier: NotificationUiService
+    private notifier: NotificationUiService,
+    private dialog: MatDialog
   ) {}
 
   registrationForm = new FormGroup({
@@ -59,7 +62,14 @@ export class RegistrationComponent implements AfterViewInit {
         }
         const user = this.authService.user$.getValue();
         if ((user.role || '').toLowerCase() === 'tourist') {
-          this.router.navigate(['/onboarding/preferences']);
+          const dialogRef = this.dialog.open(PreferencesOnboardingWizardComponent, {
+            width: '720px',
+            maxWidth: '96vw',
+            autoFocus: false
+          });
+          dialogRef.afterClosed().subscribe(() => {
+            this.router.navigate(['/home']);
+          });
           return;
         }
         this.router.navigate(['home']);

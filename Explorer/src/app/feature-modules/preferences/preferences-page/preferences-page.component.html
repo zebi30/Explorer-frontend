@@ -1,0 +1,125 @@
+<div class="preferences-page">
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Preferences</p>
+        <h1 class="h2">Upravljaj svojim preferencijama</h1>
+        <p class="subtitle">Podesi sta volis i dobijas bolje preporuke.</p>
+      </div>
+    </header>
+
+    <mat-tab-group [selectedIndex]="selectedTabIndex" (selectedIndexChange)="onTabChange($event)">
+      <mat-tab label="Preferences">
+        <div class="tab-content">
+          <div *ngIf="isLoading" class="state-card loading-state">
+            <mat-progress-spinner [diameter]="32" [strokeWidth]="4" color="primary" mode="indeterminate"></mat-progress-spinner>
+            <p class="p-sm">Ucitavanje preferenci...</p>
+          </div>
+
+          <ng-container *ngIf="!isLoading">
+            <div class="saved-section">
+              <p class="section-label saved-label">Currently saved:</p>
+              <div *ngIf="preferences; else noSaved" class="summary-grid">
+                <mat-card class="summary-card">
+                  <p class="eyebrow small muted">Tezina</p>
+                  <h3 class="summary-title">{{ difficultyLabel }}</h3>
+                </mat-card>
+                <mat-card class="summary-card">
+                  <p class="eyebrow small muted">Prevoz</p>
+                  <div class="summary-list">
+                    <span>Walk: {{ currentTransport.walk }}</span>
+                    <span>Bike: {{ currentTransport.bike }}</span>
+                    <span>Car: {{ currentTransport.car }}</span>
+                    <span>Boat: {{ currentTransport.boat }}</span>
+                  </div>
+                </mat-card>
+                <mat-card class="summary-card">
+                  <p class="eyebrow small muted">Tagovi</p>
+                  <div class="chips">
+                    <mat-chip *ngFor="let tag of currentTags">{{ tag }}</mat-chip>
+                    <span *ngIf="!currentTags.length" class="muted">Nema tagova.</span>
+                  </div>
+                </mat-card>
+              </div>
+              <ng-template #noSaved>
+                <div class="state-card empty-state">
+                  <p class="p-sm">Jos nema sacuvanih preferenci.</p>
+                </div>
+              </ng-template>
+            </div>
+
+            <mat-card class="form-card">
+              <h3 class="form-title">Azuriraj preference</h3>
+              <form [formGroup]="form">
+                <div class="form-section">
+                  <p class="section-label">Tezina ture</p>
+                  <mat-radio-group formControlName="difficulty" class="difficulty-group">
+                    <mat-radio-button [value]="0">Easy</mat-radio-button>
+                    <mat-radio-button [value]="1">Medium</mat-radio-button>
+                    <mat-radio-button [value]="2">Hard</mat-radio-button>
+                  </mat-radio-group>
+                </div>
+
+                <div formGroupName="transportRatings" class="form-section">
+                  <p class="section-label">Prevoz</p>
+                  <div class="transport-grid">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Walk</mat-label>
+                      <mat-select formControlName="walk">
+                        <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Bike</mat-label>
+                      <mat-select formControlName="bike">
+                        <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Car</mat-label>
+                      <mat-select formControlName="car">
+                        <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Boat</mat-label>
+                      <mat-select formControlName="boat">
+                        <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-section">
+                  <p class="section-label">Interesovanja</p>
+                  <mat-chip-listbox formControlName="tags" multiple class="tag-list">
+                    <mat-chip-option *ngFor="let tag of tagOptions" [value]="tag">{{ tag }}</mat-chip-option>
+                  </mat-chip-listbox>
+                </div>
+
+                <div class="form-actions">
+                  <span *ngIf="saveMessage" class="save-message">{{ saveMessage }}</span>
+                  <button mat-raised-button color="primary" type="button" (click)="savePreferences()" [disabled]="isSaving">
+                    {{ isSaving ? 'Cuvanje...' : 'Sacuvaj' }}
+                  </button>
+                </div>
+              </form>
+            </mat-card>
+          </ng-container>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Recommendations">
+        <div class="tab-content">
+          <xp-recommended-tours-section
+            [showHeader]="false"
+            [showCta]="false"
+            [emptyMessage]="'Jos nemamo preporuke — dopuni preference.'"
+            [emptyCtaLabel]="'Uredi preference'"
+            [emptyCtaRoute]="'/preferences'">
+          </xp-recommended-tours-section>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

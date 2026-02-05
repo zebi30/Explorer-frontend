@@ -76,10 +76,28 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.showNotifications = false;
   }
 
+  private openPreferencesRecommendations(): void {
+    this.router.navigate(['/preferences'], { queryParams: { tab: 'recommendations' } });
+    this.showNotifications = false;
+  }
+
+  private isRecommendationsNotification(notification: NotificationDto): boolean {
+    const text = `${notification.title || ''} ${notification.content || ''} ${notification.message || ''}`.toLowerCase();
+    return text.includes('new tour')
+      || text.includes('nove ture')
+      || text.includes('preporuk')
+      || text.includes('recommend');
+  }
+
   onNotificationClick(notification: NotificationDto): void {
     this.notificationService.markAsRead(notification.id).subscribe(() => {
       this.refreshNotifications();
     });
+
+    if (this.isRecommendationsNotification(notification)) {
+      this.openPreferencesRecommendations();
+      return;
+    }
 
     const problemId = notification.referenceId;
     if (!problemId) {
