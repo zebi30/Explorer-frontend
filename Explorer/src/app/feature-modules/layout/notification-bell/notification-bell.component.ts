@@ -136,8 +136,14 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   private setNotifications(notifications: NotificationDto[]): void {
-    this.notifications = notifications;
-    this.unreadCount = notifications.filter(n => n.status === 'Unread').length;
+
+    const filtered = (notifications || []).filter(n => {
+      const content = (n.content || '').toLowerCase();
+      return !content.includes('new message');
+    });
+
+    this.notifications = filtered;
+    this.unreadCount = filtered.filter(n => n.status === 'Unread').length;
     this.visibleCount = Math.min(this.pageSize, notifications.length);
   }
 
