@@ -235,14 +235,45 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
       ? `${blog.location.city}, ${blog.location.country}` 
       : '';
     
+    // Parse description to extract text and images
+    let extractedText = '';
+    let extractedImage = '';
+    
+    try {
+      const content = JSON.parse(blog.description);
+      if (Array.isArray(content)) {
+        // Extract text from content blocks
+        const textBlocks = content
+          .filter((block: any) => block.type === 'text' && block.content)
+          .map((block: any) => {
+            // Strip HTML tags for preview
+            return block.content.replace(/<[^>]*>/g, '');
+          });
+        extractedText = textBlocks.join(' ').substring(0, 150);
+        
+        // Extract first image from content blocks
+        const imageBlock = content.find((block: any) => block.type === 'image' && block.content);
+        if (imageBlock) {
+          extractedImage = imageBlock.content;
+        }
+      }
+    } catch (e) {
+      // If description is not JSON, use it as plain text
+      extractedText = blog.description.substring(0, 150);
+    }
+    
+    // Fallback for image: content image > blog.images[0] > default
+    const finalImage = extractedImage || 
+                      (blog.images && blog.images.length > 0 ? blog.images[0] : 'assets/avionTrip.jfif');
+    
     return {
       id: blog.id,
       title: blog.title,
       subtitle: locationText,
-      description: blog.description,
+      description: extractedText || 'No description available',
       author: blog.username,
       date: this.formatDate(blog.createdAt),
-      image: blog.images && blog.images.length > 0 ? blog.images[0] : 'assets/avionTrip.jfif',
+      image: finalImage,
       liked: false
     };
   }

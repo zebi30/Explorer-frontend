@@ -134,8 +134,11 @@ export class ApiInterceptor implements HttpInterceptor {
     if (path.includes('/authoring/tours/public')) {
       return null;
     }
-    if (path.includes('/blog') || path.includes('/blogs') || path.includes('/blog-locations')) {
+    if (path.includes('/blog-locations')) {
       return ['*'];
+    }
+    if (path.includes('/blog') || path.includes('/blogs')) {
+      return ['tourist', 'author', 'administrator'];
     }
     if (path.includes('/tourist/')) {
       return ['tourist'];

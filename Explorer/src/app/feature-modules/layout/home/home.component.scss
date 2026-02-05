@@ -624,7 +624,15 @@
 }
 
 .author { display: inline-flex; align-items: center; gap: 8px; }
-.avatar { width: 28px; height: 28px; border-radius: 999px; background: #d1d5db; }
+.avatar { 
+  width: 28px; 
+  height: 28px; 
+  border-radius: 999px; 
+  background: #d1d5db;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
 .name { color: #334155; font-weight: 600; }
 .date { color: #64748b; font-size: 12px; }
 
