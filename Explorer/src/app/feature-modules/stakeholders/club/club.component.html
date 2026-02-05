@@ -30,8 +30,8 @@
                 </td>
                 <td>{{ club.description }}</td>
                 <td>
-                  <span [class]="club.isActive !== false ? 'status-active' : 'status-closed'">
-                    {{ club.isActive !== false ? 'Active' : 'Closed' }}
+                  <span [class]="club.status === 'Active' ? 'status-active' : 'status-closed'">
+                    {{ club.status }}
                   </span>
                 </td>
                 <td>

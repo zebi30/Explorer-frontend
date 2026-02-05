@@ -145,3 +145,29 @@ button.mat-flat-button.mat-primary {
   border: 1px solid #ddd;
   margin-right: 12px;
 }
+
+button[disabled] {
+    background-color: #e0e0e0 !important; /* Svetlo siva */
+    color: #a0a0a0 !important; 
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+button[disabled] mat-icon {
+    color: #a0a0a0 !important;
+}
+
+.btn-disabled {
+    background-color: #e0e0e0 !important;
+    color: #a0a0a0 !important;
+}
+
+.add-post-section button[mat-flat-button][disabled] {
+    background-color: #e0e0e0 !important;
+    color: #a0a0a0 !important;
+    cursor: not-allowed !important;
+}
+
+.add-post-section button[mat-flat-button][disabled] mat-icon {
+    color: #a0a0a0 !important;
+}
