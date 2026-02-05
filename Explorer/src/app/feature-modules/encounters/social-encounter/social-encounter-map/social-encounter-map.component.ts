@@ -58,6 +58,9 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   currentQuestionIndex = 0; // For pagination
   failedQuizChallengeIds: number[] = []; // Track failed quiz attempts for retry
   
+  // Rules modal state
+  showRulesModal = false;
+  
   // Hidden Location modal state
   showHiddenLocationModal = false;
   hiddenLocationAttempt: any = null;

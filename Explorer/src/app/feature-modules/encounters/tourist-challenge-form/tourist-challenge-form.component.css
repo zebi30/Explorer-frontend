@@ -2,23 +2,22 @@
   padding: 40px 24px;
   max-width: 1400px;
   margin: 0 auto;
-  background: linear-gradient(135deg, var(--color-secondary) 0%, #d4e5f5 100%);
   min-height: 100vh;
   font-family: var(--font-main);
+}
+
+:host {
+  display: block;
+  background: linear-gradient(135deg, #e8f4fc 0%, #fef6f0 50%, #fce8e0 100%);
+  min-height: 100vh;
 }
 
 .form-card {
   background: linear-gradient(135deg, var(--color-primary) 0%, #2c5273 100%);
   border-radius: 16px;
   padding: 40px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   color: white;
-}
-
-.form-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
 }
 
 .form-card h2 {

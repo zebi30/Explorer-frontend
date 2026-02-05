@@ -1,6 +1,108 @@
-h2 {
-  margin-top: 0;
+.details-container {
+  padding: 0;
 }
-p {
-  margin: 0 0 8px 0;
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.details-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+}
+
+.xp-badge {
+  background-color: var(--color-tertiary);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-value {
+  font-size: 15px;
+  color: var(--color-primary);
+  line-height: 1.5;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #e9ecef;
+  color: #666;
+  width: fit-content;
+}
+
+.status-badge.active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #e3f2fd;
+  color: #1565c0;
+  width: fit-content;
+}
+
+.location-value {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+}
+
+.coord {
+  color: var(--color-primary);
+}
+
+.loading-state,
+.error-state {
+  padding: 20px;
+  text-align: center;
+  color: #666;
+}
+
+.error-state {
+  color: #dc3545;
 }
