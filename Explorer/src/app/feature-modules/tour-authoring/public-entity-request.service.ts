@@ -63,6 +63,12 @@ export class PublicEntityRequestService {
     );
   }
 
+  getAllPublicKeyPoints(): Observable<any[]> {
+    return this.http.get<any[]>(
+      environment.apiHost + 'authoring/public-key-points/all'
+    );
+  }
+
   getApprovedFacilities(): Observable<any[]> {
     return this.http.get<any[]>(
       environment.apiHost + 'authoring/public-facilities'

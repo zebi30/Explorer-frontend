@@ -47,6 +47,15 @@ export class BlogService {
     }).pipe(map((response: any) => response.results));
   }
 
+  getPublicBlogs(): Observable<Blog[]> {
+    return this.http.get<any>(environment.apiHost + 'blogs/public', {
+      params: {
+        page: 1,
+        pageSize: 10
+      }
+    }).pipe(map((response: any) => response.results));
+  }
+
   archiveBlog(id: number) {
     return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/archive`, null); 
   }
