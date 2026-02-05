@@ -6,6 +6,7 @@ import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketpl
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
 import { TourExecutionResultDto } from '../model/tour-execution.model';
 import { Problem } from '../model/problem.model';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-problem-list',
@@ -169,6 +170,7 @@ export class ProblemListComponent implements OnInit {
 
   onResolutionChange(updated: Problem): void {
     this.problems = this.problems.map(p => p.id === updated.id ? { ...p, ...updated } : p);
+    this.updatePagedProblems();
     const found = this.problems.find(p => p.id === updated.id);
     if (found) this.selectedProblem = found;
   }
@@ -268,6 +270,13 @@ export class ProblemListComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
+    if (tour.coverImage) {
+      if (tour.coverImage.startsWith('http')) {
+        return tour.coverImage;
+      }
+      return environment.apiRoot.replace(/\/$/, '') + tour.coverImage;
+    }
+
     const imageUrl =
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
