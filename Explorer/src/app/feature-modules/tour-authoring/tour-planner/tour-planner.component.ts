@@ -123,7 +123,25 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     const end = event.end || event.start; 
 
     this.tourPlannerService.update(plannerId, start, end).subscribe({
-        next: () => { console.log('Termin uspešno ažuriran!'); },
+        next: () => {
+            const updated = {
+              ...this.scheduledTours.find(t => t.id === plannerId),
+              id: plannerId,
+              startDate: start?.toISOString?.() ?? start,
+              endDate: end?.toISOString?.() ?? end
+            } as TourPlannerItem;
+
+            this.scheduledTours = this.scheduledTours.map(t =>
+              t.id === plannerId ? updated : t
+            );
+
+            if (this.selectedPlannerItem?.id === plannerId) {
+              this.selectedPlannerItem = updated;
+            }
+
+            this.updateCalendarEvents();
+            console.log('Termin uspešno ažuriran!');
+        },
         error: (err: any) => {
             console.error('Greška pri ažuriranju:', err);
             info.revert(); 
