@@ -66,7 +66,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
       this.handleEventChange(info);
     },
 
-    eventClick: (info) => {
+    eventClick: (info: any) => {
       this.handleEventClick(info);
     }
   };
@@ -85,7 +85,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     if (containerEl) {
       new Draggable(containerEl, {
         itemSelector: '.fc-event',
-        eventData: (eventEl) => {
+        eventData: (eventEl: HTMLElement) => {
           return JSON.parse(eventEl.getAttribute('data-event') || '{}');
         }
       });

@@ -7,6 +7,8 @@ export interface ClubPost {
   resourceType?: ResourceType;
   createdAt: Date;
   updatedAt?: Date;
+  authorUsername?: string;
+  authorProfilePicture?: string;
 }
 
 export enum ResourceType {

@@ -1,22 +1,75 @@
 .details-container {
-  padding: 20px;
-  max-width: 900px;
-  margin: 20px auto;
+    max-width: 1000px;
+    margin: 2rem auto;
+    font-family: var(--font-main);
 }
 
-.club-header-card {
-  margin-bottom: 20px;
-  background-color: #f5f5f5;
+.club-hero {
+    height: 350px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 16px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
-mat-card-title h1 {
-  font-size: 2.5em;
-  margin-bottom: 10px;
+.hero-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0; top: 0;
+    background: linear-gradient(to top, var(--color-primary) 0%, transparent 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 2.5rem;
+    border-radius: 16px;
 }
 
-mat-card-subtitle {
-  font-size: 1.1em;
-  color: #666;
+.hero-content h1 {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    color: white;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.status-badge.active {
+    background-color: #4caf50;
+    color: white;
+}
+
+.status-badge.closed {
+    background-color: #f44336;
+    color: white;
+}
+
+.gallery-grid {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    overflow-x: auto;
+}
+
+.gallery-item img {
+    height: 120px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.gallery-item img:hover {
+    border-color: var(--color-tertiary);
+}
+
+.add-post-section button[mat-flat-button] {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
 }
 .membership-action-bar {
     margin: 20px 0;

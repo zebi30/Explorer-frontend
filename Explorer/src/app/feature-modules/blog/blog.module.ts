@@ -27,6 +27,7 @@ import { BlogBookmarkedComponent } from './blog-bookmarked/blog-bookmarked.compo
   ],
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     RouterModule,    
     MaterialModule,

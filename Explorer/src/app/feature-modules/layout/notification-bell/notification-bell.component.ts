@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { interval, Subscription } from 'rxjs';
+import { EMPTY, interval, Subscription } from 'rxjs';
 import { startWith, switchMap, take } from 'rxjs/operators';
 import { NotificationService } from 'src/app/shared/notification.service';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
@@ -19,6 +19,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   pageSize: number = 10;
   visibleCount: number = 10;
   private pollSubscription: Subscription;
+  private refreshSubscription: Subscription;
 
   constructor(
     private notificationService: NotificationService,

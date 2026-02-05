@@ -43,7 +43,8 @@ import { ImageUrlPipe } from 'src/app/shared/pipes/image-url.pipe';
     StakeholdersRoutingModule,
     MaterialModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    MatAutocompleteModule
     ],
   exports: [
     ClubComponent,

@@ -1,22 +1,49 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { TourExecutionService } from 'src/app/feature-modules/tour-execution/tour-execution.service';
+import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketplace.service';
+import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
+import { TourExecutionResultDto } from '../model/tour-execution.model';
 import { Problem } from '../model/problem.model';
 import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-problem-list',
   templateUrl: './problem-list.component.html',
-  styleUrls: ['./problem-list.component.css'],
+  styleUrls: ['./problem-list.component.scss'],
 })
 export class ProblemListComponent implements OnInit {
   problems: Problem[] = [];
+  pagedProblems: Problem[] = [];
+  problemPageSize = 10;
+  problemCurrentPage = 1;
+  problemTotalPages = 1;
+  tours: Tour[] = [];
+  filteredTours: Tour[] = [];
+  pagedTours: Tour[] = [];
+  currentPage = 1;
+  readonly pageSize = 3;
+  totalPages = 1;
+  searchText = '';
+  loadingTours = false;
   selectedProblem!: Problem;
+  selectedTour: Tour | null = null;
   shouldRenderProblemForm: boolean = false;
   shouldEdit: boolean = false;
+  isViewOnly = false;
   selectedProblemId: number | null = null;
   initialProblemId: number | null = null;
-
-  constructor(private service: TourExecutionService, private route: ActivatedRoute) {}
+  private readonly fallbackImages = [
+    'assets/tours/Veneciji.jfif',
+    'assets/tours/Indija.jfif',
+    'assets/tours/Crkva.jpg'
+  ];
+  constructor(
+    private service: TourExecutionService,
+    private marketplaceService: MarketplaceService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
@@ -24,6 +51,7 @@ export class ProblemListComponent implements OnInit {
       this.initialProblemId = problemId ? +problemId : null;
     });
     this.getProblems();
+    this.loadExecutedTours();
   }
 
   onSelectProblem(problemId: number): void {
@@ -43,7 +71,13 @@ export class ProblemListComponent implements OnInit {
   getProblems(): void {
     this.service.getProblems().subscribe({
       next: (result) => {
-        this.problems = result;
+        this.problems = (result || []).sort((a, b) => {
+          const aTime = new Date(a.reportedAt).getTime();
+          const bTime = new Date(b.reportedAt).getTime();
+          return bTime - aTime;
+        });
+        this.problemCurrentPage = 1;
+        this.updatePagedProblems();
         this.selectInitialProblemIfPresent();
       },
       error: (err) => {
@@ -79,17 +113,59 @@ export class ProblemListComponent implements OnInit {
     this.selectedProblem = problem;
     this.shouldRenderProblemForm = true;
     this.shouldEdit = true;
+    this.selectedTour = this.tours.find(tour => tour.id === problem.tourId) || null;
+  }
+
+  onViewClicked(problem: Problem): void {
+    this.selectedProblem = problem;
+    this.selectedTour = this.tours.find(tour => tour.id === problem.tourId) || null;
+    this.shouldEdit = false;
+    this.isViewOnly = true;
+    this.shouldRenderProblemForm = true;
   }
 
   onAddClicked(): void {
     this.selectedProblem = {} as Problem;
     this.shouldEdit = false;
+    this.selectedTour = null;
+    this.isViewOnly = false;
     this.shouldRenderProblemForm = true;
   }
 
   onProblemUpdated(): void {
     this.shouldRenderProblemForm = false;
+    this.selectedTour = null;
+    this.isViewOnly = false;
     this.getProblems();
+  }
+
+  updatePagedProblems(): void {
+    const total = this.problems.length;
+    this.problemTotalPages = Math.max(1, Math.ceil(total / this.problemPageSize));
+    if (this.problemCurrentPage > this.problemTotalPages) {
+      this.problemCurrentPage = this.problemTotalPages;
+    }
+    const start = (this.problemCurrentPage - 1) * this.problemPageSize;
+    this.pagedProblems = this.problems.slice(start, start + this.problemPageSize);
+  }
+
+  nextProblemPage(): void {
+    if (this.problemCurrentPage >= this.problemTotalPages) return;
+    this.problemCurrentPage += 1;
+    this.updatePagedProblems();
+  }
+
+  prevProblemPage(): void {
+    if (this.problemCurrentPage <= 1) return;
+    this.problemCurrentPage -= 1;
+    this.updatePagedProblems();
+  }
+
+  closeProblemForm(): void {
+    this.shouldRenderProblemForm = false;
+    this.selectedTour = null;
+    this.shouldEdit = false;
+    this.isViewOnly = false;
   }
 
   onResolutionChange(updated: Problem): void {

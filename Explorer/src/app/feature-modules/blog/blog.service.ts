@@ -65,24 +65,8 @@ export class BlogService {
     (
       environment.apiHost + `blogs/${id}/comments`
     );
-  updateBlogDescription(id: number, newDescription: string) {
-    return this.http.patch<Blog>(environment.apiHost + `blogs/${id}/description`, { newDescription });
   }
 
-  getComments(id: number): Observable<Comment[]>
-  {
-    return this.http.get<Comment[]>
-    (
-      environment.apiHost + `blogs/${id}/comments`
-    );
-  }
-
-  addComment(id: number, dto: { text: string }): Observable<Comment>
-  {
-    return this.http.post<Comment>
-    (
-      environment.apiHost + `blogs/${id}/comments`, dto
-    );
   addComment(id: number, dto: { text: string }): Observable<Comment>
   {
     return this.http.post<Comment>
@@ -114,21 +98,10 @@ export class BlogService {
       payload,
       { headers: { 'Content-Type': 'application/json' } }
     );
-  voteBlog(blogId: number, type: 1 | -1 | null): Observable<VoteResponse> {
-    const payload = { voteType: type };
-    return this.http.post<VoteResponse>(
-      `${environment.apiHost}blogs/${blogId}/vote`,
-      payload,
-      { headers: { 'Content-Type': 'application/json' } }
-    );
   }
 
   removeVote(blogId: number): Observable<VoteResponse> {
     return this.http.delete<VoteResponse>(`${environment.apiHost}blogs/${blogId}/vote`);
-  }
-
-  getVotes(blogId: number): Observable<VoteResponse> {
-    return this.http.get<VoteResponse>(`${environment.apiHost}blogs/${blogId}/votes`);
   }
 
   getVotes(blogId: number): Observable<VoteResponse> {

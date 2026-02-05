@@ -5,6 +5,11 @@ import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service'; 
+import { SocialEncounterService } from '../../encounters/social-encounter/social-encounter.service';
+import { TouristXpProfileDto } from '../../encounters/social-encounter/social-encounter.model';
+import { Subject } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
@@ -15,12 +20,17 @@ import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/pu
 @Component({
   selector: 'xp-profile',
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css']
+  styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   
   profile: UserProfileDto;
+  profileLoading = false;
+  profileError = false;
   isEditing: boolean = false;
+  xpProfile?: TouristXpProfileDto; 
+  isTourist = false;
+  private destroy$ = new Subject<void>();
   followersCount: number = 0;
   followingCount: number = 0;
   posts: ProfilePost[] = [];
@@ -139,6 +149,8 @@ export class ProfileComponent implements OnInit {
   }
 
   getProfile(): void {
+    this.profileLoading = true;
+    this.profileError = false;
     this.stakeholdersService.getProfile().subscribe({
       next: (profile: UserProfileDto) => {
         this.profile = profile;
@@ -225,6 +237,18 @@ export class ProfileComponent implements OnInit {
         });
       }
     });
+  }
+
+  onCreateChallenge(): void {
+    if (!this.xpProfile?.canCreateEncounters) {
+      this.snackBar.open('You need to reach level 10 to create challenges!', 'Close', {
+        duration: 3000,
+      });
+      return;
+    }
+    
+    // Navigate to challenge creation
+    this.router.navigate(['/encounters/create']);
   }
 
   loadStats(userId: number): void {

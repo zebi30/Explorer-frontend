@@ -90,10 +90,15 @@ export class ClubPostListComponent implements OnInit {
   }
 
   isAuthor(authorId: number): boolean {
-    return this.user.id === authorId;
+    return this.user?.id === authorId;
   }
 
   isClubOwner(): boolean {
-    return this.club?.ownerId === this.user.id;
+    return this.club?.ownerId === this.user?.id;
+  }
+
+  navigateToResource(post: any): void {
+    const path = post.resourceType === 0 ? '/published-tours' : '/blog';
+    this.router.navigate([path, post.resourceId]);
   }
 }

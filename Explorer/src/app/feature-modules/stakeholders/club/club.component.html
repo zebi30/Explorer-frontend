@@ -55,15 +55,15 @@
           </table>
         </div>
 
-        <div class="form-wrapper" *ngIf="shouldRenderClubForm">
-
-            <h3>{{ shouldEdit ? 'Edit Club' : 'Create New Club' }}</h3>
-            <xp-club-form 
-                [club]="selectedClub" 
-                [shouldEdit]="shouldEdit" 
-                (clubUpdated)="getClubs()">
-            </xp-club-form>
+        <div *ngIf="clubs.length === 0" class="empty-state">
+          <mat-icon>groups</mat-icon>
+          <h3 class="h3">No clubs yet</h3>
+          <p class="p">Start a club to connect with other explorers.</p>
+          <button mat-raised-button color="primary" routerLink="/club-form">
+            Create your first club
+          </button>
         </div>
-
+      </mat-card>
     </div>
+  </div>
 </div>
