@@ -349,7 +349,8 @@ setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
     const iconColors: { [key: string]: string } = {
       'Social': 'blue',
       'Misc': 'orange',
-      'Location': 'green'
+      'Location': 'green',
+      'Quiz': 'violet'
     };
     const color = iconColors[type] || 'red';
     

@@ -1,10 +1,10 @@
 import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { KeyPoint } from '../model/key-point.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
 import { ActivatedRoute } from '@angular/router';
 import { MapComponent } from 'src/app/shared/map/map.component'; 
-import { TravelType } from '../model/tour.model';
+import { TravelType, TourStatus } from '../model/tour.model';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { PublicEntityRequestService } from '../../public-entity-request.service';
 import { EntityType } from '../../model/public-entity-request.model';
@@ -18,7 +18,8 @@ import { AuthService } from 'src/app/infrastructure/auth/auth.service';
   styleUrls: ['./tour-key-points.component.css']
 })
 export class TourKeyPointsComponent implements OnInit, AfterViewInit {
-  @Input() tourId!: number; 
+  @Input() tourId!: number;
+  @Input() tourStatus?: TourStatus;
   keyPoints: KeyPoint[] = [];
   tourDistance: number = 0;
   tourDurations: { travelType: number | string, minutes: number }[] = [];
@@ -47,15 +48,21 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
   selectedChallengeFile: File | null = null;
   currentUserId: number = 0;
 
+  // Quiz-specific properties
+  quizAudioFile: File | null = null;
+  String = String; // Expose String to template
+
   challengeForm = new FormGroup({
     title: new FormControl('', [Validators.required]),
     description: new FormControl('', [Validators.required]),
     xp: new FormControl(100, [Validators.required, Validators.min(1)]),
-    type: new FormControl<'Social' | 'Location' | 'Misc'>('Location', [Validators.required]),
+    type: new FormControl<'Social' | 'Location' | 'Misc' | 'Quiz'>('Location', [Validators.required]),
     isRequiredForSecret: new FormControl(false, [Validators.required]),
     activationRadiusMeters: new FormControl(50, [Validators.min(1)]), // Validators added dynamically
     requiredNumberOfPeople: new FormControl(3, [Validators.min(1)]),  // Validators added dynamically
     socialRadiusMeters: new FormControl(100, [Validators.min(1)]),    // Validators added dynamically
+    minimumCorrectAnswers: new FormControl(1, [Validators.min(1)]),
+    quizQuestions: new FormArray([])
   });
 
   @ViewChild(MapComponent) mapComponent!: MapComponent;
@@ -79,7 +86,8 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     private sanitizer: DomSanitizer,
     private publicEntityRequestService: PublicEntityRequestService,
     private encountersService: EncountersService,
-    private authService: AuthService
+    private authService: AuthService,
+    private fb: FormBuilder
   ) {
     this.authService.user$.subscribe(user => {
       this.currentUserId = user.id;
@@ -93,6 +101,11 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     // Setup dynamic validators based on challenge type
     this.challengeForm.get('type')?.valueChanges.subscribe(type => {
       this.updateChallengeFormValidators(type);
+      
+      // Open Quiz modal when Quiz type is selected
+      if (type === 'Quiz') {
+        this.openQuizModal();
+      }
     });
   }
 
@@ -491,6 +504,12 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
   // Challenge Creation Methods
   openChallengeForm(keyPoint: KeyPoint): void {
+    // Check if tour is published
+    if (this.tourStatus !== TourStatus.Confirmed) {
+      alert('⚠️ You must publish the tour before adding challenges. Challenges will only be visible to tourists after the tour is published.');
+      return;
+    }
+    
     this.selectedKeyPointForChallenge = keyPoint;
     console.log('Selected KeyPoint for challenge:', keyPoint);
     console.log('Longitude:', keyPoint.longitude, 'Type:', typeof keyPoint.longitude);
@@ -511,7 +530,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     this.updateChallengeFormValidators('Location');
   }
 
-  updateChallengeFormValidators(type: 'Social' | 'Location' | 'Misc' | null): void {
+  updateChallengeFormValidators(type: 'Social' | 'Location' | 'Misc' | 'Quiz' | null): void {
     const activationRadiusControl = this.challengeForm.get('activationRadiusMeters');
     const requiredPeopleControl = this.challengeForm.get('requiredNumberOfPeople');
     const socialRadiusControl = this.challengeForm.get('socialRadiusMeters');
@@ -529,7 +548,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       requiredPeopleControl?.setValidators([Validators.required, Validators.min(1)]);
       socialRadiusControl?.setValidators([Validators.required, Validators.min(1)]);
     }
-    // Misc type doesn't require any radius fields
+    // Misc and Quiz types don't require any radius fields
 
     // Update validity
     activationRadiusControl?.updateValueAndValidity();
@@ -664,15 +683,21 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     this.service.createKeyPointChallenge(this.selectedKeyPointForChallenge.id, formData).subscribe({
       next: (challenge: ChallengeDto) => {
         console.log('✅ Challenge created successfully:', challenge);
-        alert(`Challenge "${challenge.title}" created successfully for ${this.selectedKeyPointForChallenge?.name}!`);
         
-        // Ažuriraj broj izazova za ovu ključnu tačku
-        if (this.selectedKeyPointForChallenge && this.selectedKeyPointForChallenge.id) {
-          const currentCount = this.challengeCountMap.get(this.selectedKeyPointForChallenge.id) || 0;
-          this.challengeCountMap.set(this.selectedKeyPointForChallenge.id, currentCount + 1);
+        // If Quiz type, create Quiz content
+        if (this.challengeForm.value.type === 'Quiz' && challenge.id) {
+          this.createQuizContent(challenge.id);
+        } else {
+          alert(`Challenge "${challenge.title}" created successfully for ${this.selectedKeyPointForChallenge?.name}!`);
+          
+          // Ažuriraj broj izazova za ovu ključnu tačku
+          if (this.selectedKeyPointForChallenge && this.selectedKeyPointForChallenge.id) {
+            const currentCount = this.challengeCountMap.get(this.selectedKeyPointForChallenge.id) || 0;
+            this.challengeCountMap.set(this.selectedKeyPointForChallenge.id, currentCount + 1);
+          }
+          
+          this.closeChallengeForm();
         }
-        
-        this.closeChallengeForm();
       },
       error: (err: any) => {
         console.error('❌ Failed to create challenge');
@@ -762,6 +787,155 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       error: (err) => {
         console.error('Error updating challenge', err);
         alert('Failed to update challenge');
+      }
+    });
+  }
+
+  // Quiz-specific methods
+  openQuizModal(): void {
+    // Initialize quiz form with one question when Quiz is selected
+    if (this.quizQuestions.length === 0) {
+      this.addQuizQuestion();
+    }
+  }
+
+  get quizQuestions(): FormArray {
+    return this.challengeForm.get('quizQuestions') as FormArray;
+  }
+
+  getAnswerOptions(questionIndex: number): FormArray {
+    return this.quizQuestions.at(questionIndex).get('answerOptions') as FormArray;
+  }
+
+  addQuizQuestion(): void {
+    if (this.quizQuestions.length >= 3) return;
+
+    const questionGroup = this.fb.group({
+      questionText: ['', Validators.required],
+      answerOptions: this.fb.array([
+        this.createAnswerOption(),
+        this.createAnswerOption(),
+        this.createAnswerOption(),
+        this.createAnswerOption()
+      ])
+    });
+
+    this.quizQuestions.push(questionGroup);
+  }
+
+  removeQuizQuestion(index: number): void {
+    this.quizQuestions.removeAt(index);
+    
+    // Update minimum correct answers if needed
+    const minCorrect = this.challengeForm.get('minimumCorrectAnswers')?.value;
+    if (minCorrect && minCorrect > this.quizQuestions.length) {
+      this.challengeForm.patchValue({ minimumCorrectAnswers: this.quizQuestions.length });
+    }
+  }
+
+  createAnswerOption(): FormGroup {
+    return this.fb.group({
+      text: ['', Validators.required],
+      isCorrect: [false]
+    });
+  }
+
+  onQuizAudioSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.quizAudioFile = file;
+    }
+  }
+
+  removeQuizAudio(): void {
+    this.quizAudioFile = null;
+    console.log('🗑️ Quiz audio removed');
+  }
+
+  createQuizContent(challengeId: number): void {
+    console.log('🎯 Creating Quiz content for challenge ID:', challengeId);
+    
+    // NEW FORMAT: Send answerOptions as array of objects with text and isCorrect
+    // IMPORTANT: isCorrect must be explicit boolean (true/false), NOT null or undefined
+    const questions = this.quizQuestions.value.map((q: any) => ({
+      text: q.questionText,
+      answerOptions: q.answerOptions.map((a: any) => ({
+        text: a.text,
+        isCorrect: a.isCorrect === true ? true : false  // Explicit boolean conversion
+      }))
+    }));
+
+    // Validate that all questions have at least one correct answer
+    const invalidQuestion = questions.find((q: any) => 
+      !q.answerOptions.some((a: any) => a.isCorrect === true)
+    );
+    if (invalidQuestion) {
+      alert('Each question must have at least one correct answer marked!');
+      return;
+    }
+
+    // Upload audio if exists, otherwise send quiz data directly
+    if (this.quizAudioFile) {
+      this.uploadQuizAudio(challengeId, questions);
+    } else {
+      this.sendQuizData(challengeId, questions, null);
+    }
+  }
+
+  uploadQuizAudio(challengeId: number, questions: any[]): void {
+    console.log('📤 Uploading audio file:', this.quizAudioFile!.name);
+
+    this.encountersService.uploadQuizAudio(this.quizAudioFile!, challengeId).subscribe({
+      next: (response) => {
+        console.log('✅ Audio uploaded successfully:', response.audioPath);
+        this.sendQuizData(challengeId, questions, response.audioPath);
+      },
+      error: (err) => {
+        console.error('❌ Failed to upload audio:', err);
+        alert('Failed to upload audio file. Creating quiz without audio.');
+        this.sendQuizData(challengeId, questions, null);
+      }
+    });
+  }
+
+  sendQuizData(challengeId: number, questions: any[], audioPath: string | null): void {
+    const quizDto = {
+      challengeId: challengeId,
+      minimumCorrectAnswers: this.challengeForm.value.minimumCorrectAnswers || 1,
+      audioStoryPath: audioPath,
+      questions: questions
+    };
+
+    console.log('📤 Sending Quiz DTO:', quizDto);
+
+    this.encountersService.createQuizEncounter(quizDto).subscribe({
+      next: (quiz) => {
+        console.log('✅ Quiz content created successfully:', quiz);
+        alert(`Quiz challenge created successfully for ${this.selectedKeyPointForChallenge?.name}!`);
+        
+        // Ažuriraj broj izazova
+        if (this.selectedKeyPointForChallenge && this.selectedKeyPointForChallenge.id) {
+          const currentCount = this.challengeCountMap.get(this.selectedKeyPointForChallenge.id) || 0;
+          this.challengeCountMap.set(this.selectedKeyPointForChallenge.id, currentCount + 1);
+        }
+        
+        this.closeChallengeForm();
+      },
+      error: (err) => {
+        console.error('❌ Failed to create Quiz content:', err);
+        console.error('❌ Error details:', {
+          status: err.status,
+          message: err.error,
+          traceId: err.traceId
+        });
+        
+        if (err.status === 400) {
+          alert('Failed to create Quiz: ' + (err.error?.title || err.error?.message || 'Invalid quiz data. Please check all fields and try again.'));
+        } else {
+          alert('Challenge created but failed to save Quiz content. Please edit the challenge and try again.');
+        }
+        
+        this.closeChallengeForm();
       }
     });
   }
