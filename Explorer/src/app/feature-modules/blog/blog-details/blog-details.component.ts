@@ -513,5 +513,9 @@ export class BlogDetailsComponent implements OnInit {
       });
     }
   }
+
+  isOwnComment(comment: any): boolean {
+    return comment.userId === this.currentUser?.id;
+  }
   
 }
