@@ -94,7 +94,7 @@
         <h4>Completed Key Points ({{ completedKeyPoints.length }})</h4>
         <div class="header-buttons">
           <button mat-raised-button color="primary" (click)="viewAvailableChallenges()" 
-                  *ngIf="hasRequiredChallenges()" class="view-challenges-btn">
+                  *ngIf="hasAnyChallenges()" class="view-challenges-btn">
             <mat-icon>emoji_events</mat-icon>
             View Challenges
           </button>
@@ -209,11 +209,11 @@
     </div>
     
     <div class="modal-body">
-      <p class="challenges-intro" *ngIf="hasRequiredChallenges()">
+      <p class="challenges-intro" *ngIf="hasRequiredChallengesForCurrentKeyPoint()">
         ⚠️ <strong>Complete required challenges to unlock the secret!</strong>
       </p>
-      <p class="challenges-intro" *ngIf="!hasRequiredChallenges()">
-        You've reached a key point with optional challenges!
+      <p class="challenges-intro" *ngIf="!hasRequiredChallengesForCurrentKeyPoint()">
+        🎉 <strong>Secret already unlocked!</strong> These are optional challenges you can complete for extra XP.
       </p>
       
       <div class="challenge-card" *ngFor="let challenge of availableChallenges">
@@ -254,7 +254,7 @@
       <button mat-raised-button color="accent" 
               (click)="unlockSecret()" 
               [disabled]="!canUnlockSecret()"
-              *ngIf="currentKeyPointId">
+              *ngIf="currentKeyPointId && hasRequiredChallengesForCurrentKeyPoint()">
         <mat-icon>lock_open</mat-icon>
         {{ canUnlockSecret() ? 'Unlock Secret' : 'Complete Required Challenges First' }}
       </button>

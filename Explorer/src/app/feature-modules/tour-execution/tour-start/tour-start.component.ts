@@ -55,6 +55,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   displayedSecretKeyPointIds: Set<number> = new Set(); // Track which secrets were already displayed
   displayedChallengesModalKeyPointIds: Set<number> = new Set(); // Track which key points already had challenges modal shown
   keyPointsWithPendingChallenges: Set<number> = new Set(); // Track key points with incomplete required challenges
+  keyPointChallengesMap: Map<number, ChallengeDto[]> = new Map(); // Čuva challenges za svaku ključnu tačku
   
   private get displayedSecretsStorageKey(): string {
     if (!this.tourExecution || !this.tourExecution.id) {
@@ -615,7 +616,10 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         this.availableChallenges = challenges || [];
         this.currentKeyPointId = keyPointId;
         
+        // Sačuvaj challenges u Map za ovu ključnu tačku
         if (challenges && challenges.length > 0) {
+          this.keyPointChallengesMap.set(keyPointId, challenges);
+          
           // Log details about each challenge
           challenges.forEach((ch, index) => {
             console.log(`Challenge ${index + 1}:`, {
@@ -637,12 +641,20 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
           console.log('🔒 Has required challenges - checking completion status...');
           this.checkAndDisplaySecretIfReady();
         } else {
-          // NEMA obaveznih izazova - prikaži tajnu odmah
-          console.log('✅ No required challenges - showing secret immediately');
-          this.displayPendingSecret();
-          // NE prikazuj modal jer nema obaveznih izazova - tajna je već otključana
-          this.showChallengesNotification = false;
-          // Ukloni iz pending jer je već otključana
+          // NEMA obaveznih izazova
+          if (this.availableChallenges.length > 0) {
+            // Ali IMA običnih izazova - prikaži modal da korisnik može da ih uradi
+            console.log('📋 No required challenges, but has optional challenges - showing modal');
+            this.showChallengesNotification = true;
+            // Prikaži tajnu odmah jer nema obaveznih uslova
+            this.displayPendingSecret();
+          } else {
+            // NEMA nikakvih izazova - samo prikaži tajnu
+            console.log('✅ No challenges at all - showing secret immediately');
+            this.displayPendingSecret();
+            this.showChallengesNotification = false;
+          }
+          // Ukloni iz pending jer tajna je već otključana
           if (this.currentKeyPointId) {
             this.keyPointsWithPendingChallenges.delete(this.currentKeyPointId);
           }
@@ -719,8 +731,63 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   viewAvailableChallenges(): void {
-    // Prvo proveri da li postoji key point sa pending challenges (prioritet)
+    // Prvo proveri da li postoji currentKeyPointId (najnoviji sa challenges)
     let keyPointId: number | null = null;
+    
+    if (this.currentKeyPointId && this.availableChallenges && this.availableChallenges.length > 0) {
+      // Već imamo učitane izazove za trenutni key point - samo prikaži modal
+      keyPointId = this.currentKeyPointId;
+      console.log('✅ Using current key point with challenges:', keyPointId);
+      this.showChallengesNotification = true;
+      return;
+    }
+    
+    // Proveri da li ima sačuvanih challenges u Map (optional challenges koji nisu completovani)
+    if (this.keyPointChallengesMap.size > 0) {
+      // Uzmi poslednji (najnoviji) key point iz Map-a
+      const keyPointIds = Array.from(this.keyPointChallengesMap.keys());
+      keyPointId = keyPointIds[keyPointIds.length - 1];
+      
+      // Učitaj challenges iz Map-a
+      const savedChallenges = this.keyPointChallengesMap.get(keyPointId);
+      if (savedChallenges) {
+        this.currentKeyPointId = keyPointId;
+        this.availableChallenges = savedChallenges;
+        console.log('✅ Loaded challenges from Map for key point:', keyPointId);
+        
+        // Osveži listu završenih challenges da se filtiraju completovani
+        this.encountersService.getCompletedEncounters().subscribe({
+          next: (completedEncounters: any[]) => {
+            this.completedChallengeIds = completedEncounters
+              .map(e => e.encounterId || e.challengeId || e.id)
+              .filter(id => id);
+            
+            // Proveri da li su SVI challenges iz Map-a završeni
+            const allCompleted = this.availableChallenges.every(ch => 
+              this.completedChallengeIds.includes(ch.id!)
+            );
+            
+            if (allCompleted) {
+              // Svi su završeni - ukloni iz Map-a
+              this.keyPointChallengesMap.delete(keyPointId!);
+              console.log('✅ All challenges completed, removed from Map');
+              
+              // Proveri da li ima drugih key points sa challenges
+              if (this.keyPointChallengesMap.size > 0 || this.keyPointsWithPendingChallenges.size > 0) {
+                // Ima drugih - rekurzivno pozovi ponovo
+                this.viewAvailableChallenges();
+              } else {
+                alert('All challenges completed! Great job! 🎉');
+              }
+            } else {
+              // Ima nezavršenih - prikaži modal
+              this.showChallengesNotification = true;
+            }
+          }
+        });
+        return;
+      }
+    }
     
     if (this.keyPointsWithPendingChallenges.size > 0) {
       // Uzmi prvi key point sa pending challenges
@@ -779,12 +846,23 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       return false;
     }
     
-    // Proveri da li ima key points sa pending izazovima
+    // Proveri da li ima key points sa pending REQUIRED izazovima
     if (this.keyPointsWithPendingChallenges.size > 0) {
       return true;
     }
     
-    // Proveri da li ima completed key points čije tajne nisu prikazane
+    // Proveri da li trenutno ima REQUIRED izazova za currentKeyPointId
+    if (this.availableChallenges && this.availableChallenges.length > 0 && this.currentKeyPointId) {
+      const requiredChallenges = this.availableChallenges.filter(c => c.isRequiredForSecret);
+      // Ako ima required challenges, vrati true - ima ih za prikaz
+      if (requiredChallenges.length > 0) {
+        return true;
+      }
+      // Ako nema required challenges, ali ima optional - NE vraćaj true, samo opcional
+      // Padni kroz na sledeću proveru
+    }
+    
+    // Proveri da li ima completed key points čije tajne nisu prikazane (required challenges)
     return this.completedKeyPoints.some(kp => {
       const keyPointId = kp.keyPointId;
       // Ako tajna nije u displayedSecretKeyPointIds, znači da postoje obavezni izazovi koji nisu završeni
@@ -821,6 +899,33 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // Proveri da li su svi obavezni izazovi završeni
     return requiredChallenges.every(ch => this.completedChallengeIds.includes(ch.id!));
+  }
+  
+  hasRequiredChallengesForCurrentKeyPoint(): boolean {
+    // Vraća true samo ako postoje REQUIRED izazovi za trenutni key point
+    const requiredChallenges = this.availableChallenges.filter(c => c.isRequiredForSecret);
+    return requiredChallenges.length > 0;
+  }
+  
+  hasAnyChallenges(): boolean {
+    // Vraća true ako ima BILO KAKVIH izazova (required ili optional) za prikaz
+    // Proveri trenutne challenges
+    if (this.availableChallenges && this.availableChallenges.length > 0 && this.currentKeyPointId != null) {
+      return true;
+    }
+    
+    // Proveri da li ima sačuvanih challenges u Map
+    if (this.keyPointChallengesMap.size > 0) {
+      return true;
+    }
+    
+    // Proveri pending challenges
+    if (this.keyPointsWithPendingChallenges.size > 0) {
+      return true;
+    }
+    
+    // Proveri locked secrets
+    return this.completedKeyPoints.some(kp => !this.displayedSecretKeyPointIds.has(kp.keyPointId));
   }
   
   checkAndDisplaySecretIfReady(): void {
@@ -967,7 +1072,19 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
       
       // Zatvori challenges modal
       this.showChallengesNotification = false;
-      this.availableChallenges = [];
+      
+      // NE BRIŠEMO availableChallenges i currentKeyPointId ako ima challenges za prikaz
+      // Proveri da li svi challenges za ovaj key point su optional (nisu required)
+      const hasOnlyOptionalChallenges = this.availableChallenges.length > 0 && 
+        this.availableChallenges.every(c => !c.isRequiredForSecret);
+      
+      if (!hasOnlyOptionalChallenges) {
+        // Ako ima required challenges ili nema challenges uopšte, očisti
+        this.availableChallenges = [];
+        this.currentKeyPointId = null;
+      }
+      // Ako su SVI challenges optional, čuvamo ih za "View Challenges" dugme
+      
       this.pendingSecretData = null;
       
       // Osveži progress da se ažurira UI
@@ -975,7 +1092,6 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         this.checkProgress();
       }, 500);
       
-      this.currentKeyPointId = null;
       return;
     }
     
@@ -1010,15 +1126,22 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
 
           // Zatvori challenges modal
           this.showChallengesNotification = false;
-          this.availableChallenges = [];
+          
+          // NE BRIŠEMO availableChallenges i currentKeyPointId ako ima optional challenges
+          const hasOnlyOptionalChallenges = this.availableChallenges.length > 0 && 
+            this.availableChallenges.every(c => !c.isRequiredForSecret);
+          
+          if (!hasOnlyOptionalChallenges) {
+            this.availableChallenges = [];
+            this.currentKeyPointId = null;
+          }
+          
           this.pendingSecretData = null;
           
           // Osveži progress da se ažurira UI
           setTimeout(() => {
             this.checkProgress();
           }, 500);
-          
-          this.currentKeyPointId = null;
         },
         error: (err) => {
           console.error('❌ Error unlocking secret:', err);
@@ -1048,15 +1171,22 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
               this.keyPointsWithPendingChallenges.delete(this.currentKeyPointId!);
               
               this.showChallengesNotification = false;
-              this.availableChallenges = [];
+              
+              // NE BRIŠEMO availableChallenges i currentKeyPointId ako ima optional challenges
+              const hasOnlyOptionalChallenges = this.availableChallenges.length > 0 && 
+                this.availableChallenges.every(c => !c.isRequiredForSecret);
+              
+              if (!hasOnlyOptionalChallenges) {
+                this.availableChallenges = [];
+                this.currentKeyPointId = null;
+              }
+              
               this.pendingSecretData = null;
               
               // Osveži progress da se ažurira UI
               setTimeout(() => {
                 this.checkProgress();
               }, 500);
-              
-              this.currentKeyPointId = null;
             } else {
               alert('Error: Secret not found. Key point may not be completed yet.');
             }

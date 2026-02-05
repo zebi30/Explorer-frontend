@@ -147,6 +147,7 @@
           <mat-option value="Location">Hidden Location</mat-option>
           <mat-option value="Social">Social</mat-option>
           <mat-option value="Misc">Miscellaneous</mat-option>
+          <mat-option value="Quiz">Quiz</mat-option>
         </mat-select>
       </mat-form-field>
 
@@ -179,6 +180,77 @@
         <mat-hint>Radius within which tourists can join the social encounter</mat-hint>
         <mat-error *ngIf="challengeForm.get('socialRadiusMeters')?.hasError('min')">At least 1 meter required</mat-error>
       </mat-form-field>
+
+      <!-- Quiz-specific fields -->
+      <div *ngIf="challengeForm.get('type')?.value === 'Quiz'" class="quiz-section" style="margin-bottom: 20px;">
+        <h4 style="color: #9c27b0; margin-bottom: 16px;">
+          <mat-icon style="vertical-align: middle;">quiz</mat-icon>
+          Quiz Questions (1-3 questions)
+        </h4>
+
+        <!-- Audio upload (optional) -->
+        <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+          <button mat-stroked-button type="button" (click)="quizAudioInput.click()" style="border-color: #9c27b0; color: #9c27b0;">
+            <mat-icon>audiotrack</mat-icon>
+            {{ quizAudioFile ? 'Change' : 'Upload' }} Audio Story (Optional)
+          </button>
+          <input hidden #quizAudioInput type="file" (change)="onQuizAudioSelected($event)" accept="audio/mp3,audio/wav">
+          
+          <span *ngIf="quizAudioFile" style="color: #666;">{{ quizAudioFile.name }}</span>
+          
+          <button *ngIf="quizAudioFile" mat-icon-button type="button" (click)="removeQuizAudio()" 
+                  matTooltip="Remove audio" style="color: #f44336;">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+
+        <!-- Minimum correct answers -->
+        <mat-form-field appearance="outline" style="width: 250px; margin-bottom: 20px;">
+          <mat-label>Minimum Correct Questions (1-3)</mat-label>
+          <input matInput type="number" formControlName="minimumCorrectAnswers" min="1" max="3">
+          <mat-hint>How many questions tourist must answer correctly to pass (max 3)</mat-hint>
+        </mat-form-field>
+
+        <!-- Questions -->
+        <div formArrayName="quizQuestions">
+          <div *ngFor="let questionForm of quizQuestions.controls; let qi = index" [formGroupName]="qi" 
+               style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h5 style="margin: 0; color: #7b1fa2;">Question {{ qi + 1 }}</h5>
+              <button mat-icon-button type="button" (click)="removeQuizQuestion(qi)" *ngIf="quizQuestions.length > 1">
+                <mat-icon color="warn">delete</mat-icon>
+              </button>
+            </div>
+
+            <mat-form-field appearance="outline" style="width: 100%;">
+              <mat-label>Question Text</mat-label>
+              <textarea matInput formControlName="questionText" rows="2"></textarea>
+            </mat-form-field>
+
+            <!-- Answer options -->
+            <div formArrayName="answerOptions">
+              <div *ngFor="let optionForm of getAnswerOptions(qi).controls; let ai = index" [formGroupName]="ai"
+                   style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                <mat-form-field appearance="outline" style="flex: 1;">
+                  <mat-label>Option {{ String.fromCharCode(65 + ai) }}</mat-label>
+                  <input matInput formControlName="text">
+                </mat-form-field>
+                <mat-checkbox formControlName="isCorrect" color="primary">
+                  Correct
+                </mat-checkbox>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add question button -->
+        <button mat-raised-button type="button" (click)="addQuizQuestion()" 
+                [disabled]="quizQuestions.length >= 3"
+                style="background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%); color: white; margin-bottom: 16px;">
+          <mat-icon>add</mat-icon>
+          Add Question
+        </button>
+      </div>
 
       <mat-checkbox formControlName="isRequiredForSecret" style="margin-bottom: 16px;">
         <span style="font-size: 14px;">Required to unlock secret (tourist must complete this challenge)</span>
