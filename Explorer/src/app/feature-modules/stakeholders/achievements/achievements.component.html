@@ -16,7 +16,7 @@
         <div *ngFor="let cat of objectKeys(grouped)" class="achievement-category">
           <h3 class="title-sm">{{ cat }}</h3>
           <div class="achievement-row">
-            <div *ngFor="let a of grouped[cat]" class="achievement-card" [class.locked]="!isWon(a)">
+            <div *ngFor="let a of grouped[cat]" class="achievement-card" [class.locked]="!a.won">
               <div class="achievement-image-wrap">
                 <img [src]="a.imageUrl" alt="{{ a.name }}" class="achievement-image"/>
               </div>
