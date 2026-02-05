@@ -164,6 +164,13 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       return true;
     }
 
+    if (this.isRepostMessage(msg)) {
+      this.router.navigate(['/user-profile', notification.senderId], {
+        queryParams: { post: refId }
+      });
+      return true;
+    }
+
     return false;
   }
 
@@ -180,12 +187,11 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   private isRepostMessage(msg: string): boolean {
-    return msg.includes('reposted ypur blog');
+    return msg.includes('reposted your blog');
   }
 
   private isBlogMessage(msg: string): boolean {
     return (
-      msg.includes('reposted your blog') ||
       msg.includes('posted a new blog') ||
       msg.includes('left a comment on your blog post') ||
       (msg.includes('your blog post') && msg.includes('voted')) ||
