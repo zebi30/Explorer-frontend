@@ -376,9 +376,36 @@
   margin: 8px 0;
 }
 
+.price-amount.price-sale {
+  color: #2e7d32;
+}
+
+.price-original-large {
+  font-size: 16px;
+  color: #f44336;
+  text-decoration: line-through;
+}
+
+.price-original {
+  color: #f44336;
+  text-decoration: line-through;
+  margin-right: 6px;
+}
+
+.price-sale {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
 .price-per {
   font-size: 14px;
   color: #64748b;
+}
+
+.sale-dates {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
 }
 
 .btn-large {

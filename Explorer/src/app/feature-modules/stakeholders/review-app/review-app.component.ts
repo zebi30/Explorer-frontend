@@ -13,6 +13,7 @@ export class ReviewAppComponent implements OnInit {
   rating = 5;
   comment = '';
   ratingError = '';
+  isEditing = false;
   loading = false;
 
   constructor(private reviewService: ReviewAppService) { }
@@ -29,9 +30,11 @@ export class ReviewAppComponent implements OnInit {
         if (this.review) {
           this.rating = this.review.rating;
           this.comment = this.review.comment || '';
+          this.isEditing = false;
         } else {
           this.rating = 5;
           this.comment = '';
+          this.isEditing = false;
         }
         this.loading = false;
       }
@@ -67,6 +70,25 @@ export class ReviewAppComponent implements OnInit {
     }).subscribe({
       next: () => this.loadUserReview()
     });
+  }
+
+  startEdit(): void {
+    if (!this.review) return;
+    this.isEditing = true;
+    this.rating = this.review.rating;
+    this.comment = this.review.comment || '';
+    this.ratingError = '';
+  }
+
+  cancelEdit(): void {
+    if (!this.review) {
+      this.isEditing = false;
+      return;
+    }
+    this.isEditing = false;
+    this.rating = this.review.rating;
+    this.comment = this.review.comment || '';
+    this.ratingError = '';
   }
 
   delete(): void {

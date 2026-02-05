@@ -28,6 +28,7 @@ import { MonumentsMapComponent } from './monuments/monuments-map/monuments-map.c
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AdminMapComponent } from './admin-map/admin-map.component';
 import { AdminProblemListComponent } from './admin-problem-list/admin-problem-list.component';
+import { AdminWalletComponent } from './admin-wallet/admin-wallet.component';
 import { AdminRequestListComponent } from './admin-request-list/admin-request-list.component';
 import { AdminRequestDetailsComponent } from './admin-request-details/admin-request-details.component';
 import { RejectDialogComponent } from './admin-request-details/reject-dialog/reject-dialog.component';
@@ -47,6 +48,7 @@ import { RejectDialogComponent } from './admin-request-details/reject-dialog/rej
     MonumentsMapComponent,
     AdminMapComponent,
     AdminProblemListComponent,
+    AdminWalletComponent,
     AdminRequestListComponent,
     AdminRequestDetailsComponent,
     RejectDialogComponent

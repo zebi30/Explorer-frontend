@@ -84,7 +84,14 @@
               <mat-icon>euro</mat-icon>
               <div>
                 <p class="stat-label">Price</p>
-                <p class="stat-value">€{{ tourDetails.price }}</p>
+                <p class="stat-value">
+                  <span *ngIf="tourDetails.isOnSale" class="price-original">
+                    {{ (tourDetails.originalPrice ?? tourDetails.price) | number:'1.2-2' }}
+                  </span>
+                  <span [class.price-sale]="tourDetails.isOnSale">
+                    {{ (tourDetails.discountedPrice ?? tourDetails.price) | number:'1.2-2' }}
+                  </span>
+                </p>
               </div>
             </div>
           </div>
@@ -250,11 +257,19 @@
 
             <div class="price-display">
               <span class="price-from">From</span>
-              <span class="price-amount">€{{ tourDetails.price }}</span>
+              <span *ngIf="tourDetails.isOnSale" class="price-original-large">
+                AC {{ (tourDetails.originalPrice ?? tourDetails.price) | number:'1.2-2' }}
+              </span>
+              <span class="price-amount" [class.price-sale]="tourDetails.isOnSale">
+                AC {{ (tourDetails.discountedPrice ?? tourDetails.price) | number:'1.2-2' }}
+              </span>
               <span class="price-per">per person</span>
+              <span *ngIf="tourDetails.isOnSale && tourDetails.saleStartDate && tourDetails.saleEndDate" class="sale-dates">
+                From {{ tourDetails.saleStartDate | date:'dd.MM.yyyy' }} to {{ tourDetails.saleEndDate | date:'dd.MM.yyyy' }}
+              </span>
             </div>
 
-            <button class="btn-primary btn-large" (click)="bookTour()">
+            <button class="btn-primary btn-large" (click)="bookTour()" [disabled]="!canBookTour">
               <mat-icon>calendar_today</mat-icon>
               Book this tour
             </button>
