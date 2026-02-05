@@ -243,7 +243,7 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     if (!start) return false;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return start < today;
+    return start <= today;
   }
 
   openPopout(item: TourPlannerItem): void {
