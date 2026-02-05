@@ -1,15 +1,63 @@
 <div class="details-container" *ngIf="club">
-  <mat-card class="club-header-card">
-    <mat-card-header>
-      <mat-card-title>
+  <!-- Hero sekcija -->
+  <div class="club-hero">
+    <img [src]="club.imageUris[0] | imageUrl" class="hero-bg-image" alt="Club Hero">
+    <div class="hero-overlay">
+      <div class="hero-content">
         <h1>{{ club.name }}</h1>
-      </mat-card-title>
-      <mat-card-subtitle>
-        {{ club.description }}
-      </mat-card-subtitle>
-    </mat-card-header>
-  </mat-card>
+        <p class="description">{{ club.description }}</p>
+        <div class="status-badge" *ngIf="club.status" [class.active]="club.status === 'Active'" [class.closed]="club.status === 'Closed'">
+          {{ club.status }}
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <xp-club-post-list [clubId]="club.id!"></xp-club-post-list>
+  <!-- Galerija -->
+  <div class="additional-images" *ngIf="club.imageUris.length > 1">
+      <h3 class="gallery-title">Club Gallery</h3>
+      <div class="gallery-grid">
+          <div class="gallery-item" *ngFor="let url of club.imageUris.slice(1)">
+              <img [src]="url | imageUrl" (click)="openImage(url)" title="Click to view full image" style="cursor: pointer;">
+          </div>
+      </div>
+  </div>
+
+  <!-- AKCIONI BAR  -->
+  <div class="membership-action-bar" *ngIf="currentUser?.id !== 0">
+    <div *ngIf="isOwner" class="owner-zone">
+        <button mat-raised-button color="accent" [routerLink]="['/club-form', club.id]">
+            <mat-icon>settings</mat-icon> Manage Club & Members
+        </button>
+    </div>
+
+    <div *ngIf="!isOwner" class="visitor-zone">
+        <button mat-raised-button 
+                [class.btn-tertiary]="club.status === 'Active'" 
+                [class.btn-disabled]="club.status !== 'Active'"
+                *ngIf="!isMember && !pendingRequest" 
+                (click)="onJoinClub()"
+                [disabled]="club.status !== 'Active'">
+            <mat-icon>person_add</mat-icon> Join Club
+        </button>
+
+        <button mat-raised-button color="warn" 
+                *ngIf="pendingRequest && !isMember" 
+                (click)="onWithdrawRequest()">
+            <mat-icon>hourglass_empty</mat-icon> Withdraw Request (Pending)
+        </button>
+
+        <div class="member-label" *ngIf="isMember">
+            <mat-icon>verified</mat-icon> 
+            <span>You are a proud member of this club</span>
+        </div>
+    </div>
+  </div>
+
+  <div class="posts-section">
+    <xp-club-post-list 
+      [clubId]="club.id!" 
+      [isClubActive]="club.status === 'Active'">
+    </xp-club-post-list>
+  </div>
 </div>
-

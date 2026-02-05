@@ -13,20 +13,23 @@ import { TourExecutionModule } from './feature-modules/tour-execution/tour-execu
 import { StakeholdersModule } from './feature-modules/stakeholders/stakeholders-module';
 import { AuthModule } from './infrastructure/auth/auth.module';
 import { HTTP_INTERCEPTORS, HttpClientModule, HttpClient } from '@angular/common/http';
-import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { MarkdownModule } from 'ngx-markdown';
 import { ProblemMessagingModule } from './feature-modules/problem-messaging/problem-messaging.module';
 import { AdminCommentReportsComponent } from './feature-modules/blog/comment-report-admin/comment-report-admin.component';
 import { EncountersModule } from './feature-modules/encounters/encounters.module';
+import { UserMessagingModule } from './feature-modules/user-messaging/user-messaging.module';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
+import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
+import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [
     AppComponent,
+    UserFollowsComponent,
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
-    LayoutModule,
     BrowserAnimationsModule,
     MaterialModule,
     AdministrationModule,
@@ -39,15 +42,20 @@ import { EncountersModule } from './feature-modules/encounters/encounters.module
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
-    MarkdownModule.forRoot({ loader: HttpClient })
+    LayoutModule,
+    MarkdownModule.forRoot({ loader: HttpClient }),
+    UserMessagingModule,
+    DragDropModule
+    ,
+    SharedModule,
+    AppRoutingModule
   ],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
       useClass: JwtInterceptor,
       multi: true,
-    },
-  ],
+    },],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

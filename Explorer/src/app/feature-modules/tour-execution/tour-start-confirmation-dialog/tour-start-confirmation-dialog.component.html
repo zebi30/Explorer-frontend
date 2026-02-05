@@ -1,0 +1,24 @@
+<div class="dialog-container">
+  <h2 mat-dialog-title>Start Tour</h2>
+  
+  <mat-dialog-content>
+    <div class="dialog-icon">
+      <mat-icon color="primary">explore</mat-icon>
+    </div>
+    <p class="dialog-message">
+      Are you sure you want to start the tour<span *ngIf="data.tourName"> "<strong>{{ data.tourName }}</strong>"</span>?
+    </p>
+    <p class="dialog-note">
+      This will begin tracking your tour progress and location.
+    </p>
+  </mat-dialog-content>
+  
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()" class="cancel-button">
+      Cancel
+    </button>
+    <button mat-raised-button color="primary" (click)="onConfirm()" class="confirm-button">
+      Yes
+    </button>
+  </mat-dialog-actions>
+</div>

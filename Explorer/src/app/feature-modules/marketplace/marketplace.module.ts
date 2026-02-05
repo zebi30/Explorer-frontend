@@ -16,14 +16,27 @@ import { MyToursComponent } from './my-tours/my-tours.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CheckoutSuccessComponent } from './checkout-success/checkout-success.component';
+import { WalletComponent } from './wallet/wallet.component';
+import { BundlesCatalogComponent } from './bundles-catalog/bundles-catalog.component';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatSelectModule } from '@angular/material/select';
+import { TourExecutionModule } from '../tour-execution/tour-execution.module';
+import { TourDistanceSearchComponent } from './tour-distance-search/tour-distance-search.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
     TouristMapComponent,
     ShoppingCartComponent,
     AvailableToursComponent,
+    WalletComponent,
     MyToursComponent,
-    CheckoutSuccessComponent
+    CheckoutSuccessComponent,
+    BundlesCatalogComponent,
+    TourDistanceSearchComponent
   ],
   imports: [
     CommonModule,
@@ -37,7 +50,22 @@ import { CheckoutSuccessComponent } from './checkout-success/checkout-success.co
     MatDialogModule,
     AdministrationModule,
     MatTooltipModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatChipsModule,
+    MatSelectModule,
+    TourExecutionModule,
+    ReactiveFormsModule
+  ],
+  exports: [
+    BundlesCatalogComponent,
+    ShoppingCartComponent,
+    AvailableToursComponent,
+    TouristMapComponent
   ]
 })
 export class MarketplaceModule { }
+
+

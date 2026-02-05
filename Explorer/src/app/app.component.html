@@ -2,3 +2,15 @@
 <main [class.main-content]="!isHomePage">
   <router-outlet></router-outlet>
 </main>
+
+<div class="floating-chat-container" *ngIf="isChatVisible" cdkDrag>
+    <div class="chat-header-bar" cdkDragHandle>
+        <span class="chat">Chat</span>
+        <button class="close-btn" (click)="toggleChat()">×</button>
+    </div>
+    <div class="chat-content">
+        <xp-user-messaging></xp-user-messaging>
+    </div>
+</div>
+
+<xp-pop-up></xp-pop-up>

@@ -1,0 +1,69 @@
+<div class="container">
+  <div class="card" style="padding: 24px; max-width: 600px; margin: 2rem auto;">
+<h2 class="h2" style="margin-bottom: 1rem;">
+  {{ editMode ? 'Edit Social Encounter' : 'Create Social Encounter' }}
+</h2>    
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="success-message card" style="margin-bottom: 1rem; padding: 1rem; background: #e8f5e9; color: #2e7d32;">
+      ✓ {{ successMessage }}
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-message card" style="margin-bottom: 1rem;">
+      ⚠️ {{ errorMessage }}
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" style="text-align: center; padding: 2rem;">
+      Loading challenges...
+    </div>
+
+    <!-- Form -->
+    <form *ngIf="!loading" class="social-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      
+      <!-- Challenge Dropdown -->
+      <mat-form-field appearance="fill">
+        <mat-label>Challenge</mat-label>
+        <mat-select formControlName="challengeId">
+          <mat-option *ngFor="let challenge of availableChallenges" [value]="challenge.id">
+            {{ challenge.title }}
+          </mat-option>
+        </mat-select>
+        <mat-hint>Select a Social challenge to configure</mat-hint>
+        <mat-error *ngIf="form.get('challengeId')?.invalid">
+          Please select a challenge.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Required People -->
+      <mat-form-field appearance="fill">
+        <mat-label>Required People</mat-label>
+        <input matInput type="number" formControlName="requiredPeople" min="2" max="50" />
+        <mat-hint>Number of people needed (2-50)</mat-hint>
+        <mat-error *ngIf="form.get('requiredPeople')?.invalid">
+          Must be between 2 and 50.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Radius -->
+      <mat-form-field appearance="fill">
+        <mat-label>Radius (meters)</mat-label>
+        <input matInput type="number" formControlName="radiusMeters" min="5" max="1000" />
+        <mat-hint>Radius in meters (5-1000)</mat-hint>
+        <mat-error *ngIf="form.get('radiusMeters')?.invalid">
+          Must be between 5 and 1000 meters.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Buttons -->
+      <div class="buttons">
+        <button mat-stroked-button type="button" class="btn-secondary" (click)="onCancel()">
+          Cancel
+        </button>
+        <button mat-raised-button color="primary" type="submit" class="btn-primary">
+          {{ editMode ? 'Update' : 'Create' }} Social Encounter
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

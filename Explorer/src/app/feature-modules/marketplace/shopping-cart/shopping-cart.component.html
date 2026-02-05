@@ -5,9 +5,9 @@
     </div>
 
     <ng-container *ngIf="!isLoading">
-        <mat-card *ngIf="shoppingCart && shoppingCart.items.length > 0" class="shopping-cart-card">
+        <mat-card *ngIf="shoppingCart && ((shoppingCart.items?.length || 0) + (shoppingCart.bundleItems?.length || 0)) > 0" class="shopping-cart-card">
         <mat-card-header class="card-header">
-            <mat-card-title class="card-title">Your Shopping Cart</mat-card-title>
+            <mat-card-title class="card-title">Vaša Korpa</mat-card-title>
         </mat-card-header>
         <mat-card-content class="card-content">
             <div class="item-list">
@@ -15,37 +15,110 @@
                     <mat-icon class="item-icon">local_activity</mat-icon>
                     <div class="item-info">
                         <div class="item-name">{{ item.tourName }}</div>
-                        <div class="item-price">Price: {{ item.price | currency:'USD':'symbol':'1.2-2' }}</div>
+                        <div class="item-price">
+                            <span *ngIf="item.discountPercent || saleDiscounts[item.tourId]" class="sale-discount">
+                                Prodaja: -{{ item.discountPercent || saleDiscounts[item.tourId] }}%
+                            </span>
+                            <span *ngIf="item.discountPercent || saleDiscounts[item.tourId]" class="original-price">
+                                {{ item.price }} AC
+                            </span>
+                            <span class="price">{{ getItemPrice(item) | number:'1.0-0' }} AC</span>
+                        </div>
                     </div>
                     <button mat-icon-button color="warn" (click)="removeFromCart(item)" class="item-delete" [disabled]="isRemovingItemId === item.tourId">
                         <mat-icon>delete</mat-icon>
                     </button>
                 </div>
+
+                <!-- Bundle items -->
+                <div class="item-list-item" *ngFor="let b of (shoppingCart.bundleItems || [])">
+                    <mat-icon class="item-icon">card_giftcard</mat-icon>
+                    <div class="item-info">
+                        <div class="item-name">{{ b.bundleName }}</div>
+                        <div class="item-price">
+                            <span class="price">{{ b.price | number:'1.0-0' }} AC</span>
+                        </div>
+                    </div>
+                    <button mat-icon-button color="warn" (click)="removeBundle(b)" class="item-delete" [disabled]="isRemovingBundleId === b.bundleId">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Coupon Section -->
+            <div class="coupon-section" *ngIf="!appliedCouponCode">
+                <mat-form-field class="coupon-input">
+                    <mat-label>Kod Kupona</mat-label>
+                    <input matInput [(ngModel)]="couponInputValue" name="couponInputValue" placeholder="Unesite kod kupona">
+                </mat-form-field>
+                <button mat-raised-button color="primary" (click)="applyCoupon()">
+                    <mat-icon>local_offer</mat-icon>
+                    Primeni Kupon
+                </button>
+            </div>
+
+            <!-- Applied Coupon Display -->
+            <div class="applied-coupon" *ngIf="appliedCouponCode && appliedCouponCode !== ''">
+                <div class="coupon-chip-container">
+                    <span class="coupon-chip">
+                        <button mat-icon-button (click)="removeCoupon()" class="chip-remove">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                        Kupon: {{ appliedCouponCode }} (-{{ couponDiscount }}% popusta)
+                    </span>
+                </div>
             </div>
         </mat-card-content>
         <div class="total-section">
-            <div class="total-price">Total: {{ shoppingCart.totalPrice | currency:'USD':'symbol':'1.2-2' }}</div>
+            <div *ngIf="wallet" class="wallet-balance">Your Balance: <span>{{ wallet.balanceAc }} AC</span></div>
+            
+            <!-- Insufficient Balance Warning -->
+            <div *ngIf="wallet && getDisplayPrice() > wallet.balanceAc" class="insufficient-balance-warning">
+                <mat-icon>warning</mat-icon>
+                Nemate dovoljno sredstava. Potrebno još {{ (getDisplayPrice() - wallet.balanceAc) | number:'1.0-0' }} AC.
+            </div>
+            
+            <!-- Price Breakdown -->
+            <div class="price-breakdown">
+                <div *ngIf="getTotalSaleDiscount() > 0" class="subtotal-line">
+                    Originalna Cena: <span class="original-price">{{ getOriginalTotalPrice() }} AC</span>
+                </div>
+                <div *ngIf="getTotalSaleDiscount() > 0" class="discount-line">
+                    Popust od Prodaje: <span class="discount-amount">-{{ getTotalSaleDiscount() | number:'1.0-0' }} AC</span>
+                </div>
+                <div *ngIf="getTotalSaleDiscount() > 0 && !couponDiscount" class="subtotal-line">
+                    Cena posle Prodaje: <span>{{ getTotalPrice() | number:'1.0-0' }} AC</span>
+                </div>
+                <div *ngIf="couponDiscount > 0" class="subtotal-line">
+                    Cena pre Kupona: <span>{{ getTotalPrice() | number:'1.0-0' }} AC</span>
+                </div>
+                <div *ngIf="couponDiscount > 0" class="discount-line">
+                    Popust od Kupona (-{{ couponDiscount }}%): <span class="discount-amount">-{{ getCouponDiscountAmount() | number:'1.0-0' }} AC</span>
+                </div>
+            </div>
+            
+            <div class="total-price">Ukupno za Plaćanje: {{ getDisplayPrice() | number:'1.0-0' }} AC</div>
         </div>
         <mat-card-actions class="card-actions">
             <button 
                 mat-raised-button 
                 color="primary" 
                 (click)="checkout()" 
-                [disabled]="isProcessingCheckout"
+                [disabled]="isProcessingCheckout || !wallet || !shoppingCart || wallet.balanceAc < getDisplayPrice()"
                 class="checkout-btn">
                 <mat-icon *ngIf="!isProcessingCheckout">shopping_cart_checkout</mat-icon>
                 <mat-spinner *ngIf="isProcessingCheckout" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
-                {{ isProcessingCheckout ? 'Processing...' : 'Proceed to Checkout' }}
+                {{ isProcessingCheckout ? 'Obrada...' : 'Završi Kupovinu' }}
             </button>
         </mat-card-actions>
     </mat-card>
 
-    <mat-card *ngIf="!shoppingCart || shoppingCart.items.length === 0" class="empty-cart-card">
+    <mat-card *ngIf="!shoppingCart || ((shoppingCart.items?.length || 0) + (shoppingCart.bundleItems?.length || 0)) === 0" class="empty-cart-card">
         <mat-card-header>
-            <mat-card-title class="empty-title">Your Shopping Cart is Empty</mat-card-title>
+            <mat-card-title class="empty-title">Vaša Korpa je Prazna</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-            <p class="empty-text">Looks like you haven't added any tours yet. Start exploring and add some exciting adventures to your cart!</p>
+            <p class="empty-text">Čini se da niste dodali nijednu turu. Počnite istraživati i dodajte uzbudljive avanture u vašu korpu!</p>
         </mat-card-content>
     </mat-card>
 

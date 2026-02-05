@@ -1,0 +1,98 @@
+<div class="blog">
+    <header class="blog-hero">
+        <div class="container blog-hero-content">
+            <div class="header-inner">
+                <div class="header-left">
+                    <span class="planner-badge">Your Collection</span>
+                    <h1 class="main-title">Saved Posts</h1>
+                    <p class="planner-subtitle">Stories and adventures you've bookmarked for later.</p>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn-secondary back-btn-hero" (click)="goBack()">
+                        <mat-icon>arrow_back</mat-icon>
+                        <span>Back</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="blog-container">
+        <div class="section-header-row-explore">
+            <h2 class="section-subtitle">Bookmarked Stories</h2>
+        </div>
+
+        <div class="blog-grid" *ngIf="!isLoading && savedBlogs.length > 0; else emptyState">
+            <div *ngFor="let b of savedBlogs | slice:(pageIndex * pageSize):((pageIndex + 1) * pageSize)" class="blog-card explore-card" (click)="viewDetails(b.id)">
+                <div class="card-image-minimal">
+                    <img [src]="b.images && b.images.length > 0 ? (apiRoot + b.images[0]) : 'assets/picture.jpg'" alt="Blog image">
+                </div>
+                
+                <div class="card-content-minimal">
+                    <div class="meta-info">
+                        <div class="author-date">
+                            Written by 
+                            <span class="author-name" 
+                                  [class.author-link]="b.userId !== currentUser?.id"
+                                  [class.my-post]="b.userId === currentUser?.id"
+                                  (click)="goToUserProfile(b.userId, $event)">
+                                {{ b.userId === currentUser?.id ? 'you' : b.username }}
+                            </span> 
+                            • {{ b.createdAt | date: 'd. MMMM yyyy' }}
+                        </div>
+
+                        <div class="blog-location" *ngIf="b.location">
+                            {{ b.location.city }}, {{ b.location.country }}
+                        </div>
+                    </div>
+
+                    <h3 class="card-title-centered">{{ b.title }}</h3>
+
+                    <p class="card-description-centered">
+                        {{ parseBlogText(b.description) | slice:0:120 }}...
+                    </p>
+
+                    <div class="card-footer-minimal">
+                        <div class="stat">
+                            <mat-icon>thumb_up</mat-icon>
+                            <span>{{ b.votes?.upvotes || 0 }}</span>
+                        </div>
+                        
+                        <div class="stat">
+                            <mat-icon>chat_bubble</mat-icon>
+                            <span>{{ b.visibleCommentCount || 0 }}</span>
+                        </div>
+
+                        <button class="remove-bookmark-btn" (click)="removeBookmark($event, b.id!)" aria-label="Remove bookmark">
+                            <mat-icon>bookmark_remove</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pagination-wrapper" *ngIf="!isLoading && savedBlogs.length > 0">
+            <mat-paginator 
+                [length]="totalCount"
+                [pageSize]="pageSize"
+                [pageIndex]="pageIndex"
+                [pageSizeOptions]="[6, 12, 18]"
+                (page)="onPageChange($event)"
+                class="blog-paginator">
+            </mat-paginator>
+        </div>
+
+        <ng-template #emptyState>
+            <div class="empty-state-container" *ngIf="!isLoading">
+                <mat-icon class="empty-icon">bookmark_border</mat-icon>
+                <h3 class="empty-title">Your bookmark list is empty</h3>
+                <p class="empty-description">Discover amazing stories and save them here for later reading.</p>
+                <button class="btn-primary" (click)="goBack()">
+                    <mat-icon>explore</mat-icon>
+                    <span>Explore Blogs</span>
+                </button>
+            </div>
+        </ng-template>
+    </div>
+</div>

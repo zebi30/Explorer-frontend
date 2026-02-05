@@ -1,0 +1,27 @@
+@import '../profile/profile.component.scss';
+
+.post-owner-header {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.post-owner-header strong {
+  color: #0f2742;
+}
+
+.post-owner-header .muted {
+  font-size: 13px;
+}
+
+.post-username {
+  font-weight: 700;
+  color: #0f2742;
+  text-decoration: none;
+  margin-right: 6px;
+}
+
+.post-username:hover { text-decoration: underline; }
+
+

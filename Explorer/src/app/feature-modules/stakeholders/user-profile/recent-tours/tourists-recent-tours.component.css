@@ -1,7 +1,12 @@
 .recent-tours { padding: 12px 0; }
 .recent-label { font-weight: 700; margin-bottom: 8px; color: #123150; }
 .tour-list { display: flex; gap: 12px; flex-wrap: wrap; }
-.tour-card { width: 200px; border: 1px solid #eef2f7; border-radius: 10px; overflow: hidden; background: #fff; }
+.tour-card { width: 200px; border: 1px solid #eef2f7; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; transition: box-shadow 180ms ease, transform 180ms ease; }
+.tour-card:hover, .tour-card:focus {
+	box-shadow: 0 6px 18px rgba(18,49,80,0.12);
+	transform: translateY(-4px);
+}
+.tour-card:focus { outline: 2px solid rgba(18,49,80,0.12); outline-offset: 2px; }
 .tour-image { height: 110px; background-size: cover; background-position: center; }
 .tour-meta { padding: 8px; }
 .tour-name { font-weight: 700; font-size: 13px; color: #123150; }

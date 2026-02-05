@@ -1,11 +1,17 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfileResourceType } from '../model/profile-post.model';
+import { BlogService } from '../../blog/blog.service';
+import { environment } from 'src/env/environment';
+import { Blog } from '../../blog/model/blog.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
+import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { UserMessagingService } from '../../user-messaging/user-messaging.service';
+import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
 
 @Component({
   selector: 'xp-user-profile',
@@ -22,7 +28,9 @@ export class UserProfileComponent implements OnInit {
   posts: ProfilePost[] = [];
   postsLoading = false;
   postsPage = 1;
-  postsPageSize = 10;
+  postsPageSize = 3;
+  postsTotalCount = 0;
+  postsTotalPages = 0;
 
   resourceTypes = [
     { label: 'Tour', value: ProfileResourceType.Tour },
@@ -35,20 +43,68 @@ export class UserProfileComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private stakeholdersService: StakeholdersService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private messagingService: UserMessagingService
+    , private blogService: BlogService,
+    private authService: AuthService,
+    private publishedToursService: PublishedToursService
   ) {}
 
-  ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    this.userId = idParam ? Number(idParam) : null;
-    if (!this.userId) return;
+  get currentUserIsAuthor(): boolean {
+    const role = (this.authService.user$.value?.role || '').toString().toLowerCase();
+    return role === 'author';
+  }
 
-    this.loadProfile();
-    this.loadStats();
-    this.loadPosts();
-    this.checkFollowing();
-    this.loadUserInfo();
+  navigatePreview(type: ProfileResourceType | null, resourceId: number | null | undefined, event?: MouseEvent): void {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    console.debug('navigatePreview(user-profile) called', { type, resourceId, isAuthor: this.currentUserIsAuthor });
+    if (type === null || type === undefined || resourceId == null) return;
+    const rid = Number(resourceId);
+    if (isNaN(rid) || rid <= 0) { console.warn('invalid resourceId', resourceId); return; }
+    if (type === ProfileResourceType.Blog) {
+      this.router.navigate(['/blog', rid]).then(ok => console.debug('navigated to blog', ok)).catch(err => console.error(err));
+      return;
+    }
+    if (this.currentUserIsAuthor) {
+      this.router.navigate(['/author-tours', rid]).then(ok => console.debug('navigated to author-tours', ok)).catch(err => console.error(err));
+      return;
+    }
+    this.publishedToursService.getPublishedTours().subscribe({
+      next: (tours: any[]) => {
+        const found = (tours || []).some(t => (t && Number(t.id)) === rid);
+        console.debug('published tours check', { rid, found });
+        const target = found ? ['/published-tours', rid] : ['/tour-start', rid];
+        this.router.navigate(target).then(ok => console.debug('navigated to', target, ok)).catch(err => console.error('navigate error', err));
+      },
+      error: (err) => {
+        console.error('failed to fetch published tours', err);
+        this.router.navigate(['/tour-start', rid]).then(ok => console.debug('navigated to tour-start on error', ok)).catch(e => console.error(e));
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+        const idParam = params.get('id');
+        this.userId = idParam ? Number(idParam) : null;
+        if (!this.userId) return;
+
+        this.loadProfile();
+        this.loadStats();
+        this.loadPosts();
+        this.checkFollowing();
+        this.loadUserInfo();
+    });
+  }
+
+  openFollows(type: string): void {
+    if (this.userId) {
+      this.router.navigate(['/user-profile', this.userId, 'follows'], { 
+        queryParams: { tab: type } 
+      });
+    }
   }
 
   private loadUserInfo(): void {
@@ -92,13 +148,127 @@ export class UserProfileComponent implements OnInit {
     if (!this.userId) return;
     this.postsLoading = true;
     this.stakeholdersService.getUsersProfilePosts(this.postsPage, this.postsPageSize, this.userId).subscribe({
-      next: (res: PagedResults<ProfilePost>) => this.posts = res.results,
+      next: (res: PagedResults<ProfilePost>) => {
+        this.posts = res.results || [];
+        this.postsTotalCount = (res as any).totalCount || 0;
+        this.postsTotalPages = Math.max(1, Math.ceil(this.postsTotalCount / this.postsPageSize));
+        this.posts.forEach(p => {
+          if (p.resourceType !== null && p.resourceType !== undefined && p.resourceId) {
+            this.loadPreviewForPost(p);
+          }
+        });
+      },
       error: (err: any) => {
         console.error('Failed to load user posts', err);
         this.snackBar.open('Failed to load posts.', 'Close', { duration: 3000 });
       },
       complete: () => this.postsLoading = false
     });
+  }
+
+  setPostsPage(deltaOrPage: number, absolute = false): void {
+    let next = absolute ? deltaOrPage : (this.postsPage + deltaOrPage);
+    if (next < 1) next = 1;
+    if (this.postsTotalPages && next > this.postsTotalPages) next = this.postsTotalPages;
+    if (next === this.postsPage) return;
+    this.postsPage = next;
+    this.loadPosts();
+  }
+
+  get postsPageNumbers(): number[] {
+    const pages: number[] = [];
+    const total = this.postsTotalPages || 1;
+    const cur = this.postsPage || 1;
+    if (total <= 3) {
+      for (let i = 1; i <= total; i++) pages.push(i);
+      return pages;
+    }
+    if (cur === 1) pages.push(1, 2, 3);
+    else if (cur === total) pages.push(total - 2, total - 1, total);
+    else pages.push(cur - 1, cur, cur + 1);
+    return pages;
+  }
+
+  private loadPreviewForPost(post: any): void {
+    const type = post.resourceType;
+    const id = post.resourceId;
+    if (type === null || type === undefined || id === null || id === undefined) return;
+    if (type === ProfileResourceType.Tour) {
+      this.stakeholdersService.getPublicTour(id).subscribe({
+        next: (tour: any) => {
+          const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
+          const imageUrl = this.parseImagePath(imageRaw);
+          const title = tour.name || tour.title || 'Tour';
+          const desc = (tour.description || '').toString();
+          const snippet = this.truncate(this.stripHtml(desc), 140);
+          post.preview = { type, imageUrl, title, snippet, raw: tour };
+        },
+        error: (err) => {
+          console.error('Failed to load tour preview for user post', err);
+        }
+      });
+    } else if (type === ProfileResourceType.Blog) {
+      this.blogService.getBlogById(id).subscribe({
+        next: (blog: Blog) => {
+          let imageUrl = '';
+          if (blog.images && blog.images.length > 0) {
+            imageUrl = blog.images[0];
+            if (imageUrl && imageUrl.startsWith('/')) imageUrl = environment.apiRoot + imageUrl;
+            else if (imageUrl && !imageUrl.startsWith('http')) imageUrl = environment.apiRoot + '/' + imageUrl;
+          }
+          if (!imageUrl) {
+            imageUrl = 'assets/blog2.jfif';
+          }
+          const title = blog.title || 'Blog';
+          let snippet = '';
+          try {
+            const parsed = JSON.parse(blog.description || '[]');
+            if (Array.isArray(parsed)) {
+              const firstText = parsed.find((b: any) => b.type === 'text');
+              snippet = firstText ? this.stripHtml(firstText.content || '') : '';
+            } else {
+              snippet = this.stripHtml(blog.description || '');
+            }
+          } catch (e) {
+            snippet = this.stripHtml(blog.description || '');
+          }
+          snippet = this.truncate(snippet, 140);
+          post.preview = { type, imageUrl, title, snippet, raw: blog };
+        },
+        error: (err) => {
+          console.error('Failed to load blog preview for user post', err);
+        }
+      });
+    }
+  }
+
+  private parseImagePath(raw: any): string {
+    if (!raw) return '';
+    let s = raw;
+    if (typeof s === 'object') {
+      if (s.url) return s.url;
+      s = JSON.stringify(s);
+    }
+    s = (s || '').toString();
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.url) return parsed.url;
+    } catch (_) {
+    }
+    s = s.replace(/^{"url":"?/, '').replace(/"?}$/, '').replace(/^"|"$/g, '').trim();
+    if (s && s.startsWith('/')) return environment.apiRoot + s;
+    return s;
+  }
+
+  private stripHtml(html: string): string {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html || '';
+    return (tmp.textContent || tmp.innerText || '').trim();
+  }
+
+  private truncate(s: string, n: number): string {
+    if (!s) return '';
+    return s.length > n ? s.slice(0, n).trim() + '…' : s;
   }
 
   onFollow(): void {
@@ -125,6 +295,19 @@ export class UserProfileComponent implements OnInit {
       error: (err: any) => {
         console.error('Failed to unfollow', err);
         this.snackBar.open('Failed to unfollow user.', 'Close', { duration: 3000 });
+      }
+    });
+  }
+
+  onSendMessage(): void {
+    if (!this.userId || !this.isFollowing) return;
+
+    this.stakeholdersService.getUser(this.userId).subscribe({
+      next: user => {
+        this.messagingService.openChat(user);
+      },
+      error: err => {
+        console.error('Failed to load user for chat', err);
       }
     });
   }

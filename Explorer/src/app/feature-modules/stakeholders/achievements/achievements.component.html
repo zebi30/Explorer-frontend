@@ -1,0 +1,31 @@
+<div class="profile-page">
+  <div class="page-shell">
+    <div class="gradient-banner"></div>
+    <div class="profile-shell">
+      <header class="page-header">
+        <div class="page-title">
+          <h1 class="h1">Achievements</h1>
+          <p class="subtitle">Track earned achievements and what’s left to unlock.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <div *ngIf="loading" class="muted">Loading achievements...</div>
+        <div *ngIf="!loading && objectKeys(grouped).length === 0" class="muted">No achievements to show.</div>
+
+        <div *ngFor="let cat of objectKeys(grouped)" class="achievement-category">
+          <h3 class="title-sm">{{ cat }}</h3>
+          <div class="achievement-row">
+            <div *ngFor="let a of grouped[cat]" class="achievement-card" [class.locked]="!isWon(a)">
+              <div class="achievement-image-wrap">
+                <img [src]="a.imageUrl" alt="{{ a.name }}" class="achievement-image"/>
+              </div>
+              <div class="achievement-desc">{{ a.description }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
