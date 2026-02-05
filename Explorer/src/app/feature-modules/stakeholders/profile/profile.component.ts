@@ -557,20 +557,23 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private parseImagePath(raw: any): string {
     if (!raw) return '';
-    let s = raw;
+    let s: any = raw;
     if (typeof s === 'object') {
-      if (s.url) return s.url;
-      s = JSON.stringify(s);
+      if (s.url) s = s.url;
+      else s = JSON.stringify(s);
     }
-    s = (s || '').toString();
+    s = (s || '').toString().trim();
+    s = s.replace(/\\/g, '/');
     try {
       const parsed = JSON.parse(s);
-      if (parsed && parsed.url) return parsed.url;
-    } catch (_) {
-    }
-    s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
-    if (s && s.startsWith('/')) return environment.apiRoot + s;
-    return s;
+      if (parsed && parsed.url) s = parsed.url;
+    } catch (_) { }
+    s = s.replace(/^\{"url":"?/, '').replace(/"?\}$/, '').replace(/^"|"$/g, '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    const root = (environment.apiRoot || '').replace(/\/$/, '');
+    if (s.startsWith('/')) return root + s;
+    return root + '/' + s;
   }
 
   getProfileImage(path?: string | null): string {

@@ -221,15 +221,24 @@ export class FeedComponent implements OnInit {
   private parseImagePath(raw: any): string {
     if (!raw) return '';
     let s: any = raw;
-    if (typeof s === 'object') { if (s.url) s = s.url; else s = JSON.stringify(s); }
-    s = (s || '').toString();
+    if (typeof s === 'object') {
+      if (s.url) s = s.url;
+      else s = JSON.stringify(s);
+    }
+    s = (s || '').toString().trim();
+
+    s = s.replace(/\\/g, '/');
     try {
       const parsed = JSON.parse(s);
-      if (parsed && parsed.url) return parsed.url;
+      if (parsed && parsed.url) s = parsed.url;
     } catch (_) { }
-    s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
-    if (s && s.startsWith('/')) return environment.apiRoot + s;
-    return s;
+    s = s.replace(/^\{"url":"?/, '').replace(/"?}$/, '').replace(/^"|"$/g, '').trim();
+    if (!s) return '';
+
+    if (/^https?:\/\//i.test(s)) return s;
+    const root = (environment.apiRoot || '').replace(/\/$/, '');
+    if (s.startsWith('/')) return root + s;
+    return root + '/' + s;
   }
 
   private stripHtml(html: string): string {

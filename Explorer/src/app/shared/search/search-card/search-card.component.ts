@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { SearchItem } from '../../model/search-item.model';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'app-search-card',
@@ -47,5 +48,35 @@ export class SearchCardComponent {
       default:
         return this.placeholder;
     }
+  }
+
+  private parseImagePath(raw: any): string {
+    if (!raw) return '';
+    let s: any = raw;
+    if (typeof s === 'object') {
+      if (s.url) s = s.url;
+      else s = JSON.stringify(s);
+    }
+    s = (s || '').toString().trim();
+    s = s.replace(/\\/g, '/');
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.url) s = parsed.url;
+    } catch (_) { }
+    s = s.replace(/^\{"url":"?/, '').replace(/"?}$/, '').replace(/^"|"$/g, '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    const root = (environment.apiRoot || '').replace(/\/$/, '');
+    if (s.startsWith('/')) return root + s;
+    return root + '/' + s;
+  }
+
+  getPhoto(item: SearchItem): string {
+    if (item && item.photo) {
+      const p = this.parseImagePath(item.photo);
+      if (p) return p;
+    }
+
+    return this.getPlaceholder(item?.type as any) || this.placeholder;
   }
 }
