@@ -1,46 +1,41 @@
 import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { Observable, Subject } from 'rxjs';
+import { NotificationDto } from './model/notification.model';
+import { environment } from 'src/env/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
-  constructor(private snackBar: MatSnackBar) {}
+  private readonly apiHost = environment.apiHost;
+  private refreshNotifications$ = new Subject<void>();
 
-  success(message: string, actionLabel = 'OK'): void {
-    this.snackBar.open(message, actionLabel, {
-      duration: 3000,
-      panelClass: ['snackbar-success']
-    });
+  constructor(private http: HttpClient) { }
+
+  getRefreshObservable(): Observable<void> {
+    return this.refreshNotifications$.asObservable();
   }
 
-  info(message: string, actionLabel = 'Close'): void {
-    this.snackBar.open(message, actionLabel, {
-      duration: 4000
-    });
+  triggerRefresh(): void {
+    this.refreshNotifications$.next();
   }
 
-  error(message: string, actionLabel = 'Close'): void {
-    this.snackBar.open(message, actionLabel, {
-      duration: 5000,
-      panelClass: ['snackbar-error']
-    });
+  getUnreadNotifications(): Observable<NotificationDto[]> {
+    return this.http.get<NotificationDto[]>(`${this.apiHost}notifications/unread`);
   }
 
-  handleHttpError(error: HttpErrorResponse, fallback?: string): void {
-    this.error(this.mapHttpErrorMessage(error, fallback));
+  getAllNotifications(): Observable<NotificationDto[]> {
+    return this.http.get<NotificationDto[]>(`${this.apiHost}notifications`);
   }
 
-  private mapHttpErrorMessage(error: HttpErrorResponse, fallback?: string): string {
-    if (!error) {
-      return fallback || 'Doslo je do greske, pokusaj ponovo.';
-    }
-    if (error.status === 400) return 'Neispravni podaci. Proverite unos i pokusajte ponovo.';
-    if (error.status === 401 || error.status === 403) return 'Niste autorizovani.';
-    if (error.status === 404) return 'Nije pronadjeno.';
-    if (error.status === 409) return 'Vec postoji / konflikt.';
-    if (error.status >= 500) return 'Doslo je do greske, pokusaj ponovo.';
-    return fallback || 'Doslo je do greske, pokusaj ponovo.';
+  markAsRead(notificationId: number): Observable<NotificationDto> {
+    return this.http.put<NotificationDto>(`${this.apiHost}notifications/${notificationId}/mark-as-read`, {});
+  }
+
+  markAsReadAndRefresh(notificationId: number): Observable<NotificationDto> {
+    const result = this.http.put<NotificationDto>(`${this.apiHost}notifications/${notificationId}/mark-as-read`, {});
+    result.subscribe(() => this.triggerRefresh());
+    return result;
   }
 }

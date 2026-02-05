@@ -17,7 +17,10 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   notifications: NotificationDto[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
+  pageSize: number = 10;
+  visibleCount: number = 10;
   private pollSubscription: Subscription;
+  private refreshSubscription: Subscription;
 
   constructor(
     private notificationsApi: NotificationsApiService,
@@ -33,23 +36,21 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         if (!user || !user.role) {
           this.notifications = [];
           this.unreadCount = 0;
+          this.visibleCount = this.pageSize;
           return EMPTY;
         }
         return interval(30000).pipe(
           startWith(0),
-          switchMap(() =>
-            this.notificationsApi.getMyNotifications(20).pipe(
-              catchError(error => {
-                this.notifier.handleHttpError(error);
-                return of([]);
-              })
-            )
-          )
+          switchMap(() => this.notificationService.getAllNotifications())
         );
       })
     ).subscribe(notifications => {
-      this.notifications = notifications || [];
-      this.unreadCount = this.getUnreadCount(this.notifications);
+      this.setNotifications(notifications);
+    });
+    
+    // Subscribe to manual refresh triggers
+    this.refreshSubscription = this.notificationService.getRefreshObservable().subscribe(() => {
+      this.refreshNotifications();
     });
   }
 
@@ -57,6 +58,15 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     if (this.pollSubscription) {
       this.pollSubscription.unsubscribe();
     }
+    if (this.refreshSubscription) {
+      this.refreshSubscription.unsubscribe();
+    }
+  }
+
+  refreshNotifications(): void {
+    this.notificationService.getAllNotifications().subscribe(notifications => {
+      this.setNotifications(notifications);
+    });
   }
 
   toggleNotifications(): void {
@@ -64,12 +74,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   onNotificationClick(notification: NotificationDto): void {
-    this.notificationsApi.markAsRead(notification.id).pipe(
-      catchError(error => {
-        this.notifier.handleHttpError(error);
-        return of(undefined);
-      })
-    ).subscribe(() => {
+    this.notificationService.markAsRead(notification.id).subscribe(() => {
       this.refreshNotifications();
     });
 
@@ -123,34 +128,17 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     });
   }
 
-  openNotifications(): void {
-    this.router.navigate(['/notifications']);
-    this.showNotifications = false;
+  get displayedNotifications(): NotificationDto[] {
+    return this.notifications.slice(0, this.visibleCount);
   }
 
-  private refreshNotifications(): void {
-    this.notificationsApi.getMyNotifications(20).pipe(
-      catchError(error => {
-        this.notifier.handleHttpError(error);
-        return of([]);
-      })
-    ).subscribe(notifications => {
-      this.notifications = notifications || [];
-      this.unreadCount = this.getUnreadCount(this.notifications);
-    });
+  loadMore(): void {
+    this.visibleCount = Math.min(this.visibleCount + this.pageSize, this.notifications.length);
   }
 
-  private getUnreadCount(notifications: NotificationDto[]): number {
-    return notifications.filter(notification => !this.isRead(notification)).length;
-  }
-
-  private isRead(notification: NotificationDto): boolean {
-    if (notification.isRead !== undefined && notification.isRead !== null) {
-      return notification.isRead;
-    }
-    if (notification.status) {
-      return notification.status.toLowerCase() === 'read';
-    }
-    return false;
+  private setNotifications(notifications: NotificationDto[]): void {
+    this.notifications = notifications;
+    this.unreadCount = notifications.filter(n => n.status === 'Unread').length;
+    this.visibleCount = Math.min(this.pageSize, notifications.length);
   }
 }

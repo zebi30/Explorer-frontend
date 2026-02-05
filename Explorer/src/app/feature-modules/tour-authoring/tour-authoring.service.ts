@@ -43,6 +43,9 @@ export class TourAuthoringService {
 			Tags: tour.tags,
 			Price: tour.price
 		};
+		if (tour.coverImage) {
+			payload.CoverImage = tour.coverImage;
+		}
 		console.log('POST payload', { tour: payload });
 		return this.http.post<Tour>(environment.apiHost + 'authoring/tours', payload);
 	}
@@ -57,6 +60,10 @@ export class TourAuthoringService {
 			Tags: tour.tags,
 			Price: tour.price
 		};
+
+		if (tour.coverImage !== undefined) {
+			payload.CoverImage = tour.coverImage;
+		}
 
 		if ((tour as any).distanceInKm !== undefined) {
 			payload.DistanceInKm = (tour as any).distanceInKm;
@@ -129,6 +136,16 @@ export class TourAuthoringService {
     formData.append('file', file);
 
     return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
+  }
+
+  updateTourCoverImage(tourId: number, coverImageUrl: string): Observable<Tour> {
+    const body = { coverImage: coverImageUrl };
+    console.log('Sending to backend:', `${environment.apiHost}authoring/tours/${tourId}/cover-image`);
+    console.log('Request body:', body);
+    return this.http.put<Tour>(
+      `${environment.apiHost}authoring/tours/${tourId}/cover-image`,
+      body
+    );
   }
 
 }

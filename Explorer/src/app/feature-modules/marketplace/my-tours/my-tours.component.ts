@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { MarketplaceService } from '../marketplace.service';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { TourDifficulty } from '../../tour-authoring/authoring/model/tour.model';
+import { TourStartConfirmationDialogComponent } from '../../tour-execution/tour-start-confirmation-dialog/tour-start-confirmation-dialog.component';
 
 @Component({
   selector: 'app-my-tours',
@@ -21,7 +24,11 @@ export class MyToursComponent implements OnInit {
     'assets/tours/Crkva.jpg'
   ];
 
-  constructor(private marketplaceService: MarketplaceService) { }
+  constructor(
+    private marketplaceService: MarketplaceService,
+    private router: Router,
+    private dialog: MatDialog
+  ) { }
 
   ngOnInit(): void {
     this.loadPurchasedTours();
@@ -130,6 +137,18 @@ export class MyToursComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
+    // Prioritet: coverImage iz Tour modela
+    if (tour.coverImage) {
+      // Proveri da li počinje sa http, ako ne, dodaj apiRoot
+      if (tour.coverImage.startsWith('http')) {
+        return tour.coverImage;
+      }
+      // Ukloni trailing slash sa apiRoot pre spajanja
+      const baseUrl = 'https://localhost:44333';
+      return baseUrl + tour.coverImage;
+    }
+
+    // Fallback na ostale varijante
     const imageUrl =
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
@@ -144,5 +163,22 @@ export class MyToursComponent implements OnInit {
 
   trackByTourId(index: number, tour: Tour): number | undefined {
     return tour.id ?? index;
+  }
+
+  onStartTour(tour: Tour): void {
+    if (!tour.id) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open(TourStartConfirmationDialogComponent, {
+      width: '400px',
+      data: { tourName: tour.name }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.router.navigate(['/tour-start', tour.id]);
+      }
+    });
   }
 }

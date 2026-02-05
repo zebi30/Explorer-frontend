@@ -91,8 +91,15 @@ export class ApiInterceptor implements HttpInterceptor {
     return next.handle(authRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         const normalized = this.normalizeError(error);
-        const { reason, action, actionLabel } = this.mapNotification(normalized);
-        this.notifier.notifyError(feature, reason, action, actionLabel);
+        
+        // Don't show notification for expected 404 errors on certain endpoints
+        const shouldSuppressNotification = this.shouldSuppressErrorNotification(request, normalized);
+        
+        if (!shouldSuppressNotification) {
+          const { reason, action, actionLabel } = this.mapNotification(normalized);
+          this.notifier.notifyError(feature, reason, action, actionLabel);
+        }
+        
         this.logDebug(request, normalized);
 
         if (normalized.status === 401 && accessToken) {
@@ -292,6 +299,19 @@ export class ApiInterceptor implements HttpInterceptor {
     }
 
     return listMarkers.some(marker => url.includes(marker));
+  }
+
+  private shouldSuppressErrorNotification(request: HttpRequest<any>, error: NormalizedError): boolean {
+    const url = request.url.toLowerCase();
+    
+    // Suppress 404 for checking active tour execution (this is expected when no active execution exists)
+    if (error.status === 404 && url.includes('/tours/execution/active')) {
+      return true;
+    }
+    
+    // Add more cases here if needed
+    
+    return false;
   }
 
   private logDebug(request: HttpRequest<any>, error: NormalizedError): void {

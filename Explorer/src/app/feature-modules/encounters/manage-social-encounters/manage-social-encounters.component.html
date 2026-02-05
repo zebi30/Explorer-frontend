@@ -1,0 +1,59 @@
+<div class="container">
+  <div class="card" style="padding: 16px;">
+    
+    <!-- Header -->
+    <div class="flex-between" style="margin-bottom: 16px;">
+      <h2 class="h2">Manage Social Encounters & Challenges</h2>
+      <button class="btn-primary" (click)="onAdd()">
+        + Add Social Encounter
+      </button>
+    </div>
+
+    <!-- No tabs needed anymore, just showing social encounters -->
+
+    <!-- Success Message -->
+    <div *ngIf="message" class="message card" style="margin-bottom: 12px; padding: 12px; background: #e8f5e9; color: #2e7d32;">
+      ✓ {{ message }}
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="error card" style="margin-bottom: 12px; padding: 12px; background: #fee; color: #c33;">
+      ⚠️ {{ error }}
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" style="text-align: center; padding: 2rem;">
+      Loading...
+    </div>
+
+    <!-- Social Encounters -->
+    <div *ngIf="!loading">
+      <table class="card">
+        <thead>
+          <tr>
+            <th>Challenge</th>
+            <th>Required People</th>
+            <th>Radius (m)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let encounter of socialEncounters">
+            <td>{{ encounter.challengeName || 'Challenge #' + encounter.challengeId }}</td>
+            <td>{{ encounter.requiredPeople }}</td>
+            <td>{{ encounter.radiusMeters }}</td>
+            <td class="actions-cell">
+              <button class="btn-outline-slide" (click)="onEdit(encounter)">Edit</button>
+              <button class="btn-secondary" (click)="onDelete(encounter.id!)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="socialEncounters.length === 0">
+            <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+              No Social Encounters configured yet. Click "Add Social Encounter" to create one.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
