@@ -71,3 +71,109 @@
     background-color: var(--color-tertiary) !important;
     color: white !important;
 }
+.membership-action-bar {
+    margin: 20px 0;
+    padding: 15px 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+}
+
+.member-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #2e7d32; 
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.member-label mat-icon {
+    font-size: 24px;
+}
+
+.btn-tertiary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.owner-zone {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+}
+.club-hero {
+    position: relative;
+    height: 350px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    background: #e0e0e0; 
+}
+
+.hero-bg-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    z-index: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2; 
+    background: linear-gradient(to top, var(--color-primary) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 2.5rem;
+}
+
+.hero-content {
+    z-index: 3;
+    color: white;
+}
+
+.membership-action-bar {
+    margin: 20px 0;
+    padding: 15px 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.btn-tertiary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.member-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+button[disabled] {
+    background-color: #e0e0e0 !important; /* Svetlo siva */
+    color: #a0a0a0 !important; 
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+button[disabled] mat-icon {
+    color: #a0a0a0 !important;
+}
+
+.btn-disabled {
+    background-color: #e0e0e0 !important;
+    color: #a0a0a0 !important;
+}

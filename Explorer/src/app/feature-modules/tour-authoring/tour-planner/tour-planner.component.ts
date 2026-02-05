@@ -40,16 +40,29 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     eventContent: (arg: EventContentArg) => this.renderEventContent(arg),
     datesSet: () => this.scheduleMonthEventSpacing(),
     eventDidMount: () => this.scheduleMonthEventSpacing(),
+    eventAllow: (dropInfo: any) => !this.isPastDateRange(dropInfo.start, dropInfo.end),
  
     eventReceive: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventReceive(info);
     },
 
     eventDrop: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventChange(info); 
     }, 
 
     eventResize: (info: any) => {
+      if (this.isPastDateRange(info.event.start, info.event.end)) {
+        info.revert();
+        return;
+      }
       this.handleEventChange(info);
     },
 
@@ -123,7 +136,25 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
     const end = event.end || event.start; 
 
     this.tourPlannerService.update(plannerId, start, end).subscribe({
-        next: () => { console.log('Termin uspešno ažuriran!'); },
+        next: () => {
+            const updated = {
+              ...this.scheduledTours.find(t => t.id === plannerId),
+              id: plannerId,
+              startDate: start?.toISOString?.() ?? start,
+              endDate: end?.toISOString?.() ?? end
+            } as TourPlannerItem;
+
+            this.scheduledTours = this.scheduledTours.map(t =>
+              t.id === plannerId ? updated : t
+            );
+
+            if (this.selectedPlannerItem?.id === plannerId) {
+              this.selectedPlannerItem = updated;
+            }
+
+            this.updateCalendarEvents();
+            console.log('Termin uspešno ažuriran!');
+        },
         error: (err: any) => {
             console.error('Greška pri ažuriranju:', err);
             info.revert(); 
@@ -206,6 +237,13 @@ export class TourPlannerComponent implements OnInit, AfterViewInit {
 
   private formatDate(date: Date): string {
     return date.toLocaleDateString();
+  }
+
+  private isPastDateRange(start: Date | null, end: Date | null): boolean {
+    if (!start) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return start <= today;
   }
 
   openPopout(item: TourPlannerItem): void {

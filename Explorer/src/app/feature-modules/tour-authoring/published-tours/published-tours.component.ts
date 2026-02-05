@@ -19,6 +19,7 @@ export class PublishedToursComponent implements OnInit {
 
   selectedDifficulty = 'all';
   selectedPriceRange = 'all';
+  selectedDiscountRange = 'all';
   searchQuery = '';
  
 
@@ -75,7 +76,11 @@ export class PublishedToursComponent implements OnInit {
 
       const matchesPrice =
         this.selectedPriceRange === 'all' ||
-        this.checkPriceRange(tour.price, this.selectedPriceRange);
+        this.checkPriceRange(this.getEffectivePrice(tour), this.selectedPriceRange);
+
+    const matchesDiscount =
+      this.selectedDiscountRange === 'all' ||
+      this.checkDiscountRange(tour.discountPercent ?? 0, this.selectedDiscountRange);
 
       const matchesSearch =
         !this.searchQuery ||
@@ -85,7 +90,7 @@ export class PublishedToursComponent implements OnInit {
           tag.toLowerCase().includes(this.searchQuery.toLowerCase())
         );
 
-      return matchesDifficulty && matchesPrice && matchesSearch;
+      return matchesDifficulty && matchesPrice && matchesDiscount && matchesSearch;
     });
   }
 
@@ -98,6 +103,19 @@ export class PublishedToursComponent implements OnInit {
     }
   }
 
+  checkDiscountRange(discountPercent: number, range: string): boolean {
+    switch (range) {
+      case 'upTo10': return discountPercent > 0 && discountPercent <= 10;
+      case 'upTo20': return discountPercent > 10 && discountPercent <= 20;
+      case 'over30': return discountPercent > 30;
+      default: return true;
+    }
+  }
+
+  getEffectivePrice(tour: PublishedTour): number {
+    return tour.discountedPrice ?? tour.price;
+  }
+
   onDifficultyChange(value: string): void {
     this.selectedDifficulty = value;
     this.applyFilters();
@@ -105,6 +123,11 @@ export class PublishedToursComponent implements OnInit {
 
   onPriceRangeChange(value: string): void {
     this.selectedPriceRange = value;
+    this.applyFilters();
+  }
+
+  onDiscountRangeChange(value: string): void {
+    this.selectedDiscountRange = value;
     this.applyFilters();
   }
 

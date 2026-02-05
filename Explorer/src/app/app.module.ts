@@ -30,8 +30,6 @@ import { SharedModule } from './shared/shared.module';
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule,
-    LayoutModule,
     BrowserAnimationsModule,
     MaterialModule,
     AdministrationModule,
@@ -44,11 +42,13 @@ import { SharedModule } from './shared/shared.module';
     HttpClientModule,
     ProblemMessagingModule,
     EncountersModule,
+    LayoutModule,
     MarkdownModule.forRoot({ loader: HttpClient }),
     UserMessagingModule,
     DragDropModule
     ,
-    SharedModule
+    SharedModule,
+    AppRoutingModule
   ],
   providers: [
     {

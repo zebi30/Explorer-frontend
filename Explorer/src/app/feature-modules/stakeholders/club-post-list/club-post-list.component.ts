@@ -4,7 +4,7 @@ import { StakeholdersService } from '../stakeholders.service';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { User } from 'src/app/infrastructure/auth/model/user.model';
 import { Club } from '../model/club.model';
-import { Router } from '@angular/router'; // 1. DODAJ OVAJ IMPORT
+import { Router } from '@angular/router'; 
 
 @Component({
   selector: 'xp-club-post-list',
@@ -13,6 +13,7 @@ import { Router } from '@angular/router'; // 1. DODAJ OVAJ IMPORT
 })
 export class ClubPostListComponent implements OnInit {
   @Input() clubId: number;
+  @Input() isClubActive: boolean = true;
   clubPosts: ClubPost[] = [];
   user: User;
   selectedPost: ClubPost | null = null;
@@ -24,7 +25,7 @@ export class ClubPostListComponent implements OnInit {
   constructor(
     private stakeholdersService: StakeholdersService,
     private authService: AuthService,
-    private router: Router // 2. DODAJ ROUTER OVDE
+    private router: Router 
   ) { }
 
   ngOnInit(): void {

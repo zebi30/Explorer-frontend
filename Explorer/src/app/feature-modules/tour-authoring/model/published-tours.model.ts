@@ -7,6 +7,12 @@ export interface PublishedTour {
   difficulty: string;         
   tags: string[];
   price: number;
+  originalPrice?: number;
+  discountedPrice?: number;
+  discountPercent?: number;
+  isOnSale?: boolean;
+  saleStartDate?: string;
+  saleEndDate?: string;
   authorName?: string;
   authorUsername?: string;
   publishedDate?: string;

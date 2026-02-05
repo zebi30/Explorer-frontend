@@ -47,12 +47,17 @@ export class TourComponent implements OnInit {
         this.archivedPage = 1;
 
         (result || []).forEach(t => {
-          if (t.status === TourStatus.Draft) {
-            this.draftTours.push(t);
-          } else if (t.status === TourStatus.Confirmed) {
-            this.confirmedTours.push(t);
-          } else if (t.status === TourStatus.Archived) { 
-            this.archivedTours.push(t);
+          const normalized = {
+            ...t,
+            status: this.normalizeStatus(t.status),
+            difficulty: this.normalizeDifficulty(t.difficulty)
+          } as Tour;
+          if (normalized.status === TourStatus.Draft) {
+            this.draftTours.push(normalized);
+          } else if (normalized.status === TourStatus.Confirmed) {
+            this.confirmedTours.push(normalized);
+          } else if (normalized.status === TourStatus.Archived) {
+            this.archivedTours.push(normalized);
           }
         });
       },
@@ -62,6 +67,24 @@ export class TourComponent implements OnInit {
 
   formatDifficulty(d: TourDifficulty | number): string {
     return (TourDifficulty as any)[d] ?? String(d);
+  }
+
+  private normalizeStatus(status: TourStatus | string | number): TourStatus {
+    if (typeof status === 'number') return status as TourStatus;
+    const s = String(status).toUpperCase();
+    if (s === 'DRAFT') return TourStatus.Draft;
+    if (s === 'CONFIRMED') return TourStatus.Confirmed;
+    if (s === 'ARCHIVED') return TourStatus.Archived;
+    return TourStatus.Draft;
+  }
+
+  private normalizeDifficulty(difficulty: TourDifficulty | string | number): TourDifficulty {
+    if (typeof difficulty === 'number') return difficulty as TourDifficulty;
+    const d = String(difficulty).toUpperCase();
+    if (d === 'EASY') return TourDifficulty.Easy;
+    if (d === 'MEDIUM') return TourDifficulty.Medium;
+    if (d === 'HARD') return TourDifficulty.Hard;
+    return TourDifficulty.Easy;
   }
 
   archiveTour(tourId: number): void {

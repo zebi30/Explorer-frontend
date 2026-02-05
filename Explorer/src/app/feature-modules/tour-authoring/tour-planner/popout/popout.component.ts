@@ -364,19 +364,21 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initDetailCalendar(item: TourPlannerItem): void {
-    const start = new Date(item.startDate);
+    const start = this.normalizeDate(new Date(item.startDate));
     const end = new Date(item.endDate);
-    const endPlusOne = new Date(end);
-    endPlusOne.setDate(endPlusOne.getDate() + 1);
-    this.detailRangeStart = this.normalizeDate(start);
-    const endInclusive = new Date(end);
-    endInclusive.setHours(23, 59, 59, 999);
-    this.detailRangeEnd = endInclusive;
+
+    // FullCalendar all-day events use an exclusive end at 00:00.
+    // If we receive an exclusive midnight end, don't add another day.
+    const isEndExclusive = this.isMidnight(end) && end.getTime() > start.getTime();
+    const rangeEndExclusive = isEndExclusive ? end : this.addDays(this.normalizeDate(end), 1);
+
+    this.detailRangeStart = start;
+    this.detailRangeEnd = new Date(rangeEndExclusive.getTime() - 1);
 
     this.detailCalendarOptions = {
       ...this.detailCalendarOptions,
       initialDate: start,
-      validRange: { start, end: endPlusOne }
+      validRange: { start, end: rangeEndExclusive }
     };
   }
 
@@ -517,6 +519,21 @@ export class PopoutComponent implements AfterViewInit, OnChanges, OnDestroy {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
     return d;
+  }
+
+  private addDays(date: Date, days: number): Date {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  private isMidnight(date: Date): boolean {
+    return (
+      date.getHours() === 0 &&
+      date.getMinutes() === 0 &&
+      date.getSeconds() === 0 &&
+      date.getMilliseconds() === 0
+    );
   }
 
   private isInRange(date: Date | null): boolean {

@@ -289,3 +289,41 @@ button.mat-raised-button.mat-primary {
     height: 48px;
     opacity: 0.5;
 }
+.requests-section {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #fff8e1; 
+    border-radius: 8px;
+    border: 1px solid #ffe082;
+}
+
+.request-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.request-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.request-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-tertiary {
+    background-color: var(--color-tertiary) !important;
+    color: white !important;
+}
+
+.member-label {
+    color: #2e7d32;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+}
