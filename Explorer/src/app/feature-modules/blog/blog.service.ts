@@ -36,7 +36,7 @@ export class BlogService {
   getAllBlogs(): Observable<Blog[]> {
       return this.http.get<any>(environment.apiHost + 'blogs/paged', {
     params: {
-      page: 1,
+      page: 0,
       pageSize: 10
     }
     }).pipe(map((response: any) => response.results));
@@ -159,7 +159,7 @@ export class BlogService {
   getSavedBlogs(): Observable<Blog[]> {
     return this.http.get<any>(`${environment.apiHost}blogs/saved`, {
       params: {
-        page: 1,
+        page: 0,
         pageSize: 10
       }
     }).pipe(
