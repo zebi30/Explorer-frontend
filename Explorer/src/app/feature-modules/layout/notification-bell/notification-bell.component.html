@@ -5,14 +5,17 @@
 
   <div class="notification-dropdown" *ngIf="showNotifications">
     <div *ngIf="notifications.length > 0; else noNotifications">
-      <div *ngFor="let notification of notifications" class="notification-item" (click)="onNotificationClick(notification)">
+      <div *ngFor="let notification of displayedNotifications" class="notification-item" [class.unread]="notification.status === 'Unread'" [class.read]="notification.status !== 'Unread'" (click)="onNotificationClick(notification)">
         <p>{{ notification.content }}</p>
         <span class="notification-time">{{ notification.timestamp | date:'shortTime' }}</span>
+      </div>
+      <div class="notification-load-more" *ngIf="visibleCount < notifications.length">
+        <button type="button" (click)="loadMore()">Load more</button>
       </div>
     </div>
     <ng-template #noNotifications>
       <div class="notification-item">
-        <p>No unread notifications.</p>
+        <p>No notifications.</p>
       </div>
     </ng-template>
   </div>

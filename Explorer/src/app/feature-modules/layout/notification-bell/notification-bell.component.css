@@ -26,6 +26,26 @@
   transition: background-color 0.2s;
 }
 
+.notification-item.unread {
+  background-color: #eef6ff;
+}
+
+.notification-item.unread p {
+  font-weight: 600;
+}
+
+.notification-item.read {
+  background-color: #f2f2f2;
+}
+
+.notification-item.read p {
+  color: #777;
+}
+
+.notification-item.read .notification-time {
+  color: #999;
+}
+
 .notification-item:hover {
   background-color: #f5f5f5;
 }
@@ -44,4 +64,22 @@
   font-size: 0.75em;
   color: #888;
   align-self: flex-end; /* Align timestamp to the right */
+}
+
+.notification-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 12px;
+}
+
+.notification-load-more button {
+  border: 1px solid #ccc;
+  background: #fff;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.notification-load-more button:hover {
+  background: #f5f5f5;
 }

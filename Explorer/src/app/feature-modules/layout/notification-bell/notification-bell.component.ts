@@ -16,7 +16,10 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   notifications: NotificationDto[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
+  pageSize: number = 10;
+  visibleCount: number = 10;
   private pollSubscription: Subscription;
+  private refreshSubscription: Subscription;
 
   constructor(
     private notificationService: NotificationService,
@@ -31,16 +34,21 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
         if (!user || !user.role) {
           this.notifications = [];
           this.unreadCount = 0;
+          this.visibleCount = this.pageSize;
           return EMPTY;
         }
         return interval(30000).pipe(
           startWith(0),
-          switchMap(() => this.notificationService.getUnreadNotifications())
+          switchMap(() => this.notificationService.getAllNotifications())
         );
       })
     ).subscribe(notifications => {
-      this.notifications = notifications.filter(n => !n.content.includes('New message'));
-      this.unreadCount = this.notifications.length;
+      this.setNotifications(notifications);
+    });
+    
+    // Subscribe to manual refresh triggers
+    this.refreshSubscription = this.notificationService.getRefreshObservable().subscribe(() => {
+      this.refreshNotifications();
     });
   }
 
@@ -48,6 +56,15 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     if (this.pollSubscription) {
       this.pollSubscription.unsubscribe();
     }
+    if (this.refreshSubscription) {
+      this.refreshSubscription.unsubscribe();
+    }
+  }
+
+  refreshNotifications(): void {
+    this.notificationService.getAllNotifications().subscribe(notifications => {
+      this.setNotifications(notifications);
+    });
   }
 
   toggleNotifications(): void {
@@ -56,16 +73,17 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
 
   onNotificationClick(notification: NotificationDto): void {
     this.notificationService.markAsRead(notification.id).subscribe(() => {
-      // After marking as read, refresh the list
-      this.notificationService.getUnreadNotifications().subscribe(notifications => {
-        this.notifications = notifications;
-        this.unreadCount = notifications.length;
-      });
+      this.refreshNotifications();
     });
 
     const problemId = notification.referenceId;
 
     this.authService.user$.pipe(take(1)).subscribe(user => {
+      if (this.tryHandleNonProblemNotification(notification, user)) {
+        this.showNotifications = false;
+        return;
+      }
+
       if (!user) {
         this.router.navigate(['/problems'], { queryParams: { problemId } });
         this.showNotifications = false;
@@ -107,5 +125,78 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       this.router.navigate(['/problems'], { queryParams: { problemId } });
       this.showNotifications = false;
     });
+  }
+
+  get displayedNotifications(): NotificationDto[] {
+    return this.notifications.slice(0, this.visibleCount);
+  }
+
+  loadMore(): void {
+    this.visibleCount = Math.min(this.visibleCount + this.pageSize, this.notifications.length);
+  }
+
+  private setNotifications(notifications: NotificationDto[]): void {
+    this.notifications = notifications;
+    this.unreadCount = notifications.filter(n => n.status === 'Unread').length;
+    this.visibleCount = Math.min(this.pageSize, notifications.length);
+  }
+
+  private tryHandleNonProblemNotification(notification: NotificationDto, user: any): boolean {
+    const msg = (notification.content || '').toLowerCase();
+    const refId = notification.referenceId;
+
+    if (!msg || refId == null) return false;
+
+    if (this.isTourProblemMessage(msg)) return false;
+
+    if (this.isFollowMessage(msg)) {
+      this.router.navigate(['/user-profile', refId]);
+      return true;
+    }
+
+    if (this.isReportedCommentMessage(msg)) {
+      this.router.navigate(['/admin/comment-reports'], { queryParams: { commentId: refId } });
+      return true;
+    }
+
+    if (this.isBlogMessage(msg)) {
+      this.router.navigate(['/blog', refId]);
+      return true;
+    }
+
+    if (this.isRepostMessage(msg)) {
+      this.router.navigate(['/user-profile', notification.senderId], {
+        queryParams: { post: refId }
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  private isTourProblemMessage(msg: string): boolean {
+    return msg.includes('problem') && (msg.includes('tour') || msg.includes('tura') || msg.includes('problems'));
+  }
+
+  private isFollowMessage(msg: string): boolean {
+    return msg.includes('started following you');
+  }
+
+  private isReportedCommentMessage(msg: string): boolean {
+    return msg.includes('reported a comment on blog post');
+  }
+
+  private isRepostMessage(msg: string): boolean {
+    return msg.includes('reposted your blog');
+  }
+
+  private isBlogMessage(msg: string): boolean {
+    return (
+      msg.includes('posted a new blog') ||
+      msg.includes('left a comment on your blog post') ||
+      (msg.includes('your blog post') && msg.includes('voted')) ||
+      msg.includes('liked your comment on blog post') ||
+      (msg.includes('your comment on') && msg.includes('was removed due to report'))
+    );
   }
 }
