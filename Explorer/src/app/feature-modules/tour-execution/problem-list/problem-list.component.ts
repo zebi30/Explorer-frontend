@@ -6,7 +6,7 @@ import { MarketplaceService } from 'src/app/feature-modules/marketplace/marketpl
 import { Tour } from 'src/app/feature-modules/tour-authoring/authoring/model/tour.model';
 import { TourExecutionResultDto } from '../model/tour-execution.model';
 import { Problem } from '../model/problem.model';
-import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-problem-list',
@@ -270,23 +270,14 @@ export class ProblemListComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
-    if (tour.coverImage) {
-      if (tour.coverImage.startsWith('http')) {
-        return tour.coverImage;
-      }
-      return environment.apiRoot.replace(/\/$/, '') + tour.coverImage;
-    }
-
     const imageUrl =
+      tour.coverImage ||
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
       (tour as unknown as { coverImageUrl?: string }).coverImageUrl;
 
-    if (imageUrl) {
-      return imageUrl;
-    }
-
-    return this.fallbackImages[index % this.fallbackImages.length];
+    const fallback = this.fallbackImages[index % this.fallbackImages.length];
+    return resolveImageUrl(imageUrl, fallback);
   }
 
   trackByTourId(index: number, tour: Tour): number | undefined {

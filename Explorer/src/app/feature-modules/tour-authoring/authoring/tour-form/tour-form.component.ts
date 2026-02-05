@@ -3,7 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Tour, TourDifficulty, TourStatus } from '../model/tour.model';
 import { TourAuthoringService } from '../../tour-authoring.service';
-import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-tour-form',
@@ -73,12 +73,8 @@ export class TourFormComponent implements OnInit {
         // Učitaj sliku ako postoji
         if (t.coverImage) {
           console.log('Processing coverImage:', t.coverImage);
-          if (t.coverImage.startsWith('http')) {
-            this.imagePreview = t.coverImage;
-          } else {
-            const imagePath = t.coverImage.startsWith('/') ? t.coverImage.substring(1) : t.coverImage;
-            this.imagePreview = environment.apiRoot + imagePath;
-          }
+          const resolved = resolveImageUrl(t.coverImage, '');
+          this.imagePreview = resolved || null;
           console.log('ImagePreview set to:', this.imagePreview);
           this.imageRemoved = false;
         } else {
