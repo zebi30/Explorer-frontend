@@ -8,6 +8,9 @@ import { RegistrationComponent } from '../auth/registration/registration.compone
 import { FacilityComponent } from '../../feature-modules/administration/facility/facility.component';
 import { ReviewAppComponent } from '../../feature-modules/stakeholders/review-app/review-app.component';
 import { ReviewAppAdminComponent } from '../../feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+import { OnboardingPreferencesComponent } from '../../feature-modules/onboarding/onboarding-preferences/onboarding-preferences.component';
+import { OnboardingGuard } from '../auth/onboarding.guard';
+import { NotificationsComponent } from '../../feature-modules/layout/notifications/notifications.component';
 
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
 import { ClubComponent } from '../../feature-modules/stakeholders/club/club.component';

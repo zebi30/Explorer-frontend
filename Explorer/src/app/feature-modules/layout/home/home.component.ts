@@ -8,7 +8,7 @@ import { PublishedTour } from '../../tour-authoring/model/published-tours.model'
 import { PublishedToursService } from '../../tour-authoring/published-tours/published-tours.service';
 import { ToursApiService } from 'src/app/shared/tours-api.service';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 
 type UserRole = 'tourist' | 'author' | 'administrator' | '';
 
@@ -172,7 +172,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     private authService: AuthService,
     private publishedToursService: PublishedToursService,
     private toursApi: ToursApiService,
-    private notifier: NotificationService
+    private notifier: NotificationUiService
   ) { }
 
   ngOnInit(): void {

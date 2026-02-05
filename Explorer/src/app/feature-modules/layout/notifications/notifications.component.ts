@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { catchError, finalize, of } from 'rxjs';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
 import { NotificationsApiService } from 'src/app/shared/notifications-api.service';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 
 @Component({
   selector: 'app-notifications',
@@ -16,7 +16,7 @@ export class NotificationsComponent implements OnInit {
 
   constructor(
     private notificationsApi: NotificationsApiService,
-    private notifier: NotificationService
+    private notifier: NotificationUiService
   ) {}
 
   ngOnInit(): void {

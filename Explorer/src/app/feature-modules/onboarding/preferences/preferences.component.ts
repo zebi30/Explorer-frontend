@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Router } from '@angular/router';
 import { catchError, finalize, of } from 'rxjs';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 import { UpsertTouristPreferencesDto } from 'src/app/shared/model/tourist-preferences.model';
 import { TouristPreferencesApiService } from 'src/app/shared/tourist-preferences-api.service';
 
@@ -43,7 +43,7 @@ export class PreferencesComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private preferencesApi: TouristPreferencesApiService,
-    private notifier: NotificationService,
+    private notifier: NotificationUiService,
     private authService: AuthService,
     private router: Router
   ) {}

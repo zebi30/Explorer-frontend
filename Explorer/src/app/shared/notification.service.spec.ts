@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NotificationService } from './notification.service';
 
 describe('NotificationService', () => {
@@ -7,7 +7,7 @@ describe('NotificationService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MatSnackBarModule]
+      imports: [HttpClientTestingModule]
     });
     service = TestBed.inject(NotificationService);
   });

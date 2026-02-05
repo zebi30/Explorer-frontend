@@ -5,7 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { TokenStorage } from './jwt/token.service';
 import { TouristPreferencesApiService } from 'src/app/shared/tourist-preferences-api.service';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class OnboardingGuard implements CanActivate {
     private authService: AuthService,
     private tokenStorage: TokenStorage,
     private preferencesApi: TouristPreferencesApiService,
-    private notifier: NotificationService,
+    private notifier: NotificationUiService,
     private router: Router
   ) {}
 

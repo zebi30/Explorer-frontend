@@ -4,7 +4,7 @@ import { Registration } from '../model/registration.model';
 import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 
 @Component({
   selector: 'xp-registration',
@@ -18,7 +18,7 @@ export class RegistrationComponent implements AfterViewInit {
   constructor(
     private authService: AuthService,
     private router: Router,
-    private notifier: NotificationService
+    private notifier: NotificationUiService
   ) {}
 
   registrationForm = new FormGroup({

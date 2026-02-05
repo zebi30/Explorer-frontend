@@ -5,7 +5,6 @@ import { NotificationDto } from 'src/app/shared/model/notification.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { AuthorProblemService } from 'src/app/feature-modules/tour-authoring/author-problem.service';
-import { NotificationsApiService } from 'src/app/shared/notifications-api.service';
 import { NotificationService } from 'src/app/shared/notification.service';
 
 @Component({
@@ -23,8 +22,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   private refreshSubscription: Subscription;
 
   constructor(
-    private notificationsApi: NotificationsApiService,
-    private notifier: NotificationService,
+    private notificationService: NotificationService,
     private router: Router,
     private authService: AuthService,
     private authorProblemService: AuthorProblemService
@@ -44,7 +42,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
           switchMap(() => this.notificationService.getAllNotifications())
         );
       })
-    ).subscribe(notifications => {
+    ).subscribe((notifications: NotificationDto[]) => {
       this.setNotifications(notifications);
     });
     
@@ -64,13 +62,18 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   refreshNotifications(): void {
-    this.notificationService.getAllNotifications().subscribe(notifications => {
+    this.notificationService.getAllNotifications().subscribe((notifications: NotificationDto[]) => {
       this.setNotifications(notifications);
     });
   }
 
   toggleNotifications(): void {
     this.showNotifications = !this.showNotifications;
+  }
+
+  openNotifications(): void {
+    this.router.navigate(['/notifications']);
+    this.showNotifications = false;
   }
 
   onNotificationClick(notification: NotificationDto): void {

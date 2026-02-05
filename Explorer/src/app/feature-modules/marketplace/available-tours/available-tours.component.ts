@@ -8,7 +8,7 @@ import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { ShoppingCartService } from '../shopping-cart.service';
 import { ShoppingCart } from '../model/shopping-cart.model';
 import { TouristPreferencesApiService } from 'src/app/shared/tourist-preferences-api.service';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
 import { TouristPreferencesDto } from 'src/app/shared/model/tourist-preferences.model';
 
 @Component({
@@ -29,7 +29,7 @@ export class AvailableToursComponent implements OnInit {
     private marketplaceService: MarketplaceService,
     private shoppingCartService: ShoppingCartService,
     private preferencesApi: TouristPreferencesApiService,
-    private notifier: NotificationService,
+    private notifier: NotificationUiService,
     private route: ActivatedRoute
   ) { }
 
