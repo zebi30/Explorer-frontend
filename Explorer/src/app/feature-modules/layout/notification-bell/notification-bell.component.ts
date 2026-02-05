@@ -74,17 +74,27 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.notificationService.markAsRead(notification.id).subscribe(() => {
       this.refreshNotifications();
     });
-    
-    const destination = notification.content?.includes('Adventure Coin')
-      ? '/wallet'
-      : '/problems';
-    this.router.navigate([destination]);
-    this.showNotifications = false;
 
     const problemId = notification.referenceId;
 
     this.authService.user$.pipe(take(1)).subscribe(user => {
+      const msg = (notification.content || '').toLowerCase();
+
+      // 1) Non-problem notifications: handle and stop
       if (this.tryHandleNonProblemNotification(notification, user)) {
+        this.showNotifications = false;
+        return;
+      }
+
+      // 2) Adventure Coin notifications: go to wallet
+      if (msg.includes('adventure coin')) {
+        this.router.navigate(['/wallet']);
+        this.showNotifications = false;
+        return;
+      }
+
+      // 3) If not a tour-problem message, just mark as read and stay
+      if (!this.isTourProblemMessage(msg)) {
         this.showNotifications = false;
         return;
       }

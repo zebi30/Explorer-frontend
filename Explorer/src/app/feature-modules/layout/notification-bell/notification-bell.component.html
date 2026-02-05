@@ -1,6 +1,11 @@
 <div class="notification-container">
   <button mat-icon-button (click)="toggleNotifications()">
-    <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" matBadgeColor="warn">notifications</mat-icon>
+    <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null"
+              matBadgeColor="warn"
+              aria-hidden="false"
+              [attr.aria-label]="unreadCount > 0 ? 'Notifications: ' + unreadCount + ' unread' : 'Notifications'">
+      notifications
+    </mat-icon>
   </button>
 
   <div class="notification-dropdown" *ngIf="showNotifications">

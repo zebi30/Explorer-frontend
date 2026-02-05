@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { Blog } from '../../blog/model/blog.model';
 import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
@@ -286,9 +287,10 @@ export class ProfileComponent implements OnInit {
 
   private loadPreviewForPost(post: any): void {
     const type = post.resourceType;
+    const normType = this.normalizeResourceType(type);
     const id = post.resourceId;
-    if (type === null || type === undefined || id === null || id === undefined) return;
-    if (type === ProfileResourceType.Tour) {
+    if (normType === null || id === null || id === undefined) return;
+    if (normType === ProfileResourceType.Tour) {
       this.stakeholdersService.getPublicTour(id).subscribe({
         next: (tour: any) => {
           const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
@@ -296,13 +298,13 @@ export class ProfileComponent implements OnInit {
           const title = tour.name || tour.title || 'Tour';
           const desc = (tour.description || '').toString();
           const snippet = this.truncate(this.stripHtml(desc), 140);
-          post.preview = { type, imageUrl, title, snippet, raw: tour };
+          post.preview = { type: ProfileResourceType.Tour, imageUrl, title, snippet, raw: tour };
         },
         error: (err) => {
           console.error('Failed to load tour preview for post', err);
         }
       });
-    } else if (type === ProfileResourceType.Blog) {
+    } else if (normType === ProfileResourceType.Blog) {
       this.blogService.getBlogById(id).subscribe({
         next: (blog: Blog) => {
           let imageUrl = '';
@@ -328,13 +330,28 @@ export class ProfileComponent implements OnInit {
             snippet = this.stripHtml(blog.description || '');
           }
           snippet = this.truncate(snippet, 140);
-          post.preview = { type, imageUrl, title, snippet, raw: blog };
+          post.preview = { type: ProfileResourceType.Blog, imageUrl, title, snippet, raw: blog };
         },
         error: (err) => {
           console.error('Failed to load blog preview for post', err);
         }
       });
     }
+  }
+
+  private normalizeResourceType(type: any): ProfileResourceType | null {
+    if (type === null || type === undefined) return null;
+    if (typeof type === 'number') {
+      return type as ProfileResourceType;
+    }
+    if (typeof type === 'string') {
+      const s = type.toLowerCase();
+      if (s === 'tour' || s.includes('tour')) return ProfileResourceType.Tour;
+      if (s === 'blog' || s.includes('blog')) return ProfileResourceType.Blog;
+      const n = Number(type);
+      if (!isNaN(n)) return n as ProfileResourceType;
+    }
+    return null;
   }
 
   createPost(): void {
@@ -530,6 +547,10 @@ export class ProfileComponent implements OnInit {
     s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
     if (s && s.startsWith('/')) return environment.apiRoot + s;
     return s;
+  }
+
+  getProfileImage(path?: string | null): string {
+    return resolveImageUrl(path, 'assets/images/default-avatar.png');
   }
 
   private stripHtml(html: string): string {

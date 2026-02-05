@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { MarketplaceService } from '../marketplace.service';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { TourDifficulty } from '../../tour-authoring/authoring/model/tour.model';
+import { TourStartConfirmationDialogComponent } from '../../tour-execution/tour-start-confirmation-dialog/tour-start-confirmation-dialog.component';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'app-my-tours',
@@ -120,28 +122,14 @@ export class MyToursComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
-    // Prioritet: coverImage iz Tour modela
-    if (tour.coverImage) {
-      // Proveri da li počinje sa http, ako ne, dodaj apiRoot
-      if (tour.coverImage.startsWith('http')) {
-        return tour.coverImage;
-      }
-      // Ukloni trailing slash sa apiRoot pre spajanja
-      const baseUrl = 'https://localhost:44333';
-      return baseUrl + tour.coverImage;
-    }
-
-    // Fallback na ostale varijante
     const imageUrl =
+      tour.coverImage ||
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
       (tour as unknown as { coverImageUrl?: string }).coverImageUrl;
 
-    if (imageUrl) {
-      return imageUrl;
-    }
-
-    return this.fallbackImages[index % this.fallbackImages.length];
+    const fallback = this.fallbackImages[index % this.fallbackImages.length];
+    return resolveImageUrl(imageUrl, fallback);
   }
 
   trackByTourId(index: number, tour: Tour): number | undefined {
@@ -165,3 +153,4 @@ export class MyToursComponent implements OnInit {
     });
   }
 }
+

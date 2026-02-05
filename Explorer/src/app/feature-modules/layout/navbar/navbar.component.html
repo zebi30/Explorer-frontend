@@ -79,7 +79,11 @@
           </a>
           <a *ngIf="user.role === 'tourist'" mat-icon-button [routerLink]="['/shopping-cart']" class="cart-button">
             <mat-icon matBadge="{{ cartItemCount > 0 ? cartItemCount : null }}"
-              matBadgeColor="warn">shopping_cart</mat-icon>
+              matBadgeColor="warn"
+              aria-hidden="false"
+              [attr.aria-label]="cartItemCount > 0 ? 'Cart: ' + cartItemCount + ' items' : 'Cart'">
+              shopping_cart
+            </mat-icon>
           </a>
           <app-notification-bell></app-notification-bell>
           <a *ngIf="user.role === 'tourist'" class="nav-btn wallet-link" [routerLink]="['/wallet']">
@@ -87,7 +91,9 @@
           </a>
           <button mat-icon-button (click)="toggleChat()" class="chat-button">
             <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null" 
-                      matBadgeColor="warn">
+                      matBadgeColor="warn"
+                      aria-hidden="false"
+                      [attr.aria-label]="unreadCount > 0 ? 'Chat: ' + unreadCount + ' unread' : 'Chat'">
               chat
             </mat-icon>
           </button>
