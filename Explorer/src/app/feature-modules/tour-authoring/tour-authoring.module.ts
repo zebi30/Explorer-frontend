@@ -113,10 +113,10 @@ const routes: Routes = [
     MatRadioModule,
     MatIconModule,
     MatTooltipModule,
-    // FullCalendarModule,
     RouterModule.forChild(routes),
     SharedModule,
-    ProblemMessagingModule
+    ProblemMessagingModule,
+    FullCalendarModule
   ],
   exports: [
     TourComponent,
