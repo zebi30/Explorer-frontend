@@ -102,6 +102,9 @@
 
 .perks-section {
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .perk-badge {
@@ -117,6 +120,34 @@
 
 .perk-badge i {
   font-size: 24px;
+}
+
+.create-challenge-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--color-tertiary) 0%, #ff9149 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(241, 117, 32, 0.3);
+  text-decoration: none;
+}
+
+.create-challenge-btn:hover {
+  background: linear-gradient(135deg, #ff9149 0%, var(--color-tertiary) 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(241, 117, 32, 0.4);
+}
+
+.create-challenge-btn i {
+  font-size: 20px;
 }
 
 .info-text {

@@ -95,6 +95,10 @@
           <span>Misc</span>
         </div>
         <div class="legend-item">
+          <span class="legend-dot quiz"></span>
+          <span>Quiz</span>
+        </div>
+        <div class="legend-item">
           <span class="legend-dot user"></span>
           <span>Your Position</span>
         </div>
@@ -218,6 +222,171 @@
         <mat-icon>cancel</mat-icon>
         Cancel
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- Quiz Modal -->
+<div class="modal-overlay" *ngIf="showQuizModal" (click)="closeQuizModal()">
+  <div class="modal-content quiz-modal" (click)="$event.stopPropagation()" style="max-width: 800px;">
+    <button class="modal-close-btn" (click)="closeQuizModal()">&times;</button>
+    
+    <div *ngIf="modalChallenge">
+      <h2 style="color: #9c27b0;">
+        <mat-icon style="vertical-align: middle; margin-right: 8px;">quiz</mat-icon>
+        {{ modalChallenge.challenge.title }}
+      </h2>
+      <p class="modal-info">{{ modalChallenge.challenge.description }}</p>
+      
+      <!-- Loading State (only show when initially loading quiz, not during submission) -->
+      <div *ngIf="quizLoading && !quizData" style="text-align: center; padding: 40px;">
+        <mat-spinner diameter="50" style="margin: 0 auto;"></mat-spinner>
+        <p style="margin-top: 16px; color: #666;">Loading quiz...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="quizError && !quizLoading" style="padding: 20px; background: #ffebee; border-radius: 8px; margin: 16px 0;">
+        <p style="color: #c62828; margin: 0;">
+          <mat-icon style="vertical-align: middle;">error</mat-icon>
+          {{ quizError }}
+        </p>
+      </div>
+
+      <!-- Quiz Content -->
+      <div *ngIf="quizData" style="margin-top: 20px;">
+        <!-- Audio Player (only on first page) -->
+        <div *ngIf="quizData.audioPath && currentQuestionIndex === 0" 
+             style="background: #f5f5f5; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <mat-icon style="color: #9c27b0;">audiotrack</mat-icon>
+            <audio controls style="width: 100%; max-width: 500px;">
+              <source [src]="quizData.audioPath" type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+          <p style="font-size: 12px; color: #666; margin: 8px 0 0 36px;">Listen to the audio before answering</p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h4 style="color: #9c27b0; margin: 0;">Question {{ currentQuestionIndex + 1 }} of {{ quizData.questions.length }}</h4>
+          
+          <!-- Question dots -->
+          <div style="display: flex; gap: 8px;">
+            <span *ngFor="let q of quizData.questions; let i = index"
+                  (click)="currentQuestionIndex = i"
+                  [style.background]="i === currentQuestionIndex ? '#9c27b0' : (hasAnswersForQuestion(i) ? '#e1bee7' : '#ddd')"
+                  style="width: 12px; height: 12px; border-radius: 50%; cursor: pointer; display: inline-block;">
+            </span>
+          </div>
+        </div>
+
+        <!-- Current Question Only -->
+        <div *ngIf="getCurrentQuestion() as question" 
+             style="padding: 32px; background: #fafafa; border-radius: 12px; min-height: 350px;">
+          
+          <h3 style="color: #333; margin: 0 0 28px 0; font-size: 20px; font-weight: 500; line-height: 1.5;">
+            {{ question.questionText }}
+          </h3>
+
+          <!-- Answer Options -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div *ngFor="let option of question.answerOptions; let aIndex = index"
+                 (click)="selectAnswer(currentQuestionIndex, aIndex)"
+                 [class.selected]="isAnswerSelected(currentQuestionIndex, aIndex)"
+                 [class.disabled]="quizSubmitted"
+                 style="padding: 18px 20px; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; 
+                        transition: all 0.2s; display: flex; align-items: center; gap: 14px;"
+                 [style.border-color]="isAnswerSelected(currentQuestionIndex, aIndex) ? '#9c27b0' : '#ddd'"
+                 [style.background]="isAnswerSelected(currentQuestionIndex, aIndex) ? '#f3e5f5' : 'white'"
+                 class="quiz-answer-option">
+              
+              <div class="answer-radio">
+                <span style="font-size: 24px; color: #9c27b0;">
+                  {{ isAnswerSelected(currentQuestionIndex, aIndex) ? '☑' : '☐' }}
+                </span>
+              </div>
+              
+              <span class="answer-text" style="font-size: 16px; flex: 1;">{{ option.text }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div style="display: flex; justify-content: space-between; margin-top: 24px; gap: 12px;">
+          <button mat-raised-button 
+                  (click)="previousQuestion()" 
+                  [disabled]="currentQuestionIndex === 0 || quizSubmitted"
+                  style="min-width: 100px;">
+            <mat-icon>arrow_back</mat-icon>
+            Previous
+          </button>
+          
+          <button *ngIf="currentQuestionIndex < quizData.questions.length - 1"
+                  mat-raised-button 
+                  color="primary"
+                  (click)="nextQuestion()" 
+                  [disabled]="quizSubmitted">
+            Next
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <!-- Result Display -->
+        <div *ngIf="quizResult && quizSubmitted" 
+             [style.background]="quizResult.isSuccessful ? '#e8f5e9' : '#ffebee'"
+             style="padding: 20px; border-radius: 8px; margin: 24px 0;">
+          
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <mat-icon [style.color]="quizResult.isSuccessful ? '#4caf50' : '#f44336'" 
+                      style="font-size: 48px; width: 48px; height: 48px;">
+              {{ quizResult.isSuccessful ? 'check_circle' : 'cancel' }}
+            </mat-icon>
+            <div>
+              <h3 [style.color]="quizResult.isSuccessful ? '#2e7d32' : '#c62828'" style="margin: 0;">
+                {{ quizResult.isSuccessful ? 'Quiz Passed!' : 'Quiz Failed' }}
+              </h3>
+              <p style="margin: 4px 0 0 0; color: #666;">
+                You got {{ quizResult.correctAnswersCount }} out of {{ quizResult.totalQuestionsCount }} correct
+                (minimum required: {{ quizData.minimumCorrectAnswers }})
+              </p>
+            </div>
+          </div>
+
+          <div *ngIf="quizResult.isSuccessful" style="padding: 12px; background: rgba(76, 175, 80, 0.1); border-radius: 4px;">
+            <p style="margin: 0; color: #2e7d32; font-weight: 500;">
+              <mat-icon style="vertical-align: middle; font-size: 20px;">stars</mat-icon>
+              You earned {{ quizResult.xpAwarded }} XP!
+            </p>
+            <p style="margin: 8px 0 0 0; font-size: 14px; color: #666;">
+              This modal will close in 3 seconds...
+            </p>
+          </div>
+
+          <div *ngIf="!quizResult.isSuccessful" style="padding: 12px; background: rgba(244, 67, 54, 0.1); border-radius: 4px;">
+            <p style="margin: 0; color: #c62828;">
+              Try studying the content and come back later to try again!
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="modal-actions" style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+          <button mat-raised-button (click)="closeQuizModal()" [disabled]="quizLoading">
+            <mat-icon>close</mat-icon>
+            {{ quizSubmitted ? 'Close' : 'Cancel' }}
+          </button>
+          
+          <button *ngIf="!quizSubmitted" 
+                  mat-raised-button 
+                  (click)="submitQuiz()" 
+                  [disabled]="quizLoading || !hasAllQuestionsAnswered()"
+                  style="background: #9c27b0; color: white;">
+            <mat-icon>send</mat-icon>
+            Submit Quiz
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

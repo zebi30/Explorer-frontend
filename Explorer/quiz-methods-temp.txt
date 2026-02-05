@@ -1,0 +1,56 @@
+
+  // Quiz-specific methods
+  openQuizModal(): void {
+    // Initialize quiz form with one question when Quiz is selected
+    if (this.quizQuestions.length === 0) {
+      this.addQuizQuestion();
+    }
+  }
+
+  get quizQuestions(): FormArray {
+    return this.challengeForm.get('quizQuestions') as FormArray;
+  }
+
+  getAnswerOptions(questionIndex: number): FormArray {
+    return this.quizQuestions.at(questionIndex).get('answerOptions') as FormArray;
+  }
+
+  addQuizQuestion(): void {
+    if (this.quizQuestions.length >= 3) return;
+
+    const questionGroup = this.fb.group({
+      questionText: ['', Validators.required],
+      answerOptions: this.fb.array([
+        this.createAnswerOption(),
+        this.createAnswerOption(),
+        this.createAnswerOption(),
+        this.createAnswerOption()
+      ])
+    });
+
+    this.quizQuestions.push(questionGroup);
+  }
+
+  removeQuizQuestion(index: number): void {
+    this.quizQuestions.removeAt(index);
+    
+    // Update minimum correct answers if needed
+    const minCorrect = this.challengeForm.get('minimumCorrectAnswers')?.value;
+    if (minCorrect && minCorrect > this.quizQuestions.length) {
+      this.challengeForm.patchValue({ minimumCorrectAnswers: this.quizQuestions.length });
+    }
+  }
+
+  createAnswerOption(): FormGroup {
+    return this.fb.group({
+      text: ['', Validators.required],
+      isCorrect: [false]
+    });
+  }
+
+  onQuizAudioSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.quizAudioFile = file;
+    }
+  }

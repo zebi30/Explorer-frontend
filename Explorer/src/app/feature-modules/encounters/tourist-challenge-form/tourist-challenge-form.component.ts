@@ -41,6 +41,8 @@ export class TouristChallengeFormComponent implements OnInit, AfterViewInit, OnD
       type: ['Misc', Validators.required],
       activationRadiusMeters: [50, [Validators.required, Validators.min(10), Validators.max(500)]],
       imagePath: [''],
+      requiredPeople: [2, [Validators.min(2), Validators.max(100)]],
+      socialRadiusMeters: [50, [Validators.min(10), Validators.max(500)]],
     });
   }
 
@@ -175,6 +177,11 @@ export class TouristChallengeFormComponent implements OnInit, AfterViewInit, OnD
       }
     }
 
+    if (this.challengeForm.value.type === 'Social') {
+      formData.append('requiredPeople', this.challengeForm.value.requiredPeople.toString());
+      formData.append('socialRadiusMeters', this.challengeForm.value.socialRadiusMeters.toString());
+    }
+
     this.encountersService.createByTouristWithImage(formData).subscribe({
       next: (created) => this.handleSuccess(created),
       error: (err) => this.handleError(err)
@@ -185,7 +192,14 @@ export class TouristChallengeFormComponent implements OnInit, AfterViewInit, OnD
     this.submitting = false;
     this.successMessage =
       'Challenge submitted successfully! It will be reviewed by an administrator before being published.';
-    this.challengeForm.reset({ xp: 50, type: 'Misc', activationRadiusMeters: 50, imagePath: '' });
+    this.challengeForm.reset({ 
+      xp: 50, 
+      type: 'Misc', 
+      activationRadiusMeters: 50, 
+      imagePath: '',
+      requiredPeople: 2,
+      socialRadiusMeters: 50
+    });
     this.selectedImage = null;
     this.imagePreview = null;
     setTimeout(() => {

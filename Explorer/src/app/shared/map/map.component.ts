@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, AfterViewInit, Input, Output, EventEmitter, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { MapService } from './map.service';
 import * as L from 'leaflet';
 import 'leaflet-routing-machine';
@@ -9,13 +9,17 @@ import { TravelType } from '../../feature-modules/tour-authoring/authoring/model
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css'],
 })
-export class MapComponent implements AfterViewInit {
+export class MapComponent implements AfterViewInit, OnDestroy {
   public map: L.Map | undefined;
   private routeControl: any;
   private positionMarker: L.Marker | undefined;
+  private temporaryMarker: L.Marker | undefined; // Privremeni marker za key point
 
   private markers: L.Marker[] = [];
   private routePolyline: L.Polyline | undefined;
+  private resizeObserver: ResizeObserver | undefined;
+  private windowResizeHandler: (() => void) | undefined;
+  private invalidateTimeouts: number[] = [];
 
   @Input() center: L.LatLngExpression = [45.2396, 19.8227];
   @Input() zoom: number = 13;
@@ -29,6 +33,9 @@ export class MapComponent implements AfterViewInit {
   @Output() searchResults = new EventEmitter<any[]>();
   @Output() tourDistanceChanged = new EventEmitter<number>();
   @Output() tourDurationsCalculated = new EventEmitter<{ travelType:TravelType, minutes: number }[]>();
+  @Output() mapReady = new EventEmitter<L.Map>();
+
+  @ViewChild('mapEl', { static: false }) mapEl?: ElementRef<HTMLDivElement>;
 
   constructor(private mapService: MapService) {}
 
@@ -42,10 +49,43 @@ export class MapComponent implements AfterViewInit {
     L.Marker.prototype.options.icon = DefaultIcon;
 
     this.initMap();
+
+    // Leaflet often initializes before the container has its final size in SPA layouts.
+    // Scheduling invalidateSize fixes the "blank map until F5" issue.
+    this.scheduleInvalidateSize();
+    this.observeContainerSize();
+  }
+
+  ngOnDestroy(): void {
+    // Remove listeners and map instance to avoid Leaflet re-init errors on remount.
+    // Also clear observers/timeouts so they don't fire after navigation.
+    this.invalidateTimeouts.forEach(id => clearTimeout(id));
+    this.invalidateTimeouts = [];
+    if (this.windowResizeHandler) {
+      window.removeEventListener('resize', this.windowResizeHandler);
+      this.windowResizeHandler = undefined;
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = undefined;
+    }
+
+    if (this.map) {
+      this.map.off();
+      this.map.remove();
+      this.map = undefined;
+    }
+    this.routeControl = undefined;
+    this.positionMarker = undefined;
+    this.routePolyline = undefined;
+    this.markers = [];
   }
 
   private initMap(): void {
-    this.map = L.map('map', {
+    if (this.map) return; // Prevent double init during re-renders.
+    if (!this.mapEl?.nativeElement) return;
+
+    this.map = L.map(this.mapEl.nativeElement, {
       center: this.center,
       zoom: this.zoom,
     });
@@ -61,10 +101,40 @@ export class MapComponent implements AfterViewInit {
     );
     tiles.addTo(this.map);
     this.registerOnClick();
+    this.map.whenReady(() => this.mapReady.emit(this.map!));
 
     if (this.routeStart && this.routeEnd && this.mapboxKey) {
       this.setRoute(this.routeStart, this.routeEnd);
     }
+  }
+
+  private scheduleInvalidateSize(): void {
+    if (!this.map) return;
+
+    // 1) After Leaflet finishes its own initialization.
+    this.map.whenReady(() => this.map?.invalidateSize());
+
+    // 2) After Angular/Material completes layout; multiple ticks are often needed.
+    const invalidate = () => this.map?.invalidateSize();
+    requestAnimationFrame(invalidate);
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 0));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 100));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 200));
+    this.invalidateTimeouts.push(window.setTimeout(invalidate, 300));
+  }
+
+  private observeContainerSize(): void {
+    if (!this.map) return;
+
+    // If the map container changes size (e.g., route change, flex reflow), reflow Leaflet.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+      this.resizeObserver.observe(this.map.getContainer());
+    }
+
+    // Also handle window resizes; keep a reference so we can remove it on destroy.
+    this.windowResizeHandler = () => this.map?.invalidateSize();
+    window.addEventListener('resize', this.windowResizeHandler);
   }
 
   registerOnClick(): void {
@@ -142,18 +212,44 @@ export class MapComponent implements AfterViewInit {
     });
   }
  setWaypoints(waypoints: any[]): void {
-    if (!this.map) return;
+    if (!this.map) {
+      console.warn('Map not initialized yet');
+      return;
+    }
 
-    this.markers.forEach(marker => marker.removeFrom(this.map!));
+    // Safely remove existing markers
+    this.markers.forEach(marker => {
+      try {
+        if (this.map) {
+          marker.removeFrom(this.map);
+        }
+      } catch (e) {
+        console.error('Error removing marker:', e);
+      }
+    });
     this.markers = [];
 
+    // Safely remove existing polyline
     if (this.routePolyline) {
-      this.routePolyline.removeFrom(this.map);
+      try {
+        if (this.map) {
+          this.routePolyline.removeFrom(this.map);
+        }
+      } catch (e) {
+        console.error('Error removing polyline:', e);
+      }
       this.routePolyline = undefined;
     }
 
+    // Safely remove existing route control
     if (this.routeControl) {
-      this.map.removeControl(this.routeControl);
+      try {
+        if (this.map) {
+          this.map.removeControl(this.routeControl);
+        }
+      } catch (e) {
+        console.error('Error removing route control:', e);
+      }
       this.routeControl = undefined;
     }
 
@@ -253,7 +349,8 @@ setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
     const iconColors: { [key: string]: string } = {
       'Social': 'blue',
       'Misc': 'orange',
-      'Location': 'green'
+      'Location': 'green',
+      'Quiz': 'violet'
     };
     const color = iconColors[type] || 'red';
     
@@ -322,5 +419,37 @@ setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
       console.log('Calculated durations', results);
       this.tourDurationsCalculated.emit(results);
     }).catch(() => this.tourDurationsCalculated.emit(results));
+  }
+
+  // Metode za privremeni marker
+  addTemporaryMarker(lat: number, lng: number): void {
+    if (!this.map) return;
+    
+    // Ukloni prethodni privremeni marker ako postoji
+    if (this.temporaryMarker) {
+      this.temporaryMarker.removeFrom(this.map);
+    }
+
+    // Kreiraj novi plavi marker (različit od običnih markera)
+    const blueIcon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    this.temporaryMarker = L.marker([lat, lng], { icon: blueIcon })
+      .addTo(this.map)
+      .bindPopup('Click "Add Point" to confirm this location')
+      .openPopup();
+  }
+
+  removeTemporaryMarker(): void {
+    if (this.temporaryMarker && this.map) {
+      this.temporaryMarker.removeFrom(this.map);
+      this.temporaryMarker = undefined;
+    }
   }
 }

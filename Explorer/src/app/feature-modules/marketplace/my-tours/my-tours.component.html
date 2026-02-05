@@ -72,8 +72,8 @@
             </div>
 
             <div class="tour-footer">
-              <a *ngIf="tour.id" [routerLink]="['/tour-start', tour.id]" class="btn-primary card-cta">Open</a>
-              <button *ngIf="!tour.id" class="btn-primary card-cta" type="button" disabled>Open</button>
+              <button *ngIf="tour.id" (click)="onStartTour(tour)" class="btn-primary card-cta">Start</button>
+              <button *ngIf="!tour.id" class="btn-primary card-cta" type="button" disabled>Start</button>
             </div>
           </article>
         </div>

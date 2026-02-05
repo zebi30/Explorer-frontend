@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Achievement } from './model/achievement.model';
 import { UserProfileDto } from './model/user-profile.model';
 import { environment } from 'src/env/environment';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
@@ -128,6 +129,10 @@ export class StakeholdersService {
     return this.http.post<{url: string}>(environment.apiHost + 'images', formData);
   }
 
+  getPublicTour(id: number) {
+    return this.http.get<any>(environment.apiHost + `public/tours/${id}`);
+  }
+
   getFollowersCount(userId: number): Observable<number> {
     return this.http.get<number>(environment.apiHost + `following/followers-count/${userId}`);
   }
@@ -146,6 +151,43 @@ export class StakeholdersService {
 
   checkIfFollowing(followedId: number): Observable<boolean> {
     return this.http.get<boolean>(environment.apiHost + `following/is-following/${followedId}`);
+  }
+  
+  getFollowers(userId: number): Observable<UserProfileDto[]> {
+      return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-followers/${userId}`);
+  }
+
+  getFollowing(userId: number): Observable<UserProfileDto[]> {
+      return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-following/${userId}`);
+  }
+
+  /**
+   * Returns the list of users that the provided user is following.
+   * GET api/following/following/{id}
+   */
+  getFollowingUsers(userId: number): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
+  }
+
+  // Achievements
+  getAllAchievements(): Observable<Achievement[]> {
+    return this.http.get<Achievement[]>(environment.apiHost + 'achievements');
+  }
+
+  getTouristAchievements(): Observable<Achievement[]> {
+    return this.getAllAchievements().pipe(
+      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(2) !== -1))
+    );
+  }
+
+  getAuthorAchievements(): Observable<Achievement[]> {
+    return this.getAllAchievements().pipe(
+      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(1) !== -1))
+    );
+  }
+
+  getUsersAchievements(userId: number): Observable<Achievement[]> {
+    return this.http.get<Achievement[]>(environment.apiHost + `profile/${userId}/achievements`);
   }
 
 }

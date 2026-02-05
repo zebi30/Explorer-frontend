@@ -8,6 +8,7 @@ import { VoteResponse } from '../model/vote-response.model';
 import { BlogQualityStatus } from '../model/blog-quality-status.enum';
 import { environment } from 'src/env/environment';
 import { BlogLocationId, BlogLocation } from '../model/blog-location.model';
+import { ActivatedRoute } from '@angular/router';
 
 interface BlogWithVotes extends Blog {
   votes?: VoteResponse;
@@ -20,13 +21,14 @@ interface BlogWithVotes extends Blog {
 })
 export class BlogListComponent implements OnInit {
   blog: BlogWithVotes[] = [];
-  selectedBlog: Blog;
+  selectedBlog: Blog = {} as Blog;
   shouldRenderBlogForm: boolean = false;
   currentUser: User | null = null;
   commentCounts: { [blogId: number]: number } = {};
   blogs: Blog[] = [];
   selectedQuality: string = '';
   currentTab: string = 'Explore';
+  selectedTabIndex: number = 0;
   apiRoot = environment.apiRoot;
   topPicks: any[] = [];
   latestStories: any[] = [];
@@ -47,16 +49,23 @@ export class BlogListComponent implements OnInit {
   SortDirection = SortDirection;
   locations: BlogLocationId[] = [];
 
-  constructor(private service: BlogService, private router: Router, private authService: AuthService) { }
+  constructor(private service: BlogService, private router: Router, private authService: AuthService, private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.authService.user$.subscribe(user => this.currentUser = user);
-    this.getAllBlogs();
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
 
-    this.service.getLocations().subscribe({
-      next: (res: BlogLocationId[]) => this.locations = res,
-      error: (err: any) => console.error('Error loading locations', err)
-    });
+    if (tabParam === 'myposts') {
+      this.selectedTabIndex = 2;
+      this.currentTab = 'My Posts';
+      this.getUsersBlogs();
+    } else {
+      this.selectedTabIndex = 0;
+      this.currentTab = 'Explore';
+      this.getAllBlogs();
+    }
+    this.loadLocations();
     
   }
 
@@ -124,7 +133,7 @@ export class BlogListComponent implements OnInit {
         this.totalCount = res.length;
         this.pageIndex = 0;
       },
-      error: err => console.error(err)
+      error: () => {}
     });
   }
 
@@ -178,9 +187,7 @@ export class BlogListComponent implements OnInit {
                   });
               });
           },
-          error: (err) => {
-              console.error('Error loading followers blogs.', err);
-          }
+          error: () => {}
     });
   }
 
@@ -203,9 +210,24 @@ export class BlogListComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  repostBlog(blogId: number): void {
+    this.router.navigate(['/stakeholders/profile'], { queryParams: { repostBlogId: blogId } });
+  }
+
   onPageChange(event: any): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+  }
+
+  retryLoad(): void {
+    if (this.currentTab === 'Explore') {
+      this.getAllBlogs();
+    } else if (this.currentTab === 'Following') {
+      this.getFollowingBlogs();
+    } else if (this.currentTab === 'My Posts') {
+      this.getUsersBlogs();
+    }
+    this.loadLocations();
   }
 
   parseBlogText(description: string): string {
@@ -227,6 +249,13 @@ export class BlogListComponent implements OnInit {
     const tmp = document.createElement('DIV');
     tmp.innerHTML = html;
     return tmp.textContent || tmp.innerText || '';
+  }
+
+  private loadLocations(): void {
+    this.service.getLocations().subscribe({
+      next: (res: BlogLocationId[]) => this.locations = res,
+      error: () => {}
+    });
   }
 
 }

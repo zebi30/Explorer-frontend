@@ -357,6 +357,26 @@
     padding: 0;
 }
 
+.repost-btn {
+    padding: 0;
+    margin-left: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.repost-btn mat-icon {
+    color: #1F3A53;
+    font-size: 22px;
+    transform: translate(-3px, 0px);
+    transition: transform 0.12s ease;
+}
+
+/* Nudge star icon up slightly to better align with other engagement icons */
+.star-btn mat-icon {
+    transform: translateY(-2px);
+}
+
 .comment-header-actions .comment-action-icon {
     font-size: 20px;
     width: 20px;
