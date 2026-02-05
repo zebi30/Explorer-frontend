@@ -1,5 +1,10 @@
 <div class="container">
-  <h2 class="h2">Available Encounters</h2>
+  <div class="page-header">
+    <h2 class="h2">Available Encounters</h2>
+    <button *ngIf="!loading && markers.length > 0" class="rules-button" (click)="showRulesModal = true">
+      <span>📜</span> View Rules
+    </button>
+  </div>
 
   <div *ngIf="error" class="error-message card">{{ error }}</div>
 
@@ -9,59 +14,49 @@
     <p>No active encounters available.</p>
   </div>
 
-  <!-- Encounter Rules Section -->
-  <div *ngIf="!loading && markers.length > 0" class="rules-section card">
-    <h3 class="h3">📜 Encounter Rules & How to Complete</h3>
-    <div class="rules-grid">
-      
-      <!-- Social Encounter Rule -->
-      <div class="rule-card">
-        <div class="rule-header">
-          <span class="rule-icon social">👥</span>
-          <h4>Social Encounter</h4>
-        </div>
-        <p class="rule-description">
-          Gather the required number of people at the specified location within the radius. 
-          The encounter completes when enough tourists are in the area simultaneously.
-        </p>
-        <div class="rule-steps">
-          <span>• Navigate to location</span>
-          <span>• Wait for other tourists</span>
-          <span>• Auto-completes when enough people gather</span>
-        </div>
+  <!-- Rules Modal Overlay -->
+  <div *ngIf="showRulesModal" class="rules-modal-overlay" (click)="showRulesModal = false">
+    <div class="paper" (click)="$event.stopPropagation()">
+      <button class="close-rules-btn" (click)="showRulesModal = false">×</button>
+      <div class="paper-header">
+        <span class="scroll-icon">📜</span>
+        <h3>Ancient Explorer's Guide</h3>
       </div>
-
-      <!-- Location Encounter Rule -->
-      <div class="rule-card">
-        <div class="rule-header">
-          <span class="rule-icon location">📍</span>
-          <h4>Hidden Location</h4>
+      <div class="scrolling-text">
+        <div class="rule-item">
+          <div class="rule-number">I</div>
+          <div class="rule-content">
+            <h4>👥 Social Encounter</h4>
+            <p>Gather the required number of explorers at the marked location. The challenge completes automatically when enough tourists are present within the radius.</p>
+          </div>
         </div>
-        <p class="rule-description">
-          Find the exact spot where the photo was taken. Get within 5 meters and stay there 
-          for 30 seconds to complete the challenge.
-        </p>
-        <div class="rule-steps">
-          <span>• Study the reference image</span>
-          <span>• Find the location in real life</span>
-          <span>• Stay within 5m for 30 seconds</span>
+        
+        <div class="rule-item">
+          <div class="rule-number">II</div>
+          <div class="rule-content">
+            <h4>📍 Hidden Location</h4>
+            <p>Study the reference image carefully. Find the exact spot in the real world, get within 5 meters, and remain there for 30 seconds to prove your discovery.</p>
+          </div>
         </div>
-      </div>
-
-      <!-- Misc Encounter Rule -->
-      <div class="rule-card">
-        <div class="rule-header">
-          <span class="rule-icon misc">⭐</span>
-          <h4>Misc Encounter</h4>
+        
+        <div class="rule-item">
+          <div class="rule-number">III</div>
+          <div class="rule-content">
+            <h4>⭐ Misc Encounter</h4>
+            <p>Complete the specific task described at the designated location. Once finished, mark the challenge as complete to claim your XP reward.</p>
+          </div>
         </div>
-        <p class="rule-description">
-          Complete the specific task described at the designated location. 
-          Mark as complete when you finish the activity.
-        </p>
-        <div class="rule-steps">
-          <span>• Go to the location</span>
-          <span>• Complete the described task</span>
-          <span>• Self-report completion</span>
+        
+        <div class="rule-item">
+          <div class="rule-number">IV</div>
+          <div class="rule-content">
+            <h4>❓ Quiz Challenge</h4>
+            <p>Test your knowledge! Answer questions about the location or history. Each correct answer brings you closer to completing the challenge and earning bonus XP.</p>
+          </div>
+        </div>
+        
+        <div class="paper-footer">
+          <span>~ May your adventures be legendary ~</span>
         </div>
       </div>
     </div>

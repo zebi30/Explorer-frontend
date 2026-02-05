@@ -1,10 +1,36 @@
-<div *ngIf="loading">Loading...</div>
-<div *ngIf="error">{{ error }}</div>
-<div *ngIf="challenge && !loading && !error" class="card" style="padding:12px;">
-  <h3 class="h3">{{ challenge.title }}</h3>
-  <p class="p"><strong>Description:</strong> {{ challenge.description }}</p>
-  <p class="p"><strong>XP:</strong> {{ challenge.xp }}</p>
-  <p class="p"><strong>Status:</strong> {{ challenge.status }}</p>
-  <p class="p"><strong>Type:</strong> {{ challenge.type }}</p>
-  <p class="p"><strong>Location:</strong> ({{ challenge.latitude }}, {{ challenge.longitude }})</p>
+<div *ngIf="loading" class="loading-state">Loading...</div>
+<div *ngIf="error" class="error-state">{{ error }}</div>
+
+<div *ngIf="challenge && !loading && !error" class="details-container">
+  <div class="details-header">
+    <h3 class="details-title">{{ challenge.title }}</h3>
+    <span class="xp-badge">{{ challenge.xp }} XP</span>
+  </div>
+  
+  <div class="details-grid">
+    <div class="detail-item">
+      <span class="detail-label">Description</span>
+      <span class="detail-value">{{ challenge.description }}</span>
+    </div>
+    
+    <div class="detail-row">
+      <div class="detail-item">
+        <span class="detail-label">Status</span>
+        <span class="status-badge" [class.active]="challenge.status === 'Active'">{{ challenge.status }}</span>
+      </div>
+      
+      <div class="detail-item">
+        <span class="detail-label">Type</span>
+        <span class="type-badge">{{ challenge.type }}</span>
+      </div>
+    </div>
+    
+    <div class="detail-item">
+      <span class="detail-label">Location</span>
+      <span class="detail-value location-value">
+        <span class="coord">{{ challenge.latitude | number:'1.6-6' }}</span>,
+        <span class="coord">{{ challenge.longitude | number:'1.6-6' }}</span>
+      </span>
+    </div>
+  </div>
 </div>

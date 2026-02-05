@@ -32,8 +32,13 @@
   </table>
 
   <!-- Detalji -->
-  <div *ngIf="showingDetails" class="panel card" style="margin-top:12px;padding:16px;">
-    <button class="btn-secondary" (click)="closePanels()">Close</button>
+  <div *ngIf="showingDetails" class="details-panel">
+    <div class="panel-header">
+      <h4 class="panel-title">Encounter Details</h4>
+      <button class="close-btn" (click)="closePanels()">
+        <span>×</span>
+      </button>
+    </div>
     <app-challenge-details [challengeId]="selectedChallenge?.id"></app-challenge-details>
   </div>
 
