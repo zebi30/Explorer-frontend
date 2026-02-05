@@ -14,8 +14,7 @@ export class AchievementsComponent implements OnInit {
   userId: number | null = null;
   allAchievements: Achievement[] = [];
   wonAchievements: Achievement[] = [];
-  // grouped holds view copies that may include UI-only props (imageUrl, won)
-  grouped: { [category: string]: (Achievement & { imageUrl?: string; won?: boolean })[] } = {};
+  grouped: { [category: string]: Achievement[] } = {};
   loading = false;
   objectKeys = Object.keys;
 
@@ -30,8 +29,8 @@ export class AchievementsComponent implements OnInit {
 
     this.stakeholdersService.getUser(this.userId).subscribe({
       next: (u) => {
-        // fetch canonical list of all achievements and the user's won achievements
-        const all$ = this.stakeholdersService.getAllAchievements();
+        const role = (u.role || '').toLowerCase();
+        const all$ = role === 'author' ? this.stakeholdersService.getAuthorAchievements() : this.stakeholdersService.getTouristAchievements();
         const won$ = this.stakeholdersService.getUsersAchievements(this.userId!);
 
         forkJoin([all$, won$]).subscribe({
@@ -39,31 +38,19 @@ export class AchievementsComponent implements OnInit {
             this.allAchievements = all || [];
             this.wonAchievements = won || [];
 
-            // Use string keys to avoid numeric/string id mismatches from the API
-            const map = new Map<string, Achievement & { imageUrl?: string; won?: boolean }>();
+            const map = new Map<number, Achievement>();
 
-            const process = (a: Achievement, won = false) => {
-              const copy = Object.assign({}, a) as Achievement & { imageUrl?: string; won?: boolean };
+            const process = (a: Achievement) => {
+              const copy = Object.assign({}, a) as Achievement & { imageUrl?: string };
               let icon = (copy.iconUrl || '').toString();
               if (icon && icon.startsWith('/')) icon = environment.apiRoot + icon;
               else if (icon && !icon.startsWith('http')) icon = environment.apiRoot + '/' + icon;
-              copy.imageUrl = icon || 'assets/avatar-placeholder.png';
-              copy.won = !!won;
-              const key = String(copy.id);
-              const existing = map.get(key);
-              if (existing) {
-                existing.won = !!(existing.won || copy.won);
-                existing.imageUrl = existing.imageUrl || copy.imageUrl;
-                map.set(key, existing);
-              } else {
-                map.set(key, copy);
-              }
+              copy['imageUrl'] = icon || 'assets/avatar-placeholder.png';
+              map.set(copy.id, copy);
             };
 
-            // Start from the full list so all achievements are present
-            this.allAchievements.forEach(a => process(a, false));
-            // Then mark/add any won achievements
-            this.wonAchievements.forEach(a => process(a, true));
+            this.allAchievements.forEach(process);
+            this.wonAchievements.forEach(process);
 
             const merged = Array.from(map.values());
 
@@ -71,7 +58,7 @@ export class AchievementsComponent implements OnInit {
             merged.forEach(a => {
               const cat = (a.category || 'Other');
               if (!this.grouped[cat]) this.grouped[cat] = [];
-              this.grouped[cat].push(a as Achievement & { imageUrl?: string; won?: boolean });
+              this.grouped[cat].push(a);
             });
 
             this.loading = false;

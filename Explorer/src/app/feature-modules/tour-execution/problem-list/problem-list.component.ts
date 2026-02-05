@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { TourExecutionService } from 'src/app/feature-modules/tour-execution/tour-execution.service';
 import { Problem } from '../model/problem.model';
-import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-problem-list',
@@ -194,14 +194,23 @@ export class ProblemListComponent implements OnInit {
   }
 
   getTourImage(tour: Tour, index: number): string {
+    if (tour.coverImage) {
+      if (tour.coverImage.startsWith('http')) {
+        return tour.coverImage;
+      }
+      return environment.apiRoot.replace(/\/$/, '') + tour.coverImage;
+    }
+
     const imageUrl =
-      tour.coverImage ||
       (tour as unknown as { imageUrl?: string }).imageUrl ||
       (tour as unknown as { thumbnailUrl?: string }).thumbnailUrl ||
       (tour as unknown as { coverImageUrl?: string }).coverImageUrl;
 
-    const fallback = this.fallbackImages[index % this.fallbackImages.length];
-    return resolveImageUrl(imageUrl, fallback);
+    if (imageUrl) {
+      return imageUrl;
+    }
+
+    return this.fallbackImages[index % this.fallbackImages.length];
   }
 
   trackByTourId(index: number, tour: Tour): number | undefined {

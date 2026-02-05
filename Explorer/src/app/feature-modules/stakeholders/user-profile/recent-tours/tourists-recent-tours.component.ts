@@ -1,7 +1,6 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { StakeholdersService } from '../../stakeholders.service';
 import { RecentTourExecution } from 'src/app/feature-modules/tour-execution/model/tour-execution.model';
-import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-tourists-recent-tours',
@@ -24,7 +23,7 @@ export class TouristsRecentToursComponent implements OnInit {
     this.stakeholders.getTouristsRecentTours(this.userId).subscribe({
       next: (apiTours: RecentTourExecution[]) => {
         this.tours = (apiTours || []).slice(0, 6).map(t => {
-          const image = resolveImageUrl(t.imageUrl, '/assets/avionTrip.jfif');
+          const image = t.imageUrl || '/assets/avionTrip.jfif';
 
           return {
             id: t.tourId,

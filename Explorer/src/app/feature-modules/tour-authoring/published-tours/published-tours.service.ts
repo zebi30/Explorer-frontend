@@ -5,7 +5,6 @@ import { PublishedTour } from '../model/published-tours.model';
 import { environment } from 'src/env/environment';
 import { map } from 'rxjs/operators';
 import { TouristTourDto } from '../model/tourist-tour.dto';
-import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -17,9 +16,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
   constructor(private http: HttpClient) { }
 
   // GET /api/tourist/tours/published
- private resolveImagePath(imagePath?: string | null): string {
-  return resolveImageUrl(imagePath, 'assets/picture.jpg');
- }
+
 
   getPublishedTours(): Observable<PublishedTour[]> {
     return this.http.get<any>(`${this.baseUrl}/published`)
@@ -77,8 +74,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
           
           return dtos.map((dto: any) => {
             const firstKp = dto.firstKeyPoint || (dto.keyPoints?.[0]);
-            const imageToUse = dto.coverImage || firstKp?.imagePath;
-            const resolvedImage = this.resolveImagePath(imageToUse);
+            
             return {
               id: dto.id,
               name: dto.name || 'Unknown Tour',
@@ -89,7 +85,7 @@ private baseUrl = `${environment.apiRoot}api/tourist/tours`;
               distance: dto.distanceInKm || 0,
               duration: (dto.duration?.length ? dto.duration.reduce((sum: number, d: any) => sum + d.minutes, 0) : 0),
               firstKeyPoint: firstKp || null,
-              imageUrl: resolvedImage, 
+              imageUrl: '', 
               authorId: dto.authorId || dto.AuthorId,
               authorName: 'Anonymous',
               publishedDate: new Date().toISOString()

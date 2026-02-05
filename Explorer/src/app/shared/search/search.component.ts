@@ -27,7 +27,6 @@ export class SearchComponent {
       next: (res) => { this.results = res || []; this.loading = false; },
       error: () => { this.loading = false; this.results = []; }
     });
-    console.log(this.results);
   }
 
   filters = [

@@ -153,10 +153,9 @@ export class FeedComponent implements OnInit {
 
   private loadPreviewForPost(post: any): void {
     const type = post.resourceType;
-    const normType = this.normalizeResourceType(type);
     const id = post.resourceId;
-    if (normType === null || id === null || id === undefined) return;
-    if (normType === ProfileResourceType.Tour) {
+    if (type === null || type === undefined || id === null || id === undefined) return;
+    if (type === ProfileResourceType.Tour) {
       this.stakeholdersService.getPublicTour(id).subscribe({
         next: (tour: any) => {
           const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
@@ -169,7 +168,7 @@ export class FeedComponent implements OnInit {
         },
         error: () => {}
       });
-    } else if (normType === ProfileResourceType.Blog) {
+    } else if (type === ProfileResourceType.Blog) {
       this.blogService.getBlogById(id).subscribe({
         next: (blog: any) => {
           let imageUrl = '';
@@ -201,21 +200,6 @@ export class FeedComponent implements OnInit {
         error: () => {}
       });
     }
-  }
-
-  private normalizeResourceType(type: any): ProfileResourceType | null {
-    if (type === null || type === undefined) return null;
-    if (typeof type === 'number') {
-      return type as ProfileResourceType;
-    }
-    if (typeof type === 'string') {
-      const s = type.toLowerCase();
-      if (s === 'tour' || s.includes('tour')) return ProfileResourceType.Tour;
-      if (s === 'blog' || s.includes('blog')) return ProfileResourceType.Blog;
-      const n = Number(type);
-      if (!isNaN(n)) return n as ProfileResourceType;
-    }
-    return null;
   }
 
   private parseImagePath(raw: any): string {

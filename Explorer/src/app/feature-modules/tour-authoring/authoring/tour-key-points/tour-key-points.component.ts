@@ -8,7 +8,6 @@ import { TravelType } from '../model/tour.model';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { PublicEntityRequestService } from '../../public-entity-request.service';
 import { EntityType } from '../../model/public-entity-request.model';
-import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-tour-key-points',
@@ -300,8 +299,7 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
           imagePath = response.url;
         }
         this.keyPointForm.patchValue({ imagePath: imagePath });
-        const resolved = resolveImageUrl(imagePath, '');
-        this.currentImagePreview = resolved ? this.sanitizer.bypassSecurityTrustUrl(resolved) : null;
+        this.currentImagePreview = this.sanitizer.bypassSecurityTrustUrl(imagePath);
       },
       error: (err: any) => console.error('Upload failed', err)
     });
@@ -309,7 +307,21 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
   getImagePath(path: string): SafeUrl {
     if (!path) return '';
-    const resolved = resolveImageUrl(path, '');
-    return this.sanitizer.bypassSecurityTrustUrl(resolved);
+
+    if (path.includes('{"url":') || path.includes('url":')) {
+      try {
+        const parsed = JSON.parse(path);
+        if (parsed.url) {
+          path = parsed.url;
+        }
+      } catch (e) {
+        const match = path.match(/"url":"(.*?)"/);
+        if (match && match[1]) {
+            path = match[1];
+        }
+      }
+    }
+
+    return this.sanitizer.bypassSecurityTrustUrl(path);
   }
 }

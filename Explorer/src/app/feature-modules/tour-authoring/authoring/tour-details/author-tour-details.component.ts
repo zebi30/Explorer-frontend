@@ -4,7 +4,7 @@ import { TourAuthoringService } from '../../tour-authoring.service';
 import { Tour, TourStatus, TravelType, TourDifficulty } from '../model/tour.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
+import { environment } from 'src/env/environment';
 
 @Component({
   selector: 'xp-author-tour-details',
@@ -50,7 +50,20 @@ export class AuthorTourDetailsComponent implements OnInit {
   }
 
   parseImagePath(raw: any): string {
-    return resolveImageUrl(raw, '');
+    if (!raw) return '';
+    let s: any = raw;
+    if (typeof s === 'object') {
+      if (s.url) return s.url;
+      s = JSON.stringify(s);
+    }
+    s = (s || '').toString();
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.url) return parsed.url;
+    } catch (_) {}
+    s = s.replace(/^{"url":"?/, '').replace(/"?}$/, '').replace(/^"|"$/g, '').trim();
+    if (s && s.startsWith('/')) return environment.apiRoot + s;
+    return s;
   }
 
   getHeroImage(): string {
@@ -58,8 +71,7 @@ export class AuthorTourDetailsComponent implements OnInit {
     const kp = (this.tour as any).keyPoints && (this.tour as any).keyPoints[0];
     const raw = kp && (kp.imagePath);
     const parsed = this.parseImagePath(raw);
-    if (parsed) return parsed;
-    return resolveImageUrl((this.tour as any).imageUrl, 'assets/Indija.jfif');
+    return parsed || ((this.tour as any).imageUrl || 'assets/Indija.jfif');
   }
 
   goBack(): void { this.router.navigate(['/author-tours']); }

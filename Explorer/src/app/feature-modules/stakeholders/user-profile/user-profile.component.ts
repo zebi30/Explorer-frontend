@@ -191,10 +191,9 @@ export class UserProfileComponent implements OnInit {
 
   private loadPreviewForPost(post: any): void {
     const type = post.resourceType;
-    const normType = this.normalizeResourceType(type);
     const id = post.resourceId;
-    if (normType === null || id === null || id === undefined) return;
-    if (normType === ProfileResourceType.Tour) {
+    if (type === null || type === undefined || id === null || id === undefined) return;
+    if (type === ProfileResourceType.Tour) {
       this.stakeholdersService.getPublicTour(id).subscribe({
         next: (tour: any) => {
           const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
@@ -202,13 +201,13 @@ export class UserProfileComponent implements OnInit {
           const title = tour.name || tour.title || 'Tour';
           const desc = (tour.description || '').toString();
           const snippet = this.truncate(this.stripHtml(desc), 140);
-          post.preview = { type: ProfileResourceType.Tour, imageUrl, title, snippet, raw: tour };
+          post.preview = { type, imageUrl, title, snippet, raw: tour };
         },
         error: (err) => {
           console.error('Failed to load tour preview for user post', err);
         }
       });
-    } else if (normType === ProfileResourceType.Blog) {
+    } else if (type === ProfileResourceType.Blog) {
       this.blogService.getBlogById(id).subscribe({
         next: (blog: Blog) => {
           let imageUrl = '';
@@ -234,28 +233,13 @@ export class UserProfileComponent implements OnInit {
             snippet = this.stripHtml(blog.description || '');
           }
           snippet = this.truncate(snippet, 140);
-          post.preview = { type: ProfileResourceType.Blog, imageUrl, title, snippet, raw: blog };
+          post.preview = { type, imageUrl, title, snippet, raw: blog };
         },
         error: (err) => {
           console.error('Failed to load blog preview for user post', err);
         }
       });
     }
-  }
-
-  private normalizeResourceType(type: any): ProfileResourceType | null {
-    if (type === null || type === undefined) return null;
-    if (typeof type === 'number') {
-      return type as ProfileResourceType;
-    }
-    if (typeof type === 'string') {
-      const s = type.toLowerCase();
-      if (s === 'tour' || s.includes('tour')) return ProfileResourceType.Tour;
-      if (s === 'blog' || s.includes('blog')) return ProfileResourceType.Blog;
-      const n = Number(type);
-      if (!isNaN(n)) return n as ProfileResourceType;
-    }
-    return null;
   }
 
   private parseImagePath(raw: any): string {
