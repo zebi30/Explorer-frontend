@@ -36,8 +36,10 @@ export class TouristProfileComponent implements OnInit {
   loadProfile(): void {
     this.loading = true;
     this.error = null;
+    console.log('🔄 Loading tourist profile...');
     this.encountersService.getTouristProfile().subscribe({
       next: (profile) => {
+        console.log('✅ XP Profile loaded:', profile);
         this.profile = profile;
         this.loading = false;
       },
@@ -51,10 +53,35 @@ export class TouristProfileComponent implements OnInit {
 
   getProgressPercentage(): number {
     if (!this.profile) return 0;
-    return (
-      (this.profile.xpProgressInCurrentLevel /
-        this.profile.xpRequiredForNextLevel) *
-      100
-    );
+    
+    // Calculate XP in current level
+    const xpInLevel = this.profile.xpProgressInCurrentLevel > 0 
+      ? this.profile.xpProgressInCurrentLevel 
+      : (this.profile.xpRequiredForNextLevel - this.profile.xpNeededForNextLevel);
+    
+    return (xpInLevel / this.profile.xpRequiredForNextLevel) * 100;
+  }
+
+  getXpInCurrentLevel(): number {
+    if (!this.profile) return 0;
+    
+    console.log('🔍 XP Debug:', {
+      xpProgressInCurrentLevel: this.profile.xpProgressInCurrentLevel,
+      xpRequiredForNextLevel: this.profile.xpRequiredForNextLevel,
+      xpNeededForNextLevel: this.profile.xpNeededForNextLevel,
+      calculation: this.profile.xpRequiredForNextLevel - this.profile.xpNeededForNextLevel
+    });
+    
+    // If backend returns it correctly, use it
+    if (this.profile.xpProgressInCurrentLevel && this.profile.xpProgressInCurrentLevel > 0) {
+      return this.profile.xpProgressInCurrentLevel;
+    }
+    
+    // Otherwise calculate: required - needed = current progress in level
+    if (this.profile.xpNeededForNextLevel !== undefined && this.profile.xpRequiredForNextLevel !== undefined) {
+      return this.profile.xpRequiredForNextLevel - this.profile.xpNeededForNextLevel;
+    }
+    
+    return 0;
   }
 }

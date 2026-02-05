@@ -131,5 +131,13 @@ export class TourAuthoringService {
     return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
   }
 
+  // KeyPoint Challenge methods
+  createKeyPointChallenge(keyPointId: number, formData: FormData): Observable<any> {
+    return this.http.post<any>(
+      `${environment.apiHost}authoring/tours/key-points/${keyPointId}/challenges`,
+      formData
+    );
+  }
+
 }
 

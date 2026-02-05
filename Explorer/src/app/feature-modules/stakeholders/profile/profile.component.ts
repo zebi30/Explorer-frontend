@@ -244,7 +244,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     }
     
     // Navigate to challenge creation
-    this.router.navigate(['/tourist/create-challenge']);
+    this.router.navigate(['/encounters/create']);
   }
 
   loadStats(userId: number): void {

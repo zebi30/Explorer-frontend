@@ -36,17 +36,17 @@
 
     <!-- Misc Encounters Tab -->
     <div *ngIf="activeTab === 'misc'">
-      <app-challenge-list [admin]="true" [filterType]="'Misc'"></app-challenge-list>
+      <app-challenge-list #miscList [admin]="true" [filterType]="'Misc'"></app-challenge-list>
     </div>
 
     <!-- Social Encounters Tab -->
     <div *ngIf="activeTab === 'social'">
-      <app-challenge-list [admin]="true" [filterType]="'Social'"></app-challenge-list>
+      <app-challenge-list #socialList [admin]="true" [filterType]="'Social'"></app-challenge-list>
     </div>
 
     <!-- Hidden Location Tab -->
     <div *ngIf="activeTab === 'location'">
-      <app-challenge-list [admin]="true" [filterType]="'Location'"></app-challenge-list>
+      <app-challenge-list #locationList [admin]="true" [filterType]="'Location'"></app-challenge-list>
     </div>
 
     <!-- Approve Requests Tab -->

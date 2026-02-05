@@ -1,3 +1,4 @@
+
 import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { EncountersService } from '../encounters.service';
@@ -20,6 +21,10 @@ export class ManageChallengesComponent implements OnInit {
   selectedFile: File | null = null;
   saving = false;
   message = '';
+
+  @ViewChildren('miscList') miscList?: ChallengeListComponent;
+  @ViewChildren('socialList') socialList?: ChallengeListComponent;
+  @ViewChildren('locationList') locationList?: ChallengeListComponent;
 
   constructor(
     private encountersService: EncountersService,
@@ -77,7 +82,6 @@ export class ManageChallengesComponent implements OnInit {
   }
 
   onImageSelected(file: File): void {
-    console.log('Image selected:', file?.name);
     this.selectedFile = file;
   }
 
@@ -87,6 +91,7 @@ export class ManageChallengesComponent implements OnInit {
     this.saving = true;
     this.message = 'Saving...';
     
+    // Create FormData
     const formData = new FormData();
     formData.append('title', ch.title);
     formData.append('description', ch.description);
@@ -100,48 +105,82 @@ export class ManageChallengesComponent implements OnInit {
       formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
     }
     
+    // Add image if selected
     if (this.selectedFile) {
       formData.append('image', this.selectedFile, this.selectedFile.name);
     }
     
-    console.log('Calling EncountersService.createWithImage');
-    this.encountersService.createWithImage(formData).subscribe({
-      next: (created) => {
-        console.log('Create response', created);
-        
-        // If Social type, create social encounter configuration
-        if (ch.type === 'Social' && created.id && (ch as any).socialEncounter) {
-          const socialData: SocialEncounterDto = {
-            challengeId: created.id,
-            requiredPeople: (ch as any).socialEncounter.requiredPeople,
-            radiusMeters: (ch as any).socialEncounter.radiusMeters
-          };
-          
-          this.socialEncounterService.createSocialEncounter(socialData).subscribe({
-            next: () => {
-              this.saving = false;
-              this.message = 'Social Challenge created successfully.';
-              this.refreshCurrentList();
-            },
-            error: (err) => {
-              console.error('Social encounter creation error', err);
-              this.saving = false;
-              this.message = 'Challenge created but social encounter configuration failed.';
-              this.refreshCurrentList();
-            }
-          });
-        } else {
-          this.saving = false;
-          this.message = 'Challenge created successfully.';
-          this.refreshCurrentList();
-        }
-      },
-      error: (err) => {
-        console.error('Create challenge error', err);
-        this.saving = false;
-        this.message = err?.error?.message || err?.message || 'Error creating challenge.';
-      }
+    // Log FormData contents
+    console.log('=== FormData Contents ===');
+    formData.forEach((value, key) => {
+      console.log(`${key}:`, value);
     });
+    console.log('=========================');
+
+    if (ch.id) {
+      // Update existing challenge
+      this.encountersService.updateWithImage(ch.id, formData).subscribe({
+        next: (updated) => {
+          this.saving = false;
+          this.message = 'Challenge updated successfully.';
+          console.log('Challenge updated successfully');
+          this.selectedFile = null;
+          this.refreshCurrentList();
+        },
+        error: (err) => {
+          this.saving = false;
+          this.message = err?.error?.message || err?.message || 'Error updating challenge.';
+          console.error('Update challenge error', err);
+          console.error('Error details:', err.error);
+        }
+      });
+    } else {
+      // Create new challenge
+      console.log('Calling EncountersService.createWithImage');
+      this.encountersService.createWithImage(formData).subscribe({
+        next: (created) => {
+          console.log('Create response', created);
+          
+          // If Social type, create social encounter configuration
+          if (ch.type === 'Social' && created.id && (ch as any).socialEncounter) {
+            const socialData: SocialEncounterDto = {
+              challengeId: created.id,
+              requiredPeople: (ch as any).socialEncounter.requiredPeople,
+              radiusMeters: (ch as any).socialEncounter.radiusMeters
+            };
+            
+            this.socialEncounterService.createSocialEncounter(socialData).subscribe({
+              next: () => {
+                this.saving = false;
+                this.message = 'Social Challenge created successfully.';
+                console.log('Social Challenge created successfully');
+                this.selectedFile = null;
+                this.refreshCurrentList();
+              },
+              error: (err) => {
+                console.error('Social encounter creation error', err);
+                this.saving = false;
+                this.message = 'Challenge created but social encounter configuration failed.';
+                this.selectedFile = null;
+                this.refreshCurrentList();
+              }
+            });
+          } else {
+            this.saving = false;
+            this.message = 'Challenge created successfully.';
+            console.log('Challenge created successfully');
+            this.selectedFile = null;
+            this.refreshCurrentList();
+          }
+        },
+        error: (err) => {
+          console.error('Create challenge error', err);
+          console.error('Error details:', err.error);
+          this.saving = false;
+          this.message = err?.error?.message || err?.message || 'Error creating challenge.';
+        }
+      });
+    }
   }
 
   private refreshCurrentList(): void {
@@ -151,5 +190,20 @@ export class ManageChallengesComponent implements OnInit {
         list.fetchChallenges();
       });
     }
+    
+    // Also refresh based on active tab
+    setTimeout(() => {
+      switch (this.activeTab) {
+        case 'misc':
+          this.miscList?.fetchChallenges();
+          break;
+        case 'social':
+          this.socialList?.fetchChallenges();
+          break;
+        case 'location':
+          this.locationList?.fetchChallenges();
+          break;
+      }
+    }, 100);
   }
 }
