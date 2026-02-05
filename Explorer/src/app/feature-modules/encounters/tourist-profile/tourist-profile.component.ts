@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { EncountersService } from '../encounters.service';
 import { TouristXpProfile } from '../model/tourist-xp-profile.model';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-tourist-profile',
@@ -12,10 +14,23 @@ export class TouristProfileComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
-  constructor(private encountersService: EncountersService) {}
+  constructor(
+    private encountersService: EncountersService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.loadProfile();
+    
+    // Refresh profile when navigating to this page
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        if (this.router.url.includes('profile')) {
+          console.log('🔄 Refreshing profile after navigation');
+          this.loadProfile();
+        }
+      });
   }
 
   loadProfile(): void {

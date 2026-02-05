@@ -1,8 +1,10 @@
 // src/app/feature-modules/encounters/leaderboard/leaderboard.component.ts
 
 import { Component, OnInit } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { LeaderboardService } from '../leaderboard.service';
 import { LeaderboardEntry, PagedResult } from '../model/leaderboard-entry.model';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'xp-leaderboard',
@@ -37,11 +39,24 @@ export class LeaderboardComponent implements OnInit {
   isLoadingMyStats = false;
   errorMessage: string | null = null;
 
-  constructor(private leaderboardService: LeaderboardService) { }
+  constructor(
+    private leaderboardService: LeaderboardService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     this.loadLeaderboard();
     this.loadMyStats();
+    
+    // Refresh leaderboard when navigating to this page
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        if (this.router.url.includes('leaderboard')) {
+          console.log('🔄 Refreshing leaderboard after navigation');
+          this.refresh();
+        }
+      });
   }
 
   /**

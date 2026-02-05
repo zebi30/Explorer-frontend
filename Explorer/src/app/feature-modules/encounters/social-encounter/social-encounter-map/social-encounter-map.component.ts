@@ -6,7 +6,7 @@ import { GeolocationService } from '../geolocation.service';
 import { ChallengeDto } from '../../challenge.model';
 import { SocialEncounterDto } from '../social-encounter.model';
 import { Subject, interval } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, exhaustMap } from 'rxjs/operators';
 import { MapComponent } from '../../../../shared/map/map.component';
 import { environment } from 'src/env/environment'; 
 interface SocialEncounterMarker {
@@ -69,17 +69,36 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
     const state = navigation?.extras?.state || window.history.state;
     
     this.loadCurrentPosition();
-    this.loadCompletedChallenges();
-    this.loadAllEncounters();
+    
+    // Load completed challenges first, then load encounters
+    this.loadCompletedChallengesAndEncounters();
     
     // Reload if coming back from completed encounter
     if (state?.encounterCompleted) {
       console.log('🔄 Reloading completed challenges after encounter completion');
       setTimeout(() => {
-        this.loadCompletedChallenges();
-        this.loadAllEncounters();
-      }, 1000);
+        this.loadCompletedChallengesAndEncounters();
+      }, 1000); // Wait for backend to save completion
     }
+  }
+  
+  loadCompletedChallengesAndEncounters(): void {
+    this.encountersService.getCompletedEncounters()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (completions) => {
+          this.completedChallengeIds = completions.map(c => c.challengeId);
+          console.log('MAP - Completed encounters from backend:', completions);
+          console.log('MAP - Completed challenge IDs:', this.completedChallengeIds);
+          // Now load encounters with the correct completion status
+          this.loadAllEncounters();
+        },
+        error: (err) => {
+          console.error('Error loading completed challenges:', err);
+          // Still load encounters even if completed fetch fails
+          this.loadAllEncounters();
+        }
+      });
   }
   
   ngAfterViewInit(): void {
@@ -92,14 +111,16 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   }
 
   loadCompletedChallenges(): void {
+    // This method now just refreshes completed status and updates markers
     this.encountersService.getCompletedEncounters()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (completions) => {
           this.completedChallengeIds = completions.map(c => c.challengeId);
-          console.log('MAP - Completed encounters from backend:', completions);
+          console.log('MAP - Refreshed completed encounters:', completions);
           console.log('MAP - Completed challenge IDs:', this.completedChallengeIds);
           this.updateMarkerCompletionStatus();
+          this.updateMapMarkers();
         },
         error: (err) => {
           console.error('Error loading completed challenges:', err);
@@ -341,51 +362,50 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   
   startHiddenLocationProgressPolling(): void {
     interval(5000)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        if (!this.simulatedPosition || !this.hiddenLocationAttempt?.id) {
-          return;
-        }
-        
-        this.encountersService.updateHiddenLocationProgress({
-          attemptId: this.hiddenLocationAttempt.id,
-          userLatitude: this.simulatedPosition.latitude,
-          userLongitude: this.simulatedPosition.longitude
-        }).subscribe({
-          next: (progress) => {
-            console.log('Progress response:', progress);
-            this.hiddenLocationProgress = progress;
-            if (progress.isSuccessful) {
-              console.log('Challenge completed! XP awarded:', progress.xpAwarded, 'Level up:', progress.leveledUp);
-              this.onHiddenLocationCompleted();
-            }
-          },
-          error: (err) => {
-            console.error('Error updating progress:', err);
+      .pipe(
+        takeUntil(this.destroy$),
+        exhaustMap(() => {
+          if (!this.simulatedPosition || !this.hiddenLocationAttempt?.id) {
+            return [];
           }
-        });
+          
+          return this.encountersService.updateHiddenLocationProgress({
+            attemptId: this.hiddenLocationAttempt.id,
+            userLatitude: this.simulatedPosition.latitude,
+            userLongitude: this.simulatedPosition.longitude
+          });
+        })
+      )
+      .subscribe({
+        next: (progress) => {
+          console.log('Progress response:', progress);
+          this.hiddenLocationProgress = progress;
+          if (progress.isSuccessful) {
+            console.log('Challenge completed! XP awarded:', progress.xpAwarded, 'Level up:', progress.leveledUp);
+            this.onHiddenLocationCompleted();
+          }
+        },
+        error: (err) => {
+          console.error('Error updating progress:', err);
+          // If attempt is already completed, stop polling and mark as completed
+          if (err.status === 400 && err.error?.message?.includes('already completed')) {
+            console.log('Attempt already completed, stopping polling');
+            this.onHiddenLocationCompleted();
+          }
+        }
       });
   }
   
   onHiddenLocationCompleted(): void {
     this.hiddenLocationCompleted = true;
     
-    // Mark challenge as completed instead of removing it
-    if (this.modalChallenge && this.modalChallenge.challenge.id) {
-      const completedChallengeId = this.modalChallenge.challenge.id;
-      this.completedChallengeIds.push(completedChallengeId);
-      
-      // Update marker completion status
-      const marker = this.markers.find(m => m.challenge.id === completedChallengeId);
-      if (marker) {
-        marker.isCompleted = true;
-      }
-      
-      this.updateMapMarkers();
-    }
+    // Reload completed challenges from backend to get the latest status
+    this.loadCompletedChallenges();
     
     setTimeout(() => {
       this.closeHiddenLocationModal();
+      // Reload again after closing to ensure UI is updated
+      this.loadCompletedChallenges();
     }, 3000);
   }
   
