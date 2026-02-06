@@ -133,3 +133,15 @@
   background-color: rgba(255, 255, 255, 0.1) !important;
   color: var(--color-bg) !important;
 }
+.leaderboard-menu-item {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 193, 7, 0.1) 100%) !important;
+}
+
+.leaderboard-menu-item:hover {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 193, 7, 0.2) 100%) !important;
+}
+
+.leaderboard-menu-item .trophy-icon {
+  color: #ffd700 !important;
+  animation: pulse 2s ease-in-out infinite;
+}

@@ -62,11 +62,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
   constructor(
     private stakeholdersService: StakeholdersService,
     private snackBar: MatSnackBar,
+    private socialEncounterService: SocialEncounterService,
+    private authService: AuthService,
+    private router: Router,
     private route: ActivatedRoute,
     private blogService: BlogService,
-    private router: Router,
-    private authService: AuthService,
-    private socialEncounterService: SocialEncounterService,
     private publishedToursService: PublishedToursService
   ) {}
 
@@ -78,6 +78,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.getProfile();
     
+    // Check if user is tourist and load XP profile
     this.authService.user$.subscribe(user => {
       if (user?.role === 'tourist') {
         this.isTourist = true;
@@ -158,9 +159,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.userId = profile.userId;
         if (this.profile && this.profile.userId) {
           this.loadStats(this.profile.userId);
-        this.loadUserInfo();
-        this.profileLoading = false;
+          this.loadUserInfo();
         }
+        this.profileLoading = false;
       },
       error: (err) => {
         console.error('Failed to get profile', err);
@@ -390,6 +391,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.snackBar.open('Post created.', 'Close', { duration: 2000 });
         this.newPost = { text: '', resourceId: null, resourceType: null };
         this.showComposer = false;
+        this.repostPreview = null;
         this.loadPosts();
       },
       error: (err) => {
@@ -400,7 +402,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   startEdit(post: ProfilePost): void {
-    
     this.editingPostId = post.id;
     this.editingPost = {
       text: post.text,

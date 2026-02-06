@@ -356,7 +356,13 @@ button[color="warn"]:hover {
   font-weight: 700;
 }
 
-.view-secrets-btn {
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.view-secrets-btn,
+.view-challenges-btn {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -459,24 +465,25 @@ button[color="warn"]:hover {
   justify-content: space-between;
   align-items: center;
   padding: 24px 28px;
-  border-bottom: 1px solid var(--color-secondary);
-  background: var(--color-bg);
+  border-bottom: none;
+  background: linear-gradient(135deg, rgba(241, 117, 32, 0.95) 0%, rgba(217, 101, 24, 0.95) 100%);
   border-radius: 8px 8px 0 0;
 }
 
 .modal-header h3 {
   margin: 0;
   font-family: var(--font-heading);
-  color: var(--color-primary);
+  color: white;
   font-size: 24px;
   font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .close-btn {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #666;
+  color: white;
   font-size: 28px;
   padding: 0;
   width: 32px;
@@ -488,13 +495,14 @@ button[color="warn"]:hover {
 }
 
 .close-btn:hover {
-  color: var(--color-primary);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .modal-body {
   padding: 24px 28px;
   overflow-y: auto;
   flex: 1;
+  background: linear-gradient(135deg, rgba(255, 245, 240, 0.95) 0%, rgba(255, 233, 214, 0.95) 100%);
 }
 
 .no-secrets {
@@ -593,7 +601,13 @@ button[color="warn"]:hover {
     align-items: flex-start;
   }
   
-  .view-secrets-btn {
+  .header-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .view-secrets-btn,
+  .view-challenges-btn {
     width: 100%;
     justify-content: center;
   }
@@ -608,6 +622,227 @@ button[color="warn"]:hover {
   .modal-footer {
     padding: 16px 20px;
   }
+}
+
+/* Challenges Modal Styles */
+.challenges-modal {
+  max-width: 700px;
+}
+
+.challenges-intro {
+  text-align: center;
+  font-size: 16px;
+  color: var(--color-tertiary);
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  border-left: 4px solid var(--color-tertiary);
+}
+
+.challenges-intro strong {
+  color: #d96518;
+}
+
+.challenge-card {
+  display: flex;
+  gap: 16px;
+  background: #f9f9f9;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+}
+
+.challenge-card:hover {
+  border-color: #1976d2;
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.2);
+}
+
+.challenge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: white;
+  border-radius: 50%;
+  border: 2px solid #e0e0e0;
+}
+
+.challenge-icon mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.challenge-details {
+  flex: 1;
+}
+
+.challenge-details h4 {
+  margin: 0 0 8px 0;
+  color: #1976d2;
+  font-size: 18px;
+}
+
+.challenge-description {
+  margin: 0 0 12px 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.challenge-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.challenge-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: white;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #e0e0e0;
+}
+
+.challenge-meta mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.challenge-type {
+  color: #1976d2;
+}
+
+.challenge-xp {
+  color: #ff9800;
+}
+
+.challenge-required {
+  color: #f44336;
+  background: #ffebee;
+  border-color: #f44336;
+}
+
+.challenge-image {
+  max-width: 100%;
+  max-height: 150px;
+  border-radius: 4px;
+  margin-top: 10px;
+  object-fit: cover;
+}
+
+.challenge-actions {
+  display: flex;
+  align-items: center;
+}
+
+.challenge-actions button {
+  min-width: 100px;
+}
+
+/* Secret Unlocked Notification Toast */
+.secret-notification-toast {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  padding: 0;
+  min-width: 400px;
+  max-width: 500px;
+  overflow: hidden;
+  animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.toast-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #ff9800 0%, #fb8c00 100%);
+  border-bottom: none;
+}
+
+.toast-header .secret-icon {
+  color: white;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.toast-header h3 {
+  margin: 0;
+  flex: 1;
+  color: white;
+  font-size: 20px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toast-header .close-btn {
+  color: white;
+  width: 36px;
+  height: 36px;
+}
+
+.toast-header .close-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.toast-body {
+  padding: 24px;
+  background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);
+}
+
+.toast-body h4 {
+  margin: 0 0 16px 0;
+  color: #e65100;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.secret-text {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid #ff9800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.secret-text p {
+  margin: 0;
+  color: #5d4037;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.toast-footer {
+  padding: 16px 24px;
+  background: white;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #f0f0f0;
 }
 
 /* Tour Not Started Section */

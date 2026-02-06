@@ -61,13 +61,20 @@ export class AuthService {
   private setUser(): void {
     const jwtHelperService = new JwtHelperService();
     const accessToken = this.tokenStorage.getAccessToken() || "";
+    const decodedToken = jwtHelperService.decodeToken(accessToken);
+    
+    // Backend sends 'personId' claim, try both 'id' and 'personId'
+    const userId = decodedToken.personId || decodedToken.id;
+    
     const user: User = {
-      id: +jwtHelperService.decodeToken(accessToken).id,
-      username: jwtHelperService.decodeToken(accessToken).username,
-      role: jwtHelperService.decodeToken(accessToken)[
-        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
-      ],
+      id: userId ? +userId : 0,
+      username: decodedToken.username,
+      role: decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
     };
+    
+    console.log('Decoded JWT token:', decodedToken);
+    console.log('Extracted user:', user);
+    
     this.user$.next(user);
   }
 }

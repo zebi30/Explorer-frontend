@@ -61,7 +61,10 @@ export class TourFormComponent implements OnInit {
         console.log('Loaded tour from backend:', t);
         console.log('CoverImage from backend:', t.coverImage);
         
-        this.originalStatus = t.status;
+        // Normalize status to ensure it's a number (TourStatus enum)
+        this.originalStatus = this.normalizeStatus(t.status);
+        console.log('Original status (normalized):', this.originalStatus, 'TourStatus.Confirmed:', TourStatus.Confirmed);
+        
         this.tourForm.patchValue({
           name: t.name,
           description: t.description,
@@ -248,6 +251,15 @@ export class TourFormComponent implements OnInit {
         });
       }
     }
+  }
+
+  private normalizeStatus(status: TourStatus | string | number): TourStatus {
+    if (typeof status === 'number') return status as TourStatus;
+    const s = String(status).toUpperCase();
+    if (s === 'DRAFT') return TourStatus.Draft;
+    if (s === 'CONFIRMED') return TourStatus.Confirmed;
+    if (s === 'ARCHIVED') return TourStatus.Archived;
+    return TourStatus.Draft;
   }
 
 }

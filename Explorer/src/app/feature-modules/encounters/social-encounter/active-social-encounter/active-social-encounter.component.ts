@@ -6,6 +6,7 @@ import { EncountersService } from '../../encounters.service';
 import { ChallengeDto } from '../../challenge.model';
 import { SocialEncounterDto, SocialEncounterHeartbeatResponse } from '../social-encounter.model';
 import { EncounterCompletion } from '../../model/encounter-completion.model';
+import { EncounterCompletionRequest } from '../../model/encounter-responses.model';
 import { Subject, interval } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
@@ -35,6 +36,7 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
   
   private destroy$ = new Subject<void>();
   private heartbeatTimer?: any;
+  private lastKnownPosition?: { latitude: number; longitude: number };
 
   constructor(
     private route: ActivatedRoute,
@@ -166,8 +168,12 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
               console.log('🎉 ENCOUNTER COMPLETED ON ACTIVATION!', response);
               this.isCompleted = true;
               this.isActive = false;
-              this.xpAwarded = response.xpAwarded || 0;
+              // Use xpAwarded from response, or fallback to challenge.xp
+              this.xpAwarded = response.xpAwarded || this.challenge?.xp || 0;
               this.successMessage = 'Congratulations! Encounter completed!';
+              
+              // Update leaderboard with earned XP
+              this.updateLeaderboard(this.xpAwarded);
               return; // Don't start heartbeat if already completed
             }
             
@@ -242,17 +248,64 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
       console.log('🎉 ENCOUNTER COMPLETED! XP:', response.xpAwarded);
       this.isCompleted = true;
       this.isActive = false; // Stop showing active session UI
-      this.xpAwarded = response.xpAwarded || 0;
+      // Use xpAwarded from response, or fallback to challenge.xp
+      this.xpAwarded = response.xpAwarded || this.challenge?.xp || 0;
       this.stopHeartbeat();
       this.successMessage = 'Congratulations! Encounter completed!';
+      
+      // Update leaderboard with earned XP
+      this.updateLeaderboard(this.xpAwarded);
+      
+      // Navigate back after 3 seconds to show completion
+      setTimeout(() => {
+        this.router.navigate(['/all-encounters'], {
+          state: { encounterCompleted: true }
+        });
+      }, 3000);
     } else if (!response.stillInRadius) {
-      // Left the radius
-      this.error = response.message;
-      this.isActive = false;
+      // Left the radius - but first check if encounter was completed in the meantime
       this.stopHeartbeat();
+      this.checkCompletionAndUpdateLeaderboard();
     } else {
       this.successMessage = response.message || `${this.currentActiveCount}/${this.requiredPeople} people present`;
     }
+  }
+
+  private checkCompletionAndUpdateLeaderboard(): void {
+    console.log('🔍 Checking if encounter was completed...');
+    this.encountersService.getCompletedEncounters()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (completed: EncounterCompletion[]) => {
+          const completionRecord = completed.find((c: EncounterCompletion) => c.challengeId === this.challengeId);
+          if (completionRecord) {
+            // Encounter WAS completed! Update leaderboard
+            console.log('✅ Encounter was completed! XP awarded:', completionRecord.xpAwarded);
+            this.isCompleted = true;
+            this.isActive = false;
+            this.xpAwarded = completionRecord.xpAwarded || this.challenge?.xp || 0;
+            this.successMessage = 'Congratulations! Encounter completed!';
+            
+            // Update leaderboard
+            this.updateLeaderboard(this.xpAwarded);
+            
+            // Navigate back after 3 seconds
+            setTimeout(() => {
+              this.router.navigate(['/all-encounters'], {
+                state: { encounterCompleted: true }
+              });
+            }, 3000);
+          } else {
+            // Not completed, show left radius error
+            this.error = 'You left the encounter radius.';
+            this.isActive = false;
+          }
+        },
+        error: () => {
+          this.error = 'You left the encounter radius.';
+          this.isActive = false;
+        }
+      });
   }
 
   leaveEncounter(): void {
@@ -269,7 +322,9 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
           
           // Navigate back after 2 seconds
           setTimeout(() => {
-            this.router.navigate(['/all-encounters']);
+            this.router.navigate(['/all-encounters'], {
+              state: { encounterCompleted: false }
+            });
           }, 2000);
         },
         error: () => {
@@ -310,5 +365,40 @@ export class ActiveSocialEncounterComponent implements OnInit, OnDestroy {
     this.router.navigate(['/all-encounters'], { 
       state: { encounterCompleted: this.isCompleted } 
     });
+  }
+
+  private updateLeaderboard(xpAwarded: number): void {
+    console.log('📊 Completing encounter to update leaderboard, XP:', xpAwarded);
+    
+    // Get current position and call completeEncounter to properly update leaderboard
+    this.geolocationService.getCurrentPosition()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (position) => {
+          const request: EncounterCompletionRequest = {
+            challengeId: this.challengeId,
+            currentLatitude: position.latitude,
+            currentLongitude: position.longitude
+          };
+          
+          this.encountersService.completeEncounter(request)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (response) => {
+                console.log('✅ Encounter completed and leaderboard updated:', response);
+                if (response.leveledUp) {
+                  this.successMessage += ` 🎉 You leveled up to Level ${response.newLevel}!`;
+                }
+              },
+              error: (err) => {
+                // If already completed, that's fine - just log it
+                console.log('ℹ️ Complete encounter response:', err);
+              }
+            });
+        },
+        error: (err) => {
+          console.error('❌ Failed to get position for leaderboard update:', err);
+        }
+      });
   }
 }
