@@ -621,4 +621,68 @@ export class ProfileComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  private parseImagePath(raw: any): string {
+    if (!raw) return '';
+    let s = raw;
+    if (typeof s === 'object') {
+      if (s.url) return s.url;
+      s = JSON.stringify(s);
+    }
+    s = (s || '').toString();
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.url) return parsed.url;
+    } catch (_) {
+    }
+    s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
+    if (s && s.startsWith('/')) return environment.apiRoot + s;
+    return s;
+  }
+
+  getProfileImage(path?: string | null): string {
+    return resolveImageUrl(path, 'assets/images/default-avatar.png');
+  }
+
+  private stripHtml(html: string): string {
+    const tmp = document.createElement('DIV');
+    tmp.innerHTML = html || '';
+    return (tmp.textContent || tmp.innerText || '').trim();
+  }
+
+  private truncate(s: string, n: number): string {
+    if (!s) return '';
+    return s.length > n ? s.slice(0, n).trim() + '…' : s;
+  }
+
+  navigatePreview(type: ProfileResourceType | null, resourceId: number | null | undefined, event?: MouseEvent): void {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    console.debug('navigatePreview called', { type, resourceId, isAuthor: this.currentUserIsAuthor });
+    if (type === null || type === undefined || resourceId == null) return;
+    const rid = Number(resourceId);
+    if (isNaN(rid) || rid <= 0) {
+      console.warn('navigatePreview: invalid resourceId', resourceId);
+      return;
+    }
+    if (type === ProfileResourceType.Blog) {
+      this.router.navigate(['/blog', rid]).then(ok => console.debug('navigated to blog', ok)).catch(err => console.error(err));
+      return;
+    }
+    if (this.currentUserIsAuthor) {
+      this.router.navigate(['/author-tours', rid]).then(ok => console.debug('navigated to author-tours', ok)).catch(err => console.error(err));
+      return;
+    }
+    this.publishedToursService.getPublishedTours().subscribe({
+      next: (tours: any[]) => {
+        const found = (tours || []).some(t => (t && Number(t.id)) === rid);
+        console.debug('published tours check', { rid, found });
+        const target = found ? ['/published-tours', rid] : ['/tour-start', rid];
+        this.router.navigate(target).then(ok => console.debug('navigated to', target, ok)).catch(err => console.error('navigate error', err));
+      },
+      error: (err) => {
+        console.error('failed to fetch published tours', err);
+        this.router.navigate(['/tour-start', rid]).then(ok => console.debug('navigated to tour-start on error', ok)).catch(e => console.error(e));
+      }
+    });
+  }
 }
