@@ -12,6 +12,8 @@ import { ProfilePost, ProfilePostCommand } from './model/profile-post.model';
 import { ClubPost, ResourceType } from './model/club-post.model';
 import { Tour } from '../tour-authoring/authoring/model/tour.model';
 import { RecentTourExecution } from '../tour-execution/model/tour-execution.model';
+import { ClubMember, InviteMemberRequest, ChangeStatusRequest } from './model/club-member.model';
+import { ClubMembershipRequest } from './model/club-membership-request.model';
 
 @Injectable({
   providedIn: 'root'
@@ -161,33 +163,92 @@ export class StakeholdersService {
       return this.http.get<UserProfileDto[]>(environment.apiHost + `following/profiles-following/${userId}`);
   }
 
-  /**
-   * Returns the list of users that the provided user is following.
-   * GET api/following/following/{id}
-   */
+ 
   getFollowingUsers(userId: number): Observable<UserDto[]> {
     return this.http.get<UserDto[]>(environment.apiHost + `following/following/${userId}`);
   }
 
-  // Achievements
   getAllAchievements(): Observable<Achievement[]> {
     return this.http.get<Achievement[]>(environment.apiHost + 'achievements');
   }
 
   getTouristAchievements(): Observable<Achievement[]> {
     return this.getAllAchievements().pipe(
-      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(2) !== -1))
+      map(list => (list || []).filter(a => {
+        const roles = (a as any).userRole ?? (a as any).role ?? [];
+        if (!Array.isArray(roles)) return false;
+        const rs = roles.map((r: any) => String(r).toLowerCase());
+        return rs.includes('tourist') || rs.includes('2');
+      }))
     );
   }
 
   getAuthorAchievements(): Observable<Achievement[]> {
     return this.getAllAchievements().pipe(
-      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(1) !== -1))
+      map(list => (list || []).filter(a => {
+        const roles = (a as any).userRole ?? (a as any).role ?? [];
+        if (!Array.isArray(roles)) return false;
+        const rs = roles.map((r: any) => String(r).toLowerCase());
+        return rs.includes('author') || rs.includes('1');
+      }))
     );
   }
 
   getUsersAchievements(userId: number): Observable<Achievement[]> {
     return this.http.get<Achievement[]>(environment.apiHost + `profile/${userId}/achievements`);
   }
+
+  searchResources(query: string, type: number): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiHost}community/clubs/1/posts/search-resources`, {
+        params: { query, type }
+    });
+  }
+
+  searchUsers(query: string): Observable<UserDto[]> {
+    return this.http.get<UserDto[]>(`${environment.apiHost}users/search`, {
+      params: { query, limit: '10' }
+    });
+  }
+
+  // Club Management Methods
+
+  changeClubStatus(clubId: number, status: 'Active' | 'Closed'): Observable<Club> {
+    const body: ChangeStatusRequest = { status };
+    return this.http.patch<Club>(`${environment.apiHost}tourist/clubs/${clubId}/status`, body);
+  }
+
+  getClubMembers(clubId: number): Observable<ClubMember[]> {
+    return this.http.get<ClubMember[]>(`${environment.apiHost}tourist/clubs/${clubId}/members`);
+  }
+
+  inviteMember(clubId: number, username: string): Observable<ClubMember> {
+    const body: InviteMemberRequest = { username };
+    return this.http.post<ClubMember>(`${environment.apiHost}tourist/clubs/${clubId}/members`, body);
+  }
+
+  removeMember(clubId: number, memberId: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiHost}tourist/clubs/${clubId}/members/${memberId}`);
+  }
+  // Membership Request Methods 
+
+sendMembershipRequest(clubId: number): Observable<ClubMembershipRequest> {
+  return this.http.post<ClubMembershipRequest>(`${environment.apiHost}community/membership-requests/${clubId}`, {});
+}
+
+withdrawMembershipRequest(requestId: number): Observable<void> {
+  return this.http.delete<void>(`${environment.apiHost}community/membership-requests/${requestId}/withdraw`);
+}
+
+getPendingRequests(clubId: number): Observable<ClubMembershipRequest[]> {
+  return this.http.get<ClubMembershipRequest[]>(`${environment.apiHost}community/membership-requests/club/${clubId}`);
+}
+
+acceptMembershipRequest(requestId: number): Observable<void> {
+  return this.http.post<void>(`${environment.apiHost}community/membership-requests/${requestId}/accept`, {});
+}
+
+rejectMembershipRequest(requestId: number): Observable<void> {
+  return this.http.post<void>(`${environment.apiHost}community/membership-requests/${requestId}/reject`, {});
+}
 
 }

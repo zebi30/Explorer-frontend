@@ -18,6 +18,7 @@ export interface Blog {
     authorProfilePicture : string;
     location?: BlogLocation;
     visibleCommentCount?: number;
+    isBookmarked: boolean;
 }
 
 export interface Comment {

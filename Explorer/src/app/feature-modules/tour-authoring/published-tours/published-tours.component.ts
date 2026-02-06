@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PublishedToursService } from './published-tours.service';
 import { PublishedTour } from '../model/published-tours.model';
+import { StakeholdersService } from 'src/app/feature-modules/stakeholders/stakeholders.service';
 
 @Component({
   selector: 'xp-published-tours',
@@ -12,17 +13,20 @@ export class PublishedToursComponent implements OnInit {
 
   publishedTours: PublishedTour[] = [];
   filteredTours: PublishedTour[] = [];
+  savedTourIds: number[] = [];
   isLoading = true;
   errorMessage = '';
 
   selectedDifficulty = 'all';
   selectedPriceRange = 'all';
+  selectedDiscountRange = 'all';
   searchQuery = '';
  
 
   constructor(
     private router: Router,
-    private publishedToursService: PublishedToursService
+    private publishedToursService: PublishedToursService,
+    private stakeholdersService: StakeholdersService
   ) {}
 
   ngOnInit(): void {
@@ -36,7 +40,25 @@ export class PublishedToursComponent implements OnInit {
       next: (tours: PublishedTour[]) => {
         this.publishedTours = tours;
         this.filteredTours = [...tours];
-        this.isLoading = false;
+        this.publishedTours.forEach(tour => {
+          if (tour.authorId) {
+            this.stakeholdersService.getUser(tour.authorId).subscribe({
+              next: (user: any) => {
+                tour.authorName = user.username;
+              },
+              error: () => {
+                tour.authorName = 'Unknown Author';
+              }
+            });
+          }
+        });
+        this.publishedToursService.getSavedTours().subscribe({
+          next: (savedTours: PublishedTour[]) => {
+            this.savedTourIds = savedTours.map(t => t.id);
+            this.isLoading = false;
+          },
+          error: () => { this.isLoading = false; }
+        });
       },
       error: (error: any) => {
         console.error('Error loading tours:', error);
@@ -46,31 +68,31 @@ export class PublishedToursComponent implements OnInit {
     });
   }
 
- applyFilters(): void {
-  this.filteredTours = this.publishedTours.filter(tour => {
-    const matchesDifficulty =
-      this.selectedDifficulty === 'all' ||
-      tour.difficulty.toLowerCase() === this.selectedDifficulty;
+  applyFilters(): void {
+    this.filteredTours = this.publishedTours.filter(tour => {
+      const matchesDifficulty =
+        this.selectedDifficulty === 'all' ||
+        tour.difficulty.toLowerCase() === this.selectedDifficulty;
 
-    const matchesPrice =
-      this.selectedPriceRange === 'all' ||
-      this.checkPriceRange(tour.price, this.selectedPriceRange);
+      const matchesPrice =
+        this.selectedPriceRange === 'all' ||
+        this.checkPriceRange(this.getEffectivePrice(tour), this.selectedPriceRange);
 
-    const matchesSearch =
-      !this.searchQuery ||
-      tour.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-      tour.description.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-      tour.tags.some(tag =>
-        tag.toLowerCase().includes(this.searchQuery.toLowerCase())
-      );
+    const matchesDiscount =
+      this.selectedDiscountRange === 'all' ||
+      this.checkDiscountRange(tour.discountPercent ?? 0, this.selectedDiscountRange);
 
-    return matchesDifficulty && matchesPrice && matchesSearch;
-  });
-}
+      const matchesSearch =
+        !this.searchQuery ||
+        tour.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        tour.description.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        tour.tags.some(tag =>
+          tag.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
 
-
-
-
+      return matchesDifficulty && matchesPrice && matchesDiscount && matchesSearch;
+    });
+  }
 
   checkPriceRange(price: number, range: string): boolean {
     switch (range) {
@@ -81,6 +103,19 @@ export class PublishedToursComponent implements OnInit {
     }
   }
 
+  checkDiscountRange(discountPercent: number, range: string): boolean {
+    switch (range) {
+      case 'upTo10': return discountPercent > 0 && discountPercent <= 10;
+      case 'upTo20': return discountPercent > 10 && discountPercent <= 20;
+      case 'over30': return discountPercent > 30;
+      default: return true;
+    }
+  }
+
+  getEffectivePrice(tour: PublishedTour): number {
+    return tour.discountedPrice ?? tour.price;
+  }
+
   onDifficultyChange(value: string): void {
     this.selectedDifficulty = value;
     this.applyFilters();
@@ -88,6 +123,11 @@ export class PublishedToursComponent implements OnInit {
 
   onPriceRangeChange(value: string): void {
     this.selectedPriceRange = value;
+    this.applyFilters();
+  }
+
+  onDiscountRangeChange(value: string): void {
+    this.selectedDiscountRange = value;
     this.applyFilters();
   }
 
@@ -111,12 +151,40 @@ export class PublishedToursComponent implements OnInit {
   }
 
   getDifficultyColor(difficulty: string): string {
-  switch (difficulty.toLowerCase()) {
-    case 'easy': return '#34d399';       // zeleno
-    case 'moderate': return '#fbbf24';   // žuto
-    case 'challenging': return '#f87171'; // crveno
-    default: return '#94a3b8';            // sivo
+    switch (difficulty.toLowerCase()) {
+      case 'easy': return '#34d399';       // zeleno
+      case 'moderate': return '#fbbf24';   // žuto
+      case 'challenging': return '#f87171'; // crveno
+      default: return '#94a3b8';            // sivo
+    }
   }
-}
+
+  toggleBookmark(tourId: number, event: Event): void {
+    event.stopPropagation();
+    const isSaved = this.savedTourIds.includes(tourId);
+
+    if (isSaved) {
+      this.publishedToursService.removeBookmark(tourId).subscribe(() => {
+        this.savedTourIds = this.savedTourIds.filter(id => id !== tourId);
+      });
+    } else {
+      this.publishedToursService.bookmarkTour(tourId).subscribe(() => {
+        this.savedTourIds.push(tourId);
+      });
+    }
+  }
+
+  isSaved(tourId: number): boolean {
+    return this.savedTourIds.includes(tourId);
+  }
+
+  goToSavedTours(): void {
+    this.router.navigate(['/saved-tours']);
+  }
+
+  goToAuthorProfile(authorId: number, event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/user-profile', authorId]);
+  }
 
 }

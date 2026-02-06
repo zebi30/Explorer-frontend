@@ -17,6 +17,8 @@ import { TouristsRecentToursComponent } from './user-profile/recent-tours/touris
 import { ClubDetailsComponent } from './club-details/club-details.component';
 import { ClubPostListComponent } from './club-post-list/club-post-list.component';
 import { ClubPostFormComponent } from './club-post-form/club-post-form.component';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { ImageUrlPipe } from 'src/app/shared/pipes/image-url.pipe';
 
 @NgModule({
   declarations: [
@@ -32,7 +34,8 @@ import { ClubPostFormComponent } from './club-post-form/club-post-form.component
     TouristsRecentToursComponent,
     ClubDetailsComponent,
     ClubPostListComponent,
-    ClubPostFormComponent
+    ClubPostFormComponent,
+    ImageUrlPipe
     ,AchievementsComponent
   ],
   imports: [
@@ -40,10 +43,12 @@ import { ClubPostFormComponent } from './club-post-form/club-post-form.component
     StakeholdersRoutingModule,
     MaterialModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    MatAutocompleteModule
     ],
   exports: [
-    ClubComponent
+    ClubComponent,
+    ImageUrlPipe
 
   ]
 })

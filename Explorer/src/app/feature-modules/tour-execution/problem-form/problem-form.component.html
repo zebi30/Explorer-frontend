@@ -5,7 +5,7 @@
     <div class="tour-summary">
       <span class="label">Tour</span>
       <div class="tour-name">
-        {{ selectedTour?.name || ('Tour #' + (problemForm.get('tourId')?.value || problem?.tourId || '')) }}
+        {{ selectedTour?.name || ('Tour #' + (problemForm.get('tourId')?.value || problem.tourId || '')) }}
       </div>
       <div class="tour-meta" *ngIf="selectedTour?.price !== undefined">
         {{ selectedTour?.price | currency:'EUR':'symbol':'1.0-0' }}

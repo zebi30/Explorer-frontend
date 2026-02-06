@@ -11,6 +11,7 @@ import { EntityType } from '../../model/public-entity-request.model';
 import { ChallengeDto } from 'src/app/feature-modules/encounters/challenge.model';
 import { EncountersService } from 'src/app/feature-modules/encounters/encounters.service';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 
 @Component({
   selector: 'xp-tour-key-points',
@@ -476,7 +477,8 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
           imagePath = response.url;
         }
         this.keyPointForm.patchValue({ imagePath: imagePath });
-        this.currentImagePreview = this.sanitizer.bypassSecurityTrustUrl(imagePath);
+        const resolved = resolveImageUrl(imagePath, '');
+        this.currentImagePreview = resolved ? this.sanitizer.bypassSecurityTrustUrl(resolved) : null;
       },
       error: (err: any) => console.error('Upload failed', err)
     });
@@ -484,22 +486,8 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
 
   getImagePath(path: string): SafeUrl {
     if (!path) return '';
-
-    if (path.includes('{"url":') || path.includes('url":')) {
-      try {
-        const parsed = JSON.parse(path);
-        if (parsed.url) {
-          path = parsed.url;
-        }
-      } catch (e) {
-        const match = path.match(/"url":"(.*?)"/);
-        if (match && match[1]) {
-            path = match[1];
-        }
-      }
-    }
-
-    return this.sanitizer.bypassSecurityTrustUrl(path);
+    const resolved = resolveImageUrl(path, '');
+    return this.sanitizer.bypassSecurityTrustUrl(resolved);
   }
 
   // Challenge Creation Methods

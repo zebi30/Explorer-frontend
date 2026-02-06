@@ -39,7 +39,7 @@
               <div *ngIf="post.preview" class="repost-preview" (click)="$event.stopPropagation()">
                 <p class="eyebrow small muted">About:</p>
                 <div class="repost-indented">
-                  <a [routerLink]="post.preview.type === ProfileResourceType.Blog ? ['/blog', post.resourceId] : ['/published-tours', post.resourceId]" class="repost-card-link">
+                  <a href="#" class="repost-card-link" (click)="navigatePreview(post.preview.type, post.resourceId, $event)">
                     <div class="repost-card">
                       <div class="repost-image-wrap">
                         <img [src]="post.preview.imageUrl || 'assets/avatar-placeholder.png'" alt="preview image"/>

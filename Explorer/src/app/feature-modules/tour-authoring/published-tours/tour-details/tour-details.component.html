@@ -26,7 +26,21 @@
             </span>
           </div>
 
-          <h1 class="h1">{{ tourDetails.name }}</h1>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="h1">{{ tourDetails.name }}</h1>
+            <div class="hero-actions-inline">
+              <button 
+                class="wishlist-btn-detail" 
+                [class.is-saved]="isSaved(tourDetails.id)"
+                (click)="toggleBookmark(tourDetails.id)">
+                <mat-icon>{{ isSaved(tourDetails.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+
+              <button class="wishlist-btn-detail" (click)="$event.stopPropagation(); repostTour(tourDetails.id)" aria-label="Repost">
+                <mat-icon>repeat</mat-icon>
+              </button>
+            </div>
+          </div>
 
           <div class="tour-meta-hero">
             <span
@@ -84,7 +98,14 @@
               <mat-icon>euro</mat-icon>
               <div>
                 <p class="stat-label">Price</p>
-                <p class="stat-value">€{{ tourDetails.price }}</p>
+                <p class="stat-value">
+                  <span *ngIf="tourDetails.isOnSale" class="price-original">
+                    {{ (tourDetails.originalPrice ?? tourDetails.price) | number:'1.2-2' }}
+                  </span>
+                  <span [class.price-sale]="tourDetails.isOnSale">
+                    {{ (tourDetails.discountedPrice ?? tourDetails.price) | number:'1.2-2' }}
+                  </span>
+                </p>
               </div>
             </div>
           </div>
@@ -118,9 +139,10 @@
 
                   <div class="keypoint-expanded">
                     <div
-                      *ngIf="firstKeyPoint.imageUrl"
+                      *ngIf="tourDetails.firstKeyPoint.imageUrl"
                       class="keypoint-image"
-                      [style.backgroundImage]="'url(' + firstKeyPoint.imageUrl + ')'"
+                      [style.backgroundImage]="'url(' + tourDetails.firstKeyPoint.imageUrl + ')'"
+
                     ></div>
 
                     <div
@@ -172,7 +194,7 @@
                       {{ comment.authorName.charAt(0).toUpperCase() }}
                     </div>
                     <div class="reviewer-details">
-                      <h4 class="reviewer-name">{{ comment.authorName }}</h4>
+                      <h4 class="reviewer-name">{{ comment?.authorName || 'Anonymous' }}</h4>
                       <span class="review-date">{{ formatReviewDate(comment.date) }}</span>
                     </div>
                   </div>
@@ -189,7 +211,7 @@
                 <div class="review-actions">
                   <button class="helpful-btn" (click)="markAsHelpful(comment.id)">
                     <mat-icon>thumb_up</mat-icon>
-                    <span>Helpful ({{ comment.helpful }})</span>
+                    <span>{{ comment.hasMarkedHelpful ? 'Remove helpful' : 'Helpful' }} ({{ comment.helpful }})</span>
                   </button>
                 </div>
               </div>
@@ -235,10 +257,21 @@
           </div>
 
           <!-- Author -->
-          <div class="author-card card">
-            <h3 class="h3">
-              {{ tourDetails.authorName || 'Author Name' }}
-            </h3>
+          <div class="author-card card clickable-author" (click)="goToAuthorProfile(tourDetails.authorId)">
+            <div class="author-profile-layout">
+              <div class="author-avatar-large">
+                {{ (tourDetails.authorName || 'A').charAt(0).toUpperCase() }}
+              </div>
+              <div class="author-info-main">
+                <p class="author-label">Created by</p>
+                <h3 class="h3 author-name-link">{{ tourDetails.authorName || 'Anonymous' }}</h3>
+              </div>
+              <div class="author-action">
+                <button class="btn-outline-sm">
+                  View Profile
+                </button>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -249,11 +282,19 @@
 
             <div class="price-display">
               <span class="price-from">From</span>
-              <span class="price-amount">€{{ tourDetails.price }}</span>
+              <span *ngIf="tourDetails.isOnSale" class="price-original-large">
+                AC {{ (tourDetails.originalPrice ?? tourDetails.price) | number:'1.2-2' }}
+              </span>
+              <span class="price-amount" [class.price-sale]="tourDetails.isOnSale">
+                AC {{ (tourDetails.discountedPrice ?? tourDetails.price) | number:'1.2-2' }}
+              </span>
               <span class="price-per">per person</span>
+              <span *ngIf="tourDetails.isOnSale && tourDetails.saleStartDate && tourDetails.saleEndDate" class="sale-dates">
+                From {{ tourDetails.saleStartDate | date:'dd.MM.yyyy' }} to {{ tourDetails.saleEndDate | date:'dd.MM.yyyy' }}
+              </span>
             </div>
 
-            <button class="btn-primary btn-large" (click)="bookTour()">
+            <button class="btn-primary btn-large" (click)="bookTour()" [disabled]="!canBookTour">
               <mat-icon>calendar_today</mat-icon>
               Book this tour
             </button>

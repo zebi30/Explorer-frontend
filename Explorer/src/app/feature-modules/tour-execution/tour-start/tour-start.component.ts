@@ -106,7 +106,7 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.tourId = Number(this.route.snapshot.paramMap.get('tourId'));
     
-    if (!this.tourId) {
+    if (!this.tourId || isNaN(this.tourId)) {
       this.errorMessage = 'Invalid tour ID';
       return;
     }
@@ -277,10 +277,63 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         } else {
           // No active execution, auto-start the tour
           this.autoStartTour();
+          return;
         }
+        
+        // Check if tour is already completed or abandoned - don't show it
+        if (response.status === 'COMPLETED' || response.status === 'ABANDONED') {
+          alert('This tour has already been completed. Please start a new tour.');
+          this.router.navigate(['/tours']);
+          return;
+        }
+        
+        // Convert response to TourExecution format
+        // Ensure startTime is a valid Date object
+        let startTime = new Date();
+        if (response.startTime) {
+          const parsedDate = new Date(response.startTime);
+          if (!isNaN(parsedDate.getTime())) {
+            startTime = parsedDate;
+          }
+        }
+        
+        this.tourExecution = {
+          id: response.tourExecutionId,
+          tourId: response.tourId,
+          touristId: response.touristId,
+          status: response.status === 'STARTED' ? 0 : 0, // Active
+          startTime: startTime,
+          initialPosition: response.initialPosition,
+          executionKeyPoints: [],
+          lastActivity: new Date()
+        };
+        
+        this.firstKeyPoint = response.firstKeyPoint || null;
+        this.pathToFirstKeyPoint = response.routeToFirstKeyPoint || [];
+        this.tourStarted = true;
+        
+        // Load addresses
+        this.reverseGeocode(this.currentPosition.latitude, this.currentPosition.longitude).then(addr => {
+          this.currentAddress = addr;
+        });
+        if (this.firstKeyPoint) {
+          this.reverseGeocode(this.firstKeyPoint.latitude, this.firstKeyPoint.longitude).then(addr => {
+            this.nextKeyPointAddress = addr;
+          });
+        }
+        
+        // Display map with key points
+        setTimeout(() => {
+          this.initializeMap();
+          this.displayKeyPointsOnMap();
+          this.updateRouteToKeyPoint();
+        }, 500);
+        
+        this.startProgressTracking();
       },
       error: (err) => {
-        console.log('No active execution found, auto-starting tour', err);
+        // 404 is expected when there's no active execution
+        // Auto-start the tour
         this.autoStartTour();
       }
     });
@@ -305,12 +358,21 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
         console.log('Tour started successfully:', response);
         
         // Convert response to TourExecution format
+        // Ensure startTime is a valid Date object
+        let startTime = new Date();
+        if (response.startTime) {
+          const parsedDate = new Date(response.startTime);
+          if (!isNaN(parsedDate.getTime())) {
+            startTime = parsedDate;
+          }
+        }
+        
         this.tourExecution = {
           id: response.tourExecutionId,
           tourId: response.tourId,
           touristId: response.touristId,
           status: response.status === 'STARTED' ? 0 : 0, // Active
-          startTime: new Date(response.startTime),
+          startTime: startTime,
           initialPosition: response.initialPosition,
           executionKeyPoints: [],
           lastActivity: new Date()
@@ -458,7 +520,18 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     this.executionService.completeTour(this.tourExecution.id).subscribe({
       next: (result) => {
         console.log('Tour completed:', result);
-        const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
+        let endTime = 'now';
+        if (result.endTime) {
+          const endDate = new Date(result.endTime);
+          if (!isNaN(endDate.getTime())) {
+            endTime = endDate.toLocaleString();
+          }
+        } else if (result.lastActivity) {
+          const lastActivityDate = new Date(result.lastActivity);
+          if (!isNaN(lastActivityDate.getTime())) {
+            endTime = lastActivityDate.toLocaleString();
+          }
+        }
         alert(`Tour completed successfully!\nCompleted at: ${endTime}`);
         this.router.navigate(['/my-tours']);
       },
@@ -490,7 +563,18 @@ export class TourStartComponent implements OnInit, AfterViewInit, OnDestroy {
     this.executionService.abandonTour(this.tourExecution.id).subscribe({
       next: (result) => {
         console.log('Tour abandoned:', result);
-        const endTime = new Date(result.endTime || result.lastActivity).toLocaleString();
+        let endTime = 'now';
+        if (result.endTime) {
+          const endDate = new Date(result.endTime);
+          if (!isNaN(endDate.getTime())) {
+            endTime = endDate.toLocaleString();
+          }
+        } else if (result.lastActivity) {
+          const lastActivityDate = new Date(result.lastActivity);
+          if (!isNaN(lastActivityDate.getTime())) {
+            endTime = lastActivityDate.toLocaleString();
+          }
+        }
         alert(`Tour abandoned.\nAbandoned at: ${endTime}`);
         this.router.navigate(['/my-tours']);
       },

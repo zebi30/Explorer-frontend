@@ -1,0 +1,54 @@
+<div class="bundle-list-container">
+  <div class="header">
+    <h2>My Tour Bundles</h2>
+    <button mat-raised-button color="primary" (click)="createBundle()">
+      <mat-icon>add</mat-icon>
+      Create Bundle
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && bundles.length === 0" class="no-data">
+    <p>No bundles created. Create a new tour bundle!</p>
+  </div>
+
+  <mat-card *ngFor="let bundle of bundles" class="bundle-card">
+    <mat-card-header>
+      <mat-card-title>{{ bundle.name }}</mat-card-title>
+      <mat-card-subtitle>
+        Status: <span [ngClass]="'status-' + bundle.status | lowercase">{{ getStatusLabel(bundle.status) }}</span>
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="bundle-info">
+        <p><strong>Price:</strong> {{ bundle.price }} AC</p>
+        <p><strong>Tour Count:</strong> {{ bundle.tourIds.length }}</p>
+        <p *ngIf="bundle.createdAt"><strong>Created:</strong> {{ bundle.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
+        <p *ngIf="bundle.publishedAt"><strong>Published:</strong> {{ bundle.publishedAt | date:'dd.MM.yyyy HH:mm' }}</p>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-button (click)="editBundle(bundle)" *ngIf="canEdit(bundle)">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+      <button mat-button color="accent" (click)="publishBundle(bundle)" *ngIf="canPublish(bundle)">
+        <mat-icon>publish</mat-icon>
+        Publish
+      </button>
+      <button mat-button (click)="archiveBundle(bundle)" *ngIf="canArchive(bundle)">
+        <mat-icon>archive</mat-icon>
+        Archive
+      </button>
+      <button mat-button color="warn" (click)="deleteBundle(bundle.id)" *ngIf="canDelete(bundle)">
+        <mat-icon>delete</mat-icon>
+        Delete
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

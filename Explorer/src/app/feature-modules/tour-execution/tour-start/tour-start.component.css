@@ -844,3 +844,59 @@ button[color="warn"]:hover {
   justify-content: center;
   border-top: 1px solid #f0f0f0;
 }
+
+/* Tour Not Started Section */
+.tour-not-started {
+  margin: 48px 0;
+  background: white;
+  border-radius: 16px;
+  padding: 64px 32px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.start-info {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.start-icon {
+  font-size: 80px;
+  width: 80px;
+  height: 80px;
+  color: var(--color-primary);
+  margin-bottom: 24px;
+}
+
+.start-info h3 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  color: var(--color-primary);
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.start-info p {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.start-tour-btn {
+  padding: 16px 48px !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(31, 58, 83, 0.2) !important;
+  transition: all 0.3s ease !important;
+}
+
+.start-tour-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 24px rgba(31, 58, 83, 0.3) !important;
+}
+
+.start-tour-btn mat-icon {
+  margin-right: 8px;
+}

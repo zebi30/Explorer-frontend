@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router, NavigationEnd, ActivationEnd, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, ActivationEnd } from '@angular/router';
 import { StakeholdersService } from '../stakeholders.service';
 import { UserDto } from '../user-model';
 import { UserProfileDto } from '../model/user-profile.model';
@@ -12,8 +13,10 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { ProfilePost, ProfilePostCommand, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 import { Tour } from '../../tour-authoring/authoring/model/tour.model';
 import { Blog } from '../../blog/model/blog.model';
+import { PublishedToursService } from 'src/app/feature-modules/tour-authoring/published-tours/published-tours.service';
 
 @Component({
   selector: 'xp-profile',
@@ -63,8 +66,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
-    private blogService: BlogService
+    private blogService: BlogService,
+    private publishedToursService: PublishedToursService
   ) {}
+
+  get currentUserIsAuthor(): boolean {
+    const role = (this.authService.user$.value?.role || '').toString().toLowerCase();
+    return role === 'author';
+  }
 
   ngOnInit(): void {
     this.getProfile();
@@ -76,10 +85,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.loadXpProfile();
       }
     });
-
-    this.loadPosts();
-
-    // Handle query params for reposting
+   this.loadPosts();
     this.route.queryParams.subscribe(params => {
       const repostTourId = params['repostTourId'];
       if (repostTourId) {
@@ -306,9 +312,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private loadPreviewForPost(post: any): void {
     const type = post.resourceType;
+    const normType = this.normalizeResourceType(type);
     const id = post.resourceId;
-    if (type === null || type === undefined || id === null || id === undefined) return;
-    if (type === ProfileResourceType.Tour) {
+    if (normType === null || id === null || id === undefined) return;
+    if (normType === ProfileResourceType.Tour) {
       this.stakeholdersService.getPublicTour(id).subscribe({
         next: (tour: any) => {
           const imageRaw = (tour.firstKeyPoint && tour.firstKeyPoint.imagePath) || (tour.keyPoints && tour.keyPoints[0] && (tour.keyPoints[0].imagePath || tour.keyPoints[0].image)) || tour.imageUrl || '';
@@ -316,13 +323,13 @@ export class ProfileComponent implements OnInit, OnDestroy {
           const title = tour.name || tour.title || 'Tour';
           const desc = (tour.description || '').toString();
           const snippet = this.truncate(this.stripHtml(desc), 140);
-          post.preview = { type, imageUrl, title, snippet, raw: tour };
+          post.preview = { type: ProfileResourceType.Tour, imageUrl, title, snippet, raw: tour };
         },
         error: (err) => {
           console.error('Failed to load tour preview for post', err);
         }
       });
-    } else if (type === ProfileResourceType.Blog) {
+    } else if (normType === ProfileResourceType.Blog) {
       this.blogService.getBlogById(id).subscribe({
         next: (blog: Blog) => {
           let imageUrl = '';
@@ -348,13 +355,28 @@ export class ProfileComponent implements OnInit, OnDestroy {
             snippet = this.stripHtml(blog.description || '');
           }
           snippet = this.truncate(snippet, 140);
-          post.preview = { type, imageUrl, title, snippet, raw: blog };
+          post.preview = { type: ProfileResourceType.Blog, imageUrl, title, snippet, raw: blog };
         },
         error: (err) => {
           console.error('Failed to load blog preview for post', err);
         }
       });
     }
+  }
+
+  private normalizeResourceType(type: any): ProfileResourceType | null {
+    if (type === null || type === undefined) return null;
+    if (typeof type === 'number') {
+      return type as ProfileResourceType;
+    }
+    if (typeof type === 'string') {
+      const s = type.toLowerCase();
+      if (s === 'tour' || s.includes('tour')) return ProfileResourceType.Tour;
+      if (s === 'blog' || s.includes('blog')) return ProfileResourceType.Blog;
+      const n = Number(type);
+      if (!isNaN(n)) return n as ProfileResourceType;
+    }
+    return null;
   }
 
   createPost(): void {
@@ -536,20 +558,27 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private parseImagePath(raw: any): string {
     if (!raw) return '';
-    let s = raw;
+    let s: any = raw;
     if (typeof s === 'object') {
-      if (s.url) return s.url;
-      s = JSON.stringify(s);
+      if (s.url) s = s.url;
+      else s = JSON.stringify(s);
     }
-    s = (s || '').toString();
+    s = (s || '').toString().trim();
+    s = s.replace(/\\/g, '/');
     try {
       const parsed = JSON.parse(s);
-      if (parsed && parsed.url) return parsed.url;
-    } catch (_) {
-    }
-    s = s.replace(/^\{\"url\":\"?/, '').replace(/\"?\}$/, '').replace(/^"|"$/g, '').trim();
-    if (s && s.startsWith('/')) return environment.apiRoot + s;
-    return s;
+      if (parsed && parsed.url) s = parsed.url;
+    } catch (_) { }
+    s = s.replace(/^\{"url":"?/, '').replace(/"?\}$/, '').replace(/^"|"$/g, '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    const root = (environment.apiRoot || '').replace(/\/$/, '');
+    if (s.startsWith('/')) return root + s;
+    return root + '/' + s;
+  }
+
+  getProfileImage(path?: string | null): string {
+    return resolveImageUrl(path, 'assets/images/default-avatar.png');
   }
 
   private stripHtml(html: string): string {
@@ -562,4 +591,36 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (!s) return '';
     return s.length > n ? s.slice(0, n).trim() + '…' : s;
   }
+
+  navigatePreview(type: ProfileResourceType | null, resourceId: number | null | undefined, event?: MouseEvent): void {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    console.debug('navigatePreview called', { type, resourceId, isAuthor: this.currentUserIsAuthor });
+    if (type === null || type === undefined || resourceId == null) return;
+    const rid = Number(resourceId);
+    if (isNaN(rid) || rid <= 0) {
+      console.warn('navigatePreview: invalid resourceId', resourceId);
+      return;
+    }
+    if (type === ProfileResourceType.Blog) {
+      this.router.navigate(['/blog', rid]).then(ok => console.debug('navigated to blog', ok)).catch(err => console.error(err));
+      return;
+    }
+    if (this.currentUserIsAuthor) {
+      this.router.navigate(['/author-tours', rid]).then(ok => console.debug('navigated to author-tours', ok)).catch(err => console.error(err));
+      return;
+    }
+    this.publishedToursService.getPublishedTours().subscribe({
+      next: (tours: any[]) => {
+        const found = (tours || []).some(t => (t && Number(t.id)) === rid);
+        console.debug('published tours check', { rid, found });
+        const target = found ? ['/published-tours', rid] : ['/tour-start', rid];
+        this.router.navigate(target).then(ok => console.debug('navigated to', target, ok)).catch(err => console.error('navigate error', err));
+      },
+      error: (err) => {
+        console.error('failed to fetch published tours', err);
+        this.router.navigate(['/tour-start', rid]).then(ok => console.debug('navigated to tour-start on error', ok)).catch(e => console.error(e));
+      }
+    });
+  }
 }
+

@@ -26,6 +26,26 @@
   transition: background-color 0.2s;
 }
 
+.notification-item.unread {
+  background-color: #eef6ff;
+}
+
+.notification-item.unread p {
+  font-weight: 600;
+}
+
+.notification-item.read {
+  background-color: #f2f2f2;
+}
+
+.notification-item.read p {
+  color: #777;
+}
+
+.notification-item.read .notification-time {
+  color: #999;
+}
+
 .notification-item:hover {
   background-color: #f5f5f5;
 }

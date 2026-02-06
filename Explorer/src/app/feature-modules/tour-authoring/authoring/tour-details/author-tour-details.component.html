@@ -1,0 +1,180 @@
+<div class="tour-details-page" *ngIf="!isLoading && tour as tour">
+
+  <div class="back-section">
+    <div class="container">
+      <button class="back-btn" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to tours</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="tour-hero">
+    <div class="tour-hero-image" [style.backgroundImage]="'url(' + getHeroImage() + ')'">
+    </div>
+
+    <div class="tour-hero-overlay">
+      <div class="container">
+        <div class="tour-hero-content">
+          <div class="tour-tags-hero">
+            <span class="tag-hero" *ngFor="let tag of tour.tags">{{ tag }}</span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="h1">{{ tour.name }}</h1>
+
+            <div class="hero-actions-inline">
+              <ng-container *ngIf="$any(tour).status === TourStatus.Draft && isAuthor()">
+                <button class="icon-circle" (click)="$event.stopPropagation(); deleteTour()" matTooltip="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+                <button class="icon-circle" (click)="$event.stopPropagation(); onEditClicked()" matTooltip="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button class="icon-circle" (click)="$event.stopPropagation(); confirmTour()" matTooltip="Confirm">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+              </ng-container>
+
+              <ng-container *ngIf="$any(tour).status === TourStatus.Confirmed">
+                <button class="icon-circle" *ngIf="isAuthor()" (click)="$event.stopPropagation(); onEditClicked()" matTooltip="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button class="icon-circle" (click)="$event.stopPropagation()" [routerLink]="['/author-tours/problems', $any(tour).id]" matTooltip="Reported problems">
+                  <mat-icon>bug_report</mat-icon>
+                </button>
+                <button class="icon-circle" (click)="$event.stopPropagation(); repostTour()" matTooltip="Repost">
+                  <mat-icon>repeat</mat-icon>
+                </button>
+                <button class="icon-circle" *ngIf="isAuthor()" (click)="$event.stopPropagation(); archiveTour()" matTooltip="Archive">
+                  <mat-icon>archive</mat-icon>
+                </button>
+              </ng-container>
+
+              <ng-container *ngIf="$any(tour).status === TourStatus.Archived && isAuthor()">
+                <button class="icon-circle" (click)="$event.stopPropagation(); onEditClicked()" matTooltip="Edit">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button class="icon-circle" (click)="$event.stopPropagation(); activateTour()" matTooltip="Activate">
+                  <mat-icon>unarchive</mat-icon>
+                </button>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="tour-meta-hero">
+            <span class="difficulty-badge" [style.backgroundColor]="getDifficultyColor(tour.difficulty)">
+              {{ formatDifficulty(tour.difficulty) }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tour-content-section">
+    <div class="container">
+      <div class="tour-layout">
+
+        <div class="tour-info-column">
+          <div class="stats-card card">
+            <div class="stat-item">
+              <mat-icon>straighten</mat-icon>
+              <div>
+                <p class="stat-label">Distance</p>
+                <p class="stat-value">{{ (tour.distanceInKm != null) ? (tour.distanceInKm | number:'1.2-2') : '—' }} km</p>
+              </div>
+            </div>
+
+
+            <div class="stat-item">
+              <mat-icon>euro</mat-icon>
+              <div>
+                <p class="stat-label">Price</p>
+                <p class="stat-value">€{{ tour.price }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="description-card card">
+            <h2 class="h3">About this tour</h2>
+            <p class="p">{{ tour.description }}</p>
+          </div>
+
+          <div class="keypoints-card card" *ngIf="tour.keyPoints && tour.keyPoints.length">
+            <h2 class="h3">Key Points</h2>
+            <p class="p keypoints-intro">{{ tour.keyPoints.length }} stops</p>
+
+            <div class="keypoints-list">
+              <div class="keypoint-item" *ngFor="let kp of tour.keyPoints; let i = index">
+                <div class="keypoint-marker">
+                  <span class="marker-number">{{ i + 1 }}</span>
+                </div>
+                <div class="keypoint-content">
+                  <div class="keypoint-header">
+                    <div class="keypoint-title">{{ kp.name || ('Stop ' + (i + 1)) }}</div>
+                    <div class="keypoint-coords" *ngIf="kp.latitude != null || kp.longitude != null">
+                      <mat-icon>place</mat-icon>
+                      <span>{{ kp.latitude | number:'1.4-4' }}, {{ kp.longitude | number:'1.4-4' }}</span>
+                    </div>
+                  </div>
+                  <div class="keypoint-desc">{{ kp.description }}</div>
+                  <div class="keypoint-image" *ngIf="kp.imagePath">
+                    <img [src]="parseImagePath(kp.imagePath)" alt="{{ kp.name }} image">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="author-card card">
+            <div class="author-profile-layout">
+              <div class="author-avatar-large">{{ (($any(tour).authorName) || 'A').charAt(0).toUpperCase() }}</div>
+              <div class="author-info-main">
+                <p class="author-label">Created by</p>
+                <h3 class="h3 author-name-link">{{ $any(tour).authorName || 'Anonymous' }}</h3>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="tour-sidebar-column">
+          <div class="sticky-card card">
+            <div style="padding:16px">
+              <p class="stat-label">Status</p>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span class="status-badge" [style.backgroundColor]="getStatusColor(tour.status)">{{ getStatusLabel(tour.status) }}</span>
+              </div>
+              <div style="margin-top:12px">
+               
+                <div *ngIf="isAuthor() && tour.status === TourStatus.Draft && (!tour.keyPoints || tour.keyPoints.length === 0)">
+                  <p class="p" style="margin:0 0 8px 0; color:#64748b">This tour has no added keypoints!</p>
+                  <button class="btn-tertiary btn-action-hover" (click)="$event.stopPropagation(); onEditClicked()">Add keypoints</button>
+                </div>
+
+                <button *ngIf="isAuthor() && tour.status === TourStatus.Draft && (tour.keyPoints && tour.keyPoints.length > 0)" class="btn-tertiary btn-action-hover" (click)="$event.stopPropagation(); confirmTour()">Publish</button>
+                <button *ngIf="isAuthor() && tour.status === TourStatus.Confirmed" class="btn-tertiary btn-action-hover" (click)="$event.stopPropagation(); archiveTour()">Archive</button>
+                <button *ngIf="isAuthor() && tour.status === TourStatus.Archived" class="btn-tertiary btn-action-hover" (click)="$event.stopPropagation(); activateTour()">Activate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<div *ngIf="isLoading" class="loading-page">
+  <mat-icon class="spinning">refresh</mat-icon>
+  <p class="p">Loading tour details...</p>
+</div>
+
+<div *ngIf="!isLoading && !tour" class="error-page">
+  <mat-icon>error_outline</mat-icon>
+  <h2 class="h2">Tour not found</h2>
+  <p class="p">The tour you're looking for doesn't exist or has been removed.</p>
+  <button class="btn-primary" (click)="goBack()">Back to tours</button>
+</div>

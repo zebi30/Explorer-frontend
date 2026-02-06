@@ -20,6 +20,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TourComponent } from './authoring/tours/tour.component';
 import { TourFormComponent } from './authoring/tour-form/tour-form.component';
 import { AuthorProblemListComponent } from './author-problem-list/author-problem-list.component';
+import { AuthorTourDetailsComponent } from './authoring/tour-details/author-tour-details.component';
 import { ProblemMessagingModule } from '../problem-messaging/problem-messaging.module';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TourEquipmentComponent } from './authoring/tour-equipment/tour-equipment.component';
@@ -32,14 +33,36 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatCardModule } from '@angular/material/card';
 import { PublishedToursComponent } from './published-tours/published-tours.component';
 import { TourDetailsComponent } from './published-tours/tour-details/tour-details.component';
+import { BundleListComponent } from './bundle/bundle-list/bundle-list.component';
+import { BundleFormComponent } from './bundle/bundle-form/bundle-form.component';
+import { CouponListComponent } from './coupon/coupon-list/coupon-list.component';
+import { CouponFormComponent } from './coupon/coupon-form/coupon-form.component';
+import { SaleListComponent } from './sale/sale-list/sale-list.component';
+import { SaleFormComponent } from './sale/sale-form/sale-form.component';
+import { MatTableModule } from '@angular/material/table';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { BundlesCatalogComponent } from '../marketplace/bundles-catalog/bundles-catalog.component';
 import { TourPlannerComponent } from './tour-planner/tour-planner.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { EventCardComponent } from './tour-planner/event-card/event-card.component';
 import { SidebarComponent } from './tour-planner/sidebar/sidebar.component';
+import { SavedToursComponent } from './published-tours/saved-tours/saved-tours.component';
+import { PopoutComponent } from './tour-planner/popout/popout.component';
 
 const routes: Routes = [
   { path: 'meetups', component: MeetupComponent },
   { path: 'facilities', component: AuthorFacilityComponent },
+  { path: 'bundles', component: BundleListComponent },
+  { path: 'bundles/new', component: BundleFormComponent },
+  { path: 'bundles/:id/edit', component: BundleFormComponent },
+  { path: 'bundles-catalog', component: BundlesCatalogComponent },
+  { path: 'coupons', component: CouponListComponent },
+  { path: 'coupons/new', component: CouponFormComponent },
+  { path: 'coupons/:id/edit', component: CouponFormComponent },
+  { path: 'sales', component: SaleListComponent },
+  { path: 'sales/new', component: SaleFormComponent },
+  { path: 'sales/:id/edit', component: SaleFormComponent },
 ];
 
 @NgModule({
@@ -49,6 +72,7 @@ const routes: Routes = [
     MeetupInfoComponent,
     TourComponent,
     TourFormComponent,
+    AuthorTourDetailsComponent,
     AuthorProblemListComponent,
     TourEquipmentComponent,
     TourKeyPointsComponent,
@@ -56,14 +80,23 @@ const routes: Routes = [
     AuthorFacilityFormComponent,
     PublishedToursComponent,
     TourDetailsComponent,
+    BundleListComponent,
+    BundleFormComponent,
+    CouponListComponent,
+    CouponFormComponent,
+    SaleListComponent,
+    SaleFormComponent,
     TourPlannerComponent,
     EventCardComponent,
-    SidebarComponent
+    SidebarComponent,
+    SavedToursComponent,
+    PopoutComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    FormsModule,
     MarkdownModule.forRoot(),
     MaterialModule,
     MatTabsModule,
@@ -80,10 +113,14 @@ const routes: Routes = [
     MatProgressSpinnerModule,
     MatCheckboxModule,
     MatCardModule,
-    FullCalendarModule,
+    MatTableModule,
+    MatRadioModule,
+    MatIconModule,
+    MatTooltipModule,
     RouterModule.forChild(routes),
     SharedModule,
-    ProblemMessagingModule
+    ProblemMessagingModule,
+    FullCalendarModule
   ],
   exports: [
     TourComponent,
