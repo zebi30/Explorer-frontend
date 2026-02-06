@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ProfilePost, ProfileResourceType } from '../model/profile-post.model';
 import { BlogService } from '../../blog/blog.service';
 import { environment } from 'src/env/environment';
+import { resolveImageUrl } from 'src/app/shared/utils/image-utils';
 import { Blog } from '../../blog/model/blog.model';
 import { PagedResults } from 'src/app/shared/model/paged-results.model';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
@@ -278,6 +279,9 @@ export class UserProfileComponent implements OnInit {
     if (s.startsWith('/')) return root + s;
     return root + '/' + s;
   }
+  getProfileImage(path?: string | null): string {
+    return resolveImageUrl(path, 'assets/images/default-avatar.png');
+  }
 
   private stripHtml(html: string): string {
     const tmp = document.createElement('DIV');
@@ -331,3 +335,4 @@ export class UserProfileComponent implements OnInit {
     });
   }
 }
+
