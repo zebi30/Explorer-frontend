@@ -258,10 +258,17 @@
 
       <!-- Image upload only for Hidden Location challenges -->
       <div class="image-upload-container" style="margin-bottom: 15px;" *ngIf="challengeForm.get('type')?.value === 'Location'">
-        <div class="upload-btn-wrapper">
+        <div class="upload-btn-wrapper" style="display: flex; align-items: center; gap: 10px;">
           <button mat-stroked-button type="button" (click)="challengeImageInput.click()">
             <mat-icon>add_photo_alternate</mat-icon> 
             {{ challengeImagePreview || editingChallenge?.imagePath ? 'Change' : 'Choose' }} Hidden Location Image <span style="color: red;">*</span>
+          </button>
+          <button *ngIf="challengeImagePreview || editingChallenge?.imagePath" 
+                  mat-icon-button type="button" 
+                  (click)="removeChallengeImage()" 
+                  matTooltip="Remove image" 
+                  style="color: #f44336;">
+            <mat-icon>delete</mat-icon>
           </button>
           <input hidden #challengeImageInput type="file" (change)="onChallengeImageSelected($event)" accept="image/*">
         </div>
@@ -319,9 +326,16 @@
         <mat-error *ngIf="keyPointForm.get('description')?.hasError('required')">Description is required</mat-error>
       </mat-form-field>
       <div class="image-upload-container" style="margin-bottom: 15px;">
-        <div class="upload-btn-wrapper">
+        <div class="upload-btn-wrapper" style="display: flex; align-items: center; gap: 10px;">
           <button mat-stroked-button type="button" (click)="fileInput.click()">
-            <mat-icon>add_photo_alternate</mat-icon> Choose Image
+            <mat-icon>add_photo_alternate</mat-icon> {{ currentImagePreview ? 'Change' : 'Choose' }} Image
+          </button>
+          <button *ngIf="currentImagePreview" 
+                  mat-icon-button type="button" 
+                  (click)="removeKeyPointImage()" 
+                  matTooltip="Remove image" 
+                  style="color: #f44336;">
+            <mat-icon>delete</mat-icon>
           </button>
           <input hidden #fileInput type="file" (change)="onFileSelected($event)" accept="image/*">
         </div>

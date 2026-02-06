@@ -484,6 +484,16 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  removeKeyPointImage(): void {
+    this.currentImagePreview = null;
+    this.keyPointForm.patchValue({ imagePath: '' });
+    // Reset the file input
+    const fileInput = document.querySelector('#fileInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
   getImagePath(path: string): SafeUrl {
     if (!path) return '';
     const resolved = resolveImageUrl(path, '');
@@ -563,6 +573,19 @@ export class TourKeyPointsComponent implements OnInit, AfterViewInit {
       this.challengeImagePreview = this.sanitizer.bypassSecurityTrustUrl(e.target.result);
     };
     reader.readAsDataURL(file);
+  }
+
+  removeChallengeImage(): void {
+    this.challengeImagePreview = null;
+    this.selectedChallengeFile = null;
+    if (this.editingChallenge) {
+      this.editingChallenge.imagePath = '';
+    }
+    // Reset the file input
+    const fileInput = document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
   }
 
   createChallenge(): void {

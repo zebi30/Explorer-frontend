@@ -37,6 +37,7 @@ export class TourComponent implements OnInit {
     this.service.getTours().subscribe({
       next: (result: Tour[]) => {
         console.log('Tours loaded:', result.length);
+        console.log('Tours data with keyPoints:', result);
         
         this.draftTours = [];
         this.confirmedTours = [];
@@ -47,6 +48,7 @@ export class TourComponent implements OnInit {
         this.archivedPage = 1;
 
         (result || []).forEach(t => {
+          console.log(`Tour "${t.name}": keyPoints = ${t.keyPoints?.length || 0}`);
           const normalized = {
             ...t,
             status: this.normalizeStatus(t.status),
@@ -108,26 +110,36 @@ export class TourComponent implements OnInit {
   }
 
   confirmTour(t: Tour): void {
-  this.service.publishTour(t).subscribe({
-    next: () => { 
-      this.getTours();
-      alert(`Success! Tour "${t.name}" has been published successfully.`);
-    },
-    error: (err) => { 
-      console.error('Publish failed:', err);
-
-      let errorMessage = 'Failed to publish tour.';
-      
-      if (err.error && err.error.message) {
-        errorMessage = err.error.message;
-      } else if (typeof err.error === 'string') {
-        errorMessage = err.error;
-      }
-
-      alert('Cannot publish tour:\n' + errorMessage);
+    // Validation before publishing
+    if (!t.keyPoints || t.keyPoints.length === 0) {
+      alert('Cannot publish tour:\nTour must have at least one key point before publishing.');
+      return;
     }
-  });
-}
+
+    if (!confirm(`Are you sure you want to publish the tour "${t.name}"?`)) {
+      return;
+    }
+
+    this.service.publishTour(t).subscribe({
+      next: () => { 
+        this.getTours();
+        alert(`Success! Tour "${t.name}" has been published successfully.`);
+      },
+      error: (err) => { 
+        console.error('Publish failed:', err);
+
+        let errorMessage = 'Failed to publish tour.';
+        
+        if (err.error && err.error.message) {
+          errorMessage = err.error.message;
+        } else if (typeof err.error === 'string') {
+          errorMessage = err.error;
+        }
+
+        alert('Cannot publish tour:\n' + errorMessage);
+      }
+    });
+  }
 
   onEditClicked(t: Tour): void {
     this.router.navigate(['/author-tours', 'form', t.id]);
