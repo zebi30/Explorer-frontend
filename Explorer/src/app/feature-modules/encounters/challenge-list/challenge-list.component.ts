@@ -136,6 +136,17 @@ export class ChallengeListComponent implements OnInit {
     console.log('ChallengeList.onSave called with', ch);
     console.log('Raw coordinates:', { lat: ch.latitude, lng: ch.longitude, latType: typeof ch.latitude, lngType: typeof ch.longitude });
     console.log('Selected file:', this.selectedFile);
+    console.log('Social Encounter data:', (ch as any).socialEncounter);
+    
+    // Proveri da li je slika obavezna za Location tip pri kreiranju
+    if (ch.type === 'Location' && !ch.id) {
+      if (!this.selectedFile && !ch.imagePath) {
+        this.message = 'Image is required for Hidden Location challenges.';
+        console.error('Cannot create Location challenge without image');
+        return;
+      }
+    }
+    
     this.saving = true;
     this.message = 'Saving...';
     
@@ -304,6 +315,14 @@ export class ChallengeListComponent implements OnInit {
       formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
     }
     
+    // Add Social Encounter data if type is Social
+    if (ch.type === 'Social' && (ch as any).socialEncounter) {
+      const socialData = (ch as any).socialEncounter;
+      console.log('Adding Social Encounter data to FormData:', socialData);
+      formData.append('RequiredPeople', socialData.requiredPeople.toString());
+      formData.append('RadiusMeters', socialData.radiusMeters.toString());
+    }
+    
     if (ch.id) {
       this.encountersService.updateWithImage(ch.id, formData).subscribe({
           next: (updated) => {
@@ -319,45 +338,17 @@ export class ChallengeListComponent implements OnInit {
           }
       });
     } else {
-      console.log('Calling EncountersService.createWithImage', ch);
       this.encountersService.createWithImage(formData).subscribe({
         next: (created) => {
-          console.log('Create response', created);
-          
-          // If Social type, create social encounter configuration
-          if (ch.type === 'Social' && created.id && (ch as any).socialEncounter) {
-            const socialData: SocialEncounterDto = {
-              challengeId: created.id,
-              requiredPeople: (ch as any).socialEncounter.requiredPeople,
-              radiusMeters: (ch as any).socialEncounter.radiusMeters
-            };
-            
-            this.socialEncounterService.createSocialEncounter(socialData).subscribe({
-              next: () => {
-                this.saving = false;
-                this.message = 'Social Challenge created successfully.';
-                this.closePanels();
-                this.fetchChallenges();
-              },
-              error: (err) => {
-                console.error('Social encounter creation error', err);
-                this.saving = false;
-                this.message = 'Challenge created but social encounter configuration failed.';
-                this.closePanels();
-                this.fetchChallenges();
-              }
-            });
-          } else {
-            this.saving = false;
-            this.message = 'Challenge created successfully.';
-            this.closePanels();
-            this.fetchChallenges();
-          }
+          this.saving = false;
+          this.message = 'Challenge created successfully.';
+          this.closePanels();
+          this.fetchChallenges();
         },
         error: (err) => {
           console.error('Create challenge error', err);
           this.saving = false;
-          this.message = err?.error?.message || err?.message || 'Error adding challenge.';
+          this.message = err?.error?.message || err?.message || 'Error creating challenge.';
         }
       });
     }

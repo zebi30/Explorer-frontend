@@ -1,43 +1,52 @@
 table {
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  font-family: var(--font-main);
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  border-radius: 12px;
+  box-shadow: 0 0 0.75rem rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 th, td {
   border: none;
-  padding: 16px 20px;
+  padding: 0.8rem 1rem;
   text-align: left;
 }
 
 th {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #2c5273 100%);
+  background-color: var(--color-primary);
   color: white;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-family: var(--font-heading);
+  font-family: var(--font-main);
 }
 
 td {
   background: white;
-  border-bottom: 1px solid #e9ecef;
-  color: #333;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  color: var(--color-primary);
   font-size: 14px;
+  vertical-align: middle;
 }
 
 tbody tr {
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease;
 }
 
-tbody tr:hover {
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  transform: scale(1.01);
-  box-shadow: 0 4px 12px rgba(31, 58, 83, 0.1);
+tbody tr:nth-of-type(even) {
+  background-color: #fafafa;
+}
+
+tbody tr:nth-of-type(even) td {
+  background-color: #fafafa;
+}
+
+tbody tr:hover td {
+  background-color: #f0f4f8;
 }
 
 tbody tr:last-child td {
@@ -55,20 +64,55 @@ tbody tr:last-child td {
   box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
 }
 
-.panel { 
+/* Details Panel */
+.details-panel {
   margin-top: 24px;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 }
 
-.panel h3 {
-  margin-bottom: 20px;
-  font-size: 1.5rem;
-  color: var(--color-primary);
-  border-bottom: 2px solid var(--color-secondary);
-  padding-bottom: 12px;
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--color-primary);
+  color: white;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: var(--font-main);
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.details-panel app-challenge-details {
+  display: block;
+  padding: 20px;
 }
 
 .container {
@@ -90,15 +134,18 @@ tbody tr:last-child td {
   margin: 0;
 }
 
-/* Improve spacing and layout for action buttons in the table */
+/* Action buttons styling */
 td .btn-outline-slide,
 td .btn-secondary,
 td .btn-primary {
-  margin-right: 8px;
+  margin-right: 6px;
   margin-bottom: 0;
   padding: 8px 16px;
   font-size: 13px;
-  border-radius: 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 td .btn-outline-slide:last-child,
@@ -108,40 +155,37 @@ td .btn-primary:last-child {
 }
 
 td .btn-outline-slide {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #2c5273 100%);
+  background-color: var(--color-tertiary);
   color: white;
   border: none;
-  transition: all 0.3s ease;
 }
 
 td .btn-outline-slide:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(31, 58, 83, 0.3);
+  background-color: #cf5f0c;
+  transform: translateY(-1px);
 }
 
 td .btn-secondary {
   background: white;
   color: var(--color-primary);
-  border: 2px solid var(--color-secondary);
-  transition: all 0.3s ease;
+  border: 1px solid #ddd;
 }
 
 td .btn-secondary:hover {
-  background: var(--color-secondary);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(172, 200, 229, 0.3);
+  background: #f5f5f5;
+  border-color: var(--color-primary);
 }
 
-/* Make action cell content aligned and give buttons room */
+/* Make action cell content aligned */
 td.actions-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  white-space: nowrap;
+  width: 220px;
+  min-width: 220px;
 }
 
-/* Slightly larger click targets */
+/* Button sizing */
 td button {
-  padding: 10px 18px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
 }

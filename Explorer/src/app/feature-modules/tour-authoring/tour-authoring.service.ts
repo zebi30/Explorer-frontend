@@ -138,6 +138,14 @@ export class TourAuthoringService {
     return this.http.post(environment.apiHost + 'images', formData, { responseType: 'text' });
   }
 
+  // KeyPoint Challenge methods
+  createKeyPointChallenge(keyPointId: number, formData: FormData): Observable<any> {
+    return this.http.post<any>(
+      `${environment.apiHost}authoring/tours/key-points/${keyPointId}/challenges`,
+      formData
+	);
+	}
+
   updateTourCoverImage(tourId: number, coverImageUrl: string): Observable<Tour> {
     const body = { coverImage: coverImageUrl };
     console.log('Sending to backend:', `${environment.apiHost}authoring/tours/${tourId}/cover-image`);

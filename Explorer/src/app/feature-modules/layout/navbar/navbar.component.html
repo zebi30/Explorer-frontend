@@ -14,7 +14,8 @@
             routerLinkActive="nav-btn-active">Tours</a>
           <a *ngIf="user.role !== 'administrator'" class="nav-btn" [routerLink]="['/blog']"
             routerLinkActive="nav-btn-active">Blog</a>
-              <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
+          <a class="nav-btn" [routerLink]="['/stakeholders/feed']" routerLinkActive="nav-btn-active">Feed</a>
+          
           <button class="nav-btn" [matMenuTriggerFor]="dashboardMenu">
             Dashboard
             <mat-icon>arrow_drop_down</mat-icon>
@@ -106,10 +107,23 @@
             <mat-icon>person</mat-icon>
           </button>
           <mat-menu #userMenu="matMenu">
-            <button mat-menu-item [routerLink]="['/stakeholders/profile']">Profile</button>
+            <button mat-menu-item [routerLink]="['/stakeholders/profile']">
+              <mat-icon>person</mat-icon>
+              <span>Profile</span>
+            </button>
+            <button *ngIf="user.role === 'tourist'" mat-menu-item [routerLink]="['/leaderboard']" class="leaderboard-menu-item">
+              <mat-icon class="trophy-icon">emoji_events</mat-icon>
+              <span>Leaderboard</span>
+            </button>
             <mat-divider></mat-divider>
-            <button *ngIf="user.role !== 'administrator'" mat-menu-item [routerLink]="['app-review']">Rate App</button>
-            <button mat-menu-item (click)="onLogout()">Logout</button>
+            <button *ngIf="user.role !== 'administrator'" mat-menu-item [routerLink]="['app-review']">
+              <mat-icon>star_rate</mat-icon>
+              <span>Rate App</span>
+            </button>
+            <button mat-menu-item (click)="onLogout()">
+              <mat-icon>logout</mat-icon>
+              <span>Logout</span>
+            </button>
           </mat-menu>
         </ng-container>
       </div>

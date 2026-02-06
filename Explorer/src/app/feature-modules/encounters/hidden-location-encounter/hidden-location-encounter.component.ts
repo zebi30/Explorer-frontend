@@ -2,10 +2,11 @@ import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { Subject, interval } from 'rxjs';
-import { takeUntil, switchMap } from 'rxjs/operators';
+import { takeUntil, exhaustMap } from 'rxjs/operators';
 import { EncountersService } from '../encounters.service';
 import { ChallengeDto } from '../challenge.model';
 import { HiddenLocationAttempt, ProgressResponse } from '../model/hidden-location.model';
+import { EncounterCompletionRequest } from '../model/encounter-responses.model';
 import { environment } from 'src/env/environment';
 import { MapComponent } from 'src/app/shared/map/map.component';
 
@@ -209,8 +210,8 @@ export class HiddenLocationEncounterComponent implements OnInit, OnDestroy, Afte
     interval(5000)
       .pipe(
         takeUntil(this.destroy$),
-        switchMap(() => {
-          if (!this.simulatedPosition || !this.attempt?.id) {
+        exhaustMap(() => {
+          if (!this.simulatedPosition || !this.attempt?.id || this.isCompleted) {
             return [];
           }
           return this.encountersService.updateHiddenLocationProgress({
@@ -222,21 +223,71 @@ export class HiddenLocationEncounterComponent implements OnInit, OnDestroy, Afte
       )
       .subscribe({
         next: (progress) => {
+          console.log('📍 Progress update:', {
+            secondsInRadius: progress.secondsInRadius,
+            isSuccessful: progress.isSuccessful,
+            isInRadius: progress.isInRadius,
+            distanceToTarget: progress.distanceToTarget
+          });
+          
           this.progress = progress;
-          if (progress.isSuccessful) {
+          
+          // Check if completed - by isSuccessful flag OR by reaching 30 seconds in radius
+          if (progress.isSuccessful || (progress.isInRadius && progress.secondsInRadius >= 30)) {
+            console.log('🎉 Challenge completed!', {
+              isSuccessful: progress.isSuccessful,
+              secondsInRadius: progress.secondsInRadius
+            });
             this.onChallengeCompleted();
           }
         },
         error: (err) => {
           console.error('Error updating progress:', err);
+          // If attempt is already completed, stop polling and mark as completed
+          if (err.status === 400 && err.error?.message?.includes('already completed')) {
+            console.log('Attempt already completed, stopping polling');
+            this.onChallengeCompleted();
+          }
         },
       });
   }
 
   onChallengeCompleted(): void {
+    console.log('🎉 onChallengeCompleted called, isCompleted:', this.isCompleted);
+    
+    // Prevent multiple calls
+    if (this.isCompleted) {
+      return;
+    }
+    
+    // Set completed to show UI
     this.isCompleted = true;
-    this.destroy$.next(); // Stop polling
-    // Don't automatically navigate back - let user view completion and go back manually
+    
+    // Call completeEncounter to update leaderboard
+    if (this.challenge?.id && this.simulatedPosition) {
+      const request: EncounterCompletionRequest = {
+        challengeId: this.challenge.id,
+        currentLatitude: this.simulatedPosition.latitude,
+        currentLongitude: this.simulatedPosition.longitude
+      };
+      
+      this.encountersService.completeEncounter(request).subscribe({
+        next: (response) => {
+          console.log('✅ Leaderboard updated:', response);
+        },
+        error: (err) => {
+          // Already completed is fine, just log
+          console.log('ℹ️ Complete encounter response:', err);
+        }
+      });
+    }
+    
+    // Navigate back after showing completion message
+    setTimeout(() => {
+      this.router.navigate(['/all-encounters'], { 
+        state: { encounterCompleted: true } 
+      });
+    }, 3000);
   }
 
   getProgressPercentage(): number {

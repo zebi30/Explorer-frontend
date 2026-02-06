@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+
+import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { EncountersService } from '../encounters.service';
 import { ChallengeFormDialogComponent } from '../challenge-form/challenge-form-dialog.component';
@@ -13,14 +14,17 @@ import { ChallengeListComponent } from '../challenge-list/challenge-list.compone
   styleUrls: ['./manage-challenges.component.css']
 })
 export class ManageChallengesComponent implements OnInit {
+  @ViewChildren(ChallengeListComponent) challengeLists!: QueryList<ChallengeListComponent>;
+  
   activeTab: 'misc' | 'social' | 'location' | 'approve' = 'misc';
   pendingCount = 0;
   selectedFile: File | null = null;
   saving = false;
+  message = '';
 
-  @ViewChild('miscList') miscList?: ChallengeListComponent;
-  @ViewChild('socialList') socialList?: ChallengeListComponent;
-  @ViewChild('locationList') locationList?: ChallengeListComponent;
+  @ViewChildren('miscList') miscList?: ChallengeListComponent;
+  @ViewChildren('socialList') socialList?: ChallengeListComponent;
+  @ViewChildren('locationList') locationList?: ChallengeListComponent;
 
   constructor(
     private encountersService: EncountersService,
@@ -56,6 +60,7 @@ export class ManageChallengesComponent implements OnInit {
   }
 
   openCreate(): void {
+    this.selectedFile = null;
     const dialogRef = this.dialog.open(ChallengeFormDialogComponent, {
       width: '800px',
       maxHeight: '90vh',
@@ -71,14 +76,12 @@ export class ManageChallengesComponent implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe(() => {
-      // Refresh the current tab after dialog closes
       this.selectedFile = null;
       this.switchTab(this.activeTab);
     });
   }
 
   onImageSelected(file: File): void {
-    console.log('Image selected:', file.name);
     this.selectedFile = file;
   }
 
@@ -86,6 +89,7 @@ export class ManageChallengesComponent implements OnInit {
     console.log('ManageChallenges.onSave called with', ch);
     console.log('Selected file:', this.selectedFile);
     this.saving = true;
+    this.message = 'Saving...';
     
     // Create FormData
     const formData = new FormData();
@@ -96,6 +100,7 @@ export class ManageChallengesComponent implements OnInit {
     formData.append('xp', ch.xp.toString());
     formData.append('type', ch.type);
     formData.append('status', ch.status);
+    
     if (ch.activationRadiusMeters) {
       formData.append('activationRadiusMeters', ch.activationRadiusMeters.toString());
     }
@@ -117,12 +122,14 @@ export class ManageChallengesComponent implements OnInit {
       this.encountersService.updateWithImage(ch.id, formData).subscribe({
         next: (updated) => {
           this.saving = false;
+          this.message = 'Challenge updated successfully.';
           console.log('Challenge updated successfully');
           this.selectedFile = null;
           this.refreshCurrentList();
         },
         error: (err) => {
           this.saving = false;
+          this.message = err?.error?.message || err?.message || 'Error updating challenge.';
           console.error('Update challenge error', err);
           console.error('Error details:', err.error);
         }
@@ -145,6 +152,7 @@ export class ManageChallengesComponent implements OnInit {
             this.socialEncounterService.createSocialEncounter(socialData).subscribe({
               next: () => {
                 this.saving = false;
+                this.message = 'Social Challenge created successfully.';
                 console.log('Social Challenge created successfully');
                 this.selectedFile = null;
                 this.refreshCurrentList();
@@ -152,12 +160,14 @@ export class ManageChallengesComponent implements OnInit {
               error: (err) => {
                 console.error('Social encounter creation error', err);
                 this.saving = false;
+                this.message = 'Challenge created but social encounter configuration failed.';
                 this.selectedFile = null;
                 this.refreshCurrentList();
               }
             });
           } else {
             this.saving = false;
+            this.message = 'Challenge created successfully.';
             console.log('Challenge created successfully');
             this.selectedFile = null;
             this.refreshCurrentList();
@@ -167,13 +177,21 @@ export class ManageChallengesComponent implements OnInit {
           console.error('Create challenge error', err);
           console.error('Error details:', err.error);
           this.saving = false;
+          this.message = err?.error?.message || err?.message || 'Error creating challenge.';
         }
       });
     }
   }
 
   private refreshCurrentList(): void {
-    // Refresh the appropriate list based on active tab
+    // Refresh the currently displayed challenge list
+    if (this.challengeLists && this.challengeLists.length > 0) {
+      this.challengeLists.forEach(list => {
+        list.fetchChallenges();
+      });
+    }
+    
+    // Also refresh based on active tab
     setTimeout(() => {
       switch (this.activeTab) {
         case 'misc':

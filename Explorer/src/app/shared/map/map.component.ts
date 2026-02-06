@@ -13,6 +13,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   public map: L.Map | undefined;
   private routeControl: any;
   private positionMarker: L.Marker | undefined;
+  private temporaryMarker: L.Marker | undefined; // Privremeni marker za key point
 
   private markers: L.Marker[] = [];
   private routePolyline: L.Polyline | undefined;
@@ -211,18 +212,44 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     });
   }
  setWaypoints(waypoints: any[]): void {
-    if (!this.map) return;
+    if (!this.map) {
+      console.warn('Map not initialized yet');
+      return;
+    }
 
-    this.markers.forEach(marker => marker.removeFrom(this.map!));
+    // Safely remove existing markers
+    this.markers.forEach(marker => {
+      try {
+        if (this.map) {
+          marker.removeFrom(this.map);
+        }
+      } catch (e) {
+        console.error('Error removing marker:', e);
+      }
+    });
     this.markers = [];
 
+    // Safely remove existing polyline
     if (this.routePolyline) {
-      this.routePolyline.removeFrom(this.map);
+      try {
+        if (this.map) {
+          this.routePolyline.removeFrom(this.map);
+        }
+      } catch (e) {
+        console.error('Error removing polyline:', e);
+      }
       this.routePolyline = undefined;
     }
 
+    // Safely remove existing route control
     if (this.routeControl) {
-      this.map.removeControl(this.routeControl);
+      try {
+        if (this.map) {
+          this.map.removeControl(this.routeControl);
+        }
+      } catch (e) {
+        console.error('Error removing route control:', e);
+      }
       this.routeControl = undefined;
     }
 
@@ -322,7 +349,8 @@ setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
     const iconColors: { [key: string]: string } = {
       'Social': 'blue',
       'Misc': 'orange',
-      'Location': 'green'
+      'Location': 'green',
+      'Quiz': 'violet'
     };
     const color = iconColors[type] || 'red';
     
@@ -391,5 +419,37 @@ setSimpleMarkers(markers: any[], fitBounds: boolean = true): void {
       console.log('Calculated durations', results);
       this.tourDurationsCalculated.emit(results);
     }).catch(() => this.tourDurationsCalculated.emit(results));
+  }
+
+  // Metode za privremeni marker
+  addTemporaryMarker(lat: number, lng: number): void {
+    if (!this.map) return;
+    
+    // Ukloni prethodni privremeni marker ako postoji
+    if (this.temporaryMarker) {
+      this.temporaryMarker.removeFrom(this.map);
+    }
+
+    // Kreiraj novi plavi marker (različit od običnih markera)
+    const blueIcon = L.icon({
+      iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+      shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    });
+
+    this.temporaryMarker = L.marker([lat, lng], { icon: blueIcon })
+      .addTo(this.map)
+      .bindPopup('Click "Add Point" to confirm this location')
+      .openPopup();
+  }
+
+  removeTemporaryMarker(): void {
+    if (this.temporaryMarker && this.map) {
+      this.temporaryMarker.removeFrom(this.map);
+      this.temporaryMarker = undefined;
+    }
   }
 }
