@@ -9,7 +9,7 @@
             <div class="profile-top">
                 <div class="avatar-wrap large">
                     <ng-container *ngIf="profile.profilePicture; else noPic">
-                        <img [src]="profile.profilePicture" [alt]="profile.name + ' ' + profile.surname" class="profile-image">
+                        <img [src]="getProfileImage(profile.profilePicture)" [alt]="profile.name + ' ' + profile.surname" class="profile-image">
                     </ng-container>
                     <ng-template #noPic>
                         <mat-icon class="profile-image placeholder-icon" aria-hidden="false" aria-label="User avatar">account_circle</mat-icon>
