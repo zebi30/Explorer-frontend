@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { EncountersService } from '../../encounters.service';
 import { SocialEncounterService } from '../social-encounter.service';
 import { GeolocationService } from '../geolocation.service';
@@ -50,6 +51,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
   // Quiz modal state
   showQuizModal = false;
   quizData?: QuizEncounterDto;
+  safeAudioUrl?: SafeUrl | null = null; // Cached safe URL to prevent re-rendering
   selectedAnswers: number[][] = []; // Array of arrays - multiple answers per question
   quizSubmitted = false;
   quizResult?: QuizResultDto;
@@ -75,7 +77,8 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
     private encountersService: EncountersService,
     private socialEncounterService: SocialEncounterService,
     private geolocationService: GeolocationService,
-    private router: Router
+    private router: Router,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -653,6 +656,7 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
     this.showQuizModal = false;
     this.modalChallenge = undefined;
     this.quizData = undefined;
+    this.safeAudioUrl = null; // Clear cached URL
     this.selectedAnswers = [];
     this.quizSubmitted = false;
     this.quizResult = undefined;
@@ -747,8 +751,9 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
         };
         
         console.log('✅ Quiz loaded:', mappedQuiz);
-        console.log('🎵 Audio URL:', mappedQuiz.audioPath);
-        this.quizData = mappedQuiz;
+        console.log('🎵 Audio URL:', mappedQuiz.audioPath);        console.log('🎵 Audio file type:', mappedQuiz.audioPath?.split('.').pop());        this.quizData = mappedQuiz;
+        // Cache safe audio URL once to prevent re-rendering loop
+        this.safeAudioUrl = mappedQuiz.audioPath ? this.sanitizer.bypassSecurityTrustUrl(mappedQuiz.audioPath) : null;
         this.selectedAnswers = mappedQuiz.questions.map(() => []); // Empty array for each question
         this.showQuizModal = true;
         this.quizLoading = false;
@@ -906,5 +911,20 @@ export class SocialEncounterMapComponent implements OnInit, OnDestroy {
         }, 5000);
       }
     });
+  }
+
+  onAudioError(event: any): void {
+    console.error('🔴 Audio error:', event);
+    console.error('Audio src:', event.target?.src);
+    console.error('Audio error code:', event.target?.error?.code);
+    console.error('Audio error message:', event.target?.error?.message);
+  }
+
+  onAudioLoadStart(event: any): void {
+    console.log('⏳ Audio loading started:', event.target?.src);
+  }
+
+  onAudioCanPlay(event: any): void {
+    console.log('✅ Audio can play:', event.target?.src);
   }
 }
