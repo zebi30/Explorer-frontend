@@ -1,11 +1,11 @@
 <a [routerLink]="item.url" class="search-card-link search-card">
   <div class="thumb">
     <ng-container *ngIf="item.photo; else placeholderTpl">
-      <img [src]="item.photo" alt="{{ item.title }}" />
+      <img [src]="getPhoto(item)" [class.user-avatar]="item.type === 2" alt="{{ item.title }}" />
     </ng-container>
     <ng-template #placeholderTpl>
       <div class="placeholder" [class.user]="item.type === 2">
-        <mat-icon *ngIf="item.type === 2">person</mat-icon>
+        <img *ngIf="item.type === 2" [src]="getPlaceholder(item.type)" class="user-avatar" alt="avatar" />
         <img *ngIf="item.type !== 2" [src]="getPlaceholder(item.type)" alt="placeholder" />
       </div>
     </ng-template>

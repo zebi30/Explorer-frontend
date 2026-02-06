@@ -174,13 +174,23 @@ export class StakeholdersService {
 
   getTouristAchievements(): Observable<Achievement[]> {
     return this.getAllAchievements().pipe(
-      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(2) !== -1))
+      map(list => (list || []).filter(a => {
+        const roles = (a as any).userRole ?? (a as any).role ?? [];
+        if (!Array.isArray(roles)) return false;
+        const rs = roles.map((r: any) => String(r).toLowerCase());
+        return rs.includes('tourist') || rs.includes('2');
+      }))
     );
   }
 
   getAuthorAchievements(): Observable<Achievement[]> {
     return this.getAllAchievements().pipe(
-      map(list => (list || []).filter(a => Array.isArray(a.userRole) && a.userRole.indexOf(1) !== -1))
+      map(list => (list || []).filter(a => {
+        const roles = (a as any).userRole ?? (a as any).role ?? [];
+        if (!Array.isArray(roles)) return false;
+        const rs = roles.map((r: any) => String(r).toLowerCase());
+        return rs.includes('author') || rs.includes('1');
+      }))
     );
   }
 
