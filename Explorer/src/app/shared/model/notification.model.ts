@@ -6,4 +6,8 @@ export interface NotificationDto {
     status: string;
     timestamp: Date;
     referenceId: number;
+    title?: string;
+    message?: string;
+    createdAt?: Date;
+    isRead?: boolean;
 }

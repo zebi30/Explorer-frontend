@@ -81,6 +81,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   homeTours: PublishedTour[] = [];
   isNavigating = false;
 
+
   isAuthenticated = false;
   currentUserRole: UserRole = '';
 
@@ -412,6 +413,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     return this.homeTours.length > 0;
   }
 
+
   navigateTo(route: string, fallbackRoute: string = '/published-tours'): void {
     if (this.isNavigating) {
       return;
@@ -439,6 +441,7 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
     const m = minutes % 60;
     return m ? `${h}h ${m}min` : `${h}h`;
   }
+
 
   scrollToNextSection(): void {
     const heroBottom = this.heroSectionRef?.nativeElement.getBoundingClientRect().bottom;

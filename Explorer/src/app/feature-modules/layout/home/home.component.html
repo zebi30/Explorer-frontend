@@ -31,6 +31,33 @@
   </button>
 </section>
 
+<section class="section how-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">A platform for tourists and authors</h2>
+      <p class="p">Explore tours, publish your own, and share experiences with the community.</p>
+    </div>
+    <div class="how-grid">
+      <article class="how-card" *ngFor="let item of howItWorks">
+        <div class="how-icon" aria-hidden="true">
+          <mat-icon>{{ item.icon }}</mat-icon>
+        </div>
+        <h3 class="h3">{{ item.title }}</h3>
+        <p class="p">{{ item.description }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<xp-recommended-tours-section
+  *ngIf="isAuthenticated && currentUserRole === 'tourist'"
+  [showCta]="true"
+  [ctaLabel]="'Vidi sve'"
+  [ctaRoute]="'/preferences?tab=recommendations'"
+  [emptyCtaRoute]="'/preferences'">
+</xp-recommended-tours-section>
+
 <section #toursSection class="tours-section section">
   <div class="container">
     <div class="tours-header">

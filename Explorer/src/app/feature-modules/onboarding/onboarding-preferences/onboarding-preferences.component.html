@@ -1,0 +1,72 @@
+<div class="onboarding-container">
+  <mat-card class="onboarding-card">
+    <h1>Onboarding: Preferencije</h1>
+    <p class="subtitle">Podesi svoje preference kako bismo preporucili bolje ture.</p>
+
+    <form [formGroup]="form">
+      <mat-horizontal-stepper [linear]="true">
+        <mat-step [stepControl]="difficultyControl">
+          <ng-template matStepLabel>Tezina ture</ng-template>
+          <mat-radio-group formControlName="difficulty" class="difficulty-group">
+            <mat-radio-button [value]="0">Easy</mat-radio-button>
+            <mat-radio-button [value]="1">Medium</mat-radio-button>
+            <mat-radio-button [value]="2">Hard</mat-radio-button>
+          </mat-radio-group>
+          <div class="step-actions">
+            <button mat-raised-button color="primary" matStepperNext>Dalje</button>
+          </div>
+        </mat-step>
+
+        <mat-step [stepControl]="transportRatingsControl">
+          <ng-template matStepLabel>Prevoz</ng-template>
+          <div formGroupName="transportRatings" class="transport-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Walk</mat-label>
+              <mat-select formControlName="walk">
+                <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Bike</mat-label>
+              <mat-select formControlName="bike">
+                <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Car</mat-label>
+              <mat-select formControlName="car">
+                <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Boat</mat-label>
+              <mat-select formControlName="boat">
+                <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Nazad</button>
+            <button mat-raised-button color="primary" matStepperNext>Dalje</button>
+          </div>
+        </mat-step>
+
+        <mat-step>
+          <ng-template matStepLabel>Interesovanja</ng-template>
+          <mat-form-field appearance="outline" class="tags-field">
+            <mat-label>Tagovi</mat-label>
+            <mat-select formControlName="tags" multiple>
+              <mat-option *ngFor="let tag of tagOptions" [value]="tag">{{ tag }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>Nazad</button>
+            <button mat-raised-button color="primary" type="button" (click)="savePreferences()" [disabled]="isSaving">
+              Zavrsi
+            </button>
+          </div>
+        </mat-step>
+      </mat-horizontal-stepper>
+    </form>
+  </mat-card>
+</div>

@@ -8,6 +8,9 @@ import { RegistrationComponent } from '../auth/registration/registration.compone
 import { FacilityComponent } from '../../feature-modules/administration/facility/facility.component';
 import { ReviewAppComponent } from '../../feature-modules/stakeholders/review-app/review-app.component';
 import { ReviewAppAdminComponent } from '../../feature-modules/stakeholders/review-app-admin/review-app-admin.component';
+import { NotificationsComponent } from '../../feature-modules/layout/notifications/notifications.component';
+import { PreferencesPageComponent } from '../../feature-modules/preferences/preferences-page/preferences-page.component';
+
 import { AnnualAwardsComponent } from '../../feature-modules/administration/annual-awards/annual-awards.component';
 import { ClubComponent } from '../../feature-modules/stakeholders/club/club.component';
 import { BlogListComponent } from '../../feature-modules/blog/blog-list/blog-list.component';
@@ -67,6 +70,9 @@ const routes: Routes = [
   {path: 'home', component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'register', component: RegistrationComponent},
+  {path: 'preferences', component: PreferencesPageComponent, canActivate: [AuthGuard], data: { roles: ['tourist'] }},
+  {path: 'onboarding/preferences', redirectTo: '/preferences', pathMatch: 'full'},
+  {path: 'notifications', component: NotificationsComponent, canActivate: [AuthGuard]},
   {path: 'facility', component: FacilityComponent, canActivate: [AuthGuard],},
   {
     path: 'tour-authoring',

@@ -3,6 +3,10 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Registration } from '../model/registration.model';
 import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { NotificationUiService } from 'src/app/shared/notification-ui.service';
+import { MatDialog } from '@angular/material/dialog';
+import { PreferencesOnboardingWizardComponent } from 'src/app/feature-modules/preferences/preferences-onboarding-wizard/preferences-onboarding-wizard.component';
 
 @Component({
   selector: 'xp-registration',
@@ -15,7 +19,9 @@ export class RegistrationComponent implements AfterViewInit {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private notifier: NotificationUiService,
+    private dialog: MatDialog
   ) {}
 
   registrationForm = new FormGroup({
@@ -45,10 +51,28 @@ export class RegistrationComponent implements AfterViewInit {
     };
 
     if (this.registrationForm.valid) {
-      this.authService.register(registration).subscribe({
-        next: () => {
-          this.router.navigate(['home']);
-        },
+      this.authService.register(registration).pipe(
+        catchError(error => {
+          this.notifier.handleHttpError(error);
+          return of(null);
+        })
+      ).subscribe(result => {
+        if (!result) {
+          return;
+        }
+        const user = this.authService.user$.getValue();
+        if ((user.role || '').toLowerCase() === 'tourist') {
+          const dialogRef = this.dialog.open(PreferencesOnboardingWizardComponent, {
+            width: '720px',
+            maxWidth: '96vw',
+            autoFocus: false
+          });
+          dialogRef.afterClosed().subscribe(() => {
+            this.router.navigate(['/home']);
+          });
+          return;
+        }
+        this.router.navigate(['home']);
       });
     }
   }

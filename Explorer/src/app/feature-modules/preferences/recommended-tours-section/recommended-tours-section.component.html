@@ -1,0 +1,49 @@
+<section class="recommended-section">
+  <div class="container">
+    <div *ngIf="showHeader" class="tours-header">
+      <div>
+        <p class="eyebrow">{{ eyebrow }}</p>
+        <h2 class="h2">{{ title }}</h2>
+        <p class="eyebrow small muted">{{ subtitle }}</p>
+      </div>
+      <button *ngIf="showCta" class="btn-secondary btn-pill" type="button" (click)="navigateToCta()">
+        {{ ctaLabel }}
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="state-card loading-state">
+      <mat-progress-spinner [diameter]="32" [strokeWidth]="4" color="primary" mode="indeterminate"></mat-progress-spinner>
+      <p class="p-sm">Ucitavanje preporuka...</p>
+    </div>
+
+    <div *ngIf="!loading && hasError" class="state-card error-state">
+      <p class="p-sm">Ne mogu da ucitam preporuke trenutno.</p>
+      <button class="btn-primary" type="button" (click)="retry()">Pokusaj ponovo</button>
+    </div>
+
+    <div *ngIf="!loading && !hasError && !hasTours" class="state-card empty-state">
+      <p class="p-sm">{{ emptyMessage }}</p>
+      <a class="text-link" [routerLink]="emptyCtaRoute">{{ emptyCtaLabel }}</a>
+    </div>
+
+    <div *ngIf="!loading && !hasError && hasTours" class="tours-grid">
+      <article class="tour-card" *ngFor="let tour of recommendedTours">
+        <span class="new-badge" *ngIf="isNew(tour.id)">NEW</span>
+        <img [src]="tour.imageUrl || 'assets/tours/Veneciji.jfif'" [alt]="tour.name" loading="lazy">
+        <div class="tour-card-content">
+          <div>
+            <p class="eyebrow small">{{ tour.tags && tour.tags.length ? tour.tags[0] : '#Tour' }}</p>
+            <h3 class="h3">{{ tour.name }}</h3>
+            <p class="p">{{ tour.description }}</p>
+            <div class="tour-meta">
+              <span *ngIf="tour.distance">Distance: {{ tour.distance | number:'1.0-0' }} km</span>
+              <span *ngIf="tour.duration">Duration: {{ formatDuration(tour.duration) }}</span>
+              <span>Price: {{ tour.price | currency:'EUR':'symbol':'1.0-0' }}</span>
+            </div>
+          </div>
+          <button class="btn-secondary btn-pill" type="button" (click)="openTourDetails(tour)">View details</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

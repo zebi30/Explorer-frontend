@@ -26,6 +26,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TourExecutionModule } from '../tour-execution/tour-execution.module';
 import { TourDistanceSearchComponent } from './tour-distance-search/tour-distance-search.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @NgModule({
   declarations: [

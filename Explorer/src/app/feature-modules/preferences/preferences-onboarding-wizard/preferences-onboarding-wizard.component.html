@@ -1,0 +1,143 @@
+<div class="wizard-shell">
+  <header class="wizard-header">
+    <div>
+      <p class="eyebrow">Onboarding</p>
+      <h2 class="h2">Podesi svoje preference</h2>
+      <p class="subtitle">Brzo nam reci sta volis da bismo preporucili bolje ture.</p>
+    </div>
+    <button mat-icon-button type="button" (click)="skip()" aria-label="Close wizard">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div *ngIf="savedPreferences" class="saved-summary">
+    <p class="section-label saved-label">Currently saved:</p>
+    <div class="saved-grid">
+      <mat-card class="review-card">
+        <p class="eyebrow small muted">Tezina</p>
+        <h3>{{ savedDifficultyLabel }}</h3>
+      </mat-card>
+      <mat-card class="review-card">
+        <p class="eyebrow small muted">Prevoz</p>
+        <div class="review-row">
+          <span>Walk: {{ savedTransport.walk }}</span>
+          <span>Bike: {{ savedTransport.bike }}</span>
+          <span>Car: {{ savedTransport.car }}</span>
+          <span>Boat: {{ savedTransport.boat }}</span>
+        </div>
+      </mat-card>
+      <mat-card class="review-card">
+        <p class="eyebrow small muted">Tagovi</p>
+        <div class="chips">
+          <mat-chip *ngFor="let tag of savedTags">{{ tag }}</mat-chip>
+          <span *ngIf="!savedTags.length" class="muted">Nema tagova.</span>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <form [formGroup]="form">
+    <mat-horizontal-stepper [linear]="true" class="wizard-stepper">
+    <mat-step [stepControl]="difficultyControl">
+      <ng-template matStepLabel><mat-icon>speed</mat-icon> Tezina ture</ng-template>
+      <div class="step-content" [@stepFade]>
+        <mat-radio-group formControlName="difficulty" class="difficulty-group">
+          <mat-radio-button [value]="0">Easy</mat-radio-button>
+          <mat-radio-button [value]="1">Medium</mat-radio-button>
+          <mat-radio-button [value]="2">Hard</mat-radio-button>
+        </mat-radio-group>
+        <div class="step-actions">
+          <button mat-raised-button color="primary" matStepperNext>Dalje</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step [stepControl]="transportRatingsGroup">
+      <ng-template matStepLabel><mat-icon>directions_walk</mat-icon> Prevoz</ng-template>
+      <div class="step-content" [@stepFade]>
+        <div formGroupName="transportRatings" class="transport-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Walk</mat-label>
+            <mat-select formControlName="walk">
+              <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Bike</mat-label>
+            <mat-select formControlName="bike">
+              <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Car</mat-label>
+            <mat-select formControlName="car">
+              <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Boat</mat-label>
+            <mat-select formControlName="boat">
+              <mat-option *ngFor="let rating of ratingOptions" [value]="rating">{{ rating }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>Nazad</button>
+          <button mat-raised-button color="primary" matStepperNext>Dalje</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step>
+      <ng-template matStepLabel><mat-icon>local_offer</mat-icon> Interesovanja</ng-template>
+      <div class="step-content" [@stepFade]>
+        <mat-chip-listbox formControlName="tags" multiple class="tag-list">
+          <mat-chip-option *ngFor="let tag of tagOptions" [value]="tag">{{ tag }}</mat-chip-option>
+        </mat-chip-listbox>
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>Nazad</button>
+          <button mat-raised-button color="primary" matStepperNext>Dalje</button>
+        </div>
+      </div>
+    </mat-step>
+
+    <mat-step>
+      <ng-template matStepLabel><mat-icon>fact_check</mat-icon> Pregled</ng-template>
+      <div class="step-content" [@stepFade]>
+        <div class="review-grid">
+          <mat-card class="review-card">
+            <p class="eyebrow small muted">Tezina</p>
+            <h3>{{ difficultyLabel }}</h3>
+          </mat-card>
+          <mat-card class="review-card">
+            <p class="eyebrow small muted">Prevoz</p>
+            <div class="review-row">
+              <span>Walk: {{ form.value.transportRatings?.walk ?? 0 }}</span>
+              <span>Bike: {{ form.value.transportRatings?.bike ?? 0 }}</span>
+              <span>Car: {{ form.value.transportRatings?.car ?? 0 }}</span>
+              <span>Boat: {{ form.value.transportRatings?.boat ?? 0 }}</span>
+            </div>
+          </mat-card>
+          <mat-card class="review-card">
+            <p class="eyebrow small muted">Tagovi</p>
+            <div class="chips">
+              <mat-chip *ngFor="let tag of (form.value.tags || [])">{{ tag }}</mat-chip>
+              <span *ngIf="!(form.value.tags || []).length" class="muted">Nema tagova.</span>
+            </div>
+          </mat-card>
+        </div>
+
+        <div *ngIf="saveError" class="error-text">{{ saveError }}</div>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>Nazad</button>
+          <button mat-stroked-button type="button" (click)="skip()">Preskoci</button>
+          <button mat-raised-button color="primary" type="button" (click)="savePreferences()" [disabled]="isSaving">
+            {{ isSaving ? 'Cuvanje...' : 'Sacuvaj' }}
+          </button>
+        </div>
+      </div>
+    </mat-step>
+    </mat-horizontal-stepper>
+  </form>
+</div>

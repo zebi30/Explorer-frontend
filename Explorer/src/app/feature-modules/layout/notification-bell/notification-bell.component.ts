@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { EMPTY, interval, Subscription } from 'rxjs';
-import { startWith, switchMap, take } from 'rxjs/operators';
-import { NotificationService } from 'src/app/shared/notification.service';
+import { EMPTY, interval, of, Subscription } from 'rxjs';
+import { catchError, startWith, switchMap, take } from 'rxjs/operators';
 import { NotificationDto } from 'src/app/shared/model/notification.model';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/infrastructure/auth/auth.service';
 import { AuthorProblemService } from 'src/app/feature-modules/tour-authoring/author-problem.service';
+import { NotificationService } from 'src/app/shared/notification.service';
 
 @Component({
   selector: 'app-notification-bell',
@@ -42,7 +42,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
           switchMap(() => this.notificationService.getAllNotifications())
         );
       })
-    ).subscribe(notifications => {
+    ).subscribe((notifications: NotificationDto[]) => {
       this.setNotifications(notifications);
     });
     
@@ -62,7 +62,7 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   }
 
   refreshNotifications(): void {
-    this.notificationService.getAllNotifications().subscribe(notifications => {
+    this.notificationService.getAllNotifications().subscribe((notifications: NotificationDto[]) => {
       this.setNotifications(notifications);
     });
   }
@@ -71,12 +71,39 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.showNotifications = !this.showNotifications;
   }
 
+  openNotifications(): void {
+    this.router.navigate(['/notifications']);
+    this.showNotifications = false;
+  }
+
+  private openPreferencesRecommendations(): void {
+    this.router.navigate(['/preferences'], { queryParams: { tab: 'recommendations' } });
+    this.showNotifications = false;
+  }
+
+  private isRecommendationsNotification(notification: NotificationDto): boolean {
+    const text = `${notification.title || ''} ${notification.content || ''} ${notification.message || ''}`.toLowerCase();
+    return text.includes('new tour')
+      || text.includes('nove ture')
+      || text.includes('preporuk')
+      || text.includes('recommend');
+  }
+
   onNotificationClick(notification: NotificationDto): void {
     this.notificationService.markAsRead(notification.id).subscribe(() => {
       this.refreshNotifications();
     });
 
+    if (this.isRecommendationsNotification(notification)) {
+      this.openPreferencesRecommendations();
+      return;
+    }
+
     const problemId = notification.referenceId;
+    if (!problemId) {
+      this.openNotifications();
+      return;
+    }
 
     this.authService.user$.pipe(take(1)).subscribe(user => {
       const msg = (notification.content || '').toLowerCase();

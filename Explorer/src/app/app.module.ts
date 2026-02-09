@@ -22,6 +22,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { UserFollowsComponent } from './feature-modules/stakeholders/user-follows/user-follows.component';
 import { JwtInterceptor } from './infrastructure/auth/jwt/jwt.interceptor';
 import { SharedModule } from './shared/shared.module';
+import { OnboardingModule } from './feature-modules/onboarding/onboarding.module';
+import { PreferencesModule } from './feature-modules/preferences/preferences.module';
 
 @NgModule({
   declarations: [
@@ -45,10 +47,12 @@ import { SharedModule } from './shared/shared.module';
     LayoutModule,
     MarkdownModule.forRoot({ loader: HttpClient }),
     UserMessagingModule,
-    DragDropModule
-    ,
+    DragDropModule,
     SharedModule,
-    AppRoutingModule
+    AppRoutingModule,
+    OnboardingModule,
+    PreferencesModule,
+    MarkdownModule.forRoot({ loader: HttpClient })
   ],
   providers: [
     {

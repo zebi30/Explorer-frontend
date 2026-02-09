@@ -1,0 +1,41 @@
+.onboarding-container {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 720px;
+  padding: 24px;
+}
+
+.subtitle {
+  margin-bottom: 24px;
+  color: #666;
+}
+
+.difficulty-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.transport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.tags-field {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
